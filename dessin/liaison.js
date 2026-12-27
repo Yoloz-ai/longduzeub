@@ -2,7 +2,7 @@
 // Le paquet « r » recommence le dessin à zéro. Si la TV voit un trou, elle demande « redonne » et tout repart.
 const Liaison = (() => {
   let L = null, n = 0, lien = "", arrets = [], bloc = null;
-  const A = "lgzbgames.github.io/tv";
+  const A = Salon.adresseTV;
   // Dans la salle d'attente : où en est la TV ?
   function salle(s) {
     L = Tele.lier(s); bloc ??= document.createElement("p"); bloc.className = "etat-tv";

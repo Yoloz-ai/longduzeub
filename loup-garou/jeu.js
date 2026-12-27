@@ -46,7 +46,7 @@
     feuille("Comment jouer", el("div", { class: "texte" },
       el("p", {}, "Des loups-garous se cachent dans le village. La nuit, ils dévorent quelqu'un. Le jour, tout le monde débat et vote pour condamner un suspect."),
       el("p", {}, "Le village gagne quand tous les loups sont morts. Les loups gagnent quand ils sont aussi nombreux que les autres."),
-      el("h3", {}, "Un téléphone chacun"), el("p", {}, "Ton téléphone est ta carte. Dans la même pièce, seul le téléphone de l'hôte parle : posez-le au milieu. Avec une TV, ouvrez lgzbgames.github.io/tv dessus et entrez le code de la partie : elle montre le village et la narratrice y parle. À distance, chaque téléphone raconte l'histoire et vous pouvez vous écrire ; un appel de groupe à côté, c'est encore mieux."),
+      el("h3", {}, "Un téléphone chacun"), el("p", {}, `Ton téléphone est ta carte. Dans la même pièce, seul le téléphone de l'hôte parle : posez-le au milieu. Avec une TV, ouvrez ${Salon.adresseTV} dessus et entrez le code de la partie : elle montre le village et la narratrice y parle. À distance, chaque téléphone raconte l'histoire et vous pouvez vous écrire ; un appel de groupe à côté, c'est encore mieux.`),
       el("h3", {}, "Un seul téléphone"), el("p", {}, "Chacun regarde sa carte à tour de rôle, puis le téléphone reste au milieu. La nuit, le joueur appelé ouvre les yeux et touche l'écran sans bruit."),
       el("h3", {}, "Détails"), el("p", {}, "La voix du capitaine compte double. En cas d'égalité, personne n'est condamné. Si les loups ne sont pas d'accord, la victime est tirée au sort parmi les plus visées."),
       el("p", { class: "credits" }, "Voix de la narratrice : voix de synthèse faite avec Qwen3-TTS. Dessins originaux.")));
@@ -125,7 +125,7 @@
   // Dit à l'hôte comment mettre la partie sur une TV, puis qu'elle est reliée.
   function aideTV(s) {
     const e = el("p", { class: "note aide-tv", role: "status" });
-    Tele.lier(s).quand("tv", ({ lien }) => e.replaceChildren(...(lien === "absente" ? ["Avec une TV : ouvre ", el("b", {}, "lgzbgames.github.io/tv"), " sur la TV et entre le code ", el("b", {}, s.code), ". La narratrice parlera sur la TV."] : [el("b", {}, "La TV est reliée.")])));
+    Tele.lier(s).quand("tv", ({ lien }) => e.replaceChildren(...(lien === "absente" ? ["Avec une TV : ouvre ", el("b", {}, Salon.adresseTV), " sur la TV et entre le code ", el("b", {}, s.code), ". La narratrice parlera sur la TV."] : [el("b", {}, "La TV est reliée.")])));
     return e;
   }
   function unSeul() {

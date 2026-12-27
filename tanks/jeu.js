@@ -33,7 +33,7 @@ function regles() {
     "Un tank détruit vaut 1 point, le dernier debout en gagne 3. Au bout de 45 secondes, la lave avance."]),
     el("h2", {}, "Les bonus"), el("ul", { class: "bonus" }, images), bouton("Compris", fermer, "fort"));
 }
-const court = "lgzbgames.github.io/tv"; // redirige vers ../tv/
+const court = Salon.adresseTV; // redirige vers ../tv/
 const etapesTV = code => el("ol", { class: "etapes" }, el("li", {}, "Ouvre le navigateur Internet de la TV, ou branche un ordinateur dessus."), el("li", {}, "Tape cette adresse : ", el("b", { class: "adresse" }, court)),
   el("li", {}, code ? ["Sur la TV, choisis « Taper le code » et entre ", el("b", {}, code), "."] : "Touche « Jouer » ici, puis entre le code affiché par la TV."));
 function aideTV(code) { ouvrir(el("h2", {}, "Le jeu sur la TV"), etapesTV(code), el("p", { class: "doux" }, "Mets la TV et les téléphones sur le même Wi-Fi : la manette répond alors tout de suite."), code && el("a", { class: "btn lien", href: new URL("tv.html?code=" + code, location.href).href, target: "_blank" }, "Ouvrir l'arène sur cet appareil"), bouton("Fermer", fermer, "fort")); }

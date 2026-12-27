@@ -26,7 +26,7 @@ function accueil() {
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })], liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les objets", action: objets }] }));
 }
 function regles() {
-  ouvrir(el("h2", {}, "Comment jouer"), Accueil.regles(["Ouvre lgzbgames.github.io/tv sur la TV, puis entre son code sur les téléphones.",
+  ouvrir(el("h2", {}, "Comment jouer"), Accueil.regles([`Ouvre ${Salon.adresseTV} sur la TV, puis entre son code sur les téléphones.`,
     "Tiens ton téléphone à l'horizontale et incline-le comme un volant. Ta voiture accélère toute seule.",
     "Roule sur les cadeaux pour avoir un objet, puis touche-le pour l'utiliser.",
     "Pendant la course, des folies touchent tout le monde : vaches, verglas, voitures géantes.",
@@ -141,7 +141,7 @@ function suivre() {
 }
 function changer(c, dessin) { if (cle === c) return; if (c !== "volant") { volant?.fermer(); volant = null; } clearInterval(suiteAuto); cle = c; dessin(); }
 function sansTV() {
-  montrer("Allume la TV", el("div", { class: "tele" }, el("div", {}, el("small", {}, "1. Dans le navigateur de la TV, ouvre"), el("b", {}, "lgzbgames.github.io/tv")), el("div", {}, el("small", {}, "2. Entre ce code sur la TV"), el("b", { class: "code" }, s.code))),
+  montrer("Allume la TV", el("div", { class: "tele" }, el("div", {}, el("small", {}, "1. Dans le navigateur de la TV, ouvre"), el("b", {}, Salon.adresseTV)), el("div", {}, el("small", {}, "2. Entre ce code sur la TV"), el("b", { class: "code" }, s.code))),
     el("p", { class: "doux centre" }, "Un ordinateur branché à la TV marche aussi. La course commence dès que la TV est là."));
 }
 

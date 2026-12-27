@@ -44,7 +44,7 @@ function regles() {
 function options(zone, salon) {
   if (salon) { // appelé chez tout le monde à l'entrée dans la salle d'attente : la liaison avec la TV se prépare tout de suite
     const tele = el("p", { class: "tele" }), choix = el("div"); zone.replaceChildren(tele, choix); zone.classList.add("options");
-    Tele.lier(salon).quand("tv", ({ lien }) => tele.replaceChildren(...(lien === "absente" ? ["Sur la TV, ouvre ", el("b", {}, "lgzbgames.github.io/tv"), " et entre le code ", el("b", {}, salon.code), "."] : [el("b", {}, "La TV est prête.")])));
+    Tele.lier(salon).quand("tv", ({ lien }) => tele.replaceChildren(...(lien === "absente" ? ["Sur la TV, ouvre ", el("b", {}, Salon.adresseTV), " et entre le code ", el("b", {}, salon.code), "."] : [el("b", {}, "La TV est prête.")])));
     zone = choix;
   }
   const puce = (texte, actif, onclick) => el("button", { type: "button", class: "puce", "aria-pressed": String(actif), onclick }, texte), redessiner = () => { garder(); options(zone); };
