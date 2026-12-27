@@ -29,9 +29,9 @@ var Sons = (function () {
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv\.html$/.test(location.pathname);
-  var choix = { musique: true, bruits: true }, ctx = null, graves = null, sortieM = null, sortieB = null, sons = {}, enRoute = {}, derniers = {}, scenes = {}, voix = 0;
+  var choix = { musique: true, bruits: true, fort: true, vm: 1, vb: 1 }, ctx = null, graves = null, sortieM = null, sortieB = null, sons = {}, enRoute = {}, derniers = {}, scenes = {}, voix = 0;
   var voulue = page === "tv" ? "menu" : page === "loup-garou" ? "loup-nuit" : page, enCours = null, partie = null, telePresente = false, ici = false, bas = false, muet = false, chacun = false, prete = false, geste = 0, attente = 0, dernierSon = 0, plus = [];
-  try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu) choix = { musique: lu.musique !== false, bruits: lu.bruits !== false }; } catch (e) { /* mémoire fermée : tout est allumé */ }
+  try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu) choix = { musique: lu.musique !== false, bruits: lu.bruits !== false, fort: lu.fort !== false, vm: niveau(lu.vm), vb: niveau(lu.vb) }; } catch (e) { /* mémoire fermée : tout est allumé */ }
 
   // Jeu ouvert depuis le menu : la page du dessous prête son moteur, déjà réveillé. L'iPhone le refuserait à une page neuve.
   var haute = null; try { if (window.top !== window && window.top.Sons && window.top.Sons.preter) haute = window.top; } catch (e) { haute = null; }
@@ -39,9 +39,13 @@ var Sons = (function () {
   function contexte() { var C = window.AudioContext || window.webkitAudioContext; return ouvert || (C ? ouvert = new C() : null); }
 
   /* ---------- Le moteur ---------- */
+  function niveau(v) { return v >= 0 && v <= 1 ? +v : 1; }
+  // Depuis iOS 17, une page peut demander à être entendue même quand l'iPhone est en silencieux. Pas dans les jeux où un bruit trahirait quelqu'un.
+  function session() { try { var a = (haute || window).navigator.audioSession; if (a) a.type = choix.fort && (choix.musique || choix.bruits) && !DISCRETS[page] ? "playback" : "auto"; } catch (e) { rien(); } }
+  var DISCRETS = { "fugitif": 1, "tueur": 1, "mission-secrete": 1 };
   var ouvert = null;
   function ouvrir() {
-    if (ctx) return ctx;
+    if (ctx) return ctx; session();
     try {
       ctx = haute ? haute.Sons.preter() : contexte(); if (!ctx) return null; graves = ctx.createDynamicsCompressor(); graves.threshold.value = -10; graves.connect(ctx.destination);
       setTimeout(dire, 0); sortieM = ctx.createGain(); sortieB = ctx.createGain(); sortieM.connect(graves); sortieB.connect(graves); regler(0);
@@ -56,7 +60,7 @@ var Sons = (function () {
   function dire() { var m = marche(), i; if (m === dite) return; dite = m; for (i = 0; i < suivis.length; i++) suivis[i](m); }
   function marche() { return !!ctx && ctx.state === "running"; }
   function glisser(g, v, t) { var h = ctx.currentTime; try { g.cancelScheduledValues(h); g.setValueAtTime(g.value, h); g.linearRampToValueAtTime(v, h + Math.max(.02, t)); } catch (e) { g.value = v; } }
-  function regler(t) { if (!ctx) return; glisser(sortieM.gain, VOLUME.musique * (bas ? .22 : 1), t); glisser(sortieB.gain, choix.bruits ? VOLUME.bruits * (bas ? .4 : 1) : 0, t); }
+  function regler(t) { if (!ctx) return; glisser(sortieM.gain, VOLUME.musique * choix.vm * (bas ? .22 : 1), t); glisser(sortieB.gain, choix.bruits ? VOLUME.bruits * choix.vb * (bas ? .4 : 1) : 0, t); }
 
   // Les fichiers sont gardés sur l'appareil après la première écoute.
   function lire(url, fn) {
@@ -171,7 +175,7 @@ var Sons = (function () {
 
   /* ---------- Réglages ---------- */
   function fait(nom, classe, texte) { var e = document.createElement(nom); if (classe) e.className = classe; if (nom === "button") e.type = "button"; if (texte) e.appendChild(document.createTextNode(texte)); return e; }
-  function garder() { try { localStorage.setItem(CLE, JSON.stringify(choix)); } catch (e) { rien(); } dessinerBoutons(); regler(.1); reveiller(); if (!prete) preparer(); suivre(); }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(choix)); } catch (e) { rien(); } dessinerBoutons(); session(); regler(.1); reveiller(); if (!prete) preparer(); suivre(); }
   var boutons = [], HAUT = '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>', ONDES = '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', CROIX = '<path d="m16 9.500 5 5M21 9.500l-5 5"/>';
   function dessinerBoutons() { for (var i = 0; i < boutons.length; i++) boutons[i].innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HAUT + (choix.musique || choix.bruits ? ONDES : CROIX) + "</svg>"; }
   function bouton() {
@@ -188,18 +192,21 @@ var Sons = (function () {
       ".sons-feuille h2{margin:0 0 12px;font-size:22px;font-weight:600;text-align:center}.sons-feuille p{margin:12px 4px 16px;color:#b4b4cc;font-size:15px}.sons-feuille p a{color:inherit}" +
       ".sons-choix{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-top:8px;padding:8px 16px;border:0;border-radius:18px;background:#34344f;color:#fff;font:600 17px Outfit,system-ui,sans-serif;text-align:left;cursor:pointer}" +
       ".sons-choix i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#17172b;transition:background .15s}.sons-choix i:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sons-choix[aria-checked=true] i{background:#c8414f}.sons-choix[aria-checked=true] i:after{transform:translateX(20px)}" +
+      ".sons-niveau{display:block;width:calc(100% - 32px);height:36px;margin:2px 16px 6px;-webkit-appearance:auto;appearance:auto;accent-color:#fff;touch-action:pan-y}" +
       ".sons-fin{display:block;width:100%;min-height:52px;border:0;border-radius:16px;background:linear-gradient(35deg,#a3246f,#c8414f 60%,#cf5a2a);color:#fff;font:600 17px Outfit,system-ui,sans-serif;cursor:pointer}" +
       ".sons-indice{position:fixed;left:50%;bottom:3%;z-index:98;padding:.5em 1.1em;border:0;border-radius:2em;background:rgba(20,20,42,.88);color:#fff;font:600 22px Outfit,Arial,sans-serif;-webkit-transform:translateX(-50%);transform:translateX(-50%);cursor:pointer}")); document.head.appendChild(s);
   }
   function reglages() {
     style(); var f = fait(window.HTMLDialogElement ? "dialog" : "div", "sons-feuille"), d = fait("div"), ok = fait("button", "sons-fin", "Fermer"), mot = fait("p"), i;
-    function ligne(nom, lireChoix, changer) { var b = fait("button", "sons-choix", nom); b.setAttribute("role", "switch"); b.appendChild(fait("i")); function voir() { b.setAttribute("aria-checked", String(!!lireChoix())); } b.onclick = function () { changer(!lireChoix()); voir(); expliquer(); }; voir(); d.appendChild(b); }
+    function ligne(nom, lireChoix, changer, cle) { var b = fait("button", "sons-choix", nom); b.setAttribute("role", "switch"); b.appendChild(fait("i")); function voir() { b.setAttribute("aria-checked", String(!!lireChoix())); if (cle) g.style.display = lireChoix() ? "" : "none"; }
+      if (cle) { var g = fait("input", "sons-niveau"); g.type = "range"; g.min = .1; g.max = 1; g.step = .05; g.value = choix[cle]; g.setAttribute("aria-label", "Volume, " + nom); g.oninput = function () { choix[cle] = niveau(g.value); regler(.05); }; g.onchange = function () { garder(); if (cle === "vb") jouer("pop"); }; } b.onclick = function () { changer(!lireChoix()); voir(); expliquer(); }; voir(); d.appendChild(b); if (cle) d.appendChild(g); }
     // Pendant une partie, la musique sort d'un seul appareil ; l'interrupteur la demande sur celui-ci aussi.
-    function expliquer() { mot.innerHTML = (telePresente && !ici ? "La musique sort de la TV. " : partie && !partie.fini && !partie.estHote && !ici ? "La musique sort du téléphone de l'hôte. " : "") + "Rien ne s'entend ? Enlève le mode silencieux de ton téléphone et monte le volume. <a href=\"" + racine + 'credits.html">Auteurs des sons</a>'; }
+    function expliquer() { mot.innerHTML = (telePresente && !ici ? "La musique sort de la TV. " : partie && !partie.fini && !partie.estHote && !ici ? "La musique sort du téléphone de l'hôte. " : "") + (navigator.audioSession && !DISCRETS[page] ? "Rien ne s'entend ? Monte le volume du téléphone. " : "Rien ne s'entend ? Enlève le mode silencieux de ton téléphone et monte le volume. ") + "<a href=\"" + racine + 'credits.html">Auteurs des sons</a>'; }
     function fermer() { if (f.parentNode) f.parentNode.removeChild(f); }
     d.appendChild(fait("h2", "", "Le son"));
-    ligne("Musique", function () { return choix.musique && porteur(); }, function (oui) { if (oui) { choix.musique = true; if (!porteur()) ici = true; } else if (ici && partie) ici = false; else choix.musique = false; garder(); });
-    ligne("Bruitages", function () { return choix.bruits; }, function (oui) { choix.bruits = oui; garder(); });
+    ligne("Musique", function () { return choix.musique && porteur(); }, function (oui) { if (oui) { choix.musique = true; if (!porteur()) ici = true; } else if (ici && partie) ici = false; else choix.musique = false; garder(); }, "vm");
+    ligne("Bruitages", function () { return choix.bruits; }, function (oui) { choix.bruits = oui; garder(); }, "vb");
+    if (navigator.audioSession && !DISCRETS[page]) ligne("Même en mode silencieux", function () { return choix.fort; }, function (oui) { choix.fort = oui; garder(); });
     for (i = 0; i < plus.length; i++) ligne(plus[i].nom, plus[i].lire, plus[i].changer);
     expliquer(); d.appendChild(mot); d.appendChild(ok); f.appendChild(d); document.body.appendChild(f); ok.onclick = fermer; f.onclick = function (e) { if (e.target === f) fermer(); }; f.addEventListener("close", fermer);
     if (f.showModal) f.showModal();

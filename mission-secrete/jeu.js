@@ -252,5 +252,5 @@ $("#retour").addEventListener("click", ev => {
 });
 // Une mission ouverte ne reste pas à l'écran quand on range ou prête son téléphone.
 document.addEventListener("visibilitychange", () => { if (document.hidden && ouverte) { ouverte = 0; dessiner(); } });
-accueil(); if (Essai.actif) enligne();
+accueil(); if (new URLSearchParams(location.search).get("code") || Essai.actif) enligne();
 }

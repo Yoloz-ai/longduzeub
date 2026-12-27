@@ -7,7 +7,7 @@
 // Les statistiques sont rangées par nom de jeu ; les clés qui commencent par "_" sont réservées (_style, _passe).
 const Compte = (() => {
   const CLE = "longduzeub.compte";
-  const vide = () => ({ pseudo: "", photo: "", stats: {}, groupe: "" });
+  const vide = () => ({ pseudo: "", photo: "", stats: {}, groupe: "", secours: "" });
   let memoire = vide();
   try { memoire = { ...vide(), ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 
@@ -25,12 +25,13 @@ const Compte = (() => {
 
   // siBesoin : ne renvoie pas une fiche identique plus d'une fois par jour (le menu le demande à chaque ouverture).
   const ENVOYE = "longduzeub.envoye";
-  const empreinte = () => { let h = 0; for (const c of memoire.groupe + JSON.stringify(envoi())) h = (h * 31 + c.charCodeAt(0)) | 0; return h + "." + new Date().toDateString(); };
+  const empreinte = () => { let h = 0; for (const c of memoire.groupe + memoire.secours + JSON.stringify(envoi())) h = (h * 31 + c.charCodeAt(0)) | 0; return h + "." + new Date().toDateString(); };
   async function synchroniser(siBesoin = false) {
-    if (!partage || !memoire.groupe || !memoire.pseudo) return;
+    if (!partage || !(memoire.groupe || memoire.secours) || !memoire.pseudo) return;
     const e = empreinte();
     try { if (siBesoin === true && localStorage.getItem(ENVOYE) === e) return; } catch {}
-    await (await connecter()).ecrire(memoire.groupe, envoi());
+    const b = await connecter();
+    await Promise.all([memoire.groupe && b.ecrire(memoire.groupe, envoi()), memoire.secours && b.ecrire(memoire.secours, copieSecours())]);
     try { localStorage.setItem(ENVOYE, e); } catch {}
   }
 
@@ -38,7 +39,8 @@ const Compte = (() => {
     const seul = memoire.pseudo ? [{ ...moi(), toi: true }] : [];
     if (!partage || !memoire.groupe) return seul;
     const b = await connecter();
-    const autres = (await b.lire(memoire.groupe)).filter(j => j.id !== b.id).map(complet);
+    const tous = await b.lire(memoire.groupe), partis = anciens([...tous, moi()]);
+    const autres = tous.filter(j => j.id !== b.id && !partis.has(j.id)).map(complet);
     return [...seul, ...autres];
   }
 
@@ -70,11 +72,38 @@ const Compte = (() => {
   const creer = () => changerGroupe(nouveauCode());
   async function changerGroupe(code) {
     await (await connecter()).ecrire(code, envoi());
-    memoire.groupe = code; garder();
+    memoire.groupe = code; garder(); if (memoire.secours) synchroniser().catch(() => {});
   }
   async function quitter() {
     await (await connecter()).effacer(memoire.groupe);
     memoire.groupe = ""; garder();
+  }
+
+  // Code de secours : une copie du compte rangée sous un code connu de son seul propriétaire. Il suffit de le taper sur un nouveau téléphone.
+  // Firebase refuse d'effacer la fiche de l'ancien téléphone, donc la nouvelle dit laquelle elle remplace (stats._anciens).
+  const copieSecours = () => ({ ...envoi(), stats: { ...memoire.stats, _groupe: { code: memoire.groupe } } });
+  const anciens = l => new Set(l.flatMap(j => Object.keys(j.stats?._anciens ?? {})));
+  async function creerSecours() {
+    if (!memoire.pseudo) throw new Error("Enregistre d'abord ton pseudo.");
+    if (!memoire.secours) { const code = nouveauCode(); await (await connecter()).ecrire(code, { ...copieSecours() }); memoire.secours = code; garder(); }
+    return memoire.secours;
+  }
+  // Avec un code de secours, le compte revient. Avec un code de groupe, `choisir(liste)` demande d'abord lequel des joueurs on est.
+  async function retrouver(saisie, choisir) {
+    const code = saisie.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!/^[A-Z2-9]{10}$/.test(code)) throw new Error("Ce code n'est pas complet : il a 10 caractères.");
+    const b = await connecter(), l = await b.lire(code), partis = anciens(l), reste = l.filter(j => !partis.has(j.id)).sort((x, y) => total(y).p - total(x).p);
+    if (!reste.length) throw new Error("Aucun compte avec ce code. Vérifie-le.");
+    const secours = !!reste[0].stats?._groupe, v = secours ? reste[0] : await choisir(reste.filter(j => j.id !== b.id).map(complet));
+    if (!v) return false;
+    const { _groupe, ...stats } = v.stats, vieux = { ...stats._anciens }; if (v.id !== b.id) vieux[v.id] = 1; delete vieux[b.id];
+    memoire = { pseudo: v.pseudo, photo: v.photo, stats: { ...stats, _anciens: vieux }, groupe: !secours ? code : /^[A-Z2-9]{10}$/.test(_groupe.code) ? _groupe.code : "", secours: secours ? code : "" };
+    garder(); await synchroniser(); return true;
+  }
+  // Efface tout ce que l'app garde de ce joueur, sur ce téléphone et chez Firebase.
+  async function toutEffacer() {
+    if (partage && (memoire.groupe || memoire.secours)) { const b = await connecter(); for (const c of [memoire.groupe, memoire.secours]) if (c) await b.effacer(c); }
+    memoire = vide(); for (const k of Object.keys(localStorage)) if (k.startsWith("longduzeub")) localStorage.removeItem(k);
   }
 
   function total(j) {
@@ -108,5 +137,5 @@ const Compte = (() => {
     finally { URL.revokeObjectURL(url); }
   }
 
-  return { moi, joueurs, terminer, apresPartie: f => suites.push(f), changerStyle, changerPasse, parJeu, connecter, avatar, total, modifier, synchroniser, reduire, creer, rejoindre, quitter, partage, groupe: () => memoire.groupe };
+  return { moi, joueurs, terminer, apresPartie: f => suites.push(f), changerStyle, changerPasse, parJeu, connecter, avatar, total, modifier, synchroniser, reduire, creer, rejoindre, quitter, partage, creerSecours, retrouver, toutEffacer, secours: () => memoire.secours, groupe: () => memoire.groupe };
 })();

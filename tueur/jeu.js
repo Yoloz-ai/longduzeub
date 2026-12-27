@@ -234,5 +234,5 @@ $("#retour").addEventListener("click", ev => {
 });
 // La cible ne reste pas à l'écran quand on range ou prête son téléphone.
 document.addEventListener("visibilitychange", () => { if (document.hidden && ouvert) { ouvert = false; dessiner(); } });
-accueil(); if (Essai.actif) enligne();
+accueil(); if (new URLSearchParams(location.search).get("code") || Essai.actif) enligne();
 }

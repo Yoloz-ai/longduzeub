@@ -561,5 +561,5 @@ $("#retour").onclick = ev => {
     return ouvrir(`<h2>Quitter la partie ?</h2><p class="doux">${enLigne() ? "Les autres continuent sans toi." : "Tu pourras la reprendre depuis l'accueil du jeu."}</p><div class="bas">${btn("quitter", "Quitter", "fort large")}${btn("fermer", "Rester", "lien large")}</div>`);
   accueil();
 };
-accueil(); if (Essai.actif) enligne();
+accueil(); if (new URLSearchParams(location.search).get("code") || Essai.actif) enligne();
 }

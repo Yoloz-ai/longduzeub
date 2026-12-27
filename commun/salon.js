@@ -6,6 +6,9 @@ const Salon = (() => {
   // Une partie « longue » (tout un week-end) a son propre souvenir : jouer à autre chose entre-temps ne l'efface pas.
   const souvenirDe = longue => { const cle = longue ? `${CLE}.${longue}` : CLE; return { lire() { try { return JSON.parse(localStorage.getItem(cle)) ?? {}; } catch { return {}; } }, ecrire(v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch {} } }; };
   const lireJSON = (t, d) => { try { return t ? JSON.parse(t) : d; } catch { return d; } };
+  const RACINE = new URL("../", document.currentScript.src).href, params = new URLSearchParams(location.search);
+  // On arrive d'un autre jeu avec tout le salon (voir changerJeu) : on entre sans rien demander. L'adresse est nettoyée pour qu'un rechargement reste normal.
+  const enSuite = params.get("suite") === "1"; if (enSuite) { params.delete("suite"); history.replaceState(history.state, "", "?" + params); }
   const pause = ms => new Promise(ok => setTimeout(ok, ms));
 
   function phrase(e) {
@@ -16,7 +19,8 @@ const Salon = (() => {
   }
 
   class Partie {
-    constructor(b, code, longue = "") {
+    constructor(b, code, longue = "", jeu = "") {
+      this.jeuVoulu = jeu;
       this.longue = longue; this.souvenir = souvenirDe(longue);
       this.b = b; this.f = b.f; this.code = code; this.moi = b.id;
       this.hote = ""; this.phase = "attente"; this.partie = 0; this.jeu = "";
@@ -44,6 +48,7 @@ const Salon = (() => {
       this._arrets.salon = onSnapshot(this.ref, d => {
         if (!d.exists()) { if (!d.metadata.fromCache) this._terminer("ferme"); return; }
         const v = d.data();
+        if (v.jeu !== this.jeuVoulu) { if (!d.metadata.fromCache && !d.metadata.hasPendingWrites) this._changerDePage(v.jeu); return; } // l'hôte emmène tout le monde sur un autre jeu
         if (d.metadata.hasPendingWrites && this.hote && v.hote !== this.hote) return; // changement d'hôte pas encore accepté
         const avant = { hote: this.hote, phase: this.phase, partie: this.partie };
         this.jeu = v.jeu; this.hote = v.hote; this.phase = v.phase; this.partie = v.partie;
@@ -112,10 +117,10 @@ const Salon = (() => {
     }
 
     // ---- tout le monde
-    async _entrer() {
+    async _entrer(neuf) {
       const m = Compte.moi(), t0 = Date.now(), ref = this.sous("joueurs", this.moi), deja = await this.f.getDoc(ref).catch(() => null);
       const base = { pseudo: m.pseudo, photo: m.photo, style: JSON.stringify(m.style ?? {}).slice(0, 2000) };
-      if (deja?.exists()) { this._maData = lireJSON(deja.data().data, {}); await this.f.updateDoc(ref, base); }
+      if (deja?.exists()) { this._maData = neuf ? {} : lireJSON(deja.data().data, {}); await this.f.updateDoc(ref, neuf ? { ...base, data: "{}" } : base); }
       else { this._maData = {}; await this.f.setDoc(ref, { ...base, data: "{}", arrive: this.f.serverTimestamp() });
         const milieu = (t0 + Date.now()) / 2, s = await this.f.getDoc(ref).catch(() => null); const a = s?.data()?.arrive?.toMillis(); if (a) this._decalage = a - milieu; }
     }
@@ -134,11 +139,24 @@ const Salon = (() => {
     }
     _terminer(raison, muet) {
       if (this.fini) return; this.fini = true; clearInterval(this._horloge); Object.values(this._arrets).forEach(f => f());
-      if (this.souvenir.lire().code === this.code && raison !== "perdu") this.souvenir.ecrire({});
+      if (this.souvenir.lire().code === this.code && raison !== "perdu" && raison !== "change") this.souvenir.ecrire({});
       if (!muet) this._dire("fin", raison);
     }
 
+    _changerDePage(jeu) {
+      if (this.fini || !/^[a-z-]{2,30}$/.test(jeu)) return;
+      this._terminer("change", true); souvenirDe("").ecrire({ code: this.code, jeu, hote: this.estHote, t: Date.now() });
+      location.replace(`${RACINE}${jeu}/?code=${this.code}&suite=1`);
+    }
+
     // ---- hôte
+    // Tout le salon passe à un autre jeu, avec le même code. Chaque téléphone change de page dès que Firebase a accepté.
+    async changerJeu(jeu) {
+      if (!this.estHote || jeu === this.jeu) return;
+      await this._vider(); await this._nettoyer("prives", "canaux", "positions", "actions");
+      await this.f.updateDoc(this.ref, { jeu, phase: "attente", etat: "{}", battement: this.f.serverTimestamp() });
+    }
+    async passerHote(id) { if (!this.estHote) return; await this._vider(); await this.f.updateDoc(this.ref, { hote: id, battement: this.f.serverTimestamp() }); }
     surAction(fn) { this._surAction = fn; }
     ecrire(etat) { this.etat = etat; return this.ecrireTout({ etat }); }
     modifier(champs) { return this.ecrire({ ...this.etat, ...champs }); }
@@ -181,7 +199,7 @@ const Salon = (() => {
     const vieux = souvenir.lire(); // un seul salon à la fois : on efface le précédent si c'était le mien
     if (vieux.code && vieux.hote) { const p = new Partie(b, vieux.code, cle); p.hote = b.id; await p.fermer().catch(() => {}); }
     for (let k = 0; ; k++) {
-      const p = new Partie(b, choisi || code6(), cle), d = await getDoc(p.ref);
+      const p = new Partie(b, choisi || code6(), cle, jeu), d = await getDoc(p.ref);
       if (choisi && d.exists()) { if (d.data().expire.toMillis() > Date.now()) return rejoindre(choisi, jeu, max, longue); await b.f.deleteDoc(p.ref).catch(() => {}); }
       else if (d.exists() && k < 5) continue;
       const ecrit = setDoc(p.ref, { jeu, hote: b.id, phase: "attente", partie: 0, etat: "{}", battement: serverTimestamp(), expire: Timestamp.fromMillis(Date.now() + (longue ? JOUR : VIE)) });
@@ -192,14 +210,21 @@ const Salon = (() => {
   async function rejoindre(saisie, jeu, max = 60, longue = false) {
     const code = nettoyer(saisie);
     if (!/^[A-Z2-9]{6}$/.test(code)) throw new Error("Le code a 6 caractères, par exemple K7PRZM.");
-    const b = await Compte.connecter(), p = new Partie(b, code, longue ? jeu : ""), d = await b.f.getDoc(p.ref);
+    const b = await Compte.connecter(), p = new Partie(b, code, longue ? jeu : "", jeu), d = await b.f.getDoc(p.ref);
     if (!d.exists() || d.data().expire.toMillis() < Date.now()) throw Object.assign(new Error("Aucune partie avec ce code. Vérifie-le avec l'hôte."), { absente: code });
-    const v = d.data(); if (v.jeu !== jeu) throw new Error("Ce code est celui d'un autre jeu. Ouvre le bon jeu depuis le menu.");
+    const v = d.data(); if (v.jeu !== jeu) { p._changerDePage(v.jeu); throw new Error("Ce code est celui d'un autre jeu, on y va."); }
     const deja = (await b.f.getDoc(p.sous("joueurs", b.id))).exists();
-    if (v.phase === "jeu" && !deja) throw new Error("La partie a déjà commencé. Attends la prochaine, puis réessaie.");
-    await p._entrer();
+    if (v.phase === "jeu" && !deja) throw Object.assign(new Error("La partie a déjà commencé. Garde cet écran ouvert : tu entreras tout seul à la prochaine."), { attend: code });
+    await p._entrer(v.phase === "attente");
     if (!deja && (await b.f.getDocs(p.sous("joueurs"))).size > max) { await b.f.deleteDoc(p.sous("joueurs", b.id)); throw new Error(`Ce salon est complet (${max} joueurs).`); }
     await p._brancher(); p.souvenir.ecrire({ code, jeu, hote: v.hote === b.id, t: Date.now() }); return p;
+  }
+
+  // Arrivé en retard : prévient quand la partie en cours est finie, ou quand le salon passe à un autre jeu. Rend de quoi arrêter.
+  function guetter(code, jeu, fn) {
+    let arret = null, fini = false; const stop = () => { fini = true; arret?.(); };
+    Compte.connecter().then(b => { if (!fini) arret = b.f.onSnapshot(b.f.doc(b.db, "salons", code), d => { if (fini || d.metadata.fromCache) return; const v = d.data(); if (!v || v.phase === "attente" || v.jeu !== jeu) { stop(); fn(); } }, stop); }).catch(() => {});
+    return stop;
   }
 
   // ---- écrans (entrée et salle d'attente)
@@ -211,46 +236,91 @@ const Salon = (() => {
   const FLECHE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>';
   function entete(titre, retour) { const r = el("button", { type: "button", "aria-label": "Retour", onclick: retour }); r.innerHTML = FLECHE; return Sons.poser(el("header", { class: "haut" }, r, el("h1", {}, titre))); }
 
+  // Une feuille qui monte du bas. Rend de quoi la fermer.
+  function feuille(titre, ...dedans) {
+    const d = el("dialog", { class: "salon-feuille", "aria-label": titre }), fermer = () => { d.close(); d.remove(); };
+    d.append(el("div", {}, el("h2", {}, titre), ...dedans, el("button", { class: "btn lien", type: "button", onclick: fermer }, "Fermer")));
+    d.onclick = e => { if (e.target === d) fermer(); }; d.addEventListener("close", () => d.remove()); document.body.append(d); d.showModal(); return fermer;
+  }
+  const scripts = {};
+  const charger = chemin => scripts[chemin] ??= new Promise((ok, non) => document.head.append(el("script", { src: RACINE + chemin, onload: ok, onerror() { delete scripts[chemin]; non(Object.assign(new Error(), { code: "unavailable" })); } })));
+
+  // ---- invitation : le lien passe par le menu, qui trouve le jeu en cours. Il reste donc bon si le salon change de jeu.
+  const lien = code => `${RACINE}?code=${code}`;
+  async function inviter(code, titre, bouton) {
+    const text = `Rejoins-moi sur Longduzeub, on joue à ${titre}. Code : ${code}`, url = lien(code);
+    try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text}\n${url}`); const avant = bouton.textContent; bouton.textContent = "Invitation copiée"; setTimeout(() => bouton.textContent = avant, 2500); } } catch {}
+  }
+  async function montrerQR(code) {
+    try { await charger("tele/qrcode.js"); } catch { return; }
+    const q = qrcode(0, "M"); q.addData(lien(code)); q.make(); const n = q.getModuleCount(); let t = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) t += `M${x} ${y}h1v1h-1z`;
+    const carre = el("div", { class: "salon-qr" }); carre.innerHTML = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="Carré à scanner"><path fill="#111" d="${t}"/></svg>`;
+    feuille("Scanne pour jouer", carre, el("p", {}, "Avec l'app : Rejoindre, puis Scanner. Sans l'app : l'appareil photo du téléphone suffit."), el("b", { class: "salon-qr-code" }, code));
+  }
+  const boutonsInviter = (code, titre) => { const b = el("button", { class: "btn", type: "button", onclick: () => inviter(code, titre, b) }, "Inviter"); return el("div", { class: "salon-inviter" }, b, el("button", { class: "btn", type: "button", onclick: () => montrerQR(code) }, "Carré à scanner")); };
+
+  // ---- changer de jeu sans changer de salon : l'hôte choisit, les autres disent ce qui leur ferait envie.
+  const dossier = j => j.page.replace("/", "");
+  async function choisirJeu(s) {
+    try { await charger("jeux.js"); } catch { return; }
+    const n = s.joueurs.length, mot = el("p", { role: "status" }, s.estHote ? "Tout le monde suit, avec le même code." : "L'hôte verra ce qui te fait envie.");
+    const voix = {}; for (const j of s.joueurs) if (j.data?.envie) voix[j.data.envie] = (voix[j.data.envie] ?? 0) + 1;
+    const l = JEUX.filter(j => j.page && j.soiree !== false && dossier(j) !== s.jeu).map(j => ({ j, d: dossier(j), v: voix[dossier(j)] ?? 0, non: n > j.max ? `${j.max} joueurs au plus` : n < j.min ? `Il faut être ${j.min}` : "" })).sort((a, b) => !!a.non - !!b.non || b.v - a.v);
+    const ul = el("ul", { class: "salon-jeux" }, ...l.map(({ j, d, v, non }) => { const i = el("img", { src: RACINE + (j.photo || j.image), alt: "", loading: "lazy" }), c = el("span", { style: `background:${j.teinte}` }, i);
+      return el("li", {}, el("button", { type: "button", disabled: !!non, onclick: async () => {
+        if (!s.estHote) { fermer(); s.maFiche({ envie: d }).catch(() => {}); return; }
+        ul.inert = true; mot.textContent = `On passe à ${j.nom}…`; try { await s.changerJeu(d); } catch (e) { ul.inert = false; mot.textContent = phrase(e); }
+      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || (v ? `${v} ${v > 1 ? "envies" : "envie"}` : j.tv ? "Avec une TV" : "Sans TV"))))); }));
+    const fermer = feuille(s.estHote ? "Changer de jeu" : "Proposer un jeu", mot, ul);
+  }
+  const nomJeu = d => typeof JEUX === "undefined" ? d : JEUX.find(j => j.page && dossier(j) === d)?.nom ?? d;
+
   function ouvrir({ jeu, titre, min = 2, max = 20, reglages, longue = false, tv = false }) {
     return new Promise(ok => {
-      const e = voile(); let fini = false;
-      const sortir = v => { if (!fini) { fini = true; e.fermer(); ok(v); } };
-      const entrer = s => { if (fini) return s.quitter(); salle(e, s, { titre, min, max, reglages, sortir }); };
+      const e = voile(); let fini = false, guet = null, auto = enSuite && !!params.get("code") && !!Compte.moi().pseudo;
+      const sortir = v => { guet?.(); if (!fini) { fini = true; e.fermer(); ok(v); } };
+      const entrer = s => { guet?.(); if (fini) return s.quitter(); salle(e, s, { titre, min, max, reglages, longue, sortir }); };
       if (typeof Essai !== "undefined" && Essai.actif) return entrer(Essai.creer({ jeu, min, max })); // seul avec des bots, sans connexion
       async function accueil(message = "") {
         const mot = el("p", { class: "salon-mot", role: "status" }, message), boutons = [], ouvrirTV = el("div", { class: "salon-bloc" });
         const essayer = f => async ev => { ev?.preventDefault(); if (!Compte.moi().pseudo) { const p = pseudo.value.trim(); if (!p) { mot.textContent = "Choisis d'abord ton pseudo."; pseudo.focus(); return; } Compte.modifier({ pseudo: p }).catch(() => {}); }
-          boutons.forEach(b => b.disabled = true); mot.textContent = "Connexion…"; ouvrirTV.replaceChildren();
+          boutons.forEach(b => b.disabled = true); mot.textContent = "Connexion…"; ouvrirTV.replaceChildren(); guet?.();
           try { entrer(await f()); } catch (x) { console.warn(x); if (fini) return; mot.textContent = phrase(x); boutons.forEach(b => b.disabled = false);
+            if (x.attend) guet = guetter(x.attend, jeu, () => { if (!fini && e.v.isConnected) essayer(() => rejoindre(x.attend, jeu, max, longue))(); });
             // Avec `tv`, la TV affiche un code avant que la partie existe : le premier qui le tape ouvre la partie.
             if (tv && x.absente) { mot.textContent = "Personne n'a encore ouvert cette partie. Si ce code est affiché sur la TV, ouvre-la."; ouvrirTV.replaceChildren(el("button", { class: "btn fort", type: "button", onclick: essayer(() => creer(jeu, longue, x.absente, max)) }, "Ouvrir la partie de la TV")); } } };
         const pseudo = el("input", { class: "champ", id: "salon-pseudo", maxlength: 16, autocomplete: "nickname", enterkeyhint: "done" });
         const code = el("input", { class: "champ salon-code", id: "salon-code", maxlength: 7, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", placeholder: "K7PRZM", "aria-label": "Code de la partie", enterkeyhint: "go" });
         code.value = (new URLSearchParams(location.search).get("code") ?? "").slice(0, 6).toUpperCase();
-        const bc = el("button", { class: "btn fort", type: "button", onclick: essayer(() => creer(jeu, longue)) }, "Créer une partie"), br = el("button", { class: "btn" }, "Rejoindre"); boutons.push(bc, br);
+        guet?.(); const bc = el("button", { class: "btn fort", type: "button", onclick: essayer(() => creer(jeu, longue)) }, "Créer une partie"), br = el("button", { class: "btn" }, "Rejoindre"); boutons.push(bc, br);
         const v = souvenirDe(longue ? jeu : "").lire(); let reprise = null;
         if (v.code && v.jeu === jeu && Date.now() - v.t < (longue ? 7 * JOUR : VIE)) { reprise = el("button", { class: "btn fort", type: "button", onclick: essayer(() => rejoindre(v.code, jeu, max, longue)) }, `Reprendre la partie ${v.code}`); boutons.push(reprise); bc.classList.remove("fort"); }
         e.page.replaceChildren(entete(titre, () => { sortir(null); }),
           Compte.moi().pseudo ? "" : el("div", { class: "salon-bloc" }, el("label", { for: "salon-pseudo" }, "Ton pseudo"), pseudo),
           el("div", { class: "salon-bloc" }, reprise, bc, el("p", { class: "salon-ou" }, tv ? "ou entre le code de la TV ou d'un ami" : "ou entre le code de l'hôte"), el("form", { class: "salon-rejoindre", onsubmit: essayer(() => rejoindre(code.value, jeu, max, longue)) }, code, br)), mot, ouvrirTV);
+        if (auto) { auto = false; essayer(() => rejoindre(params.get("code"), jeu, max, longue))(); }
       }
       if (!Compte.partage) { e.page.replaceChildren(entete(titre, () => sortir(null)), el("p", { class: "salon-mot" }, "Le jeu en ligne n'est pas activé.")); return; }
       e.accueil = accueil; accueil();
     });
   }
 
-  function salle(e, s, { titre, min, max, reglages, sortir }) {
+  function salle(e, s, { titre, min, max, reglages, longue, sortir }) {
     const arrets = [], liste = el("ul", { class: "liste salon-joueurs" }), etat = el("p", { class: "salon-mot", role: "status" }), options = el("div", { class: "salon-options" });
     const lancer = el("button", { class: "btn fort", type: "button", onclick: async () => { lancer.disabled = true; try { await s.lancer(); } catch (x) { etat.textContent = phrase(x); lancer.disabled = false; } } }, "Lancer la partie");
-    const partager = el("button", { class: "btn", type: "button", onclick: async () => { const texte = `Rejoins-moi sur Longduzeub, jeu ${titre}, avec le code ${s.code}`; try { if (navigator.share) await navigator.share({ text: texte }); else { await navigator.clipboard.writeText(s.code); partager.textContent = "Code copié"; } } catch {} } }, "Envoyer le code");
+    const changer = s.essai || longue ? null : el("button", { class: "btn", type: "button", onclick: () => choisirJeu(s) });
     const finir = () => { arrets.forEach(f => f()); };
     e.page.replaceChildren(entete(titre, async () => { finir(); s.quitter(); e.accueil ? e.accueil() : sortir(null); }),
-      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), partager), liste, options, el("div", { class: "salon-pied" }, etat, lancer));
+      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, changer, options, el("div", { class: "salon-pied" }, etat, lancer));
     Sons.salon(s); let avant = s.joueurs.length;
+    const gerer = j => { const fermer = feuille(j.pseudo, s.passerHote ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.passerHote(j.id).catch(() => {}); } }, "Donner le rôle d'hôte") : null, el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.exclure(j.id).catch(() => {}); } }, "Retirer de la partie")); };
+    if (changer) charger("jeux.js").then(() => dessiner(), () => {});
     const dessiner = () => {
       const n = s.joueurs.length; if (n > avant) Sons.commun("pop"); avant = n;
-      liste.replaceChildren(...s.joueurs.map(j => { const li = el("li", {}, Compte.avatar(j), el("div", {}, el("b", {}, j.pseudo), j.id === s.hote ? el("small", {}, "Hôte") : j.moi ? el("small", {}, "Toi") : null));
-        if (s.estHote && !j.moi) { const x = el("button", { type: "button", class: "salon-exclure", "aria-label": "Retirer " + j.pseudo, onclick: () => s.exclure(j.id).catch(() => {}) }); x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>'; li.append(x); } return li; }));
+      liste.replaceChildren(...s.joueurs.map(j => { const li = el("li", {}, Compte.avatar(j), el("div", {}, el("b", {}, j.pseudo), j.id === s.hote ? el("small", {}, "Hôte") : j.moi ? el("small", {}, "Toi") : null, j.data?.envie && changer ? el("small", {}, "Envie de " + nomJeu(j.data.envie)) : null));
+        if (s.estHote && !j.moi) { const x = el("button", { type: "button", class: "salon-exclure", "aria-label": "Options pour " + j.pseudo, onclick: () => gerer(j) }); x.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>'; li.append(x); } return li; }));
+      if (changer) changer.textContent = s.estHote ? "Changer de jeu" : "Proposer un jeu";
       lancer.hidden = !s.estHote; lancer.disabled = n < min || n > max; options.hidden = !s.estHote;
       etat.textContent = n < min ? `Il faut au moins ${min} joueurs, vous êtes ${n}.` : s.estHote ? `${n} joueur${n > 1 ? "s prêts" : " prêt"}.` : "L'hôte va lancer la partie.";
     };
@@ -259,7 +329,7 @@ const Salon = (() => {
     const depart = () => { if (s.phase !== "jeu") return; Sons.commun("ouvrir"); finir(); sortir(s); };
     arrets.push(s.ecouter("phase", depart), s.ecouter("fin", r => { finir(); e.accueil?.(r === "exclu" ? "L'hôte t'a retiré de la partie." : r === "perdu" ? "Connexion perdue. Tu peux reprendre la partie." : "L'hôte a fermé la partie."); }));
     if (!s._retour) { s._retour = true; // après s.rejouer() : la salle d'attente revient, puis « lancement » relance le jeu
-      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") s._joue = true; }); }
+      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") s._joue = true; }); }
     if (s.phase === "jeu") s._joue = true;
     dessiner(); depart();
   }
@@ -277,9 +347,21 @@ const Salon = (() => {
 .salon-carton>b{font-size:42px;line-height:1.15;letter-spacing:.1em;margin-right:-.1em}
 .salon-essai{display:grid;gap:4px;margin-bottom:16px;padding:16px;border-radius:22px;background:var(--carte);text-align:center}.salon-essai>b{font-size:22px}.salon-essai>span{color:var(--doux)}.salon-essai .btn{margin-top:10px;background:#ffffff1a}
 .salon-carton .btn{width:auto;min-height:44px;margin-top:8px;background:#0003;font-size:16px}
+.salon-inviter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.salon-joueurs+.btn{margin-top:12px}
+.salon-feuille{width:100%;max-width:560px;max-height:none;margin:auto auto 0;padding:0;border:0;background:none;color:#fff;overflow:visible}.salon-feuille::backdrop{background:#0009}
+.salon-feuille>div{display:grid;gap:10px;max-height:88dvh;overflow:auto;padding:22px 18px calc(12px + var(--bas));border-radius:28px 28px 0 0;background:var(--carte)}
+.salon-feuille h2{margin:0;font-size:24px;line-height:1.15;font-weight:600;text-align:center;overflow-wrap:anywhere}.salon-feuille p{margin:0;text-align:center;color:var(--doux)}
+.salon-feuille .btn:not(.lien){background:#ffffff1a}
+.salon-qr{justify-self:center;width:min(100%,300px);border-radius:24px;overflow:hidden;background:#fff}.salon-qr svg{display:block;width:100%}
+.salon-qr-code{justify-self:center;font-size:30px;letter-spacing:.12em;margin-right:-.12em}
+.salon-jeux{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.salon-jeux button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:6px;border:0;border-radius:20px;background:none;color:#fff;text-align:left;cursor:pointer}.salon-jeux button:active{background:#ffffff14}.salon-jeux button:disabled{opacity:.4}
+.salon-jeux span{position:relative;flex:none;width:56px;height:56px;border-radius:17px;overflow:hidden}.salon-jeux img{position:absolute;left:0;top:0;width:100%;transform:scale(1.06) translateY(-9%);transform-origin:50% 0}
+.salon-jeux b{display:block;font-size:18px;font-weight:600}.salon-jeux small{color:var(--doux);font-size:15px}
 .salon-joueurs>li>div{flex:1;overflow-wrap:anywhere}.salon-joueurs b{font-weight:600}.salon-joueurs small{display:block;color:var(--doux);font-size:14px}
 .salon-exclure{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
 .salon-options:not(:empty){margin-top:16px}
 .salon-pied{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(4px + var(--bas));background:linear-gradient(transparent,var(--nuit) 22px)}`));
-  return { ouvrir, creer, rejoindre, phrase };
+  return { ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite };
 })();

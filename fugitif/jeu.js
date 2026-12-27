@@ -109,6 +109,7 @@ function ouvrirConnexion(message = "") {
   $("reprendre").hidden = !reprise; $("creer").classList.toggle("fort", !reprise);
   $("reprendre").textContent = `Reprendre la partie ${v.code ?? ""}`; $("reprendre").onclick = () => connecter(() => Salon.rejoindre(v.code, "fugitif", 16));
 }
+let guet = null; // arrivé pendant une partie : on entre à la suivante
 async function connecter(f) {
   const mot = $("mot"), b = document.querySelectorAll("#connexion .btn");
   if (!Compte.moi().pseudo) {
@@ -116,8 +117,8 @@ async function connecter(f) {
     if (!pseudo) { mot.textContent = "Choisis d'abord ton pseudo."; $("pseudo").focus(); return; }
     Promise.resolve(Compte.modifier({ pseudo })).catch(() => {});
   }
-  mot.textContent = "Connexion…"; b.forEach(x => { x.disabled = true; });
-  try { entrer(await f()); } catch (e) { console.warn(e); mot.textContent = Salon.phrase(e); }
+  guet?.(); mot.textContent = "Connexion…"; b.forEach(x => { x.disabled = true; });
+  try { entrer(await f()); } catch (e) { console.warn(e); mot.textContent = Salon.phrase(e); if (e.attend) guet = Salon.guetter(e.attend, "fugitif", () => { if (ecran === "connexion") connecter(() => Salon.rejoindre(e.attend, "fugitif", 16)); }); }
   b.forEach(x => { x.disabled = false; });
 }
 $("retouraccueil").onclick = accueillir;
@@ -208,7 +209,7 @@ const maFichePrepa = () => s.maFiche({ j: [], camp: "", gps: !!gps.pos });
 function preparer() {
   montrer("prepa"); Sons.silence(false); Sons.musique("fugitif");
   if (s.entrainement) $("gps").hidden = $("gpsnote").hidden = true; else { $("gps").hidden = $("gpsnote").hidden = false; if (gps.autorise) suivreGps(etatGps); etatGps(); }
-  $("salon").hidden = !!s.entrainement; $("lecode").textContent = s.code; $("lancer").disabled = false;
+  $("salon").hidden = !!s.entrainement; $("lecode").textContent = s.code; $("inviter").replaceChildren(...(s.entrainement ? [] : [Salon.boutonsInviter(s.code, "Fugitif")])); $("lancer").disabled = false;
   maFichePrepa();
   if (s.estHote) changer({}); else dessinerPrepa();
 }
@@ -224,10 +225,7 @@ function etatGps() {
 $("gps").onclick = () => { suivreBoussole(); suivreGps(etatGps); etatGps(); };
 $("quitterprepa").onclick = () => { const seul = s?.entrainement; sortir(); if (!seul) ouvrirConnexion(); };
 $("modifier").onclick = () => ouvrirOptions();
-$("partager").onclick = async () => {
-  const b = $("partager");
-  try { if (navigator.share) await navigator.share({ text: `Rejoins-moi sur Longduzeub, jeu Fugitif, avec le code ${s.code}` }); else { await navigator.clipboard.writeText(s.code); b.textContent = "Code copié"; } } catch {}
-};
+$("autrejeu").onclick = () => Salon.choisirJeu(s);
 function creerMini() {
   mini = L.map("minicarte", { zoomControl: false, zoomSnap: .25 }).setView(gps.pos ?? [48.8556, 2.2986], 15);
   mini.attributionControl.setPrefix(false);
@@ -245,6 +243,7 @@ $("recentrer").onclick = () => { if (gps.pos) { mini.setView(gps.pos); cadrer();
 function dessinerPrepa() {
   const hote = s.estHote, etat = s.etat ?? {}, choix = hote ? reglages.equipes : etat.equipesMode;
   $("hote").hidden = $("lancer").hidden = !hote;
+  $("autrejeu").hidden = !!s.entrainement; $("autrejeu").textContent = hote ? "Changer de jeu" : "Proposer un jeu";
   const M1 = M.MODES[hote ? reglages.mode : etat.reglages?.mode ?? "cavale"];
   $("segequipes").hidden = !hote || !!M1.solo;
   $("resume").replaceChildren(...(hote ? resume(reglages) : etat.reglages ? resume({ ...M.REGLAGES, ...etat.reglages }) : [el("span", { textContent: "L'hôte prépare la partie" })])); $("modifier").hidden = !hote;
@@ -854,5 +853,5 @@ function dessinerFin(tout) {
       M.gagne(e, situation, k.id) ? html("span", ic("trophee", 36)) : html("span", ic(iconeCamp(k.depart), 32), "perdu"));
   }));
 }
-{ const c = new URLSearchParams(location.search).get("code"); if (c) $("code").value = c.slice(0, 6).toUpperCase(); if (c) ouvrirConnexion(); else accueillir(); }
+{ const c = new URLSearchParams(location.search).get("code"); if (c) $("code").value = c.slice(0, 6).toUpperCase(); if (c) ouvrirConnexion(); else accueillir(); if (c && Salon.enSuite && Compte.moi().pseudo) connecter(() => Salon.rejoindre(c, "fugitif", 16)); }
 }
