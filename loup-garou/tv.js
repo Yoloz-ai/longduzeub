@@ -23,7 +23,7 @@
     var f = fiche(id), n = pseudo || nom(id), h = 0, i; if (f && /^data:image\/|^https:\/\//.test(f.photo || "")) return '<span class="rond" style="background-image:url(&quot;' + esc(f.photo) + '&quot;)"></span>';
     for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return '<span class="rond" style="background-color:hsl(' + h + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
-  function image(role) { return '<img class="role" src="cartes/' + (ROLES_TV[role] ? role : "villageois") + '.svg" alt="">'; }
+  function image(role) { return '<img class="role" src="cartes/' + (ROLES_TV[role] ? role : "villageois") + '.jpg" alt="">'; }
   function grille(E, ids, faits) {
     var s = "", i, id, j, masque = E.masque;
     for (i = 0; i < ids.length; i++) {
@@ -58,7 +58,7 @@
   }
   function dormir(E, e) {
     var r = e.nom === "vision" ? e.data.de : e.nom === "loups" ? "loup" : e.nom === "colere" ? "louveteau" : e.nom;
-    return '<div class="milieu">' + (ROLES_TV[r] && (r === "loup" || E.composition.indexOf(r) >= 0) ? image(r) : '<img class="logo" src="logo.svg" alt=""><p class="dort">Fermez les yeux</p>') + "</div>";
+    return '<div class="milieu">' + (ROLES_TV[r] && (r === "loup" || E.composition.indexOf(r) >= 0) ? image(r) : '<img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Fermez les yeux</p>') + "</div>";
   }
   function contenu(E, e, visible) {
     var d = e.data || {}, ours;
@@ -77,7 +77,7 @@
   }
   function attente() {
     var l = t.gens || [], s = "", i; for (i = 0; i < l.length; i++) s += '<span class="tete">' + rond(l[i].id, l[i].pseudo) + '<span class="nom">' + esc(l[i].pseudo) + "</span></span>";
-    return '<div class="milieu"><img class="logo" src="logo.svg" alt=""><p class="dort">Sur ton téléphone, ouvre Loup-garou et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="venus">' + s + "</div></div>";
+    return '<div class="milieu"><img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Sur ton téléphone, ouvre Loup-garou et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="venus">' + s + "</div></div>";
   }
   function changerMoment(m) { if (moment === m) return; moment = m; document.body.className = m; Sons.musique(m === "jour" ? "loup-jour" : "loup-nuit"); }
   function texte(id, x) { var e = $(id); if (e.textContent !== x) e.textContent = x; }

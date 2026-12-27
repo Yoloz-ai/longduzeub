@@ -80,7 +80,7 @@ var Ecran = (function () {
     /* ---- Avant la partie : le code et ceux qui sont arrivés */
     function salle(gens, code) {
       var n = gens.length, l = Math.min(200, 1480 / Math.max(1, n)), s = "", i, k = JSON.stringify([code, gens]); if (e || k === vue) return; vue = k;
-      entete("", "", ""); pose(sec, "display", "none"); centre.innerHTML = '<div class="re-logo" style="left:200px;top:-20px;width:400px;height:400px"><img alt="" src="logo.svg" style="width:100%"></div><div class="re-annonce" style="left:680px;top:0"><h2>Mini-jeux en rafale</h2><p>Code de la partie</p><div class="re-code">' + propre(code) + '</div></div><div class="re-mot">' + (n < 2 ? "Rejoignez la partie sur vos téléphones" : "L'hôte peut lancer la partie") + "</div>";
+      entete("", "", ""); pose(sec, "display", "none"); centre.innerHTML = '<div class="re-logo" style="left:200px;top:-20px;width:400px;height:400px"><img alt="" src="../commun/objets/rafale.png" style="width:100%"></div><div class="re-annonce" style="left:680px;top:0"><h2>Mini-jeux en rafale</h2><p>Code de la partie</p><div class="re-code">' + propre(code) + '</div></div><div class="re-mot">' + (n < 2 ? "Rejoignez la partie sur vos téléphones" : "L'hôte peut lancer la partie") + "</div>";
       for (i = 0; i < n; i++) s += '<span class="re-jeton" style="width:' + l + 'px">' + rond({ id: gens[i].id, pseudo: gens[i].pseudo, c: i }) + "<b>" + propre(gens[i].pseudo) + "</b></span>"; bas.innerHTML = s;
     }
     function dessiner() {

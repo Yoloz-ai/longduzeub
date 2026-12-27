@@ -21,7 +21,7 @@ function el(nom, attrs = {}, ...enfants) {
 const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: "button", class: "btn " + classe, onclick, ...plus }, texte);
 const pl = (n, m) => `${n} ${m}${n > 1 && !/[sx]$/.test(m) ? "s" : ""}`;
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
-const logo = () => el("img", { class: "appareil", src: "logo.svg", alt: "", width: 100, height: 100 });
+const logo = () => el("img", { class: "appareil", src: "../commun/objets/chasse-photo.png", alt: "", width: 100, height: 100 });
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
 const temps = n => n < 60 ? `${n} s` : `${n / 60} min`;
 let bulle;
@@ -33,7 +33,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#4db8ff", phrase: "Un défi, quelques minutes, une seule photo.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(JEU, Accueil.creer({ teinte: "#b27a22", photo: "../commun/photos/chasse-photo.jpg", nom: "Chasse photo", phrase: "Un défi, quelques minutes, une seule photo.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos défis", action: () => maison() }] }));
 }

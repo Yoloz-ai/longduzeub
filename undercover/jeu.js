@@ -44,7 +44,6 @@ const e = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 const de = n => /^[aeiouhàâéèêëîïôöùûü]/i.test(n) ? `d'${n}` : `de ${n}`;
 const scene = $("#scene"), fenetre = $("#fenetre");
-document.body.insertAdjacentHTML("afterbegin", Dessins.reserve);
 
 /* ---------- Ce que le téléphone retient ---------- */
 const CLE = "longduzeub.undercover";

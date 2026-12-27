@@ -26,7 +26,7 @@ function el(nom, attrs = {}, ...enfants) {
 const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: "button", class: "btn " + classe, onclick, ...plus }, texte);
 const pl = (n, m) => `${n} ${m}${n > 1 && !/[sx]$/.test(m) ? "s" : ""}`;
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
-const main = () => el("img", { class: "main", src: "logo.svg", alt: "", width: 100, height: 100 });
+const main = () => el("img", { class: "main", src: "../commun/objets/qui-de-nous.png", alt: "", width: 100, height: 100 });
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
 let bulle;
 function signaler(texte) { bulle?.remove(); bulle = el("p", { class: "bulle", role: "status" }, texte); document.body.append(bulle); const b = bulle; setTimeout(() => b.remove(), 4000); }
@@ -38,7 +38,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 let retour = null; // ce que fait la flèche hors partie (null : retour au menu)
 function accueil() {
   retour = null; const gardee = Locale.lire();
-  montrer("Qui de nous ?", Accueil.creer({ teinte: "#4fd05a", phrase: "Une question, un vote secret, un coupable.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer("Qui de nous ?", Accueil.creer({ teinte: "#125a62", photo: "../commun/photos/qui-de-nous.jpg", nom: "Qui de nous ?", phrase: "Une question, un vote secret, un coupable.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [gardee && { icone: "reprendre", texte: "Reprendre la partie", detail: "Là où vous en étiez", action: () => jouerLocal(gardee), fort: true },
       { icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: jouer, fort: !gardee }, { icone: "seul", texte: "Un seul téléphone", detail: "On se le passe", action: preparerLocal }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos questions", action: () => maison() }] }));

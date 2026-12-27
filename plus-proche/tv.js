@@ -11,7 +11,7 @@
   function dessinerCarre(code) {
     var q = qrcode(0, "M"), n, x, y, d = ""; q.addData(location.href.replace(/[^\/]*(\?.*)?(#.*)?$/, "") + "?code=" + code); q.make(); n = q.getModuleCount();
     for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (q.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z";
-    return '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#14142a" d="' + d + '"/></svg>';
+    return '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#200c0e" d="' + d + '"/></svg>';
   }
   Ecran.monter(document.getElementById("ecran"));
   t = TeleTV.ouvrir({ jeu: "plus-proche", etat: dessiner, gens: dessiner,

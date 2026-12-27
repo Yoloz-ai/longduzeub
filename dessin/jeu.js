@@ -25,7 +25,7 @@ function montrer(nom, classe, ...contenu) { titre.textContent = nom; page.classN
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(NOM, "libre", Accueil.creer({ teinte: "#28c0e4", phrase: "Tu dessines ici, tout le monde le voit sur la TV.", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
+  montrer(NOM, "libre", Accueil.creer({ teinte: "#33457f", photo: "../commun/photos/dessin.jpg", nom: "Dessin en direct", phrase: "Tu dessines ici, tout le monde le voit sur la TV.", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }
@@ -61,7 +61,7 @@ async function jouer() {
   clearInterval(ticTac); ticTac = setInterval(battre, 200); eveil();
 }
 function quitterEcran() { cle = ""; bilan = null; chrono = null; clearInterval(ticTac); Liaison.fermer(); veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
-function preparer() { arbitre = null; cle = ""; bilan = null; chrono = null; if (fenetre.open) fenetre.close(); montrer(NOM, "", el("div", { class: "vide" }, el("img", { class: "logo", src: "logo.svg", alt: "" }), el("p", {}, "La partie démarre…"))); }
+function preparer() { arbitre = null; cle = ""; bilan = null; chrono = null; if (fenetre.open) fenetre.close(); montrer(NOM, "", el("div", { class: "vide" }, el("img", { class: "logo", src: "../commun/objets/dessin.png", alt: "" }), el("p", {}, "La partie démarre…"))); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", eveil);
 document.getElementById("retour").onclick = ev => {

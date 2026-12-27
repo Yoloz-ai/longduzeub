@@ -40,7 +40,7 @@ function signaler(t) { bulle?.remove(); const b = bulle = document.createElement
 
 function accueil() {
   montrer("");
-  scene.append(Accueil.creer({ teinte: "#f3b85c", phrase: "Trois missions secrètes, toute la soirée. Ne te fais pas griller.", detail: `De ${MIN} à ${MAX} joueurs`,
+  scene.append(Accueil.creer({ teinte: "#7c1c1c", photo: "../commun/photos/mission-secrete.jpg", nom: "Mission secrète", phrase: "Trois missions secrètes, toute la soirée. Ne te fais pas griller.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: enligne, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }
@@ -63,7 +63,7 @@ function reglages(el) {
   el.innerHTML = `<h2>Durée</h2><div class="puces">${DUREES.map(([v, t]) => `<button type="button" data-a="duree" data-v="${v}" aria-pressed="${memo.duree === v}">${t}</button>`).join("")}</div>
 <h2>Où êtes-vous ?</h2><div class="puces">${Object.entries(MISSIONS.lieux).map(([v, t]) => `<button type="button" data-a="lieu" data-v="${v}" aria-pressed="${memo.lieux.includes(v)}">${t}</button>`).join("")}</div>`;
 }
-const patienter = t => montrer(`<div class="attente"><img src="logo.svg" alt=""><p>${t}</p></div>`);
+const patienter = t => montrer(`<div class="attente"><img src="../commun/objets/mission-secrete.png" alt=""><p>${t}</p></div>`);
 
 async function enligne() {
   const s = await Salon.ouvrir({ jeu: "mission-secrete", titre: JEU, min: MIN, max: MAX, reglages });
@@ -131,7 +131,7 @@ function duree(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor
 
 function mission(m) {
   const attend = envoyees.has(m.k), bloque = secret.accuse.length > 0;
-  if (ouverte !== m.k) return `<li><button type="button" class="pli" data-a="deplier" data-v="${m.k}" ${attend ? "disabled" : ""}><img src="logo.svg" alt=""><span><b>Mission à ${pl(m.pts, "point")}</b><small>${attend ? "Envoi en cours, une minute au plus" : "Touche pour lire en secret"}</small></span></button></li>`;
+  if (ouverte !== m.k) return `<li><button type="button" class="pli" data-a="deplier" data-v="${m.k}" ${attend ? "disabled" : ""}><img src="../commun/objets/mission-secrete.png" alt=""><span><b>Mission à ${pl(m.pts, "point")}</b><small>${attend ? "Envoi en cours, une minute au plus" : "Touche pour lire en secret"}</small></span></button></li>`;
   return `<li class="lue ${vientDOuvrir ? "neuve" : ""}"><button type="button" class="papier" data-a="deplier" data-v="${m.k}" aria-label="Refermer la mission"><small>${pl(m.pts, "point")}</small><b>${e(m.texte)}</b>${m.aide ? `<span>${e(m.aide)}</span>` : ""}<i>Touche pour refermer</i></button>
 <div class="duo">${btn("faite", "C'est fait", "fort", m.k, bloque ? "disabled" : "")}${etat.phase === "jeu" ? btn("changer", `Changer (${secret.change})`, "", m.k, bloque || !secret.change ? "disabled" : "") : ""}</div>
 ${bloque ? `<p class="doux centre">Réponds d'abord à l'accusation.</p>` : ""}</li>`;
@@ -216,7 +216,7 @@ function final() {
   const g = etat.gagnants, ordre = [...etat.joueurs].sort((a, b) => a.parti - b.parti || b.pts - a.pts);
   const noms = g.map(pseudo), titre = !g.length ? "Personne ne gagne" : noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)} gagnent` : `${noms[0]} gagne`;
   const ouvertes = new Set([...scene.querySelectorAll("details[open]")].map(d => d.dataset.j));
-  montrer(`<div class="vainqueurs">${g.map(i => av(i, "geant")).join("") || '<img src="logo.svg" alt="">'}</div><h2 class="gagne">${titre}</h2><div id="bilan"></div>
+  montrer(`<div class="vainqueurs">${g.map(i => av(i, "geant")).join("") || '<img src="../commun/objets/mission-secrete.png" alt="">'}</div><h2 class="gagne">${titre}</h2><div id="bilan"></div>
 <h2>Toutes les missions</h2><p class="doux">Touche un joueur pour voir ce qu'il cachait.</p>
 ${ordre.map(j => `<details class="dossier" data-j="${e(j.id)}" ${ouvertes.has(j.id) ? "open" : ""}><summary>${av(j.id)}<div><b>${nom(j.id)}</b><small>${j.parti ? "A quitté la partie" : `${pl(j.reussies, "mission")} réussie${j.reussies > 1 ? "s" : ""}`}</small></div><strong>${points(j.pts)}</strong></summary>
 <ul>${(etat.bilan[j.id] ?? []).map(m => `<li class="${m.sort}"><b>${e(m.texte)}</b><small>${SORTS[m.sort]}${m.sort === "reussie" ? `, +${m.pts}` : m.qui ? ` par ${pseudo(m.qui)}` : ""}</small></li>`).join("")}</ul></details>`).join("")}

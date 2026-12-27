@@ -22,7 +22,7 @@ function signaler(texte, classe = "") { bulle?.remove(); bulle = el("p", { class
 function ouvrir(...contenu) { fenetre.replaceChildren(...contenu.filter(Boolean)); if (!fenetre.open) fenetre.showModal(); fenetre.scrollTop = 0; }
 fenetre.onclick = e => { if (e.target === fenetre) fenetre.close(); };
 function montrer(nom, ...contenu) { titre.textContent = nom; titre.className = ""; scene.replaceChildren(...contenu.filter(Boolean)); scrollTo(0, 0); }
-const logo = () => el("img", { class: "logo", src: "logo.svg", alt: "", width: 100, height: 100 });
+const logo = () => el("img", { class: "logo", src: "../commun/objets/braquage.png", alt: "", width: 100, height: 100 });
 
 /* ---------- Choix de l'univers : une affiche par univers ---------- */
 const affiches = () => [...Object.entries(UNIVERS), ["hasard", { nom: "Au hasard", accroche: "La surprise du chef", accent: "#c3b4ff" }]];
@@ -38,7 +38,7 @@ function choixUnivers(classe, apres) {
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  const page = Accueil.creer({ teinte: "#3f8ff2", phrase: "Ouvrez le coffre ensemble avant l'arrivée de la police.", detail: `De ${MIN} à ${MAX} joueurs, ${Object.keys(UNIVERS).length} univers`,
+  const page = Accueil.creer({ teinte: "#173f70", photo: "../commun/photos/braquage.jpg", nom: "Braquage", phrase: "Ouvrez le coffre ensemble avant l'arrivée de la police.", detail: `De ${MIN} à ${MAX} joueurs, ${Object.keys(UNIVERS).length} univers`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: () => aideTV() }] });
   page.classList.add("avec-affiches"); page.querySelector(".ac-boutons").before(el("div", { class: "choix" }, el("h2", {}, "Choisis ton univers"), choixUnivers("rail")));

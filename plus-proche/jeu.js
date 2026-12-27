@@ -28,7 +28,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(NOM, Accueil.creer({ teinte: "#1fc7b6", phrase: "Combien pèse un éléphant\u00a0? Vise au plus juste.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(NOM, Accueil.creer({ teinte: "#8f2236", photo: "../commun/photos/plus-proche.jpg", nom: "Le plus proche gagne", phrase: "Combien pèse un éléphant\u00a0? Vise au plus juste.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "La TV et un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: surTV }] }));
 }
@@ -72,7 +72,7 @@ async function jouer() {
   eveil();
 }
 function quitterEcran() { cle = ""; bilan = null; clearInterval(horloge); horloge = null; veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
-function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(NOM, el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "" }), el("p", {}, "La partie commence…"))); clearInterval(horloge); horloge = setInterval(tic, 200); }
+function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(NOM, el("div", { class: "vide" }, el("img", { src: "../commun/objets/plus-proche.png", alt: "" }), el("p", {}, "La partie commence…"))); clearInterval(horloge); horloge = setInterval(tic, 200); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", eveil);
 document.getElementById("retour").onclick = ev => {

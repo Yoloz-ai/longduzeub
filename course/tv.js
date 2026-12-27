@@ -21,26 +21,26 @@
   function visage(v, x, y) {
     var g = gens[v.id], p = photo(g); jc.fillStyle = C[g.c]; jc.beginPath(); jc.arc(x, y, 21, 0, 7); jc.fill(); jc.beginPath(); jc.moveTo(x - 7, y + 18); jc.lineTo(x, y + 28); jc.lineTo(x + 7, y + 18); jc.fill();
     if (p) { jc.save(); jc.beginPath(); jc.arc(x, y, 17.5, 0, 7); jc.clip(); var k = 35 / Math.min(p.naturalWidth, p.naturalHeight); jc.drawImage(p, x - p.naturalWidth * k / 2, y - p.naturalHeight * k / 2, p.naturalWidth * k, p.naturalHeight * k); jc.restore(); return; }
-    jc.fillStyle = "#17172b"; jc.font = "700 25px Outfit,Arial,sans-serif"; jc.textAlign = "center"; jc.textBaseline = "middle"; jc.fillText((g.pseudo || "?").charAt(0).toUpperCase(), x, y + 1.5);
+    jc.fillStyle = "#141618"; jc.font = "700 25px 'Host Grotesk',Arial,sans-serif"; jc.textAlign = "center"; jc.textBaseline = "middle"; jc.fillText((g.pseudo || "?").charAt(0).toUpperCase(), x, y + 1.5);
   }
   // Le tableau : tour du premier, chrono de la course, record du circuit.
   function tableau() {
     var x = piste.tableau[0], y = piste.tableau[1], v = course.ordre[0], m = Moteur.duree, fini = v.fini;
-    jc.textAlign = "center"; jc.textBaseline = "middle"; jc.fillStyle = "#ffc92e"; jc.font = "700 30px Outfit,Arial,sans-serif"; jc.fillText(fini ? "Arrivée" : v.tour === course.tours && course.tours > 1 ? "Dernier tour" : "Tour " + v.tour + " sur " + course.tours, x, y - 48);
-    jc.fillStyle = "#fff"; jc.font = "800 66px Outfit,Arial,sans-serif"; jc.fillText(m(fini || course.temps), x, y + 3);
-    jc.fillStyle = "#9fe0ff"; jc.font = "600 28px Outfit,Arial,sans-serif"; jc.fillText(record ? "Record " + m(record.t) + " " + record.p : "Record du tour à battre", x, y + 52, 290);
+    jc.textAlign = "center"; jc.textBaseline = "middle"; jc.fillStyle = "#caced5"; jc.font = "700 30px 'Host Grotesk',Arial,sans-serif"; jc.fillText(fini ? "Arrivée" : v.tour === course.tours && course.tours > 1 ? "Dernier tour" : "Tour " + v.tour + " sur " + course.tours, x, y - 48);
+    jc.fillStyle = "#fff"; jc.font = "800 66px 'Host Grotesk',Arial,sans-serif"; jc.fillText(m(fini || course.temps), x, y + 3);
+    jc.fillStyle = "#9fe0ff"; jc.font = "600 28px 'Host Grotesk',Arial,sans-serif"; jc.fillText(record ? "Record " + m(record.t) + " " + record.p : "Record du tour à battre", x, y + 52, 290);
   }
   function dessiner(dt, h) {
     var i, v, b, s, k, t, q, V = course.voitures.slice().sort(function (a, b) { return a.y - b.y; });
     jc.setTransform(ech, 0, 0, ech, 0, 0); jc.clearRect(0, 0, 1600, 900); if (etape !== "demo") tableau();
     if (course.folie && course.folie.nom === "verglas") { jc.globalAlpha = Math.min(.38, course.folie.reste); jc.strokeStyle = "#e6f7ff"; jc.lineWidth = piste.demi * 2; jc.lineJoin = "round"; jc.beginPath(); for (i = 0; i < piste.n; i += 2) jc.lineTo(piste.p[i].x, piste.p[i].y); jc.closePath(); jc.stroke(); jc.globalAlpha = 1; }
-    for (i = 0; i < course.accels.length; i++) { b = course.accels[i]; jc.save(); jc.translate(b.x, b.y); jc.rotate(b.a); jc.fillStyle = "#17172b"; Dessin.rond(jc, -40, -34, 80, 68, 14); jc.fill(); for (k = 0; k < 3; k++) { jc.fillStyle = Math.floor(h / 110) % 3 === k ? "#fff27a" : "#ff9a1f"; t = -30 + k * 21; jc.beginPath(); jc.moveTo(t, -24); jc.lineTo(t + 9, -24); jc.lineTo(t + 24, 0); jc.lineTo(t + 9, 24); jc.lineTo(t, 24); jc.lineTo(t + 14, 0); jc.closePath(); jc.fill(); } jc.restore(); }
-    for (i = 0; i < course.huiles.length; i++) { b = course.huiles[i]; jc.fillStyle = "#14121f"; jc.beginPath(); jc.arc(b.x, b.y, 24, 0, 7); jc.arc(b.x + 20, b.y + 9, 14, 0, 7); jc.arc(b.x - 19, b.y + 8, 11, 0, 7); jc.fill(); jc.fillStyle = "rgba(170,140,255,.5)"; jc.beginPath(); jc.arc(b.x - 7, b.y - 8, 7, 0, 7); jc.fill(); }
+    for (i = 0; i < course.accels.length; i++) { b = course.accels[i]; jc.save(); jc.translate(b.x, b.y); jc.rotate(b.a); jc.fillStyle = "#141618"; Dessin.rond(jc, -40, -34, 80, 68, 14); jc.fill(); for (k = 0; k < 3; k++) { jc.fillStyle = Math.floor(h / 110) % 3 === k ? "#fff27a" : "#ff9a1f"; t = -30 + k * 21; jc.beginPath(); jc.moveTo(t, -24); jc.lineTo(t + 9, -24); jc.lineTo(t + 24, 0); jc.lineTo(t + 9, 24); jc.lineTo(t, 24); jc.lineTo(t + 14, 0); jc.closePath(); jc.fill(); } jc.restore(); }
+    for (i = 0; i < course.huiles.length; i++) { b = course.huiles[i]; jc.fillStyle = "#101112"; jc.beginPath(); jc.arc(b.x, b.y, 24, 0, 7); jc.arc(b.x + 20, b.y + 9, 14, 0, 7); jc.arc(b.x - 19, b.y + 8, 11, 0, 7); jc.fill(); jc.fillStyle = "rgba(170,140,255,.5)"; jc.beginPath(); jc.arc(b.x - 7, b.y - 8, 7, 0, 7); jc.fill(); }
     for (i = 0; i < course.caisses.length; i++) { b = course.caisses[i]; if (b.retour) { if (b.retour < .4) Dessin.pose(jc, "cadeau", b.x, b.y, 44 * (1 - b.retour / .4)); } else Dessin.pose(jc, "cadeau", b.x, b.y + Math.sin(h / 260 + i) * 3, 46); }
     for (i = 0; i < course.bananes.length; i++) { b = course.bananes[i]; Dessin.pose(jc, "banane", b.x, b.y, 40 * Math.min(1, .4 + b.age * 4)); }
     for (i = 0; i < V.length; i++) {
       v = V[i]; s = 57.6 * v.taille; t = v.a + v.angle;
-      jc.fillStyle = "rgba(16,14,40,.32)"; jc.save(); jc.translate(v.x + 3, v.y + 8 * v.taille); jc.rotate(t); Dessin.rond(jc, -s * .46, -s * .24, s * .92, s * .48, 9); jc.fill(); jc.restore();
+      jc.fillStyle = "rgba(13,15,18,.32)"; jc.save(); jc.translate(v.x + 3, v.y + 8 * v.taille); jc.rotate(t); Dessin.rond(jc, -s * .46, -s * .24, s * .92, s * .48, 9); jc.fill(); jc.restore();
       jc.save(); jc.translate(v.x, v.y); jc.rotate(t);
       if (v.turbo > 0) { k = s * (.35 + Math.random() * .3); jc.fillStyle = "#ff7a1f"; jc.beginPath(); jc.moveTo(-s * .42, -s * .17); jc.lineTo(-s * .42 - k, 0); jc.lineTo(-s * .42, s * .17); jc.fill(); jc.fillStyle = "#fff27a"; jc.beginPath(); jc.moveTo(-s * .42, -s * .09); jc.lineTo(-s * .42 - k * .55, 0); jc.lineTo(-s * .42, s * .09); jc.fill(); }
       if (v.abri > 0 && !v.tourne && Math.floor(h / 90) % 2) jc.globalAlpha = .45;
@@ -48,7 +48,7 @@
       if (v.bouclier > 0) { jc.strokeStyle = "#8fe3ff"; jc.lineWidth = 4; jc.fillStyle = "rgba(120,215,255,.28)"; jc.globalAlpha = v.bouclier < 1.5 && Math.floor(h / 120) % 2 ? .3 : 1; jc.beginPath(); jc.arc(v.x, v.y, s * .66, 0, 7); jc.fill(); jc.stroke(); jc.globalAlpha = 1; }
       if (!v.fini && etape !== "demo") {
         // Des traces de pneus, peintes une fois pour toutes sur le décor.
-        if (Math.abs(v.derive) > 55 && !v.horsPiste) { fc.globalAlpha = .06; fc.fillStyle = "#15132a"; for (k = -1; k < 2; k += 2) { fc.beginPath(); fc.arc(v.x - Math.cos(v.a) * 15 - Math.sin(v.a) * 11 * k, v.y - Math.sin(v.a) * 15 + Math.cos(v.a) * 11 * k, 3.2, 0, 7); fc.fill(); } fc.globalAlpha = 1; }
+        if (Math.abs(v.derive) > 55 && !v.horsPiste) { fc.globalAlpha = .06; fc.fillStyle = "#121316"; for (k = -1; k < 2; k += 2) { fc.beginPath(); fc.arc(v.x - Math.cos(v.a) * 15 - Math.sin(v.a) * 11 * k, v.y - Math.sin(v.a) * 15 + Math.cos(v.a) * 11 * k, 3.2, 0, 7); fc.fill(); } fc.globalAlpha = 1; }
       }
       if (v.horsPiste && v.v > 60 && Math.random() < dt * 22) grain(v.x, v.y, Dessin.THEMES[piste.id].sol[1], 1, 60, 8);
     }
@@ -56,11 +56,11 @@
     for (i = 0; i < course.poules.length; i++) { b = course.poules[i]; jc.save(); jc.translate(b.x, b.y - Math.abs(Math.sin(h / 60)) * 10); if (Math.cos(b.a) > 0) jc.scale(-1, 1); jc.rotate(Math.sin(h / 50) * .16); Dessin.pose(jc, "poule", 0, 0, 52); jc.restore(); }
     for (i = grains.length - 1; i >= 0; i--) { q = grains[i]; q.vie -= dt * q.vite; if (q.vie <= 0) { grains.splice(i, 1); continue; } q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 2 * dt; q.vy *= 1 - 2 * dt; jc.globalAlpha = Math.min(1, q.vie * 1.6); jc.fillStyle = q.c; jc.beginPath(); jc.arc(q.x, q.y, q.r * (.5 + q.vie * .5), 0, 7); jc.fill(); } jc.globalAlpha = 1;
     for (i = 0; i < V.length; i++) { v = V[i]; if (v.robot && !v.tournis && !v.mini) continue; k = v.y - 34 - 22 * v.taille; if (k < 118) k = v.y + 58; if (!v.robot) visage(v, v.x, k); if (v.tournis > 0) Dessin.pose(jc, "tornade", v.x + 30, k - 8, 38); if (v.mini > 0) Dessin.pose(jc, "eclair", v.x + 28, k - 6, 32); }
-    for (i = textes.length - 1; i >= 0; i--) { q = textes[i]; q.vie -= dt * .8; if (q.vie <= 0) { textes.splice(i, 1); continue; } jc.globalAlpha = Math.min(1, q.vie * 2.5); jc.font = "800 38px Outfit,Arial,sans-serif"; jc.textAlign = "center"; jc.lineWidth = 9; jc.lineJoin = "round"; jc.strokeStyle = "#1b1b30"; k = Math.max(130, q.y - 60 - (1 - q.vie) * 46); s = Math.max(130, Math.min(1470, q.x)); jc.strokeText(q.t, s, k); jc.fillStyle = q.c; jc.fillText(q.t, s, k); } jc.globalAlpha = 1;
+    for (i = textes.length - 1; i >= 0; i--) { q = textes[i]; q.vie -= dt * .8; if (q.vie <= 0) { textes.splice(i, 1); continue; } jc.globalAlpha = Math.min(1, q.vie * 2.5); jc.font = "800 38px 'Host Grotesk',Arial,sans-serif"; jc.textAlign = "center"; jc.lineWidth = 9; jc.lineJoin = "round"; jc.strokeStyle = "#18191c"; k = Math.max(130, q.y - 60 - (1 - q.vie) * 46); s = Math.max(130, Math.min(1470, q.x)); jc.strokeText(q.t, s, k); jc.fillStyle = q.c; jc.fillText(q.t, s, k); } jc.globalAlpha = 1;
   }
 
   /* ---------- Bandeau et annonces ---------- */
-  function tete(g, plus) { var im = g.robot ? "images/robot.png" : g.photo; return '<div class="tete" style="background-color:' + (g.robot ? "#e9e9f7" : C[g.c]) + ";" + (im ? "background-image:url('" + net(im) + "');" : "") + (plus || "") + '">' + (im ? "" : net((g.pseudo || "?").charAt(0).toUpperCase())) + "</div>"; }
+  function tete(g, plus) { var im = g.robot ? "images/robot.png" : g.photo; return '<div class="tete" style="background-color:' + (g.robot ? "#eaeaec" : C[g.c]) + ";" + (im ? "background-image:url('" + net(im) + "');" : "") + (plus || "") + '">' + (im ? "" : net((g.pseudo || "?").charAt(0).toUpperCase())) + "</div>"; }
   function bandeau() {
     var i, v, g, e, r, t, l = Math.min(16, 82.4 / course.voitures.length); $("bandeau").style.display = etape === "demo" || etape === "pret" ? "none" : "block"; if (etape === "demo" || etape === "pret") return;
     for (i = 0; i < course.voitures.length; i++) {
@@ -83,12 +83,12 @@
   var qr = "";
   function carre() {
     if (qr) return qr; var q = qrcode(0, "M"), n, d = "", x, y; q.addData(location.href.replace(/[^\/]*(\?.*)?(#.*)?$/, "") + "?code=" + t.code); q.make(); n = q.getModuleCount();
-    for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (q.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z"; return qr = '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#14142a" d="' + d + '"/></svg>';
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (q.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z"; return qr = '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#121316" d="' + d + '"/></svg>';
   }
   function joueur(g, mot, oui) { return '<div class="joueur">' + tete(g, "border-color:" + C[g.c] + ";") + '<div class="n">' + net(g.pseudo) + '</div>' + (mot ? '<div class="e' + (oui ? " oui" : "") + '">' + mot + "</div>" : "") + "</div>"; }
   function montrerAttente() {
     var l = t.gens, i, s = ""; for (i = 0; i < l.length; i++) s += joueur({ pseudo: l[i].pseudo, photo: l[i].photo, c: i % 8 });
-    panneau('<div class="gauche"><img class="logo" src="logo.svg" alt=""><h1>Course de fous</h1><h2>' + (l.length ? "L'hôte lance la partie quand tout le monde est là" : "Votre téléphone est le volant") + '</h2><div class="venus' + (l.length > 4 ? " petits" : "") + '">' + s + '</div></div><div class="droite"><div class="carre">' + carre() + "</div><p>Scanne ou entre ce code dans le jeu</p><b>" + net(t.code) + "</b></div>");
+    panneau('<div class="gauche"><img class="logo" src="../commun/objets/course.png" alt=""><h1>Course de fous</h1><h2>' + (l.length ? "L'hôte lance la partie quand tout le monde est là" : "Votre téléphone est le volant") + '</h2><div class="venus' + (l.length > 4 ? " petits" : "") + '">' + s + '</div></div><div class="droite"><div class="carre">' + carre() + "</div><p>Scanne ou entre ce code dans le jeu</p><b>" + net(t.code) + "</b></div>");
   }
   function humains() { var l = [], k; for (k in gens) if (!gens[k].robot) l.push(k); return l; }
   function montrerPret() {
@@ -117,7 +117,7 @@
   }
   function montrerFin(e) {
     Sons.fin(e.id);
-    var l = classement(e), s = "", o = [1, 0, 2], i, g, h = ["23rem", "17rem", "12rem"], c = ["#ffc92e", "#d5d9ea", "#e8935a"]; for (i = 0; i < 3; i++) if (l[o[i]]) { g = fiche(e, l[o[i]].id); s += '<div class="marche" style="left:' + (6 + i * 26) + "rem;height:" + h[o[i]] + ";background:" + c[o[i]] + ";animation-delay:" + (.9 - o[i] * .4) + "s;-webkit-animation-delay:" + (.9 - o[i] * .4) + 's"><div class="haut">' + tete(g, "border-color:" + C[g.c] + ";") + '<div class="n">' + net(g.pseudo) + '</div><div class="pt">' + pl(l[o[i]].p, "point") + '</div></div><div class="gros">' + (o[i] + 1) + "</div></div>"; }
+    var l = classement(e), s = "", o = [1, 0, 2], i, g, h = ["23rem", "17rem", "12rem"], c = ["#caced5", "#d9dadc", "#e8935a"]; for (i = 0; i < 3; i++) if (l[o[i]]) { g = fiche(e, l[o[i]].id); s += '<div class="marche" style="left:' + (6 + i * 26) + "rem;height:" + h[o[i]] + ";background:" + c[o[i]] + ";animation-delay:" + (.9 - o[i] * .4) + "s;-webkit-animation-delay:" + (.9 - o[i] * .4) + 's"><div class="haut">' + tete(g, "border-color:" + C[g.c] + ";") + '<div class="n">' + net(g.pseudo) + '</div><div class="pt">' + pl(l[o[i]].p, "point") + '</div></div><div class="gros">' + (o[i] + 1) + "</div></div>"; }
     panneau('<div class="centre"><h1>' + (l.length ? net(fiche(e, l[0].id).pseudo) + (e.courses.length > 1 ? " gagne la coupe !" : " gagne !") : "Course terminée") + '</h1></div><div class="podium">' + s + "</div>");
   }
 

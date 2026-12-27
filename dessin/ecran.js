@@ -24,7 +24,7 @@ var Ecran = (function () {
   var attente = id("attente"), feuille = id("feuille"), canvas = el("canvas"), voile = id("voile"), cote = id("cote"), buzz = id("buzz"), rate = id("rate"), reponse = id("reponse"), fin = id("fin");
   mettre(feuille, canvas, voile); mettre(cadre, attente, feuille, cote, buzz, rate, reponse, fin);
   var artiste = id("artiste"), temps = id("temps"), secondes = id("secondes"), valeur = id("valeur"), indice = id("indice"), scores = id("scores"), arc;
-  temps.innerHTML = '<svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="108" fill="none" stroke="#2c2c50" stroke-width="22"/><circle id="arc" cx="125" cy="125" r="108" fill="none" stroke="#ffc93c" stroke-width="22" stroke-linecap="round" stroke-dasharray="678.600" transform="rotate(-90 125 125)"/></svg>';
+  temps.innerHTML = '<svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="108" fill="none" stroke="#202944" stroke-width="22"/><circle id="arc" cx="125" cy="125" r="108" fill="none" stroke="#bacdfe" stroke-width="22" stroke-linecap="round" stroke-dasharray="678.600" transform="rotate(-90 125 125)"/></svg>';
   mettre(temps, secondes, valeur); mettre(cote, artiste, temps, indice, scores); arc = temps.querySelector("#arc");
   var toile = Toile.creer(canvas), jauge;
   function echelle() {
@@ -55,7 +55,7 @@ var Ecran = (function () {
   function dessiner() {
     var i, l, g, x, k;
     if (!e || !e.phase) {
-      montrer(attente); vider(attente); x = el("img"); x.src = "logo.svg"; x.alt = ""; l = [];
+      montrer(attente); vider(attente); x = el("img"); x.src = "../commun/objets/dessin.png"; x.alt = ""; l = [];
       for (k in gens) l.push(k); g = el("div", "gens"); for (i = 0; i < l.length; i++) g.appendChild(mettre(el("div", "un"), rond(l[i], 96), document.createTextNode(gens[l[i]].pseudo)));
       mettre(attente, x, el("h1", "", "Dessin en direct"), el("p", "", "La partie démarre quand l'hôte la lance"), g); return;
     }
@@ -103,7 +103,7 @@ var Ecran = (function () {
     r = Math.max(0, e.fin - t); p = Math.min(1, r / (e.phase === "choix" ? 20000 : e.duree)); sec = Math.ceil(r / 1000);
     if (e.phase === "dessin") Sons.decompte(e.id + e.tour, sec);
     secondes.firstChild ? secondes.firstChild.nodeValue = sec : secondes.appendChild(document.createTextNode(sec));
-    arc.setAttribute("stroke-dashoffset", 678.6 * (1 - p)); arc.setAttribute("stroke", e.phase === "dessin" && sec <= 10 ? "#ff4a5f" : "#ffc93c");
+    arc.setAttribute("stroke-dashoffset", 678.6 * (1 - p)); arc.setAttribute("stroke", e.phase === "dessin" && sec <= 10 ? "#ff4a5f" : "#bacdfe");
     if (e.phase === "dessin") { p = 1 + Math.min(2, Math.floor(r / e.duree * 3)); if (valeur.v !== p) { valeur.v = p; vider(valeur); mettre(valeur, el("b", "", p), document.createTextNode("point" + s(p) + " pour qui trouve")); } }
   }
   setInterval(function () { battre(); var t = heure(), k, c = ""; if (e && e.phase === "dessin" && e.bloques) { for (k in e.bloques) if (e.bloques[k] > t) c += k; if (c !== scores.v) { scores.v = c; dessinerScores(); } } }, 100);

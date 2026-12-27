@@ -31,7 +31,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#22cdbb", phrase: "Une lettre, des thèmes débiles, et le groupe juge.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(JEU, Accueil.creer({ teinte: "#1d5b47", photo: "../commun/photos/petit-bac.jpg", nom: "Petit bac express", phrase: "Une lettre, des thèmes débiles, et le groupe juge.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: MAISON, action: () => maison() }] }));
 }
@@ -107,7 +107,7 @@ async function jouer() {
   eveil();
 }
 function quitterEcran() { cle = ""; bilan = null; clearInterval(horloge); veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
-function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(JEU, el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "", width: 110, height: 110 }), el("p", {}, "L'hôte tire une lettre…"))); }
+function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(JEU, el("div", { class: "vide" }, el("img", { src: "../commun/objets/petit-bac.png", alt: "", width: 110, height: 110 }), el("p", {}, "L'hôte tire une lettre…"))); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", () => {
   eveil();
@@ -280,7 +280,7 @@ function verdict(e, anime) {
       el("span", { class: "auteurs" }, g.auteurs.slice(0, 3).map(id => avatar(id, "petit"))),
       el("div", {}, el("b", {}, g.texte), el("small", {}, liste(g.auteurs.map(nom))), raison(g) && el("small", {}, raison(g))),
       el("strong", {}, g.points ? "+" + g.points : "0"))))
-      : el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "", width: 110, height: 110 }), el("b", { class: "gros" }, "Personne n'a trouvé")),
+      : el("div", { class: "vide" }, el("img", { src: "../commun/objets/petit-bac.png", alt: "", width: 110, height: 110 }), el("b", { class: "gros" }, "Personne n'a trouvé")),
     zoneBas);
   pied();
 }

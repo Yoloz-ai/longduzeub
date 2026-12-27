@@ -49,7 +49,7 @@
       el("h3", {}, "Un téléphone chacun"), el("p", {}, "Ton téléphone est ta carte. Dans la même pièce, seul le téléphone de l'hôte parle : posez-le au milieu. Avec une TV, ouvrez lgzbgames.github.io/tv dessus et entrez le code de la partie : elle montre le village et la narratrice y parle. À distance, chaque téléphone raconte l'histoire et vous pouvez vous écrire ; un appel de groupe à côté, c'est encore mieux."),
       el("h3", {}, "Un seul téléphone"), el("p", {}, "Chacun regarde sa carte à tour de rôle, puis le téléphone reste au milieu. La nuit, le joueur appelé ouvre les yeux et touche l'écran sans bruit."),
       el("h3", {}, "Détails"), el("p", {}, "La voix du capitaine compte double. En cas d'égalité, personne n'est condamné. Si les loups ne sont pas d'accord, la victime est tirée au sort parmi les plus visées."),
-      el("p", { class: "credits" }, "Voix de la narratrice : voix de synthèse faite avec Qwen3-TTS. Dessins originaux.")));
+      el("p", { class: "credits" }, "Voix de la narratrice : voix de synthèse faite avec Qwen3-TTS. Figurines 3D originales.")));
   }
 
   // ---------- Réglages
@@ -110,7 +110,7 @@
   function ecran(...e) { app.className = "page"; app.replaceChildren(...e); scrollTo(0, 0); }
   function accueil() {
     moment("nuit"); arreter(); Sons.musique("loup-nuit");
-    ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#ffd257", phrase: "Le village s'endort. Les loups, non.", detail: `De ${MIN} à ${MAX} joueurs`,
+    ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#1c2647", photo: "../commun/photos/loup-garou.jpg", nom: "Loup-garou", phrase: "Le village s'endort. Les loups, non.", detail: `De ${MIN} à ${MAX} joueurs`,
       boutons: [{ icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: enLigne, fort: true }, { icone: "seul", texte: "Un seul téléphone", detail: "Posé au milieu de la table", action: unSeul }, { icone: "robot", texte: "Essayer avec des bots", detail: "Seul, rien n'est compté", action: robots }],
       liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les cartes", action: () => lesCartes() }] }));
   }
@@ -152,7 +152,7 @@
     let n = memo.lire("robots", 7);
     const bloc = blocReglages(() => n + 1, {}), nb = el("b", {}, String(n));
     const change = d => { n = Math.min(17, Math.max(3, n + d)); nb.textContent = n; memo.ecrire("robots", n); bloc.dessiner(); };
-    ecran(entete("Avec des bots", ESSAI ? () => top.location.replace("./") : accueil), el("div", { class: "ligne-roles" }, el("h2", {}, "Robots"), el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Moins de robots", onclick: () => change(-1) }, "−"), nb, el("button", { type: "button", "aria-label": "Plus de robots", onclick: () => change(1) }, "+"))), el("p", { class: "note" }, "Ces parties ne comptent pas dans tes statistiques."), !ESSAI && bouton("Avec une TV simulée", () => { location.href = "../commun/essai.html?jeu=loup-garou"; }), bloc,
+    ecran(entete("Avec des bots", ESSAI ? () => top.location.replace("./") : accueil), el("div", { class: "ligne-roles" }, el("h2", {}, "Robots"), el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Moins de robots", onclick: () => change(-1) }, "−"), nb, el("button", { type: "button", "aria-label": "Plus de robots", onclick: () => change(1) }, "+"))), el("p", { class: "note" }, "Ces parties ne comptent pas dans tes statistiques."), ESSAI ? "" : bouton("Avec une TV simulée", () => { location.href = "../commun/essai.html?jeu=loup-garou"; }), bloc,
       el("div", { class: "pied" }, bouton("Commencer", () => {
         const l = [...ROBOTS].sort(() => Math.random() - .5).slice(0, n).map((pseudo, i) => ({ id: "r" + i, pseudo, photo: "" }));
         jouer(new Local([{ id: "moi", ...Compte.moi(), pseudo: Compte.moi().pseudo || "Toi" }, ...l], true), partieAvec(n + 1, false, { lieu: "piece" }));
@@ -196,7 +196,7 @@
 
   const nomDe = (p, id) => p.s.etat.noms?.[id] ?? p.s.joueurs.find(j => j.id === id)?.pseudo ?? "?";
   const joueur = (p, id) => p.s.joueurs.find(j => j.id === id) ?? { id, pseudo: nomDe(p, id), photo: "" };
-  const avatar = (p, id) => { const j = joueur(p, id), a = Compte.avatar(j); if (!j.photo) { let h = 0; for (const c of j.pseudo) h = (h * 31 + c.charCodeAt(0)) % 360; a.style.background = `linear-gradient(140deg,hsl(${h} 65% 58%),hsl(${(h + 40) % 360} 60% 38%))`; } return a; };
+  const avatar = (p, id) => { const j = joueur(p, id), a = Compte.avatar(j); if (!j.photo) { let h = 0; for (const c of j.pseudo) h = (h * 31 + c.charCodeAt(0)) % 360; a.style.background = `hsl(${h} 45% 42%)`; } return a; };
   const moiDans = p => { const j = p.s.etat.joueurs.find(x => x.id === p.s.moi); return j && p.masque?.includes(j.id) ? { ...j, vivant: true } : j; };
   // Dans la même pièce, une TV dont la voix marche raconte à la place du téléphone de l'hôte. Elle le confirme régulièrement : si elle s'éteint, l'hôte reprend.
   const surTV = p => p.s.etat.options.lieu === "piece" && Date.now() < (p.voixTV ?? 0);

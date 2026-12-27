@@ -22,7 +22,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#ff5d4a", phrase: "La course est sur la TV, ton téléphone est le volant.", detail: "De 1 à 8 joueurs et une TV",
+  montrer(JEU, Accueil.creer({ teinte: "#6d727b", photo: "../commun/photos/course.jpg", nom: "Course de fous", phrase: "La course est sur la TV, ton téléphone est le volant.", detail: "De 1 à 8 joueurs et une TV",
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })], liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les objets", action: objets }] }));
 }
 function regles() {
@@ -68,7 +68,7 @@ async function jouer() {
   eveil(); suivre();
 }
 function ranger() { volant?.fermer(); volant = null; if (fenetre.open) fenetre.close(); clearInterval(suiteAuto); }
-function preparer() { ranger(); cle = ""; toi = null; bilan = null; montrer(JEU, el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "", width: 110, height: 110 }), el("p", {}, "Les voitures arrivent…"))); }
+function preparer() { ranger(); cle = ""; toi = null; bilan = null; montrer(JEU, el("div", { class: "vide" }, el("img", { src: "../commun/objets/course.png", alt: "", width: 110, height: 110 }), el("p", {}, "Les voitures arrivent…"))); }
 function quitterEcran() { s = null; arrets.forEach(f => f()); arrets = []; ranger(); cle = ""; veille?.release?.().catch(() => {}); veille = null; accueil(); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", () => { eveil(); if (!document.hidden) bonjour(); });
@@ -127,7 +127,7 @@ function suivre() {
   if (!e?.id) return;
   if (e.phase === "course") {
     const n = `${e.id}:${e.manche}`;
-    if (!toi || toi.cle !== n) { if (!cle.startsWith("attente")) { changer("attente:" + n, () => { ranger(); montrer(JEU, el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "", width: 110, height: 110 }), el("p", {}, toi === null && e.manche === 0 ? "Regarde la TV, la piste arrive." : "La prochaine piste arrive sur la TV."))); }); clearTimeout(demande); demande = setTimeout(bonjour, 2500); } return; }
+    if (!toi || toi.cle !== n) { if (!cle.startsWith("attente")) { changer("attente:" + n, () => { ranger(); montrer(JEU, el("div", { class: "vide" }, el("img", { src: "../commun/objets/course.png", alt: "", width: 110, height: 110 }), el("p", {}, toi === null && e.manche === 0 ? "Regarde la TV, la piste arrive." : "La prochaine piste arrive sur la TV."))); }); clearTimeout(demande); demande = setTimeout(bonjour, 2500); } return; }
     if (toi.etape === "pret" && pret === "") return changer("pret:" + n, avantDepart);
     if (toi.etape === "pret") pret = n;
     if (pret === "") { pret = n; }

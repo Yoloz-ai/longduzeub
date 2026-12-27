@@ -14,7 +14,7 @@
     var s = "", i, q, n, d = "", x, y; for (i = 0; i < 6; i++) s += "<span>" + code.charAt(i) + "</span>"; $("code").innerHTML = s;
     q = qrcode(0, "M"); q.addData(location.href.replace(/[^\/]*(\?.*)?(#.*)?$/, "") + "t.html?code=" + code); q.make(); n = q.getModuleCount();
     for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (q.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z";
-    $("carre").innerHTML = '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#14142a" d="' + d + '"/></svg>';
+    $("carre").innerHTML = '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#131316" d="' + d + '"/></svg>';
   }
   // Cherche une partie. Vrai si l'écran d'un jeu s'ouvre.
   function essayer(c, fn) {
