@@ -124,7 +124,7 @@ $("retouraccueil").onclick = accueillir;
 $("rejoindre").onsubmit = e => { e.preventDefault(); if (!$("code").value.trim()) { $("mot").textContent = "Entre le code donné par l'hôte."; $("code").focus(); return; } connecter(() => Salon.rejoindre($("code").value, "fugitif", 16)); };
 $("creer").onclick = () => connecter(() => Salon.creer("fugitif"));
 function optionsAccueil() { if (!s) reglages = reglagesDe(lire(MES_REGLAGES, {}).mode ?? "cavale"); ouvrirOptions(); }
-$("accueil").lastElementChild.replaceWith(Accueil.creer({ teinte: "#ff8145", phrase: "Un cache-cache grandeur nature, dehors, sur une vraie carte.", detail: "De 2 à 16 joueurs",
+$("accueil").lastElementChild.replaceWith(Accueil.creer({ teinte: "#b5451f", photo: "../commun/photos/fugitif.jpg", nom: "Fugitif", phrase: "Un cache-cache grandeur nature, dehors, sur une vraie carte.", detail: "De 2 à 16 joueurs",
   boutons: [{ icone: "chacun", texte: "Un téléphone chacun", detail: "Dehors, avec tes amis", action: () => ouvrirConnexion(), fort: true }, { icone: "robot", texte: "Essayer avec des bots", detail: "Seul, rien n'est compté", action: () => entrer(salonEntrainement()) }],
   liens: [{ texte: "Comment jouer", action: aide }, { texte: "Options", action: optionsAccueil }] }));
 
@@ -344,7 +344,7 @@ function commencer(e) {
   clearInterval(boucle); boucle = setInterval(tour, 1000);
 }
 function annoncerRole(camp) {
-  const r = $("role"); r.style.setProperty("--lueur", camp === "c" ? "#8a3a1a" : camp === "f" ? "#0d6470" : "#3a3a5a");
+  const r = $("role"); r.style.setProperty("--lueur", camp === "c" ? "#8a3a1a" : camp === "f" ? "#0d5a60" : "#4a3a34");
   const texte = (ROLES[mode()] ?? ROLES)[camp];
   r.innerHTML = `${ic(camp ? iconeCamp(camp) : "equipe", 190)}<small>${!camp ? "" : regle().moitie ? "Ton équipe" : regle().solo ? "Mode" : "Tu es"}</small><h1>${!camp ? "Spectateur" : regle().solo ? regle().nom : CAMP(camp)}</h1><p>${texte ?? "La partie a été lancée sans toi. Tu joueras la prochaine."}</p><b></b>`;
   montrer("role"); ambiance(); if (s.entrainement || camp === "c") Sons.jouer("nouvelle");

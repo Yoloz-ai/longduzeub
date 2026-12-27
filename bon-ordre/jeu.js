@@ -31,7 +31,7 @@ const attendre = texte => el("div", { class: "vide" }, el("img", { src: "logo.sv
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#2cc6c0", phrase: "Tout le monde classe, la TV montre qui s'est planté.", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
+  montrer(JEU, Accueil.creer({ teinte: "#b7603a", photo: "../commun/photos/bon-ordre.jpg", nom: "Le bon ordre", phrase: "Tout le monde classe, la TV montre qui s'est planté.", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })], liens: [{ texte: "Comment jouer", action: regles }, { texte: "Crédits des photos", action: () => { location.href = "credits.html"; } }] }));
 }
 function regles() {

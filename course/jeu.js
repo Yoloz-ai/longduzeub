@@ -22,7 +22,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#ff5d4a", phrase: "La course est sur la TV, ton téléphone est le volant.", detail: "De 1 à 8 joueurs et une TV",
+  montrer(JEU, Accueil.creer({ teinte: "#6d727b", photo: "../commun/photos/course.jpg", nom: "Course de fous", phrase: "La course est sur la TV, ton téléphone est le volant.", detail: "De 1 à 8 joueurs et une TV",
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })], liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les objets", action: objets }] }));
 }
 function regles() {
