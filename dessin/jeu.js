@@ -61,7 +61,7 @@ async function jouer() {
   clearInterval(ticTac); ticTac = setInterval(battre, 200); eveil();
 }
 function quitterEcran() { cle = ""; bilan = null; chrono = null; clearInterval(ticTac); Liaison.fermer(); veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
-function preparer() { arbitre = null; cle = ""; bilan = null; chrono = null; if (fenetre.open) fenetre.close(); montrer(NOM, "", el("div", { class: "vide" }, el("img", { class: "logo", src: "logo.svg", alt: "" }), el("p", {}, "La partie démarre…"))); }
+function preparer() { arbitre = null; cle = ""; bilan = null; chrono = null; if (fenetre.open) fenetre.close(); montrer(NOM, "", el("div", { class: "vide" }, el("img", { class: "logo", src: "../commun/objets/dessin.png", alt: "" }), el("p", {}, "La partie démarre…"))); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", eveil);
 document.getElementById("retour").onclick = ev => {

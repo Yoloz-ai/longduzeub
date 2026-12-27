@@ -11,7 +11,7 @@ var EcranOrdre = (function () {
     if (parent) parent.appendChild(e); return e;
   }
   function texte(p, classe, x, y, l, t, taille) { return d(p, "t " + classe, x, y, l, Math.ceil(taille * 1.25), t, taille); }
-  function image(p, x, y, l) { var i = document.createElement("img"); i.src = "logo.svg"; i.alt = ""; i.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + l + "px;height:" + l + "px"; p.appendChild(i); return i; }
+  function image(p, x, y, l) { var i = document.createElement("img"); i.src = "../commun/objets/bon-ordre.png"; i.alt = ""; i.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + l + "px;height:" + l + "px"; p.appendChild(i); return i; }
   // La photo d'un élément. Elle n'apparaît qu'une fois chargée ; sans elle, la couleur de la case suffit.
   function photo(p, i, x, y, l, h) {
     var nom = (v.etat.images || [])[i], m; if (!/^[a-z0-9-]+$/.test(nom || "")) return;

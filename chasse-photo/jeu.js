@@ -21,7 +21,7 @@ function el(nom, attrs = {}, ...enfants) {
 const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: "button", class: "btn " + classe, onclick, ...plus }, texte);
 const pl = (n, m) => `${n} ${m}${n > 1 && !/[sx]$/.test(m) ? "s" : ""}`;
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
-const logo = () => el("img", { class: "appareil", src: "logo.svg", alt: "", width: 100, height: 100 });
+const logo = () => el("img", { class: "appareil", src: "../commun/objets/chasse-photo.png", alt: "", width: 100, height: 100 });
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
 const temps = n => n < 60 ? `${n} s` : `${n / 60} min`;
 let bulle;

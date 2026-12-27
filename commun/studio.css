@@ -1,5 +1,5 @@
 /* Le style « studio » : photos d'objets en 3D, couleurs pleines, boutons blancs. À charger après base.css et cosmetiques.css.
-   Pour l'instant : le menu et Undercover. Chaque page règle sa couleur avec --teinte, --nuit et --carte. */
+   Chaque page règle sa couleur au début de son style.css : --teinte, --nuit (fond), --carte, --actif (choisi), --doux (texte), --clair (accent), et --degrade si la teinte est trop claire ou trop proche de --carte. */
 @font-face{font-family:"Host Grotesk";font-weight:300 800;font-display:swap;src:url("host-grotesk.woff2") format("woff2")}
 :root{--teinte:#3a3a42;--nuit:#0f0f12;--carte:#1f1f25;--actif:#3b3b45;--doux:#b9b9c2;--degrade:linear-gradient(var(--teinte),var(--teinte));--ease:cubic-bezier(.22,1,.36,1)}
 body{font-family:"Host Grotesk",system-ui,sans-serif}
@@ -23,7 +23,7 @@ main.page:has(.ac-photo) .haut h1{opacity:0}
 .ac-panneau.tire{transition:none}
 .ac-prise{touch-action:none;padding-bottom:16px}
 .ac-prise::before{content:"";display:block;width:36px;height:5px;margin:0 auto 18px;border-radius:3px;background:#fff5}
-.ac-prise h2{margin:0 4px!important;font-size:34px!important;font-weight:600!important;line-height:1.05!important;letter-spacing:-.03em}
+.ac-prise h2{text-align:left;margin:0 4px!important;font-size:34px!important;font-weight:600!important;line-height:1.05!important;letter-spacing:-.03em}
 .ac-studio .ac-phrase{max-width:none;margin:8px 4px 0!important;font-size:17px;font-weight:400;line-height:1.35;text-align:left}
 .ac-studio .ac-detail{margin:4px 4px 0!important;color:#fffc;font-size:15px;text-align:left}
 .ac-studio .ac-boutons{gap:8px;margin:0;padding:0}

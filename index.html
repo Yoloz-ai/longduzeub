@@ -281,7 +281,7 @@ if('serviceWorker' in navigator&&(self===top||Sons.hote())){
   let touche=false;addEventListener('pointerdown',()=>{touche=true},{once:true});
   // Une nouvelle version vient d'arriver : on l'affiche tout de suite si personne n'a encore rien touché.
   navigator.serviceWorker.onmessage=e=>{if(e.data==='nouveau'&&!touche&&!document.hidden)location.reload()};
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({pages:['./',...JEUX.filter(j=>j.page).map(j=>j.page),...JEUX.filter(j=>j.photo).map(j=>j.photo)]}),600)).catch(()=>{}));
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({pages:['./',...JEUX.filter(j=>j.page).map(j=>j.page),...JEUX.filter(j=>j.photo).map(j=>j.photo),...IMAGES]}),600)).catch(()=>{}));
 }
 document.addEventListener('touchstart',()=>{},{passive:true}); // la case réagit dès que le doigt se pose (iPhone)
 </script>

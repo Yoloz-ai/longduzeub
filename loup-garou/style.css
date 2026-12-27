@@ -5,25 +5,12 @@ html{background:var(--nuit)}
 body{background:none;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
 #decor{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--nuit)}
-.ciel{position:absolute;inset:0;transition:opacity 2.5s}
-.ciel.nuit{background:radial-gradient(1.5px 1.5px at 12% 14%,#fff,#0000),radial-gradient(1.2px 1.2px at 28% 30%,#fffc,#0000),radial-gradient(1.6px 1.6px at 44% 9%,#fff,#0000),radial-gradient(1.2px 1.2px at 63% 24%,#fffb,#0000),radial-gradient(1.5px 1.5px at 90% 34%,#fff,#0000),radial-gradient(1.2px 1.2px at 8% 46%,#fff9,#0000),radial-gradient(1.2px 1.2px at 54% 42%,#fff9,#0000),linear-gradient(var(--nuit),#141c36 55%,#24345f)}
-.ciel.jour{opacity:0;background:linear-gradient(#1f3157,#3c5680 55%,#7f8c9d)}
+.ciel{position:absolute;inset:0;background:center bottom/cover no-repeat;transition:opacity 2.5s,filter 2.5s}
+/* Le même village en 3D, la nuit et le jour (source/objets-3d/village.py), un peu assombri pour lire le texte. */
+.ciel.nuit{background-image:linear-gradient(#0d101a99,#0d101a00 60%),url("cartes/village-nuit.jpg")}
+.ciel.jour{opacity:0;background-image:linear-gradient(#16284acc,#16284a66 70%),url("cartes/village-jour.jpg")}
 [data-moment=jour] .ciel.jour{opacity:1}
-[data-moment=sang] .ciel.nuit{filter:hue-rotate(125deg) saturate(1.5)}
-.ciel.nuit{transition:filter 2.5s}
-.astre{position:absolute;left:50%;top:2vh;width:300px;height:300px;margin-left:-150px;opacity:.13;border-radius:50%;transition:transform 2.5s,opacity 2.5s,background-color 2.5s,box-shadow 2.5s}
-.lune{background:#fff0c9;box-shadow:0 0 50px 10px #fff0c955,inset -10px -8px 0 #0001}
-.soleil{background:#ffd08a;box-shadow:0 0 80px 30px #ffb36b66;transform:translateY(60vh);opacity:0}
-[data-moment=jour] .lune{transform:translateY(-40vh);opacity:0}
-[data-moment=jour] .soleil{transform:none;opacity:.24}
-[data-moment=sang] .lune{opacity:.3}
-[data-moment=sang] .lune{background:#f0605a;box-shadow:0 0 70px 18px #e8404f66,inset -10px -8px 0 #0002}
-.village{position:absolute;left:0;right:0;bottom:0;width:100%;height:24vh}
-.loin{fill:#16203c}.pres{fill:var(--nuit)}.vitres{fill:#ffc861;animation:bougie 5s infinite}
-[data-moment=sang] .vitres{fill:#7a3a2a}
-@keyframes bougie{0%,100%{opacity:1}43%{opacity:.75}47%{opacity:.95}61%{opacity:.7}}
-.brume{position:absolute;left:-50%;width:200%;bottom:-6vh;height:22vh;background:radial-gradient(30% 60% at 25% 60%,#8f8fd02e,#0000),radial-gradient(28% 50% at 60% 50%,#8f8fd026,#0000),radial-gradient(30% 55% at 85% 65%,#8f8fd02e,#0000);animation:brume 40s linear infinite alternate}
-@keyframes brume{to{transform:translateX(22%)}}
+[data-moment=sang] .ciel.nuit{filter:hue-rotate(148deg) saturate(1.1) brightness(.85)}
 
 /* Accueil et réglages */
 main.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
@@ -133,7 +120,7 @@ button.tete:active{transform:scale(.96)}
 .ma-carte{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:18px;background:color-mix(in srgb,var(--nuit) 85%,#0000);text-align:left;cursor:pointer}.ma-carte .vignette{width:34px;height:47px;border-radius:7px}.ma-carte b{display:block}.ma-carte small{color:var(--doux);font-size:14px}
 .fil{margin-bottom:10px;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--nuit) 85%,#0000)}.messages{max-height:22vh;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.messages:not(:empty){margin-bottom:8px}.messages p{max-width:86%;margin:0;padding:7px 12px;border-radius:14px;background:var(--carte);font-size:16px;line-height:1.3;overflow-wrap:anywhere}.messages b{display:block;font-size:13px;color:var(--or)}.messages .moi{align-self:flex-end;background:var(--actif)}
 .fil form{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.fil .champ{height:46px;font-size:16px}.fil .btn{min-height:46px;padding:0}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.ciel,.astre,.tourne{transition:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.ciel,.tourne{transition:none}}
 
 .petits{display:flex;gap:8px}
 .catalogue .famille{min-height:0;padding:14px 4px 0;background:none;font-size:19px;font-weight:600}

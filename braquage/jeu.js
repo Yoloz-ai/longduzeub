@@ -22,7 +22,7 @@ function signaler(texte, classe = "") { bulle?.remove(); bulle = el("p", { class
 function ouvrir(...contenu) { fenetre.replaceChildren(...contenu.filter(Boolean)); if (!fenetre.open) fenetre.showModal(); fenetre.scrollTop = 0; }
 fenetre.onclick = e => { if (e.target === fenetre) fenetre.close(); };
 function montrer(nom, ...contenu) { titre.textContent = nom; titre.className = ""; scene.replaceChildren(...contenu.filter(Boolean)); scrollTo(0, 0); }
-const logo = () => el("img", { class: "logo", src: "logo.svg", alt: "", width: 100, height: 100 });
+const logo = () => el("img", { class: "logo", src: "../commun/objets/braquage.png", alt: "", width: 100, height: 100 });
 
 /* ---------- Choix de l'univers : une affiche par univers ---------- */
 const affiches = () => [...Object.entries(UNIVERS), ["hasard", { nom: "Au hasard", accroche: "La surprise du chef", accent: "#c3b4ff" }]];

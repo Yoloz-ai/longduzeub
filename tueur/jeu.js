@@ -64,7 +64,7 @@ function reglages(el) {
   el.innerHTML = `<h2>Durée</h2><div class="puces">${DUREES.map(([v, t]) => `<button type="button" data-a="duree" data-v="${v}" aria-pressed="${memo.duree === v}">${t}</button>`).join("")}</div>
 <h2>Où êtes-vous ?</h2><div class="puces">${Object.entries(FACONS.lieux).map(([v, t]) => `<button type="button" data-a="lieu" data-v="${v}" aria-pressed="${memo.lieux.includes(v)}">${t}</button>`).join("")}</div>`;
 }
-const patienter = t => montrer(`<div class="attente"><img src="logo.svg" alt=""><p>${t}</p></div>`);
+const patienter = t => montrer(`<div class="attente"><img src="../commun/objets/tueur.png" alt=""><p>${t}</p></div>`);
 
 async function enligne() {
   const s = await Salon.ouvrir({ jeu: "tueur", titre: JEU, min: MIN, max: MAX, reglages, longue: true });
@@ -152,7 +152,7 @@ function attente() {
 }
 function contrat() {
   const c = secret.contrat, off = envoi ? "disabled" : "";
-  if (!ouvert) return `<button type="button" class="dos" data-a="tourner"><img src="logo.svg" alt=""><b>Ta cible</b><small>Touche pour voir, à l'abri des regards</small></button>`;
+  if (!ouvert) return `<button type="button" class="dos" data-a="tourner"><img src="../commun/objets/tueur.png" alt=""><b>Ta cible</b><small>Touche pour voir, à l'abri des regards</small></button>`;
   return `<div class="bloc ${vientDOuvrir ? "neuve" : ""}"><button type="button" class="contrat" data-a="tourner" aria-label="Cacher ma cible">${av(c.cible)}<span class="cible">${pseudo(c.cible)}</span><span class="facon">${e(c.texte)}</span>${c.aide ? `<span class="aide">${e(c.aide)}</span>` : ""}<small>Touche pour cacher</small></button>
 <div class="duo">${btn("touche", "Je l'ai eue", "fort", c.k, off)}${btn("changer", `Changer (${c.change})`, "", c.k, off || !c.change ? "disabled" : "")}</div></div>`;
 }
@@ -198,7 +198,7 @@ function final() {
   }
   const g = etat.gagnants, noms = g.map(pseudo), seul = etat.joueurs.filter(j => !j.mort).length === 1;
   const titre = !g.length ? "Personne ne gagne" : noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)} gagnent` : `${noms[0]} gagne`;
-  montrer(`<div class="vainqueurs">${g.map(i => av(i, "geant")).join("") || '<img src="logo.svg" alt="">'}</div><h2 class="gagne">${titre}</h2>
+  montrer(`<div class="vainqueurs">${g.map(i => av(i, "geant")).join("") || '<img src="../commun/objets/tueur.png" alt="">'}</div><h2 class="gagne">${titre}</h2>
 <p class="doux centre">${!g.length ? "Aucun survivant n'a fait de victime." : seul ? "Dernier en vie." : "Le plus de victimes parmi les survivants."}</p><div id="bilan"></div>
 <h2>Les joueurs</h2>${liste()}
 ${etat.journal.length ? `<h2>Le film de la partie</h2>${film(etat.journal)}` : ""}

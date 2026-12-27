@@ -72,7 +72,7 @@ async function jouer() {
   eveil();
 }
 function quitterEcran() { cle = ""; bilan = null; clearInterval(horloge); horloge = null; veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
-function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(NOM, el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "" }), el("p", {}, "La partie commence…"))); clearInterval(horloge); horloge = setInterval(tic, 200); }
+function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(NOM, el("div", { class: "vide" }, el("img", { src: "../commun/objets/plus-proche.png", alt: "" }), el("p", {}, "La partie commence…"))); clearInterval(horloge); horloge = setInterval(tic, 200); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", eveil);
 document.getElementById("retour").onclick = ev => {

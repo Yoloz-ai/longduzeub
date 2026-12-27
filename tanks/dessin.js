@@ -25,19 +25,19 @@ var Dessin = (function () {
   function caisse(x, coul, pas) {
     var i, s, y;
     for (s = -1; s <= 1; s += 2) {
-      y = s < 0 ? -23 : 11; boite(x, -25, y, 50, 12, 5, "#17172b"); x.save(); arrondi(x, -25, y, 50, 12, 5); x.clip(); x.fillStyle = "#4c4d74";
+      y = s < 0 ? -23 : 11; boite(x, -25, y, 50, 12, 5, "#14170d"); x.save(); arrondi(x, -25, y, 50, 12, 5); x.clip(); x.fillStyle = "#454b37";
       for (i = -30 + pas * 4; i < 28; i += 8) x.fillRect(i, y, 3.4, 12); x.restore(); x.fillStyle = "rgba(255,255,255,.14)"; x.fillRect(-22, y + 1.500, 44, 2);
     }
-    boite(x, -23, -16, 46, 32, 9, pente(x, 0, -16, 0, 16, melange(coul, "#ffffff", 0.42), melange(coul, "#14103a", 0.42)));
-    boite(x, -20, -13, 40, 26, 7, pente(x, -20, -13, 16, 14, melange(coul, "#ffffff", 0.16), melange(coul, "#14103a", 0.18)));
+    boite(x, -23, -16, 46, 32, 9, pente(x, 0, -16, 0, 16, melange(coul, "#ffffff", 0.42), melange(coul, "#111702", 0.42)));
+    boite(x, -20, -13, 40, 26, 7, pente(x, -20, -13, 16, 14, melange(coul, "#ffffff", 0.16), melange(coul, "#111702", 0.18)));
     x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 2; x.lineCap = "round"; x.beginPath(); x.moveTo(-14, -10.500); x.lineTo(12, -10.500); x.stroke();
-    x.fillStyle = "rgba(20,16,58,.35)"; for (i = 0; i < 3; i++) x.fillRect(-18 + i * 4, -5, 2.2, 10);
+    x.fillStyle = "rgba(17,23,2,.35)"; for (i = 0; i < 3; i++) x.fillRect(-18 + i * 4, -5, 2.2, 10);
     rond(x, 19, -9, 2.600, "#fff6c9"); rond(x, 19, 9, 2.600, "#fff6c9");
   }
   function tourelle(x, coul) {
-    boite(x, 6, -5, 31, 10, 4, pente(x, 0, -5, 0, 5, melange(coul, "#ffffff", 0.5), melange(coul, "#14103a", 0.5)));
-    boite(x, 31, -7, 9, 14, 3.500, pente(x, 0, -7, 0, 7, melange(coul, "#ffffff", 0.35), melange(coul, "#14103a", 0.6)));
-    rond(x, 0, 1.500, 14, "rgba(15,12,45,.4)"); boule(x, 0, 0, 13, melange(coul, "#ffffff", 0.75), melange(coul, "#ffffff", 0.06), melange(coul, "#14103a", 0.45));
+    boite(x, 6, -5, 31, 10, 4, pente(x, 0, -5, 0, 5, melange(coul, "#ffffff", 0.5), melange(coul, "#111702", 0.5)));
+    boite(x, 31, -7, 9, 14, 3.500, pente(x, 0, -7, 0, 7, melange(coul, "#ffffff", 0.35), melange(coul, "#111702", 0.6)));
+    rond(x, 0, 1.500, 14, "rgba(12,17,2,.4)"); boule(x, 0, 0, 13, melange(coul, "#ffffff", 0.75), melange(coul, "#ffffff", 0.06), melange(coul, "#111702", 0.45));
     x.beginPath(); x.ellipse ? x.ellipse(-4, -5.500, 4.500, 2.600, -0.600, 0, TOUR) : x.arc(-4, -5.500, 3, 0, TOUR); x.fillStyle = "rgba(255,255,255,.8)"; x.fill();
   }
   function tank(x, px, py, a, canon, coul, taille) { x.save(); x.translate(px, py); x.scale(taille / 60, taille / 60); x.save(); x.rotate(a); caisse(x, coul, 0); x.restore(); x.rotate(canon); tourelle(x, coul); x.restore(); }
@@ -47,7 +47,7 @@ var Dessin = (function () {
   var NOMS = { triple: "Triple tir", bouclier: "Bouclier", turbo: "Turbo", rebond: "Obus rebondissants", reparation: "Réparation" };
   function bonus(x, type, px, py, r) {
     var t = TEINTES[type], i; x.save(); x.translate(px, py); x.scale(r / 21, r / 21);
-    boule(x, 0, 0, 21, melange(t, "#ffffff", 0.7), t, melange(t, "#14103a", 0.45)); x.fillStyle = x.strokeStyle = "#fff"; x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; x.beginPath();
+    boule(x, 0, 0, 21, melange(t, "#ffffff", 0.7), t, melange(t, "#111702", 0.45)); x.fillStyle = x.strokeStyle = "#fff"; x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; x.beginPath();
     if (type === "triple") { for (i = -1; i <= 1; i++) { x.moveTo(-7, i * 3); x.lineTo(9, i * 8); } x.stroke(); }
     else if (type === "bouclier") { x.moveTo(0, -11); x.lineTo(9, -7); x.quadraticCurveTo(9, 6, 0, 12); x.quadraticCurveTo(-9, 6, -9, -7); x.closePath(); x.fill(); }
     else if (type === "turbo") { x.moveTo(3, -12); x.lineTo(-8, 2); x.lineTo(-1, 2); x.lineTo(-3, 12); x.lineTo(8, -2); x.lineTo(1, -2); x.closePath(); x.fill(); }
@@ -61,9 +61,9 @@ var Dessin = (function () {
   function bloc(x, c, l, g) {
     var a = c * T, b = l * T, t = g[l][c], h = hasardFixe(c, l), i;
     if (t === "#") {
-      boite(x, a, b + 4, T, T - 4, 8, "#23244a"); boite(x, a, b - HAUT, T, T, 9, pente(x, 0, b - HAUT, 0, b + T - HAUT, "#a5aee6", "#5e66ac"));
-      boite(x, a + 5, b - HAUT + 5, T - 10, T - 10, 6, pente(x, a, b, a + T, b + T, "#8089cb", "#666fb6")); x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(a + 9, b - HAUT + 2, T - 18, 2);
-      for (i = 0; i < 4; i++) rond(x, a + (i % 2 ? T - 13 : 13), b - HAUT + (i > 1 ? T - 13 : 13), 2.700, "#c6cdf5");
+      boite(x, a, b + 4, T, T - 4, 8, "#212613"); boite(x, a, b - HAUT, T, T, 9, pente(x, 0, b - HAUT, 0, b + T - HAUT, "#b4b9a2", "#5c6645"));
+      boite(x, a + 5, b - HAUT + 5, T - 10, T - 10, 6, pente(x, a, b, a + T, b + T, "#8d9578", "#646e4d")); x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(a + 9, b - HAUT + 2, T - 18, 2);
+      for (i = 0; i < 4; i++) rond(x, a + (i % 2 ? T - 13 : 13), b - HAUT + (i > 1 ? T - 13 : 13), 2.700, "#ccd3c1");
     } else if (t === "x") {
       boite(x, a + 1, b + 4, T - 2, T - 5, 7, "#4d1b30"); boite(x, a + 1, b - HAUT, T - 2, T - 1, 8, "#7a2f3c");
       var y = b - HAUT; for (i = 0; i < 3; i++) { var d = i % 2 ? 0 : 1, n = d ? 2 : 3, k, lg = [[27, 27], [14, 26, 12]][d ? 0 : 1], px = a + 3; for (k = 0; k < n; k++) { boite(x, px, y + 3 + i * 18.500, lg[k], 16, 4, pente(x, 0, y + i * 18.500, 0, y + 18 + i * 18.500, h > 0.5 ? "#f08a68" : "#e87f66", "#b8494f")); x.fillStyle = "rgba(255,255,255,.28)"; x.fillRect(px + 4, y + 4.500 + i * 18.500, lg[k] - 8, 1.800); px += lg[k] + 1.500; } }
@@ -71,16 +71,16 @@ var Dessin = (function () {
   }
   function buisson(x, c, l) { var a = c * T + 30, b = l * T + 30, i, h, pts = [[-15, -12, 19], [15, -13, 19], [-16, 12, 19], [16, 13, 19], [0, 0, 22]]; for (i = 0; i < 5; i++) { h = (hasardFixe(c * 5 + i, l) - 0.5) * 6; boule(x, a + pts[i][0] + h, b + pts[i][1] - h - 4, pts[i][2], "#a7f3a0", "#35b56a", "#0f5f4a"); } }
   function sol(x, p) {
-    var c, l, g = p.grille, a, b, e; boite(x, OX - 12, OY - 12, M.L + 24, M.H + 24, 22, "#6a72b8"); boite(x, OX - 12, OY - 8, M.L + 24, M.H + 20, 22, "#33366b"); boite(x, OX - 2, OY - 2, M.L + 4, M.H + 4, 10, "#20214a");
+    var c, l, g = p.grille, a, b, e; boite(x, OX - 12, OY - 12, M.L + 24, M.H + 24, 22, "#66714f"); boite(x, OX - 12, OY - 8, M.L + 24, M.H + 20, 22, "#31391d"); boite(x, OX - 2, OY - 2, M.L + 4, M.H + 4, 10, "#1e250f");
     x.save(); x.translate(OX, OY);
-    for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) { a = c * T; b = l * T; x.fillStyle = (c + l) % 2 ? "#292b58" : "#2e3062"; x.fillRect(a, b, T, T); if (hasardFixe(c, l) > 0.86) { rond(x, a + 14 + hasardFixe(l, c) * 30, b + 20 + hasardFixe(l + 3, c) * 20, 3.500, "#383b75"); rond(x, a + 34, b + 40, 2.500, "#383b75"); } }
-    e = x.createRadialGradient(M.L / 2, M.H / 2, 150, M.L / 2, M.H / 2, 950); e.addColorStop(0, "rgba(120,130,255,.16)"); e.addColorStop(1, "rgba(10,8,36,.42)"); x.fillStyle = e; x.fillRect(0, 0, M.L, M.H);
+    for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) { a = c * T; b = l * T; x.fillStyle = (c + l) % 2 ? "#272e16" : "#2c3419"; x.fillRect(a, b, T, T); if (hasardFixe(c, l) > 0.86) { rond(x, a + 14 + hasardFixe(l, c) * 30, b + 20 + hasardFixe(l + 3, c) * 20, 3.500, "#363f20"); rond(x, a + 34, b + 40, 2.500, "#363f20"); } }
+    e = x.createRadialGradient(M.L / 2, M.H / 2, 150, M.L / 2, M.H / 2, 950); e.addColorStop(0, "rgba(200,215,140,.14)"); e.addColorStop(1, "rgba(8,12,1,.42)"); x.fillStyle = e; x.fillRect(0, 0, M.L, M.H);
     // l'eau, d'un seul tenant
-    x.fillStyle = "#17184a"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (g[l][c] === "~") x.fillRect(c * T - 4, l * T - 4, T + 8, T + 8);
+    x.fillStyle = "#181f04"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (g[l][c] === "~") x.fillRect(c * T - 4, l * T - 4, T + 8, T + 8);
     for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (g[l][c] === "~") { x.fillStyle = l && g[l - 1][c] === "~" ? "#2a86d8" : pente(x, 0, l * T, 0, l * T + 30, "#1a4f9e", "#2a86d8"); x.fillRect(c * T, l * T, T + 0.500, T + 0.500); }
     x.strokeStyle = "rgba(190,235,255,.55)"; x.lineWidth = 3; x.lineCap = "round"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (g[l][c] === "~") { a = c * T + 12 + hasardFixe(c, l) * 14; b = l * T + 20 + hasardFixe(l, c) * 24; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + 7, b - 6, a + 14, b); x.quadraticCurveTo(a + 21, b + 6, a + 28, b); x.stroke(); }
     // ombre portée des murs
-    x.fillStyle = "rgba(8,6,30,.34)"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (g[l][c] === "#") { arrondi(x, c * T + 6, l * T + 6, T + 4, T + 4, 8); x.fill(); }
+    x.fillStyle = "rgba(6,9,1,.34)"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (g[l][c] === "#") { arrondi(x, c * T + 6, l * T + 6, T + 4, T + 4, 8); x.fill(); }
     x.restore();
   }
   function anneau(c, l) { return Math.min(c, l, M.COLS - 1 - c, M.LIGS - 1 - l); }
@@ -103,28 +103,28 @@ var Dessin = (function () {
     }
     function murs(p) {
       var m = couche.murs, c, l; m.x.clearRect(0, 0, L, H); m.x.save(); m.x.translate(OX, OY);
-      m.x.fillStyle = "rgba(8,6,30,.34)"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (p.grille[l][c] === "x") { arrondi(m.x, c * T + 6, l * T + 6, T + 4, T + 4, 8); m.x.fill(); }
+      m.x.fillStyle = "rgba(6,9,1,.34)"; for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (p.grille[l][c] === "x") { arrondi(m.x, c * T + 6, l * T + 6, T + 4, T + 4, 8); m.x.fill(); }
       for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) bloc(m.x, c, l, p.grille);
       for (l = 0; l < M.LIGS; l++) for (c = 0; c < M.COLS; c++) if (p.grille[l][c] === "b") buisson(m.x, c, l); m.x.restore();
     }
     function grain(px, py, n, coul, force, vie, r) { var i, a, v; for (i = 0; i < n && grains.length < 260; i++) { a = Math.random() * TOUR; v = force * (0.3 + Math.random()); grains.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, vie: vie * (0.6 + Math.random() * 0.6), r: r * (0.5 + Math.random()), c: coul[i % coul.length] }); } }
     function onde(px, py, r, coul) { grains.push({ onde: true, x: px, y: py, vx: 0, vy: 0, t: 0, vie: 0.45, r: r, c: coul }); }
     function annoncer(t, coul) { annonces.push({ t: t, c: coul || "#fff", age: 0 }); if (annonces.length > 2) annonces.shift(); }
-    function brulure(px, py, r) { var s = couche.sol.x, g = s.createRadialGradient(OX + px, OY + py, 2, OX + px, OY + py, r); g.addColorStop(0, "rgba(8,6,26,.6)"); g.addColorStop(1, "rgba(8,6,26,0)"); rond(s, OX + px, OY + py, r, g); }
+    function brulure(px, py, r) { var s = couche.sol.x, g = s.createRadialGradient(OX + px, OY + py, 2, OX + px, OY + py, r); g.addColorStop(0, "rgba(6,8,2,.6)"); g.addColorStop(1, "rgba(6,8,2,0)"); rond(s, OX + px, OY + py, r, g); }
 
     // À appeler après chaque pas du moteur : transforme ses évènements en effets.
     function reagir(p) {
       var i, e, k, a, coul, refaire = false; if (p.grille !== vu || !couche.sol) return;
       for (i = 0; i < p.evenements.length; i++) {
         e = p.evenements[i]; k = e.id ? M.trouver(p, e.id) : null; coul = k ? couleurDe(p, k) : "#fff";
-        if (e.t === "tir") grain(e.x, e.y, 5, ["#fff3b0", "#ffb347", "#d9d9ee"], 90, 0.25, 6);
-        else if (e.t === "eclat") grain(e.x, e.y, 6, ["#ffd97a", "#ff9a3c", "#c9c9e2"], 130, 0.3, 4);
-        else if (e.t === "rebond") grain(e.x, e.y, 3, ["#fff", "#c6cdf5"], 110, 0.2, 3);
+        if (e.t === "tir") grain(e.x, e.y, 5, ["#fff3b0", "#ffb347", "#daddd3"], 90, 0.25, 6);
+        else if (e.t === "eclat") grain(e.x, e.y, 6, ["#ffd97a", "#ff9a3c", "#cacdc2"], 130, 0.3, 4);
+        else if (e.t === "rebond") grain(e.x, e.y, 3, ["#fff", "#ccd3c1"], 110, 0.2, 3);
         else if (e.t === "brique") { grain(e.x, e.y, 14, ["#e87f66", "#b8494f", "#7a2f3c"], 170, 0.55, 8); refaire = true; }
         else if (e.t === "touche") { grain(e.x, e.y, 14, [coul, "#fff", "#ffb347"], 210, 0.45, 6); onde(e.x, e.y, 48, "#fff"); secousse = Math.max(secousse, 5); }
         else if (e.t === "bouclier") { onde(e.x, e.y, 60, "#7cc0ff"); grain(e.x, e.y, 10, ["#bfe2ff", "#3f9bff"], 200, 0.4, 5); }
-        else if (e.t === "mort") { grain(e.x, e.y, 26, ["#fff3b0", "#ffb347", "#ff5a2e"], 260, 0.7, 15); grain(e.x, e.y, 16, [coul, melange(coul, "#14103a", 0.5)], 330, 0.8, 8); onde(e.x, e.y, 105, "#ffd97a"); brulure(e.x, e.y, 58); secousse = 15; a = e.par && e.par !== e.id ? M.trouver(p, e.par) : null; annoncer(a ? a.pseudo + " détruit " + k.pseudo : k.pseudo + (e.par ? " s'est détruit tout seul" : " a fondu dans la lave"), a ? couleurDe(p, a) : coul); }
-        else if (e.t === "bombe") { grain(e.x, e.y, 24, ["#fff3b0", "#ff9a3c", "#8a8ab0"], 240, 0.6, 15); onde(e.x, e.y, M.RAYON_BOMBE, "#ffb347"); brulure(e.x, e.y, 70); secousse = Math.max(secousse, 9); }
+        else if (e.t === "mort") { grain(e.x, e.y, 26, ["#fff3b0", "#ffb347", "#ff5a2e"], 260, 0.7, 15); grain(e.x, e.y, 16, [coul, melange(coul, "#111702", 0.5)], 330, 0.8, 8); onde(e.x, e.y, 105, "#ffd97a"); brulure(e.x, e.y, 58); secousse = 15; a = e.par && e.par !== e.id ? M.trouver(p, e.par) : null; annoncer(a ? a.pseudo + " détruit " + k.pseudo : k.pseudo + (e.par ? " s'est détruit tout seul" : " a fondu dans la lave"), a ? couleurDe(p, a) : coul); }
+        else if (e.t === "bombe") { grain(e.x, e.y, 24, ["#fff3b0", "#ff9a3c", "#8b9180"], 240, 0.6, 15); onde(e.x, e.y, M.RAYON_BOMBE, "#ffb347"); brulure(e.x, e.y, 70); secousse = Math.max(secousse, 9); }
         else if (e.t === "bonus") { onde(e.x, e.y, 55, TEINTES[e.type]); grains.push({ mot: NOMS[e.type], x: e.x, y: e.y - 46, vx: 0, vy: -34, t: 0, vie: 1.1, r: 0, c: "#fff" }); }
         else if (e.t === "lave") { while (laveVue < e.n) lave(couche.sol.x, laveVue++); if (e.n === 1) annoncer("La lave arrive, restez au centre !", "#ff8f2f"); secousse = Math.max(secousse, 5); }
         else if (e.t === "partez") annonces = [];
@@ -132,8 +132,8 @@ var Dessin = (function () {
       if (refaire) murs(p);
     }
 
-    function texte(t, px, py, s, coul, ou, poids) { x.font = (poids || 700) + " " + s + "px Outfit, Arial, sans-serif"; x.textAlign = ou || "center"; x.fillStyle = coul; x.fillText(t, px, py); }
-    function couper(t, s, max, poids) { x.font = (poids || 700) + " " + s + "px Outfit, Arial, sans-serif"; if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; }
+    function texte(t, px, py, s, coul, ou, poids) { x.font = (poids || 700) + " " + s + "px 'Host Grotesk', Arial, sans-serif"; x.textAlign = ou || "center"; x.fillStyle = coul; x.fillText(t, px, py); }
+    function couper(t, s, max, poids) { x.font = (poids || 700) + " " + s + "px 'Host Grotesk', Arial, sans-serif"; if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; }
     function portrait(p, k, fiches, px, py, r) {
       var f = fiches && fiches[k.id], s = f && f.photo, i = s && (photos[k.id] || (photos[k.id] = { s: "" })), coul = couleurDe(p, k);
       rond(x, px, py, r, coul); if (i && i.s !== s) { i.s = s; i.i = new Image(); i.i.src = s; }
@@ -143,30 +143,30 @@ var Dessin = (function () {
     function bandeau(p, fiches) {
       var n = p.tanks.length, l = Math.min(300, 1500 / n), i, k, px, y = 12, h = 74, f, coul, j, ordre = p.tanks.slice(); if (p.equipes) ordre.sort(function (a, b) { return a.camp - b.camp || a.rang - b.rang; });
       for (i = 0; i < n; i++) {
-        k = ordre[i]; px = 800 + (i - n / 2) * l + 5; f = l - 10; coul = couleurDe(p, k); x.globalAlpha = k.vivant ? 1 : 0.5; boite(x, px, y, f, h, 20, "#282a55"); boite(x, px, y + h - 6, f, 6, 3, coul); x.globalAlpha = 1;
+        k = ordre[i]; px = 800 + (i - n / 2) * l + 5; f = l - 10; coul = couleurDe(p, k); x.globalAlpha = k.vivant ? 1 : 0.5; boite(x, px, y, f, h, 20, "#262d16"); boite(x, px, y + h - 6, f, 6, 3, coul); x.globalAlpha = 1;
         portrait(p, k, fiches, px + 36, y + 35, 25); 
-        texte(couper(k.pseudo, 24, f - 78), px + 70, y + 32, 24, k.vivant ? "#fff" : "#a9aacb", "left");
-        if (k.vivant && !k.absent) for (j = 0; j < M.VIES; j++) coeur(x, px + 78 + j * 23, y + 52, 20, j < k.vies); else texte(k.absent ? "Absent" : "Détruit", px + 70, y + 57, 19, "#a9aacb", "left", 500);
+        texte(couper(k.pseudo, 24, f - 78), px + 70, y + 32, 24, k.vivant ? "#fff" : "#abb0a1", "left");
+        if (k.vivant && !k.absent) for (j = 0; j < M.VIES; j++) coeur(x, px + 78 + j * 23, y + 52, 20, j < k.vies); else texte(k.absent ? "Absent" : "Détruit", px + 70, y + 57, 19, "#abb0a1", "left", 500);
         if (!p.equipes) texte(p.camps[k.camp].points, px + f - 14, y + 62, 32, coul, "right", 800);
       }
     }
-    function nom(p, k, py) { var s = 23, t = k.pseudo; x.font = "700 " + s + "px Outfit, Arial, sans-serif"; var l = x.measureText(t).width; boite(x, k.x - l / 2 - 9, py - 20, l + 18, 27, 13, "rgba(18,16,48,.72)"); texte(t, k.x, py + 1, s, melange(couleurDe(p, k), "#ffffff", 0.45)); }
+    function nom(p, k, py) { var s = 23, t = k.pseudo; x.font = "700 " + s + "px 'Host Grotesk', Arial, sans-serif"; var l = x.measureText(t).width; boite(x, k.x - l / 2 - 9, py - 20, l + 18, 27, 13, "rgba(15,20,4,.72)"); texte(t, k.x, py + 1, s, melange(couleurDe(p, k), "#ffffff", 0.45)); }
 
     function dessiner(p, fiches, dt) {
       var i, k, o, g, a, q, coul, b; taille(); if (p.grille !== vu || !couche.sol) { preparer(p); while (laveVue < p.lave) lave(couche.sol.x, laveVue++); }
       horloge += dt;
       // TV lente : on baisse la finesse de l'image plutôt que la fluidité
       if (dt > 0.04 && dt < 0.25) lents++; else lents = Math.max(0, lents - 0.35); if (++compte > 90 && lents > 45 && qualite > 0.5) { qualite -= 0.2; lents = 0; compte = 0; couche.sol = null; taille(); preparer(p); while (laveVue < p.lave) lave(couche.sol.x, laveVue++); }
-      x.setTransform(ech, 0, 0, ech, 0, 0); x.fillStyle = "#1b1b30"; x.fillRect(0, 0, L, H); secousse = Math.max(0, secousse - dt * 32);
+      x.setTransform(ech, 0, 0, ech, 0, 0); x.fillStyle = "#181b10"; x.fillRect(0, 0, L, H); secousse = Math.max(0, secousse - dt * 32);
       x.save(); if (secousse > 0.3) x.translate((Math.random() - 0.5) * secousse, (Math.random() - 0.5) * secousse); x.drawImage(couche.sol.c, 0, 0, L, H); x.translate(OX, OY);
       // prochaine bande de lave : elle clignote avant de tomber
       a = M.prochaineLave(p); if (a !== null && a < 3 && p.phase === "jeu") { x.fillStyle = "rgba(255,90,46," + (0.18 + 0.16 * Math.sin(horloge * 11)) + ")"; q = p.lave * T; x.fillRect(q, q, M.L - 2 * q, T); x.fillRect(q, M.H - q - T, M.L - 2 * q, T); x.fillRect(q, q + T, T, M.H - 2 * q - 2 * T); x.fillRect(M.L - q - T, q + T, T, M.H - 2 * q - 2 * T); }
-      for (i = 0; i < p.caisses.length; i++) { k = p.caisses[i]; a = Math.min(1, k.age * 4); rond(x, k.x, k.y + 20, 17 * a, "rgba(8,6,30,.35)"); poser(image("b" + k.type, 52, 52, function (y) { bonus(y, k.type, 0, 0, 22); }), k.x, k.y - 4 + Math.sin(horloge * 4 + k.x) * 3, 0, a); }
+      for (i = 0; i < p.caisses.length; i++) { k = p.caisses[i]; a = Math.min(1, k.age * 4); rond(x, k.x, k.y + 20, 17 * a, "rgba(6,9,1,.35)"); poser(image("b" + k.type, 52, 52, function (y) { bonus(y, k.type, 0, 0, 22); }), k.x, k.y - 4 + Math.sin(horloge * 4 + k.x) * 3, 0, a); }
       // traces de chenilles, gardées sur le sol
-      trace += dt; if (trace > 0.09) { trace = 0; b = couche.sol.x; b.fillStyle = "rgba(10,8,34,.2)"; for (i = 0; i < p.tanks.length; i++) { k = p.tanks[i]; if (!k.vivant || k.tx !== undefined && Math.abs(k.tx - k.x) + Math.abs(k.ty - k.y) < 3) continue; k.tx = k.x; k.ty = k.y; b.save(); b.translate(OX + k.x, OY + k.y); b.rotate(k.a); b.fillRect(-20, -22, 6, 9); b.fillRect(-20, 13, 6, 9); b.restore(); } }
+      trace += dt; if (trace > 0.09) { trace = 0; b = couche.sol.x; b.fillStyle = "rgba(8,12,2,.2)"; for (i = 0; i < p.tanks.length; i++) { k = p.tanks[i]; if (!k.vivant || k.tx !== undefined && Math.abs(k.tx - k.x) + Math.abs(k.ty - k.y) < 3) continue; k.tx = k.x; k.ty = k.y; b.save(); b.translate(OX + k.x, OY + k.y); b.rotate(k.a); b.fillRect(-20, -22, 6, 9); b.fillRect(-20, 13, 6, 9); b.restore(); } }
       for (i = 0; i < p.tanks.length; i++) {
         k = p.tanks[i]; if (!k.vivant) continue; coul = couleurDe(p, k); q = Math.floor(k.marche / 4) % 2;
-        rond(x, k.x + 4, k.y + 7, 25, "rgba(8,6,30,.38)"); if (k.turbo > 0) { rond(x, k.x - Math.cos(k.a) * 26, k.y - Math.sin(k.a) * 26, 9 + Math.random() * 5, "rgba(255,201,60,.8)"); }
+        rond(x, k.x + 4, k.y + 7, 25, "rgba(6,9,1,.38)"); if (k.turbo > 0) { rond(x, k.x - Math.cos(k.a) * 26, k.y - Math.sin(k.a) * 26, 9 + Math.random() * 5, "rgba(255,201,60,.8)"); }
         poser(image("c" + q + coul, 60, 60, (function (c, z) { return function (y) { caisse(y, c, z); }; })(coul, q)), k.x, k.y, k.a, 1.12);
         poser(image("o" + coul, 90, 90, (function (c) { return function (y) { tourelle(y, c); }; })(coul)), k.x - Math.cos(k.canon) * k.recul * 5, k.y - Math.sin(k.canon) * k.recul * 5, k.canon, 1.12);
         if (k.abri > 0.2) rond(x, k.x, k.y, 26, "rgba(255,255,255," + (k.abri * 1.2) + ")");
@@ -174,7 +174,7 @@ var Dessin = (function () {
       }
       for (i = 0; i < p.obus.length; i++) { o = p.obus[i]; coul = o.or ? "#d9b0ff" : "#ffe08a"; x.strokeStyle = o.or ? "rgba(176,107,255,.5)" : "rgba(255,179,71,.5)"; x.lineWidth = 8; x.lineCap = "round"; x.beginPath(); x.moveTo(o.x - o.vx * 0.045, o.y - o.vy * 0.045); x.lineTo(o.x, o.y); x.stroke(); rond(x, o.x, o.y, 7.500, coul); rond(x, o.x - 1.500, o.y - 2, 3.200, "#fff"); }
       x.drawImage(couche.murs.c, -OX, -OY, L, H);
-      for (i = 0; i < p.bombes.length; i++) { b = p.bombes[i]; a = 1 - b.t / 1.25; x.strokeStyle = "#ff5a2e"; x.lineWidth = 4; rond(x, b.x, b.y, M.RAYON_BOMBE, "rgba(255,70,50,.2)"); x.stroke(); rond(x, b.x, b.y, M.RAYON_BOMBE * a, "rgba(255,70,50,.3)"); q = (1 - a) * 190; rond(x, b.x + 4, b.y - q, 13, "#17172b"); rond(x, b.x + 1, b.y - q - 4, 4, "#8a8ab0"); }
+      for (i = 0; i < p.bombes.length; i++) { b = p.bombes[i]; a = 1 - b.t / 1.25; x.strokeStyle = "#ff5a2e"; x.lineWidth = 4; rond(x, b.x, b.y, M.RAYON_BOMBE, "rgba(255,70,50,.2)"); x.stroke(); rond(x, b.x, b.y, M.RAYON_BOMBE * a, "rgba(255,70,50,.3)"); q = (1 - a) * 190; rond(x, b.x + 4, b.y - q, 13, "#14170d"); rond(x, b.x + 1, b.y - q - 4, 4, "#8b9180"); }
       for (i = grains.length - 1; i >= 0; i--) {
         g = grains[i]; g.t += dt; a = g.t / g.vie; if (a >= 1) { grains.splice(i, 1); continue; } g.x += g.vx * dt; g.y += g.vy * dt; if (!g.mot) { g.vx *= 1 - 2.5 * dt; g.vy *= 1 - 2.5 * dt; } x.globalAlpha = 1 - a;
         if (g.onde) { x.strokeStyle = g.c; x.lineWidth = 7 * (1 - a); x.beginPath(); x.arc(g.x, g.y, g.r * Math.sqrt(a), 0, TOUR); x.stroke(); } else if (g.mot) texte(g.mot, g.x, g.y, 26, "#fff", "center", 800); else rond(x, g.x, g.y, g.r * (1 - a * 0.6), g.c); x.globalAlpha = 1;
@@ -186,26 +186,26 @@ var Dessin = (function () {
       }
       x.restore(); if (p.demo) return; bandeau(p, fiches);
       b = 838; o = -46; for (i = 0; i < p.tanks.length; i++) { k = p.tanks[i]; if (k.vivant && k.y > 640 && k.x > 430 && k.x < 1070) { b = 118; o = 46; } } // jamais par-dessus un tank
-      for (i = annonces.length - 1; i >= 0; i--) { a = annonces[i]; a.age += dt; if (a.age > 3) { annonces.splice(i, 1); continue; } x.globalAlpha = Math.min(1, (3 - a.age) * 2); x.font = "700 26px Outfit, Arial, sans-serif"; q = x.measureText(a.t).width; boite(x, 800 - q / 2 - 22, b + (annonces.length - 1 - i) * o, q + 44, 40, 20, "rgba(18,16,48,.86)"); texte(a.t, 800, b + 29 + (annonces.length - 1 - i) * o, 26, a.c); x.globalAlpha = 1; }
+      for (i = annonces.length - 1; i >= 0; i--) { a = annonces[i]; a.age += dt; if (a.age > 3) { annonces.splice(i, 1); continue; } x.globalAlpha = Math.min(1, (3 - a.age) * 2); x.font = "700 26px 'Host Grotesk', Arial, sans-serif"; q = x.measureText(a.t).width; boite(x, 800 - q / 2 - 22, b + (annonces.length - 1 - i) * o, q + 44, 40, 20, "rgba(15,20,4,.86)"); texte(a.t, 800, b + 29 + (annonces.length - 1 - i) * o, 26, a.c); x.globalAlpha = 1; }
       if (p.phase === "compte") depart(p); else if (p.phase === "bilan" && p.attente < 4) bilan(p, fiches, false); else if (p.phase === "fin") bilan(p, fiches, true);
     }
     function depart(p) {
       var n = Math.max(1, Math.ceil(p.attente)), q = 1 - (n - p.attente); if (n > 3) { n = 3; q = 1; }
-      boite(x, 520, 300, 560, 330, 40, "rgba(22,20,56,.9)"); texte(p.manche > p.manches ? "Manche décisive" : "Manche " + p.manche + " sur " + p.manches, 800, 366, 44, "#fff"); texte(p.nom, 800, 410, 30, "#b4b4dc", "center", 500);
+      boite(x, 520, 300, 560, 330, 40, "rgba(19,25,6,.9)"); texte(p.manche > p.manches ? "Manche décisive" : "Manche " + p.manche + " sur " + p.manches, 800, 366, 44, "#fff"); texte(p.nom, 800, 410, 30, "#b5bba9", "center", 500);
       x.save(); x.translate(800, 535); q = 0.8 + 0.35 * Math.max(0, q); x.scale(q, q); texte(n, 0, 58, 170, "#ffc93c", "center", 900); x.restore();
     }
     function bilan(p, fiches, fin) {
       var l = [], i, k, y, n, h, titre, coul = "#fff", max = 1, g, j, m, px; for (i = 0; i < p.camps.length; i++) { l.push(i); max = Math.max(max, p.camps[i].points); } l.sort(function (a, b) { return p.camps[b].points - p.camps[a].points; });
-      x.fillStyle = "rgba(14,12,38,.66)"; x.fillRect(0, 0, L, H); n = l.length; h = Math.min(80, 540 / n); y = 450 - (n * h + 150) / 2;
+      x.fillStyle = "rgba(11,15,3,.66)"; x.fillRect(0, 0, L, H); n = l.length; h = Math.min(80, 540 / n); y = 450 - (n * h + 150) / 2;
       if (fin) { m = M.meilleurs(p); titre = m.length > 1 ? "Égalité !" : nomCamp(p, m[0]) + (p.equipes ? " gagne la partie !" : " gagne la partie !"); coul = m.length > 1 ? "#fff" : couleurCamp(p, m[0]); } else { titre = p.gagnant === null ? "Tout le monde a explosé !" : nomCamp(p, p.gagnant) + " gagne la manche"; coul = p.gagnant === null ? "#fff" : couleurCamp(p, p.gagnant); }
-      boite(x, 300, y - 24, 1000, n * h + 190, 44, "#23244c"); texte(couper(titre, 56, 920, 800), 800, y + 52, 56, coul, "center", 800);
+      boite(x, 300, y - 24, 1000, n * h + 190, 44, "#212712"); texte(couper(titre, 56, 920, 800), 800, y + 52, 56, coul, "center", 800);
       for (i = 0; i < n; i++) {
-        k = l[i]; g = y + 96 + i * h; coul = couleurCamp(p, k); px = 350; boite(x, px, g, 900, h - 10, 18, "#2f3164"); boite(x, px, g, 110 + 790 * p.camps[k].points / max, h - 10, 18, melange(coul, "#1b1b40", 0.45));
+        k = l[i]; g = y + 96 + i * h; coul = couleurCamp(p, k); px = 350; boite(x, px, g, 900, h - 10, 18, "#2d351a"); boite(x, px, g, 110 + 790 * p.camps[k].points / max, h - 10, 18, melange(coul, "#191f0b", 0.45));
         if (p.equipes) { m = 0; for (j = 0; j < p.tanks.length; j++) if (p.tanks[j].camp === k) { portrait(p, p.tanks[j], fiches, px + 42 + m * 56, g + (h - 10) / 2, (h - 10) / 2 - 7); m++; } texte(nomCamp(p, k), px + 60 + m * 56, g + (h - 10) / 2 + 12, 34, "#fff", "left"); }
-        else { portrait(p, p.tanks[k], fiches, px + 42, g + (h - 10) / 2, (h - 10) / 2 - 6); texte(couper(p.tanks[k].pseudo, 34, 420), px + 90, g + (h - 10) / 2 + 12, 34, "#fff", "left"); texte(p.tanks[k].detruits + (p.tanks[k].detruits > 1 ? " tanks détruits" : " tank détruit"), 1160, g + (h - 10) / 2 + 9, 24, "#d5d5ee", "right", 500); }
+        else { portrait(p, p.tanks[k], fiches, px + 42, g + (h - 10) / 2, (h - 10) / 2 - 6); texte(couper(p.tanks[k].pseudo, 34, 420), px + 90, g + (h - 10) / 2 + 12, 34, "#fff", "left"); texte(p.tanks[k].detruits + (p.tanks[k].detruits > 1 ? " tanks détruits" : " tank détruit"), 1160, g + (h - 10) / 2 + 9, 24, "#d6d9ce", "right", 500); }
         texte(p.camps[k].points, 1228, g + (h - 10) / 2 + 14, 42, "#fff", "right", 800);
       }
-      texte(fin ? "L'hôte peut lancer une revanche sur son téléphone" : "Tank détruit : 1 point.  Dernier debout : 3 points.", 800, y + n * h + 138, 27, "#b4b4dc", "center", 500);
+      texte(fin ? "L'hôte peut lancer une revanche sur son téléphone" : "Tank détruit : 1 point.  Dernier debout : 3 points.", 800, y + n * h + 138, 27, "#b5bba9", "center", 500);
     }
     taille(); return { dessiner: dessiner, reagir: reagir };
   }

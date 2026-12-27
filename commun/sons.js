@@ -183,13 +183,13 @@ var Sons = (function () {
   function reglage(r) { plus.push(r); }
   function style() {
     if (style.fait) return; style.fait = true; var s = fait("style"); s.appendChild(document.createTextNode(
-      ".sons-feuille{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:99;background:rgba(10,10,24,.6);color:#fff}" +
-      ".sons-feuille>div{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:#282842;font:400 16px/1.4 Outfit,system-ui,sans-serif}" +
-      ".sons-feuille h2{margin:0 0 12px;font-size:22px;font-weight:600;text-align:center}.sons-feuille p{margin:12px 4px 16px;color:#b4b4cc;font-size:15px}.sons-feuille p a{color:inherit}" +
-      ".sons-choix{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-top:8px;padding:8px 16px;border:0;border-radius:18px;background:#34344f;color:#fff;font:600 17px Outfit,system-ui,sans-serif;text-align:left;cursor:pointer}" +
-      ".sons-choix i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#17172b;transition:background .15s}.sons-choix i:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sons-choix[aria-checked=true] i{background:#c8414f}.sons-choix[aria-checked=true] i:after{transform:translateX(20px)}" +
-      ".sons-fin{display:block;width:100%;min-height:52px;border:0;border-radius:16px;background:linear-gradient(35deg,#a3246f,#c8414f 60%,#cf5a2a);color:#fff;font:600 17px Outfit,system-ui,sans-serif;cursor:pointer}" +
-      ".sons-indice{position:fixed;left:50%;bottom:3%;z-index:98;padding:.5em 1.1em;border:0;border-radius:2em;background:rgba(20,20,42,.88);color:#fff;font:600 22px Outfit,Arial,sans-serif;-webkit-transform:translateX(-50%);transform:translateX(-50%);cursor:pointer}")); document.head.appendChild(s);
+      ".sons-feuille{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:99;background:rgba(8,8,10,.6);color:#fff}" +
+      ".sons-feuille>div{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:#1f1f25;font:400 16px/1.4 'Host Grotesk',system-ui,sans-serif}" +
+      ".sons-feuille h2{margin:0 0 12px;font-size:22px;font-weight:600;text-align:center}.sons-feuille p{margin:12px 4px 16px;color:#b9b9c2;font-size:15px}.sons-feuille p a{color:inherit}" +
+      ".sons-choix{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-top:8px;padding:8px 16px;border:0;border-radius:18px;background:#3b3b45;color:#fff;font:600 17px 'Host Grotesk',system-ui,sans-serif;text-align:left;cursor:pointer}" +
+      ".sons-choix i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#0f0f12;transition:background .15s}.sons-choix i:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sons-choix[aria-checked=true] i{background:#fff}.sons-choix[aria-checked=true] i:after{background:#1f1f25;transform:translateX(20px)}" +
+      ".sons-fin{display:block;width:100%;min-height:52px;border:0;border-radius:26px;background:#fff;color:#111;font:600 17px 'Host Grotesk',system-ui,sans-serif;cursor:pointer}" +
+      ".sons-indice{position:fixed;left:50%;bottom:3%;z-index:98;padding:.5em 1.1em;border:0;border-radius:2em;background:rgba(20,20,24,.88);color:#fff;font:600 22px 'Host Grotesk',Arial,sans-serif;-webkit-transform:translateX(-50%);transform:translateX(-50%);cursor:pointer}")); document.head.appendChild(s);
   }
   function reglages() {
     style(); var f = fait(window.HTMLDialogElement ? "dialog" : "div", "sons-feuille"), d = fait("div"), ok = fait("button", "sons-fin", "Fermer"), mot = fait("p"), i;

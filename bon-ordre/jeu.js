@@ -27,7 +27,7 @@ function signaler(texte) { bulle?.remove(); bulle = el("p", { class: "bulle", ro
 function ouvrir(...contenu) { fenetre.replaceChildren(...contenu); if (!fenetre.open) fenetre.showModal(); fenetre.scrollTop = 0; }
 fenetre.onclick = e => { if (e.target === fenetre) fenetre.close(); };
 function montrer(nom, ...contenu) { titre.textContent = nom; page.classList.remove("presse"); scene.replaceChildren(...contenu.filter(Boolean)); scrollTo(0, 0); }
-const attendre = texte => el("div", { class: "vide" }, el("img", { src: "logo.svg", alt: "" }), el("p", {}, texte));
+const attendre = texte => el("div", { class: "vide" }, el("img", { src: "../commun/objets/bon-ordre.png", alt: "" }), el("p", {}, texte));
 
 /* ---------- Accueil ---------- */
 function accueil() {

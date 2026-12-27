@@ -109,7 +109,7 @@ var Ecran = (function () {
 
   /* ---------- Le podium ---------- */
   function podium(e) {
-    var f = el("vue fin"), l = Moteur.classement(e), i, ordre = l.length > 2 ? [1, 0, 2] : [0, 1], haut = [300, 220, 160], n = Math.min(3, l.length), couleurs = ["#ffc02e", "#c9cdea", "#e08a4a"], teintes = ["#ff4f8b", "#ffc02e", "#35d0ba", "#7d7bff", "#ff8a3c", "#5fdb60"];
+    var f = el("vue fin"), l = Moteur.classement(e), i, ordre = l.length > 2 ? [1, 0, 2] : [0, 1], haut = [300, 220, 160], n = Math.min(3, l.length), couleurs = ["#feb9bc", "#e1c8c9", "#e08a4a"], teintes = ["#ff4f8b", "#feb9bc", "#35d0ba", "#7d7bff", "#ff8a3c", "#5fdb60"];
     el("bravo", e.gagnants.length > 1 ? "Égalité !" : e.gagnants.length ? insecable(nom(e.gagnants[0]) + " vise juste !") : "Personne n'a marqué", f);
     for (i = 0; i < n; i++) {
       var k = ordre[i], j = l[k], rang = Moteur.place(e, j.id) - 1, h = haut[Math.min(2, rang)], x = 800 - 260 * n / 2 + 260 * i, b = placer(el("marche m" + rang, null, f), x + 10, 720 - h, 240, h); b.style.backgroundColor = couleurs[Math.min(2, rang)];
@@ -135,7 +135,7 @@ var Ecran = (function () {
   function salle(o) {
     var f, i, l = o.joueurs || [], k = "salle" + o.code + JSON.stringify(l), n = l.length, w = Math.min(190, 1400 / Math.max(1, n)); if (k === cle) return;
     cle = k; joueurs = {}; for (i = 0; i < n; i++) joueurs[l[i].id] = l[i];
-    f = el("vue salle"); html("objet logo", '<img src="logo.svg" alt="">', f); el("jeu", "Le plus proche gagne", f); el("consigne", "Entre ce code sur ton téléphone", f);
+    f = el("vue salle"); html("objet logo", '<img src="../commun/objets/plus-proche.png" alt="">', f); el("jeu", "Le plus proche gagne", f); el("consigne", "Entre ce code sur ton téléphone", f);
     el("code", o.code, f); if (o.carre) html("carre", o.carre, f);
     for (i = 0; i < n; i++) { var b = placer(el("joueur pret", null, f), 800 - w * n / 2 + w * i, 640, w); avatar(l[i].id, Math.min(104, w - 22), b); el("nom", nom(l[i].id), b); }
     el("mot", n < 2 ? "Il faut au moins 2 joueurs" : "L'hôte peut lancer la partie", f);
