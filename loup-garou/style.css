@@ -113,7 +113,7 @@ button.tete:active{transform:scale(.96)}
 .eventail{position:relative;height:250px}.eventail span{position:absolute;left:50%;top:14px;width:142px;aspect-ratio:5/7;margin-left:-71px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px #0008;transform-origin:50% 120%;animation:eventail .8s both cubic-bezier(.2,.9,.3,1)}.eventail span:first-child{--a:-15deg}.eventail span:last-child{--a:15deg}.eventail svg{display:block;width:100%;height:100%}
 @keyframes eventail{from{transform:translateY(80px);opacity:0}to{transform:rotate(var(--a,0deg))}}
 .scrutin{list-style:none;margin:0;padding:0;display:grid;gap:6px}.scrutin li{display:flex;align-items:center;gap:14px;min-height:56px;padding:7px 14px;border-radius:16px;background:color-mix(in srgb,var(--carte) 88%,#0000)}.scrutin li>div{flex:1}.scrutin small{display:block;font-size:14px;line-height:1.25;color:var(--doux)}.scrutin strong{font-size:22px}.scrutin .blanc{min-height:40px}
-.revele .vignette{width:40px;height:48px;border-radius:9px}.revele .gagnant{background:#6b4a2ee8}.revele .gagnant b{color:#ffe3a0}
+.revele .vignette{width:40px;height:48px;border-radius:9px}.revele .gagnant{box-shadow:inset 0 0 0 2px var(--or)}.revele .gagnant b{color:#ffe3a0}
 .btn:disabled{opacity:1;background:var(--carte);color:var(--doux)}
 .victoire h2{font-size:28px}.resultat{margin:0;padding:8px 20px;border-radius:20px;background:#0005;font-weight:600}.resultat.gagne{background:var(--or);color:#2a1a00}
 .bas:not(:empty){position:relative;z-index:1}
