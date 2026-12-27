@@ -28,7 +28,7 @@ var Sons = (function () {
     "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "tv": "pop depart", "menu": "piece" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
-  var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv\.html$/.test(location.pathname);
+  var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);
   var choix = { musique: true, bruits: true }, ctx = null, graves = null, sortieM = null, sortieB = null, sons = {}, enRoute = {}, derniers = {}, scenes = {}, voix = 0;
   var voulue = page === "tv" ? "menu" : page === "loup-garou" ? "loup-nuit" : page, enCours = null, partie = null, telePresente = false, ici = false, bas = false, muet = false, chacun = false, prete = false, geste = 0, attente = 0, dernierSon = 0, plus = [];
   try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu) choix = { musique: lu.musique !== false, bruits: lu.bruits !== false }; } catch (e) { /* mémoire fermée : tout est allumé */ }
