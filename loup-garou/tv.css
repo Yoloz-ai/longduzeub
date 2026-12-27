@@ -5,10 +5,8 @@ body{background:#0d111e}
 #ciel div{opacity:0;transition:opacity 2s}
 #ciel .jour{background:#3c5680 url("cartes/village-jour-tv.jpg") center bottom/cover no-repeat}
 #ciel .sang{background:#3a0f14;background:rgba(90,10,18,.72)}
-/* Bas plus sombre : la narration passe devant les maisons. */
-#ciel:before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:45%;background:-webkit-linear-gradient(bottom,rgba(10,14,26,.75),rgba(10,14,26,0));background:linear-gradient(to top,rgba(10,14,26,.75),rgba(10,14,26,0))}
 /* Voile sombre : le texte reste lisible sur le village. */
-#ciel:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(10,14,26,.5)}
+#ciel:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(10,14,26,.5);background:linear-gradient(to top,rgba(10,14,26,.85),rgba(10,14,26,.5) 45%)}
 .jour #ciel .jour,.sang #ciel .sang{opacity:1}
 #haut{position:absolute;left:4rem;right:4rem;top:2.6rem;height:6rem;text-align:center}
 #haut h1{margin:0;font-size:4.4rem;line-height:6rem;font-weight:600}

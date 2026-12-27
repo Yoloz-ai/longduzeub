@@ -11,3 +11,15 @@ convert out/undercover.png -quality 88 -interlace Plane undercover.jpg
 - `outfit.ttf` (Outfit en gras), à côté du script, sert aux lettres en relief.
 - L'objet est dans la moitié haute ; le sol vide en bas laisse la place au texte.
 - Couleurs du menu : champ `teinte` de `jeux.js`. Voir [[Style studio]].
+
+## Personnages, petits objets et village
+`source/objets-3d/personnages.py` et `village.py` se servent de `studio.py`.
+
+```bash
+v/bin/python personnages.py loup-garou 400 520 40   # -> loup-garou/cartes/<rôle>.jpg
+v/bin/python personnages.py undercover 360 360 40   # -> undercover/personnages/<rôle>.png, fond transparent
+v/bin/python personnages.py objets 520 520 40       # -> commun/objets/<jeu>.png, réduit à 400 × 400
+v/bin/python village.py nuit 690 1495 32 telephone  # nuit ou jour ; 1600 900 32 tv pour la TV
+```
+
+Images du village : `loup-garou/cartes/village-nuit.jpg`, `village-jour.jpg`, et les mêmes avec `-tv`.
