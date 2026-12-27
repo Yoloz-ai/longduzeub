@@ -39,7 +39,7 @@ function regles() {
     "Pile dessus, tu gagnes 2 points de plus. La dernière question compte double."]), bouton("Compris", () => fenetre.close(), "fort"));
 }
 function surTV() {
-  ouvrir(el("h2", {}, "Sur la TV"), Accueil.regles(["Dans le navigateur de la TV, ou d'un ordinateur branché dessus, ouvre lgzbgames.github.io/tv", "Entrez sur vos téléphones le code affiché à l'écran.", "Sans TV, on peut jouer quand même : tout s'affiche aussi sur les téléphones."]), bouton("Compris", () => fenetre.close(), "fort"));
+  ouvrir(el("h2", {}, "Sur la TV"), Accueil.regles([`Dans le navigateur de la TV, ou d'un ordinateur branché dessus, ouvre ${Salon.adresseTV}`, "Entrez sur vos téléphones le code affiché à l'écran.", "Sans TV, on peut jouer quand même : tout s'affiche aussi sur les téléphones."]), bouton("Compris", () => fenetre.close(), "fort"));
 }
 
 /* ---------- Options de l'hôte, dans la salle d'attente ---------- */

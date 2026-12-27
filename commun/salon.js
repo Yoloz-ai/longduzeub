@@ -9,6 +9,8 @@ const Salon = (() => {
   const RACINE = new URL("../", document.currentScript.src).href, params = new URLSearchParams(location.search);
   // On arrive d'un autre jeu avec tout le salon (voir changerJeu) : on entre sans rien demander. L'adresse est nettoyée pour qu'un rechargement reste normal.
   const enSuite = params.get("suite") === "1"; if (enSuite) { params.delete("suite"); history.replaceState(history.state, "", "?" + params); }
+  // L'adresse à taper sur la TV : le lien court pour l'ancienne adresse de l'app, sinon celle où l'app est ouverte.
+  const adresseTV = /mrtoad6834/.test(location.host) ? "lgzbgames.github.io/tv" : (RACINE + "tv").replace(/^https?:\/\//, "");
   const pause = ms => new Promise(ok => setTimeout(ok, ms));
 
   function phrase(e) {
@@ -363,5 +365,5 @@ const Salon = (() => {
 .salon-exclure{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
 .salon-options:not(:empty){margin-top:16px}
 .salon-pied{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(4px + var(--bas));background:linear-gradient(transparent,var(--nuit) 22px)}`));
-  return { ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite };
+  return { ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV };
 })();
