@@ -23,6 +23,7 @@
   // Cherche une partie. Vrai si l'écran d'un jeu s'ouvre.
   function essayer(c, fn) {
     Acces.lire(c, function (s, p) {
+      if (p && p.ouverte && p.silence > 180000) return fn(s, "Plus aucun téléphone dans cette partie. Rouvrez l'app pour la reprendre, ou lancez-en une autre.");
       if (p && p.ouverte && ecran(p.jeu)) { Acces.memo("code", c); if (!Cadre.ouvrir(ecran(p.jeu) + "?code=" + c, p.jeu, c)) location.replace(ecran(p.jeu) + "?code=" + c); return; }
       fn(s, p && p.ouverte ? SANS_TV : p === null ? (s === 429 ? "La limite gratuite du jour est atteinte. Elle revient demain matin." : s === 403 ? "L'accès est refusé pour le moment." : "Pas de connexion. Vérifie le Wi-Fi de la TV.") : "");
     });

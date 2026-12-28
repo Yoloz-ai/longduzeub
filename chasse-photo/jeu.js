@@ -6,7 +6,7 @@ const scene = document.getElementById("scene"), titre = document.getElementById(
 
 /* ---------- Mémoire du téléphone ---------- */
 const DEPART = ["Objets", "Mises en scène", "Défis créatifs", "Soirée", "En équipe"].filter(t => DEFIS[t]);
-let memo = { themes: DEPART, total: 6, duree: 180, galerie: false, categories: false, maison: [], vus: [], comptee: "", vote: null, envoi: null };
+let memo = { themes: DEPART, total: 6, duree: 180, galerie: false, categories: false, remake: false, maison: [], vus: [], comptee: "", vote: null, envoi: null };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 memo.themes = memo.themes.filter(t => DEFIS[t] || t === MAISON && memo.maison.length);
 if (!memo.themes.length) memo.themes = DEPART;
@@ -22,6 +22,12 @@ const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: 
 const pl = (n, m) => `${n} ${m}${n > 1 && !/[sx]$/.test(m) ? "s" : ""}`;
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
 const logo = () => el("img", { class: "appareil", src: "../commun/objets/chasse-photo.png", alt: "", width: 100, height: 100 });
+// Des confettis aux couleurs du jeu, une seule fois, sans gêner les boutons.
+function confettis() {
+  if (calme.matches) return; const z = el("div", { class: "confettis", "aria-hidden": "true" }, Array.from({ length: 44 }, (_, i) => el("i", { style: `left:${Math.random() * 100}%;--c:${["#f1c68e", "#fff", "#e0912f", "#ffe2b0"][i % 4]};--d:${Math.random() * .7}s;--v:${2 + Math.random() * 1.6}s;--x:${Math.random() * 120 - 60}px;--r:${360 + Math.random() * 720}deg` })));
+  document.body.append(z); setTimeout(() => z.remove(), 4600);
+}
+const calme = matchMedia("(prefers-reduced-motion:reduce)");
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
 const temps = n => n < 60 ? `${n} s` : `${n / 60} min`;
 let bulle;
@@ -46,6 +52,7 @@ function regles() {
     { image: o("bouffon"), texte: "Tu marques 1 point par voix reçue, et 2 de plus si ta photo arrive en tête." }]),
     el("p", { class: "doux" }, "Défis en équipe : une seule photo par équipe, et chacun de l'équipe marque les points. Il faut être au moins 4."),
     el("p", { class: "doux" }, "Votes par catégorie : une voix pour la plus drôle, une pour la plus belle, une pour la plus gênante. Chaque catégorie gagnée rapporte 1 point de plus."),
+    el("p", { class: "doux" }, "Remake : pour le dernier défi, tout le monde refait à sa façon la photo la plus aimée de la partie."),
     el("p", { class: "doux" }, "Avec une TV, les photos y défilent en grand pendant le vote."),
     bouton("Compris", () => fenetre.close(), "fort"));
 }
@@ -102,6 +109,7 @@ function options(zone, salon = attendu) {
     bouton("Écrire nos défis", () => maison(redessiner), "lien"),
     memo.themes.includes("En équipe") && el("p", { class: "doux" }, "Les défis en équipe sortent à partir de 4 joueurs."),
     bascule("categories", "Voter par catégorie", "Trois voix : la plus drôle, la plus belle, la plus gênante.", "Une seule voix, pour sa préférée."),
+    bascule("remake", "Finir par un remake", "Le dernier défi : refaire la photo la plus aimée de la partie.", "Le dernier défi est un défi comme les autres."),
     bascule("galerie", "Autoriser les anciennes photos", "On peut aussi choisir dans sa galerie.", "Il faut prendre la photo sur le moment.")].filter(Boolean));
 }
 
@@ -153,6 +161,7 @@ function garderPhotos(canaux) {
   }
   if (neuve) for (const i of document.querySelectorAll("img[data-photo]:not([src])")) if (vues.has(i.dataset.photo)) i.src = vues.get(i.dataset.photo);
 }
+const motDe = p => { const e = E(), m = e?.mots?.[p] ?? e?.album?.find(a => a.photo === p)?.mot; return m ? `«\u00a0${m}\u00a0»` : ""; };
 const image = (id, alt = "") => el("img", { "data-photo": id, src: vues.get(id), alt, decoding: "async", draggable: "false" });
 
 /* ---- Côté hôte */
@@ -165,7 +174,7 @@ const publier = (etat, canaux = {}) => L.ecrire(etat, { canaux: { arbitre: { mem
 function demarrer() {
   const possibles = reserve(), seuls = possibles.filter(q => !EN_EQUIPE.has(q));
   // À trois, pas d'équipes : ces défis restent de côté.
-  const tous = s.joueurs.length > 3 ? possibles : seuls.length ? seuls : DEFIS["Objets"], defis = Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.total + Moteur.RESERVE), memo.total), p = Moteur.creer({ gens: s.joueurs, defis, total: memo.total, duree: memo.duree, galerie: memo.galerie, equipes: EN_EQUIPE, categories: memo.categories ? CATEGORIES.length : 0, t: L.maintenant() });
+  const tous = s.joueurs.length > 3 ? possibles : seuls.length ? seuls : DEFIS["Objets"], defis = Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.total + Moteur.RESERVE), memo.total), p = Moteur.creer({ gens: s.joueurs, defis, total: memo.total, duree: memo.duree, galerie: memo.galerie, remake: memo.remake, equipes: EN_EQUIPE, categories: memo.categories ? CATEGORIES.length : 0, t: L.maintenant() });
   const joues = defis.slice(0, memo.total);
   memo.vus = [...memo.vus.filter(q => !joues.includes(q)), ...joues].slice(-500); garder();
   arbitre = p.arbitre; publier(p.etat);
@@ -180,18 +189,18 @@ async function recevoir({ de, type, data }) {
   if (!s?.estHote) return;
   if (type === "veux") return de === "tv" ? donnerTV(data?.photo) : undefined;
   if (type === "pause" || type === "reprendre") return de === s.hote ? changer(e => type === "pause" ? Moteur.pauser(e, L.maintenant()) : Moteur.reprendre(e, L.maintenant())) : undefined;
-  if (type === "terminer") return de === s.hote ? changer((e, a) => { if (e.phase === "fin") return false; if (e.phase === "vote") Moteur.compter(e, a); e.pause = 0; e.total = e.numero; Moteur.suivante(e, a, L.maintenant(), presents()); }) : undefined;
-  if (type === "vote") return changer((e, a) => { if (!Moteur.voter(e, a, de, data?.tour, data?.pour)) return false; if (Moteur.complet(e, presents())) Moteur.compter(e, a); });
+  if (type === "terminer") return de === s.hote ? changer((e, a) => { if (e.phase === "fin") return false; if (e.phase === "vote") Moteur.compter(e, a, L.maintenant()); e.pause = 0; e.total = e.numero; Moteur.suivante(e, a, L.maintenant(), presents()); }) : undefined;
+  if (type === "vote") return changer((e, a) => { if (!Moteur.voter(e, a, de, data?.tour, data?.pour)) return false; if (Moteur.complet(e, presents())) Moteur.compter(e, a, L.maintenant()); });
   if (type === "photo") {
-    const { tour, id, i, n, d } = data ?? {}, e = E();
+    const { tour, id, i, n, d, mot } = data ?? {}, e = E();
     if (typeof d !== "string" || d.length > Images.MORCEAU || !(n >= 1 && n <= Images.MORCEAUX) || !(i >= 0 && i < n) || e?.phase !== "chasse" || tour !== e.tour || e.faits.includes(de)) return;
     const k = de + "/" + id, l = morceaux.get(k) ?? {}; l[i] = d; morceaux.set(k, l);
     if (Object.keys(l).length < n) return;
     morceaux.delete(k); const texte = Array.from({ length: n }, (_, x) => l[x] ?? "").join("");
     return changer((e, a) => {
-      if (!Moteur.rendre(e, a, de, tour, id)) return false;
+      if (!Moteur.rendre(e, a, de, tour, id, mot)) return false;
       const equipiers = e.equipes ? Moteur.equipe(e, de).filter(x => x !== de) : [];
-      if (!e.pause && Moteur.complet(e, presents())) Moteur.exposer(e, a);
+      if (!e.pause && Moteur.complet(e, presents())) Moteur.exposer(e, a, L.maintenant());
       // Les équipiers apprennent quelle photo est la leur, sans que les autres le sachent.
       return { canaux: { ...Object.fromEntries(equipiers.map(x => ["equipe-" + x, { membres: [x], data: { partie: e.id, tour, id } }])), ["photo-" + id]: { membres: e.gens.map(j => j.id), data: { d: texte } } } };
     });
@@ -212,7 +221,7 @@ const avancer = (tour, passer) => changer((e, a) => {
   const canaux = Object.fromEntries(Moteur.inutiles(e).map(p => ["photo-" + p, null]));
   Moteur.suivante(e, a, L.maintenant(), presents(), passer); morceaux.clear(); return { canaux };
 });
-const presser = (tour, phase) => changer((e, a) => { if (e.tour !== tour || e.phase !== phase) return false; phase === "chasse" ? Moteur.exposer(e, a) : Moteur.compter(e, a); });
+const presser = (tour, phase) => changer((e, a) => { if (e.tour !== tour || e.phase !== phase) return false; Moteur[phase === "chasse" ? "exposer" : "compter"](e, a, L.maintenant()); });
 
 /* ---- Horloge : une seule, chaque seconde. L'appareil photo peut geler la page : au retour, on laisse d'abord passer les photos. */
 let dernier = Date.now(), reveil = 0, occupe = false;
@@ -232,14 +241,21 @@ setInterval(() => {
 }, 1000);
 
 /* ---- Écrans */
+// Avec une TV, elle dévoile les gagnants marche par marche : les téléphones attendent la fin pour ne rien gâcher.
+let lever = 0;
+const rideau = e => L.lienTV !== "absente" && e.debut && !e.pause ? Math.min(Moteur.suspense(e), e.debut + Moteur.suspense(e) - L.maintenant()) : 0;
+function suspense(e) {
+  montrer(e.phase === "fin" ? "Fin de la chasse" : entete(e), el("div", { class: "vide devoile" }, logo(), el("h2", {}, "Regarde la TV"), el("p", { class: "doux" }, e.phase === "fin" ? "Le podium arrive…" : "Les photos gagnantes arrivent…")));
+}
 function suivre() {
   if (!s || s.phase !== "jeu") return;
   const e = E();
   if (!e?.phase) { if (s.estHote && s.joueurs.some(j => j.moi)) demarrer(); return; }
   Aides.pause({ oui: e.pause && e.phase !== "fin", hote: s.estHote, reprendre: () => s?.agir("reprendre").catch(rate) });
-  const c = [e.id, e.tour, e.phase].join();
+  const attend = rideau(e), c = [e.id, e.tour, e.phase, attend > 0].join();
+  clearTimeout(lever); if (attend > 0) lever = setTimeout(suivre, attend + 50);
   if (c === cle) return pied();
-  const direct = cle.startsWith(e.id); cle = c; fermerTout(); Sons.commun({ chasse: "depart", vote: "papier", resultat: "revele" }[e.phase]); if (e.phase === "resultat" && direct && e.resultats.some(r => r.gagne)) Sons.commun("applaudir", { volume: .4, dans: .4 });
+  const direct = cle.startsWith(e.id); cle = c; fermerTout(); if (e.phase === "fin") compterPartie(e); if (attend > 0) return suspense(e); Sons.commun({ chasse: "depart", vote: "papier", resultat: "revele" }[e.phase]); if (e.phase === "resultat" && direct && e.resultats.some(r => r.gagne)) Sons.commun("applaudir", { volume: .4, dans: .4 });
   if (prise && (prise.tour !== e.tour || e.phase !== "chasse")) { if (!prise.recue && !e.photos.includes(prise.id) && !e.resultats.some(r => r.photo === prise.id)) signaler("Ta photo est arrivée trop tard."); jeter(); }
   ({ chasse: chasser, vote: voter, resultat, fin })[e.phase](e, direct);
 }
@@ -256,7 +272,7 @@ function chasser(e) {
   zoneBas = el("div", { class: "bas" }); zonePrise = el("div", { class: "prise" });
   cadran = el("div", { class: "cadran", role: "timer" }, el("b"), el("i", {}, el("u")));
   if (!document.hidden && !e.pause) Aides.astuce("chasse.photo", "Une seule photo compte. Tu peux la refaire avant de la rendre.");
-  montrer(entete(e), defi(e), e.equipes && jeJoue(e) && monEquipe(e), cadran, zonePrise, zoneBas); aiguille(e.fin - L.maintenant(), e); pied();
+  montrer(e.modele ? "Le remake" : entete(e), defi(e), e.modele && el("div", { class: "modele" }, el("button", { type: "button", class: "photo", "aria-label": "Voir la photo à refaire en grand", onclick: () => agrandir([e.modele.photo], 0) }, image(e.modele.photo)), el("p", {}, el("b", {}, "La photo à refaire"), `De ${liste((e.modele.avec ?? [e.modele.de]).map(id => id === s.moi ? "toi" : fiche(id).pseudo))}. Touche-la pour la voir en grand.`)), e.equipes && jeJoue(e) && monEquipe(e), cadran, zonePrise, zoneBas); aiguille(e.fin - L.maintenant(), e); pied();
 }
 function aiguille(reste, e) {
   if (!cadran?.isConnected) return;
@@ -275,10 +291,10 @@ appareil.onchange = async () => {
   const encore = () => s && E()?.id === partie && E().phase === "chasse" && E().tour === tour;
   const tard = () => signaler(E()?.phase === "chasse" ? "Le défi a changé, reprends une photo." : "Trop tard, le temps est écoulé.");
   if (!encore()) return tard();
-  Sons.jouer("photo"); zonePrise?.classList.add("charge");
+  Sons.jouer("photo"); if (!calme.matches) { const f = el("div", { class: "eclat" }); document.body.append(f); setTimeout(() => f.remove(), 700); } zonePrise?.classList.add("charge");
   try {
     const p = await Images.reduire(f); if (!encore()) return tard();
-    jeter(); prise = { ...p, tour, partie, id: Array.from(crypto.getRandomValues(new Uint8Array(12)), n => (n % 36).toString(36)).join(""), url: URL.createObjectURL(p.blob) };
+    const mot = prise?.mot; jeter(); prise = { ...p, mot, tour, partie, id: Array.from(crypto.getRandomValues(new Uint8Array(12)), n => (n % 36).toString(36)).join(""), url: URL.createObjectURL(p.blob) };
     if (L.maintenant() >= E().fin) envoyer(); else pied();
   } catch (x) { signaler(x.message); }
   finally { zonePrise?.classList.remove("charge"); }
@@ -289,7 +305,7 @@ async function envoyer() {
   if (!p.essais) Sons.jouer("envoye"); p.envoyee = true; p.essais = (p.essais ?? 0) + 1; p.t = Date.now(); pied();
   memo.envoi = { partie: p.partie, tour: p.tour, id: p.id }; garder();
   const l = Images.couper(p.texte);
-  try { await Promise.all(l.map((d, i) => s.agir("photo", { tour: p.tour, id: p.id, i, n: l.length, d }))); }
+  try { await Promise.all(l.map((d, i) => s.agir("photo", { tour: p.tour, id: p.id, i, n: l.length, d, ...(p.mot ? { mot: p.mot } : {}) }))); }
   catch (x) { if (prise === p && p.essais >= 4) { p.envoyee = false; p.essais = 0; rate(x); pied(); } }
 }
 // Si l'hôte change ou se recharge pendant l'envoi, la photo repart.
@@ -314,13 +330,18 @@ function piedChasse(e) {
   if (zonePrise.dataset.etat !== etat) {
     zonePrise.dataset.etat = etat;
     zonePrise.replaceChildren(...[
-      vue ? el("div", { class: "tirage" }, el("img", { src: vue, alt: "Ta photo" }), (fait || prise?.envoyee) && el("span", { class: "tampon" }, fait ? e.equipes ? "Photo de l'équipe" : "Photo rendue" : "Envoi…"))
+      vue ? el("div", { class: "tirage" + (prise && !prise.vue ? " neuf" : "") }, el("img", { src: vue, alt: "Ta photo" }), (fait || prise?.envoyee) && el("span", { class: "tampon rendu" }, fait ? e.equipes ? "Photo de l'équipe" : "Photo rendue" : "Envoi…"))
         : fait ? el("p", { class: "doux centre" }, "Ta photo est rendue.")
         : fini || !joue ? el("p", { class: "doux centre" }, joue ? "Tu n'as pas rendu de photo pour ce défi." : "Tu regardes cette partie.")
         : el("button", { type: "button", class: "declencheur", onclick: photographier }, logo(), el("b", {}, "Prendre la photo"))].filter(Boolean));
   }
-  const l = attendus(e);
+  if (prise) prise.vue = true;
+  const l = attendus(e), libre = prise && !prise.envoyee && !fait;
+  // Le champ de légende reste en place tant qu'on écrit : l'écran se met à jour à chaque photo rendue par les autres.
+  const place = libre ? prise.id + (s.estHote && e.faits.length > 0) : "";
+  if (libre && zoneBas.dataset.prise === place) return; zoneBas.dataset.prise = place;
   zoneBas.replaceChildren(...[
+    libre && el("input", { class: "champ mot", maxlength: Moteur.LEGENDE, value: prise.mot ?? "", placeholder: "Ajouter une légende", "aria-label": "Légende de la photo, si tu veux", autocomplete: "off", enterkeyhint: "done", oninput: ev => { if (prise) prise.mot = ev.target.value.trim(); }, onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } }),
     prise && !prise.envoyee && !fait ? el("div", { class: "duo" }, bouton("Refaire", photographier), bouton("Rendre cette photo", envoyer, "fort"))
       : fait ? attente(l, "C'est rendu !", "photos") : fini ? el("p", { role: "status" }, "On ramasse les dernières photos…") : el("p", { class: "compte", role: "status" }, e.faits.length ? `${pl(rendues(e), "photo")} ${rendues(e) > 1 ? "rendues" : "rendue"} sur ${rendues(e) + l.length}` : "Le temps continue pendant que tu prends la photo."),
     s.estHote && (e.faits.length ? bouton("Finir sans attendre", () => presser(e.tour, "chasse"), "lien") : e.passable && !prise && bouton("Changer de défi", () => avancer(e.tour, true), "lien"))].filter(Boolean));
@@ -334,7 +355,7 @@ const nomCategorie = (e, c) => e.categories ? CATEGORIES[c] : "Ton vote";
 function voter(e) {
   zoneBas = el("div", { class: "bas" });
   if (!document.hidden && !e.pause) e.categories ? Aides.astuce("chasse.categories", "Une même photo peut gagner plusieurs catégories.") : Aides.astuce("chasse.vote", "Touche une photo pour la voir en grand, puis vote.");
-  montrer(entete(e), defi(e, true), el("div", { class: "mur" }, e.photos.map((p, i) => el("button", { type: "button", class: "photo", "data-id": p, "aria-label": `Photo ${i + 1}`, onclick: () => agrandir(e.photos, i) }, image(p), el("em", { class: "numero" }, i + 1)))), zoneBas); pied();
+  montrer(entete(e), defi(e, true), el("div", { class: "mur" }, e.photos.map((p, i) => el("button", { type: "button", class: "photo", "data-id": p, "aria-label": `Photo ${i + 1}`, style: `--i:${i}`, onclick: () => agrandir(e.photos, i) }, el("span", { class: "vue" }, image(p), el("em", { class: "numero" }, i + 1)), ...(motDe(p) ? [el("span", { class: "mot" }, motDe(p))] : [])))), zoneBas); pied();
 }
 function piedVote(e) {
   const pour = choix(e), fait = aVote(e), mienne = maPhoto(e), plein = Array.from({ length: combien(e) }, (_, c) => pour[c]).every(Boolean);
@@ -367,12 +388,12 @@ function agrandir(photos, debut, infos = () => null) {
   let ici = -1;
   const maj = () => {
     const k = Math.max(0, Math.min(photos.length - 1, Math.round(bande.scrollLeft / (bande.clientWidth || 1)))); if (k === ici) return; ici = k;
-    const p = photos[k], e = E(), t = infos(p), peut = e?.phase === "vote" && !aVote(e) && jeJoue(e);
-    bas.replaceChildren(...[photos.length > 1 && el("small", {}, `${k + 1} sur ${photos.length}`), t && el("p", {}, t),
+    const p = photos[k], e = E(), t = [infos(p), motDe(p)].filter(Boolean), peut = e?.phase === "vote" && !aVote(e) && jeJoue(e);
+    bas.replaceChildren(...[photos.length > 1 && el("small", {}, `${k + 1} sur ${photos.length}`), ...t.map(x => el("p", {}, x)),
       peut && (p === maPhoto(e) ? el("p", {}, e.equipes ? "C'est la photo de ton équipe, tu ne peux pas voter pour elle." : "C'est ta photo, tu ne peux pas voter pour elle.")
         : e.categories ? el("div", { class: "categories" }, CATEGORIES.map((n, c) => el("button", { type: "button", class: "puce", "aria-pressed": String(choix(e)[c] === p), onclick() { donnerVoix(p, c); ici = -1; maj(); } }, n)))
         : bouton("Voter pour cette photo", () => donnerVoix(p), "fort")),
-      e?.phase !== "vote" && bouton("Enregistrer ou partager", () => partager(p))].filter(Boolean));
+      e?.phase !== "vote" && e?.phase !== "chasse" && bouton("Enregistrer ou partager", () => partager(p))].filter(Boolean));
   };
   bande.onscroll = maj;
   visionneuse.replaceChildren(el("button", { type: "button", class: "fermer", "aria-label": "Fermer", onclick: () => visionneuse.close() }, "×"), bande, bas);
@@ -398,7 +419,7 @@ const classement = e => [...e.gens].sort((a, b) => e.points[b.id] - e.points[a.i
 function resultat(e, direct) {
   const tetes = e.resultats.filter(r => r.gagne), autres = e.resultats.filter(r => !r.gagne), ordre = [...tetes, ...autres], photos = ordre.map(r => r.photo), moi = e.resultats.find(r => (r.avec ?? [r.de]).includes(s.moi));
   const infos = p => { const r = e.resultats.find(x => x.photo === p); return `${lauriers(r) ? lauriers(r) + ". " : ""}${auteurs(r)}, ${pl(r.voix, "voix")}`; };
-  const carte = (r, i) => el("button", { type: "button", class: "photo", "aria-label": infos(r.photo), onclick: () => agrandir(photos, i, infos) }, image(r.photo), lauriers(r) && el("span", { class: "tampon" }, lauriers(r)), el("span", { class: "auteur" }, avatar(r.de, "mini"), el("b", {}, auteurs(r)), el("em", {}, pl(r.voix, "voix"))));
+  const carte = (r, i) => el("button", { type: "button", class: "photo", "aria-label": infos(r.photo), onclick: () => agrandir(photos, i, infos) }, image(r.photo), lauriers(r) && el("span", { class: "tampon" }, lauriers(r)), motDe(r.photo) && el("span", { class: "mot" }, motDe(r.photo)), el("span", { class: "auteur" }, avatar(r.de, "mini"), el("b", {}, auteurs(r)), el("em", {}, pl(r.voix, "voix"))));
   zoneBas = el("div", { class: "bas" });
   montrer(entete(e), defi(e, true),
     !e.resultats.length && el("div", { class: "vide" }, logo(), el("p", {}, "Personne n'a rendu de photo.")),
@@ -409,28 +430,29 @@ function resultat(e, direct) {
     autres.length > 0 && el("div", { class: "mur" }, autres.map((r, i) => carte(r, i + tetes.length))),
     el("h2", { class: "sous" }, "Classement"), tableau(e), zoneBas); pied();
 }
-const tableau = e => el("ol", { class: "liste scores" }, classement(e).map(j => el("li", { class: e.gagnants?.includes(j.id) ? "gagnant" : "" }, avatar(j.id), el("b", {}, prenom(j.id)), el("strong", {}, pl(e.points[j.id], "point")))));
+const tableau = e => el("ol", { class: "liste scores" }, classement(e).map((j, i) => el("li", { class: e.gagnants?.includes(j.id) ? "gagnant" : "", style: `--i:${i}` }, avatar(j.id), el("b", {}, prenom(j.id)), el("strong", {}, pl(e.points[j.id], "point")))));
 function piedResultat(e) {
   zoneBas.replaceChildren(s.estHote ? bouton(e.numero < e.total ? "Défi suivant" : "Voir le gagnant", ev => { ev.currentTarget.disabled = true; avancer(e.tour, false); }, "fort") : el("p", {}, `${fiche(s.hote).pseudo} lance la suite.`));
 }
 
 /* Fin */
-function fin(e) {
+function compterPartie(e) {
+  if (memo.comptee === e.id) return; memo.comptee = e.id; garder();
+  if (jeJoue(e)) { Compte.terminer(JEU, e.gagnants.includes(s.moi), { points: e.points[s.moi] }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
+}
+function fin(e, direct) {
   Sons.fin(e.id, jeJoue(e) ? e.gagnants.includes(s.moi) : undefined);
-  if (memo.comptee !== e.id) {
-    memo.comptee = e.id; garder();
-    if (jeJoue(e)) { Compte.terminer(JEU, e.gagnants.includes(s.moi), { points: e.points[s.moi] }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
-  }
   // Les photos gagnantes entrent dans l'album de la soirée. Chaque téléphone les a déjà : rien à envoyer.
-  if (!s.essai) Salon.album().then(async A => { for (let k = 0; k < 20 && s && e.album.some(a => !fichiers.has(a.photo)); k++) await pause(500); for (const a of e.album) if (s && fichiers.has(a.photo)) await A.ajouter(s, { id: "cp-" + a.photo, texte: a.defi, par: liste((a.avec ?? [a.de]).map(id => fiche(id).pseudo)), de: a.de, image: fichiers.get(a.photo), partage: false }); }).catch(() => {});
+  if (!s.essai) Salon.album().then(async A => { for (let k = 0; k < 20 && s && e.album.some(a => !fichiers.has(a.photo)); k++) await pause(500); for (const a of e.album) if (s && fichiers.has(a.photo)) await A.ajouter(s, { id: "cp-" + a.photo, texte: a.mot ? `${a.defi} : « ${a.mot}\u00a0»` : a.defi, par: liste((a.avec ?? [a.de]).map(id => fiche(id).pseudo)), de: a.de, image: fichiers.get(a.photo), partage: false }); }).catch(() => {});
   const g = e.gagnants, noms = g.map(prenom), album = e.album.map(a => a.photo), infos = p => { const a = e.album.find(x => x.photo === p); return `${a.defi[0].toUpperCase() + a.defi.slice(1)}, par ${liste((a.avec ?? [a.de]).map(id => id === s.moi ? "toi" : fiche(id).pseudo))}`; };
+  if (direct && g.length) confettis();
   zoneBas = el("div", { class: "bas" });
   montrer("Fin de la chasse",
     g.length > 0 && el("div", { class: "elus" }, g.slice(0, 4).map(id => avatar(id, g.length > 1 ? "grand" : "geant"))),
     el("h2", { class: "centre" }, !g.length ? "Personne n'a marqué de point" : g.length > 1 ? `${liste(noms)}, à égalité` : g[0] === s.moi ? "Tu gagnes la chasse !" : `${noms[0]} gagne la chasse !`),
     tableau(e), bilan,
     album.length > 0 && el("h2", { class: "sous" }, "L'album des gagnantes"),
-    album.length > 0 && el("div", { class: "mur" }, e.album.map((a, i) => el("button", { type: "button", class: "photo", "aria-label": infos(a.photo), onclick: () => agrandir(album, i, infos) }, image(a.photo), lauriers(a) && el("span", { class: "tampon" }, lauriers(a)), el("span", { class: "auteur" }, avatar(a.de, "mini"), el("b", {}, auteurs(a)))))),
+    album.length > 0 && el("div", { class: "mur" }, e.album.map((a, i) => el("button", { type: "button", class: "photo", "aria-label": infos(a.photo), onclick: () => agrandir(album, i, infos) }, image(a.photo), lauriers(a) && el("span", { class: "tampon" }, lauriers(a)), a.mot && el("span", { class: "mot" }, `«\u00a0${a.mot}\u00a0»`), el("span", { class: "auteur" }, avatar(a.de, "mini"), el("b", {}, auteurs(a)))))),
     vues.size > 0 && el("div", { class: "enregistrer" }, album.length > 0 && bouton("Enregistrer l'album", () => enregistrer(album)), vues.size > album.length && bouton(`Toutes les photos (${vues.size})`, () => enregistrer([...vues.keys()]))),
     zoneBas); pied();
 }

@@ -122,9 +122,10 @@ function tableau(e) {
     ...(l.some(m => m.seul) ? [doux(l.filter(m => m.seul).map(m => nomCamp(e, m.a)).join(", ") + " : directement au tour suivant.")] : [])]).flat());
 }
 // Mon prochain match, dit simplement.
+const sansCoupe = t => el("span", { style: "white-space:nowrap" }, t); // « demi-finale » reste sur une ligne
 function prochain(e) {
   const c = monCamp(); if (c == null) return "Tu regardes ce tournoi. Tu pourras parier.";
-  for (let t = 0; t < e.tours.length; t++) for (const m of e.tours[t]) if (m.v == null && (m.a === c || m.b === c)) { const x = m.a === c ? m.b : m.a, n = T.nomTour(e, t).toLowerCase(); return x == null ? `Prochain match : ${n}. Ton adversaire n'est pas encore connu.` : `Prochain match : ${n}, contre ${dansPhrase(e, x)}.`; }
+  for (let t = 0; t < e.tours.length; t++) for (const m of e.tours[t]) if (m.v == null && (m.a === c || m.b === c)) { const x = m.a === c ? m.b : m.a, n = T.nomTour(e, t).toLowerCase(); return x == null ? ["Prochain match : ", sansCoupe(n), ". Ton adversaire n'est pas encore connu."] : ["Prochain match : ", sansCoupe(n), `, contre ${dansPhrase(e, x)}.`]; }
   return "Tu es hors course. Tu peux encore parier.";
 }
 function tirage(e) { montrer("Le tirage au sort", el("p", { class: "texte centre" }, prochain(e)), tableau(e)); }

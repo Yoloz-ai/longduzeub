@@ -108,7 +108,7 @@ const Salon = (() => {
           .sort((a, c) => a.arrive - c.arrive || (a.id < c.id ? -1 : 1));
         if (!l.metadata.fromCache && this._dedans && !vu.some(j => j.moi)) return this._terminer("exclu");
         if (vu.some(j => j.moi)) this._dedans = true;
-        const t = JSON.stringify(vu); if (t !== this._brut.joueurs) { this._brut.joueurs = t; this.joueurs = vu; comparer(this); this._dire("joueurs"); }
+        Compte.distinguer(vu); const t = JSON.stringify(vu); if (t !== this._brut.joueurs) { this._brut.joueurs = t; this.joueurs = vu; comparer(this); this._dire("joueurs"); }
       }, rate("joueurs"));
       this._arrets.prive = onSnapshot(this.sous("prives", this.moi), d => { const t = d.data()?.data; if (t !== this._brut.prive) { this._brut.prive = t; this.prive = lireJSON(t, null); this._dire("prive", this.prive); } }, rate("prive"));
       await Promise.race([debut, pause(12000).then(() => { throw Object.assign(new Error(), { code: "unavailable" }); })]);
@@ -315,16 +315,20 @@ const Salon = (() => {
 
   // ---- changer de jeu sans changer de salon : l'hôte choisit, les autres disent ce qui leur ferait envie.
   const dossier = j => j.page.replace("/", "");
+  const nomStats = j => j.stats ?? j.nom, genres = j => (j.envie ?? "").split(" ").map(k => ENVIES[k]).filter(Boolean).join(", ");
+  const jamaisJoue = j => { const m = Compte.moi().stats ?? {}; return Compte.total(Compte.moi()).p > 0 && !m[nomStats(j)]?.p; };
+  const dejaCeSoir = s => { const x = lireCle(SOIREES, []).at(-1); return new Set(x?.c === s.code ? x.jeux.map(g => g.nom) : []); };
   async function choisirJeu(s) {
     try { await charger("jeux.js"); } catch { return; }
     const n = s.joueurs.length, mot = el("p", { role: "status" }, s.estHote ? "Tout le monde suit, avec le même code." : "L'hôte verra ce qui te fait envie.");
     const voix = {}; for (const j of s.joueurs) if (j.data?.envie) voix[j.data.envie] = (voix[j.data.envie] ?? 0) + 1;
-    const l = JEUX.filter(j => j.page && j.soiree !== false && dossier(j) !== s.jeu).map(j => ({ j, d: dossier(j), v: voix[dossier(j)] ?? 0, non: n > j.max ? `${j.max} joueurs au plus` : n < j.min ? `Il faut être ${j.min}` : "" })).sort((a, b) => !!a.non - !!b.non || b.v - a.v);
-    const ul = el("ul", { class: "salon-jeux" }, ...l.map(({ j, d, v, non }) => { const i = el("img", { src: RACINE + (j.photo || j.image), alt: "", loading: "lazy" }), c = el("span", { style: `background:${j.teinte}` }, i);
+    const l = JEUX.filter(j => j.page && j.soiree !== false && dossier(j) !== s.jeu).map(j => ({ j, d: dossier(j), v: voix[dossier(j)] ?? 0, non: n > j.max ? `${j.max} joueurs au plus` : n < j.min ? `Il faut être ${j.min}` : "" })).map(x => ({ ...x, vu: dejaCeSoir(s).has(nomStats(x.j)), neuf: jamaisJoue(x.j) })).sort((a, b) => !!a.non - !!b.non || b.v - a.v || a.vu - b.vu);
+    const rares = l.filter(x => x.neuf).length <= l.length / 2; // les signaler tous ne dirait rien
+    const ul = el("ul", { class: "salon-jeux" }, ...l.map(({ j, d, v, non, vu, neuf }) => { const i = el("img", { src: RACINE + (j.photo || j.image), alt: "", loading: "lazy" }), c = el("span", { style: `background:${j.teinte}` }, i);
       return el("li", {}, el("button", { type: "button", disabled: !!non, onclick: async () => {
         if (!s.estHote) { fermer(); s.maFiche({ envie: d }).catch(() => {}); return; }
         ul.inert = true; mot.textContent = `On passe à ${j.nom}…`; try { await s.changerJeu(d); } catch (e) { ul.inert = false; mot.textContent = phrase(e); }
-      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || (v ? `${v} ${v > 1 ? "envies" : "envie"}` : j.tv ? "Avec une TV" : "Sans TV"))))); }));
+      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || [v ? `${v} ${v > 1 ? "envies" : "envie"}` : "", vu ? "Déjà joué ce soir" : v ? "" : genres(j), neuf && !vu && rares ? "jamais essayé" : "", j.tv ? "avec une TV" : ""].filter(Boolean).join(", "))))); }));
     const suite = s.estHote && !s.essai ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); soiree().then(S => S.preparer(s, l)).catch(() => {}); } }, "Enchaîner plusieurs jeux") : null;
     const fermer = feuille(s.estHote ? "Changer de jeu" : "Proposer un jeu", mot, suite, ul);
   }
@@ -336,7 +340,7 @@ const Salon = (() => {
   // L'album de la soirée. Un jeu y note un moment fort avec Salon.moment?.("Léo a tout trouvé"), sur chaque téléphone.
   const album = () => charger("commun/album.js").then(() => Album);
   const moment = texte => { const s = courante; if (s && !s.fini && !s.longue) album().then(A => A.noter(s, { texte })).catch(() => {}); };
-  const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE };
+  const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE, soirees: () => lireCle(SOIREES, []) };
 
   // Le réseau tombe : on le dit, et on le dit aussi quand il revient. Firebase renvoie tout seul ce qui attendait.
   let bandeau = null, silence = null;
@@ -427,11 +431,12 @@ const Salon = (() => {
     const tirer = el("button", { class: "btn", type: "button", onclick: () => soiree().then(S => S.tirage(s)).catch(() => {}) }, "Tirer au sort");
     const souvenirs = el("div"); if (!s.essai && !longue) album().then(A => souvenirs.append(A.bouton(s))).catch(() => {});
     const veille = () => { if (!s.essai && !s.fini) s.maFiche({ loin: document.hidden ? 1 : 0 }).catch(() => {}); }; document.addEventListener("visibilitychange", veille); arrets.push(() => document.removeEventListener("visibilitychange", veille));
+    const lesPrix = el("div"), voirPrix = () => { if (s.essai || longue) return; if (s.joueurs.some(j => j.data?.prix)) soiree().then(S => S.guetterPrix(s)).catch(() => {}); const oui = s.estHote && (lireCle(SOIREES, []).at(-1)?.c === s.code) && dejaCeSoir(s).size > 1; if (oui !== !!lesPrix.firstChild) lesPrix.replaceChildren(...(oui ? [el("button", { class: "btn", type: "button", style: "margin-top:8px", onclick: () => soiree().then(S => S.donnerPrix(s)).catch(() => {}) }, "Finir la soirée, remise des prix")] : [])); };
     const dernierTirage = () => Math.max(0, ...s.joueurs.map(j => j.data?.tirage?.t ?? 0)); let tirageVu = s.joueurs.length ? dernierTirage() : -1; // -1 : la liste n'est pas encore arrivée, un ancien tirage ne se remontre pas
     const guetterTirage = () => { if (tirageVu < 0) { if (s.joueurs.length) tirageVu = dernierTirage(); return; } const j = s.joueurs.filter(j => j.data?.tirage?.t > tirageVu).sort((a, b) => b.data.tirage.t - a.data.tirage.t)[0]; if (!j) return; tirageVu = j.data.tirage.t; soiree().then(S => S.montrerTirage(s, j.data.tirage, j.pseudo)).catch(() => {}); };
     const finir = () => { arrets.forEach(f => f()); };
     e.page.replaceChildren(entete(titre, async () => { finir(); s.quitter(); e.accueil ? e.accueil() : sortir(null); }),
-      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, pret, el("div", { class: "salon-deux" }, changer, tirer), souvenirs, interBoite, options, el("div", { class: "salon-pied" }, etat, lancer));
+      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, pret, el("div", { class: "salon-deux" }, changer, tirer), lesPrix, souvenirs, interBoite, options, el("div", { class: "salon-pied" }, etat, lancer));
     Sons.salon(s); let avant = s.joueurs.length, connus = new Set(s.joueurs.map(j => j.id));
     const gerer = j => { const fermer = feuille(j.pseudo, s.passerHote ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.passerHote(j.id).catch(() => {}); } }, "Donner le rôle d'hôte") : null, el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.exclure(j.id).catch(() => {}); } }, "Retirer de la partie")); };
     if (changer) charger("jeux.js").then(() => dessiner(), () => {});
@@ -441,7 +446,7 @@ const Salon = (() => {
       liste.replaceChildren(...s.joueurs.map(j => { const li = el("li", {}, Compte.avatar(j), el("div", {}, el("b", {}, j.pseudo), detail(j), points(j, s.code) ? el("small", {}, `${points(j, s.code)} point${points(j, s.code) > 1 ? "s" : ""} ce soir${points(j, s.code) === tete ? ", en tête" : ""}`) : null, j.data?.envie && changer ? el("small", {}, "Envie de " + nomJeu(j.data.envie)) : null));
         if (s.estHote && !j.moi) { const x = el("button", { type: "button", class: "salon-exclure", "aria-label": "Options pour " + j.pseudo, onclick: () => gerer(j) }); x.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>'; li.append(x); } return li; }));
       if (changer) changer.textContent = s.estHote ? "Changer de jeu" : "Proposer un jeu";
-      const prets = s.joueurs.filter(j => j.data?.pret || j.id === s.hote).length; pret.hidden = s.estHote || s.essai; pret.textContent = maLigne().pret ? "Prêt, touche pour annuler" : "Je suis prêt"; pret.setAttribute("aria-pressed", !!maLigne().pret); guetterTirage();
+      const prets = s.joueurs.filter(j => j.data?.pret || j.id === s.hote).length; pret.hidden = s.estHote || s.essai; pret.textContent = maLigne().pret ? "Prêt, touche pour annuler" : "Je suis prêt"; pret.setAttribute("aria-pressed", !!maLigne().pret); guetterTirage(); voirPrix();
       if (memoire) { recueillir(s); const k = apports.lignes.size; interBoite.hidden = !s.estHote || !k; interBoite.setAttribute("aria-checked", String(apports.oui)); interBoite.querySelector("b").textContent = k > 1 ? `${k} idées maison des autres` : "1 idée maison des autres"; interBoite.querySelector("small").textContent = apports.oui ? `Celles de ${apports.noms.join(", ")} se glissent dans la partie.` : "On ne les prend pas."; }
       lancer.hidden = !s.estHote; lancer.disabled = n < min || n > max; options.hidden = !s.estHote;
       etat.textContent = n < min ? `Il faut au moins ${min} joueurs, vous êtes ${n}.` : s.estHote ? (s.essai || prets === n ? `${n} joueur${n > 1 ? "s prêts" : " prêt"}.` : `${prets} prêt${prets > 1 ? "s" : ""} sur ${n}. Tu peux lancer quand même.`) : "L'hôte va lancer la partie.";

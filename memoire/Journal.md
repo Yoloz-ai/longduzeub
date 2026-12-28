@@ -2,6 +2,10 @@
 
 ## 2026-12-28
 - Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.
+- [[Soirée]] : remise des prix, soirée surprise, filtres par envie, titres gardés dans le Profil, couleurs distinctes. Essayé à trois téléphones simulés.
+- L'habillage des interfaces en laque, verre et marbre a été refusé, ne pas y revenir. Les transitions plaisent.
+- [[Jeux d'extérieur]], deuxième tour : mode Balises et signaux dans Fugitif, jury et paris des fantômes dans Tueur, missions éclair dans Mission secrète, légendes, remake et TV en émission dans Chasse photo, animations dans les quatre. Essayés avec des bots et à 3 ou 4 téléphones simulés, pas sur de vrais iPhone.
+- Menu commun à toutes les TV (`tele/menu.js`) : volume, plein écran, quitter, à la télécommande, à la souris ou depuis le menu du son d'un téléphone. Musique de départ presque deux fois moins forte. Essayé sur TV simulée.
 - Nouveau jeu [[Tournoi]] : tableau à élimination ou équipes avec les mini-jeux de la rafale, paris des autres, finale sur la TV. Essayé sur téléphones et TV simulés seulement.
 - Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.
 - Album de la soirée voir [[Soirée]] : photos, dessins, gages, phrases et moments forts, envoyés au groupe en images. Essayé à trois téléphones simulés, pas sur un vrai iPhone.
@@ -27,3 +31,4 @@
 - Nouveau jeu [[La bombe]], dans le menu.
 - Nouveau jeu [[Dessin téléphoné]] (dossier `dessin-telephone/`), ajouté au menu, avec sa musique et ses images dans les trois styles.
 - Loup-garou : vraie tête de loup sculptée dans les trois styles (menu, cartes des loups, renard, chien, passe), forme de TlVl8 en CC BY 4.0, lien « Crédits » sur l'accueil du jeu. Voir [[Objets 3D]].
+- Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].

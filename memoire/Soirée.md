@@ -49,3 +49,10 @@ Voir [[Architecture]].
 - `Salon.maintenant()` garde l'écart d'horloge d'un jeu à l'autre.
 - TV pendant un jeu sans écran TV : elle montre le code du salon, pas le sien. Quand rien ne bouge, elle espace ses lectures pour ne pas vider la part gratuite de Firebase.
 - Mesuré à 8 joueurs : une partie de Qui de nous coûte environ 1 200 lectures et 410 écritures, sur 50 000 et 20 000 gratuites par jour.
+
+## Fin de soirée et envies
+- **Remise des prix** (`Soiree.donnerPrix`) : dès deux jeux joués, l'hôte finit la soirée. Les prix viennent des vrais résultats, tous les téléphones les montrent au même rythme, puis le podium et les confettis.
+- **Soirée surprise** : « Surprends-nous » dans « Enchaîner plusieurs jeux » choisit quatre jeux sans TV, d'envies différentes, en commençant par ceux que le groupe a demandés.
+- `jeux.js` : `envie` (bluff, rire, action, tete, dehors) sert aux filtres du menu et à la soirée surprise ; `stats` si le nom du jeu dans les statistiques est différent.
+- Deux joueurs d'un salon n'ont plus la même couleur (`Compte.distinguer`).
+- Les titres gagnés sont gardés sur le téléphone et montrés dans le Profil.

@@ -146,3 +146,6 @@ button.tete:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.parole .rond,.minuteur.presse{animation:none}}
 
 .note.equilibre{margin-top:14px}
+
+/* Rôles qui demandent plus de monde */
+.catalogue .impossible{background:transparent;box-shadow:inset 0 0 0 1px #ffffff1c}.impossible .vignette{filter:grayscale(1) brightness(.7);opacity:.45}.impossible b,.catalogue .impossible p{color:var(--doux)}
