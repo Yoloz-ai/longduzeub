@@ -88,3 +88,6 @@ button.tete{cursor:pointer}button.tete:active{transform:scale(.96)}
 /* Nos portraits */
 .portraits li{align-items:flex-start;background:var(--actif)}.portraits div{flex:1;min-width:0}.portraits b,.portraits strong,.portraits small{display:block;overflow-wrap:anywhere}.portraits strong{font-size:19px;line-height:1.25;font-weight:600;color:var(--clair)}.portraits small{color:var(--doux);font-size:14px;line-height:1.35}
 .final em{display:block;font-style:normal;color:var(--clair);font-size:15px;line-height:1.3}
+
+/* La bulle de conseil passe au-dessus des boutons du bas */
+body>.aide-bulle{bottom:calc(140px + var(--bas))}
