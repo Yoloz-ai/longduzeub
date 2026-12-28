@@ -96,6 +96,7 @@ var TeleTV = (function () {
       Acces.lire(code, function (s, p) {
         if (fini) return; var e;
         if (p === false || p && !p.ouverte) { fermer(); if (o.fin) dire("fin"); else partir(); return; }
+        if (p && p.silence > 300000) { fermer(); partir(); return; } // tout le monde est parti sans quitter : l'écran ne reste pas figé
         if (p && p.jeu !== o.jeu) { fermer(); o._autre = true; partir(); return; }
         if (!p) { rates++; if (rates === 3) dire("lien", "coupe"); }
         else {

@@ -12,6 +12,7 @@ const Accueil = (() => {
   addEventListener("pagereveal", e => {
     if (!e.viewTransition) return;
     const c = document.documentElement.classList; c.add("arrive"); document.querySelector(".ac-objet")?.classList.add("deja");
+    e.viewTransition.ready.catch(() => {}); // page changée avant la fin du mouvement
     e.viewTransition.finished.finally(() => setTimeout(() => c.remove("arrive"), 700)).catch(() => {});
   });
   const TEL = (x, y, l, h, o = 1) => `<rect x="${x}" y="${y}" width="${l}" height="${h}" rx="2.4" fill="#fff" fill-opacity="${o}"/>`;
