@@ -11,7 +11,7 @@
 //   Sons.salon(s), Sons.tv(oui)       qui porte la musique : l'hôte seul, ou la TV si elle est reliée
 //   Sons.bouton()                     le bouton haut-parleur, qui ouvre les réglages
 //   Sons.entrer("tueur/")             lance la musique d'un jeu dès le toucher de sa case ; le jeu, ouvert dans un cadre (cadre.js), la reprend sans coupure
-// Rien ne part avant que la page soit prête, et la musique attend le premier toucher : l'entrée dans un jeu n'est pas ralentie.
+// La musique part toute seule dès l'ouverture si l'appareil le permet (app installée sur Android, certaines TV). L'iPhone le refuse : elle est alors chargée d'avance et part au premier toucher, n'importe où.
 // ES5 : ce fichier sert aussi aux vieilles TV.
 var Sons = (function () {
   "use strict";
@@ -128,11 +128,15 @@ var Sons = (function () {
     if (!nom || enCours || !BOUCLES[nom]) return;
     var r = haute && haute.Sons.ceder(nom); if (r === false) { setTimeout(suivre, 80); return; } if (r) { enCours = { nom: nom, g: r.g, s: r.s }; r.g.disconnect(); r.g.connect(sortieM); return; }
     var m = enCours = { nom: nom, g: ctx.createGain(), s: null }; m.g.gain.value = 0; m.g.connect(sortieM);
+    if (avance && avance !== nom) delete sons["musique/" + avance]; avance = "";
     charger("musique/" + nom, function (b) {
       if (enCours !== m) return; if (!b) { enCours = null; return; }
-      var s = m.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = BORD; s.loopEnd = Math.min(b.duration, BORD + BOUCLES[nom]); s.connect(m.g); s.start(0, BORD); glisser(m.g.gain, 1, 1.5);
+      var s = m.s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = BORD; s.loopEnd = Math.min(b.duration, BORD + BOUCLES[nom]); s.connect(m.g); s.start(0, BORD); glisser(m.g.gain, 1, premiere ? .4 : 1.5); premiere = false;
     });
   }
+  // Avant le premier toucher : la musique attend déjà, prête à jouer. À l'ouverture elle monte vite, sinon en douceur.
+  var avance = "", premiere = true;
+  function avancer() { var nom = choix.musique && porteur() ? piste(voulue) : null; if (haute || marche() || !ctx || !BOUCLES[nom] || avance === nom) return; if (avance) delete sons["musique/" + avance]; avance = nom; charger("musique/" + nom); }
   function eteindre(v) { glisser(v.g.gain, 0, .6); if (v.s) try { v.s.stop(ctx.currentTime + .7); } catch (e) { rien(); } }
   var DOSSIERS = { "loup-garou": "loup-nuit" };
   function entrer(dossier) {
@@ -168,13 +172,13 @@ var Sons = (function () {
   function reveillerTous() { var i, f; reveiller(); if (window.top === window) return; try { for (i = 0; i < parent.frames.length; i++) { f = parent.frames[i]; if (f !== window && f.Sons) f.Sons.reveiller(); } } catch (e) { rien(); } }
   function toucher(e) {
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (a && !marche() && a.getAttribute("href").charAt(0) !== "#") return; // on change de page : ne rien retarder (les cases du menu appellent entrer)
-    geste = 1; reveillerTous(); if (!prete) preparer();
+    geste = 1; reveillerTous(); if (!prete) preparer(true);
   }
   function appui(e) {
     var b = e.target && e.target.closest ? e.target.closest("button,[role=button],.case,label.btn,#retour") : null, t = +new Date(); if (!b || !marche() || b.getAttribute("data-muet") !== null) return;
     setTimeout(function () { if (dernierSon < t) jouer(/retour|quitter|fermer/i.test((b.id || "") + (b.getAttribute("aria-label") || "")) ? "retour" : "clic", { volume: .5 }); }, 0); // le jeu a déjà joué un bruit : pas de clic en plus
   }
-  var gestes = ["touchend", "pointerup", "click", "keydown"], i, passif = { capture: true, passive: true };
+  var gestes = ["touchend", "pointerup", "mousedown", "click", "keydown"], i, passif = { capture: true, passive: true };
   for (i = 0; i < gestes.length; i++) try { window.addEventListener(gestes[i], toucher, passif); } catch (e) { window.addEventListener(gestes[i], toucher, true); }
   window.addEventListener("click", appui, true);
   if (!haute) document.addEventListener("visibilitychange", function () { if (!ctx) return; // un cadre qui change de page se croit caché : seul l'hôte met en pause
@@ -182,13 +186,13 @@ var Sons = (function () {
   window.addEventListener("pageshow", function (e) { if (e.persisted && ctx && geste) reveiller(); });
 
   // Une fois la page affichée et calme : les petits bruitages d'abord, un par un, puis la musique.
-  function preparer() {
+  function preparer(vite) {
     clearTimeout(attente); attente = setTimeout(function () {
-      if (!choix.musique && !choix.bruits || prete) return; if (!ouvrir()) return; prete = true;
+      if (!choix.musique && !choix.bruits || prete) return; if (!ouvrir()) return; prete = true; if (!marche()) reveiller(); avancer();
       var l = (DE_BASE + " " + (BRUITS[page] || "")).split(" "), n = 0; function suivant() { if (n === l.length) return; charger("bruits/" + l[n++], suivant); }
       suivre(); if (choix.bruits) { suivant(); suivant(); }
       if (ecranTV) setTimeout(function () { if (!marche()) indice(true); }, 1500);
-    }, haute ? 60 : 1300); // dans un cadre, le son est déjà autorisé : la musique part tout de suite
+    }, vite === true ? 0 : haute ? 60 : 300); // dans un cadre, le son est déjà autorisé : la musique part tout de suite
   }
   if (document.readyState === "complete") preparer(); else window.addEventListener("load", preparer);
 
