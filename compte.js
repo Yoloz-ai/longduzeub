@@ -126,6 +126,7 @@ const Compte = (() => {
   async function toutEffacer() {
     if (partage && (memoire.groupe || memoire.secours)) { const b = await connecter(); for (const c of [memoire.groupe, memoire.secours]) if (c) await b.effacer(c); }
     memoire = vide(); for (const k of Object.keys(localStorage)) if (k.startsWith("longduzeub")) localStorage.removeItem(k);
+    try { indexedDB.deleteDatabase("longduzeub-album"); } catch {} // les albums des soirées
   }
 
   function total(j) {

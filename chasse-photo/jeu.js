@@ -421,6 +421,8 @@ function fin(e) {
     memo.comptee = e.id; garder();
     if (jeJoue(e)) { Compte.terminer(JEU, e.gagnants.includes(s.moi), { points: e.points[s.moi] }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
   }
+  // Les photos gagnantes entrent dans l'album de la soirée. Chaque téléphone les a déjà : rien à envoyer.
+  if (!s.essai) Salon.album().then(async A => { for (let k = 0; k < 20 && s && e.album.some(a => !fichiers.has(a.photo)); k++) await pause(500); for (const a of e.album) if (s && fichiers.has(a.photo)) await A.ajouter(s, { id: "cp-" + a.photo, texte: a.defi, par: liste((a.avec ?? [a.de]).map(id => fiche(id).pseudo)), de: a.de, image: fichiers.get(a.photo), partage: false }); }).catch(() => {});
   const g = e.gagnants, noms = g.map(prenom), album = e.album.map(a => a.photo), infos = p => { const a = e.album.find(x => x.photo === p); return `${a.defi[0].toUpperCase() + a.defi.slice(1)}, par ${liste((a.avec ?? [a.de]).map(id => id === s.moi ? "toi" : fiche(id).pseudo))}`; };
   zoneBas = el("div", { class: "bas" });
   montrer("Fin de la chasse",

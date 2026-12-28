@@ -252,6 +252,7 @@ function resultat(e) {
 function fin(e) {
   const g = Moteur.gagnants(e), joue = e.gens.some(j => j.id === s.moi); Sons.fin(e.id, joue ? g.includes(s.moi) : undefined);
   if (joue && memo.comptee !== e.id) { memo.comptee = e.id; garder(); Compte.terminer(NOM, g.includes(s.moi), { points: e.points[s.moi] }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
+  verserAlbum(e).catch(x => console.warn(x));
   montrer("Classement", "libre", el("h2", { style: "text-align:center" }, !g.length ? "Personne n'a rien trouvé !" : g.includes(s.moi) ? g.length > 1 ? "Victoire à égalité !" : "Tu as gagné !" : `${g.map(i => fiche(i).pseudo).join(" et ")} ${g.length > 1 ? "gagnent" : "gagne"} !`),
     el("ul", { class: "liste final" }, Moteur.classement(e).map(j => el("li", { class: g.includes(j.id) ? "gagnant" : "" }, avatar(j.id), el("div", {}, el("b", {}, j.id === s.moi ? "Toi" : fiche(j.id).pseudo)), el("strong", {}, e.points[j.id])))),
     bilan, e.faits?.length > 0 && bouton("Voir et garder les dessins", () => galerie(e)),
@@ -268,6 +269,14 @@ function galerie(e) {
   } };
   ouvrir(el("h2", {}, "Vos dessins"), dit, ul, garde, bouton("Fermer", () => fenetre.close())); garde.disabled = true;
   if (Liaison.galerie()) setTimeout(() => recus?.montrer(), 2500); else recus.montrer();
+}
+// Chacun met ses propres dessins dans l'album de la soirée, qui les donne aux autres.
+async function verserAlbum(e) {
+  const l = memo.dessins?.id === e.id ? memo.dessins.l : {}; if (s.essai) return; const A = await Salon.album();
+  for (const x of e.faits ?? []) if (x.de === s?.moi && l[x.tour]?.length) {
+    const c = el("canvas"), t = Toile.creer(c); t.taille(900, 750); t.remplacer(l[x.tour]); const f = el("canvas", { width: 900, height: 750 }), g = f.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 900, 750); g.drawImage(c, 0, 0);
+    const b = await new Promise(ok => f.toBlob(ok, "image/jpeg", .7)); if (b && s) await A.ajouter(s, { id: `d-${String(e.id).toLowerCase().replace(/[^a-z0-9]/g, "")}-${x.tour}`.slice(0, 48), type: "dessin", texte: x.mot, par: auteurs(x), image: b });
+  }
 }
 const auteurs = x => [x.de, x.second].filter(Boolean).map(i => fiche(i).pseudo).join(" et ");
 // Une seule image avec tous les dessins, à partager ou à enregistrer.

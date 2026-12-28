@@ -14,6 +14,13 @@ Un seul salon sert toute la soirée : l'hôte change de jeu, les téléphones et
 - `Passe.bilan()` suffit à un jeu : le score, « Jeu suivant » et l'image à partager s'ajoutent tout seuls (`commun/soiree.js`).
 - Salle d'attente : « Je suis prêt », téléphone verrouillé, tirage au sort avec gages, suite de jeux préparée par l'hôte.
 
+## L'album de la soirée
+- `commun/album.js`, chargé par `Salon.album()`. Bouton dans la salle d'attente et à la fin d'une partie ; « Voir l'album » sous « Nos soirées » pour les anciennes.
+- Une photo passe par l'hôte (action `album`), qui la pose dans un canal `album-<id>`. Aucun jeu ne voit ces actions ni ces canaux. Ils s'effacent au changement de jeu ; chaque téléphone garde sa copie (IndexedDB, les 20 dernières soirées). Pas de règle Firebase changée.
+- Entrent tout seuls : gages tirés au sort, gagnantes de Chasse photo, dessins de Dessin en direct, séries de victoires. Un jeu ajoute un moment fort avec `Salon.moment?.("…")`, sur chaque téléphone.
+- Un téléphone arrivé tard reçoit ce qui lui manque en ouvrant l'album. Retirer sa photo l'enlève partout, retirer celle d'un autre seulement chez soi.
+- Envoi : des images de 1080 × 1350 (couverture, quatre photos par page, gages et moments), par le partage du téléphone.
+
 ## Passe et profil
 
 - Trois défis par semaine, les mêmes pour tous, calculés d'après le numéro de la semaine (`Passe.defis`). Une partie de plus de dix minutes rapporte davantage.

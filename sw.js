@@ -1,7 +1,7 @@
 // Garde l'app sur le téléphone : chaque page s'ouvre depuis la copie locale, et le menu fait venir les nouveautés.
 // Une mise à jour est tout ou rien : la nouvelle copie ne sert que lorsqu'elle est complète.
 // Rien à changer ici quand on modifie ou ajoute un jeu : les pages viennent de jeux.js et leurs fichiers sont lus dans le HTML et le CSS.
-const NOM = "longduzeub-", PRET = new URL("pret", registration.scope).href, EN_PLUS = ["partage.js", "commun/soiree.js"];
+const NOM = "longduzeub-", PRET = new URL("pret", registration.scope).href, EN_PLUS = ["partage.js", "commun/soiree.js", "commun/album.js"];
 // Les styles 3D : « laque » est aux chemins habituels, les autres ont les mêmes images dans styles/<style>/. Les pages demandent toujours le chemin habituel,
 // et seules les images du style choisi (onglet Profil) sont téléchargées et gardées, sous ce chemin.
 const STYLES = ["verre", "matiere"], REGLAGES = "reglages", CHOIX = new URL("style-3d", registration.scope).href;

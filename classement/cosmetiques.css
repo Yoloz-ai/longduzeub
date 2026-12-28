@@ -114,5 +114,5 @@
 @keyframes passe-ouvre{from{transform:scale(.2) rotate(-25deg);opacity:0}}@keyframes passe-monte{from{transform:translateY(20px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.passe-ouverture *{animation:none!important}}
 .cl-medailles .objet{position:relative;display:block;width:64px;height:76px;margin:0 auto 6px}.cl-medailles .objet svg{margin:0}.cl-medailles .objet img{position:absolute;left:14px;top:30px;width:36px;height:36px;object-fit:contain}.cl-medailles .ferme .objet img{filter:grayscale(1);opacity:.45}
-.cl-soirees{margin-top:28px}.cl-soirees ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cl-soirees li{padding:14px 16px;border-radius:20px;background:var(--carte)}.cl-soirees b{display:block;font-weight:600;font-size:17px}.cl-soirees small{display:block;color:var(--doux);font-size:15px;line-height:1.35}
+.cl-soirees{margin-top:28px}.cl-soirees ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cl-soirees li{padding:14px 16px;border-radius:20px;background:var(--carte)}.cl-soirees .btn{margin-top:12px;min-height:46px;background:#ffffff1a}.cl-soirees b{display:block;font-weight:600;font-size:17px}.cl-soirees small{display:block;color:var(--doux);font-size:15px;line-height:1.35}
 .cl-face{list-style:none;margin:0;padding:0;text-align:left}.cl-face li{padding:8px 0;color:#fff}
