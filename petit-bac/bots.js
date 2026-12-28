@@ -23,7 +23,7 @@ Essai.robots(b => {
       b.une([...cle, "ecrit"].join(), lire + e.duree * 450, lire + e.duree * 850, envoyer);
     }
     if (e.phase === "vote" && !e.faits.includes(b.moi)) b.une([e.id, e.manche, e.theme, "vote"].join(), 1500, 5000, () => {
-      const permis = e.groupes.map((g, i) => i).filter(i => !e.groupes[i].hors), non = permis.filter(() => Math.random() < .2 || i === permis.length - 1 && e.theme === 0), reste = permis.filter(i => !non.includes(i));
+      const permis = e.groupes.map((g, i) => i).filter(i => !e.groupes[i].hors), non = permis.filter((x, i) => Math.random() < .2 || i === permis.length - 1 && e.theme === 0), reste = permis.filter(i => !non.includes(i));
       b.L.envoyer("hote", "vote", { manche: e.manche, theme: e.theme, non, coeur: reste.length ? b.pris(reste) : null });
     });
     if (e.phase === "defense" && !e.defense.auteurs.includes(b.moi) && !e.pause) b.une([e.id, e.manche, e.theme, "defense"].join(), Moteur.PAROLE + 1000, Moteur.PAROLE + 7000, () => b.L.envoyer("hote", "defense", { manche: e.manche, theme: e.theme, garde: Math.random() < .5 }));
