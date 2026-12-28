@@ -71,7 +71,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "plus-proche", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, salon) { Tele.lier(salon); options(zone); }, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "plus-proche", titre: NOM, min: MIN, max: MAX, tv: true, tard: true, reglages(zone, salon) { Tele.lier(salon); options(zone); }, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -90,7 +90,7 @@ document.getElementById("retour").onclick = ev => {
   if (!s) return; ev.preventDefault(); const e = E(), joue = s.phase === "jeu" && e?.phase && e.phase !== "fin";
   Aides.partie([{ texte: "Les règles", action: regles }, s.estHote && joue && !e.pause && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => changer(e => e.pause || e.phase === "fin" ? false : void (e.pause = L.maintenant())) },
     s.estHote && joue && { texte: "Terminer la partie", detail: "On passe tout de suite au classement.", action: () => changer(x => { delete x.pause; Moteur.finir(x); }), sur: true },
-    { texte: "Quitter", detail: "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", action: quitter, sur: true }]);
+    { texte: "Quitter", detail: "Les autres continuent sans toi. Avec le code, tu pourras revenir à la manche suivante.", action: quitter, sur: true }]);
 };
 
 /* ---- Côté hôte : son téléphone garde les réponses et compte les points. */
@@ -213,7 +213,7 @@ function resultat(e) {
   pied();
 }
 function piedResultat(e) {
-  zoneBas.replaceChildren(s.estHote ? bouton(e.numero < e.total ? "Question suivante" : "Voir le podium", ev => { ev.currentTarget.disabled = true; changer((x, a, m) => x.tour === e.tour ? Moteur.suivante(x, a, m) : false); }, "fort") : el("p", {}, `${fiche(s.hote).pseudo} lance la suite.`));
+  zoneBas.replaceChildren(s.estHote ? bouton(e.numero < e.total ? "Question suivante" : "Voir le podium", ev => { ev.currentTarget.disabled = true; changer((x, a, m) => x.tour === e.tour ? (x.numero < x.total && Salon.accueillir(s, x, x.points), Moteur.suivante(x, a, m)) : false); }, "fort") : el("p", {}, `${fiche(s.hote).pseudo} lance la suite.`));
 }
 function fin(e) {
   Sons.fin(e.id, e.gagnants.includes(s.moi));

@@ -62,7 +62,7 @@ const avatar = (id, taille = "") => el("span", { class: "av " + taille, style: `
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "course", titre: JEU, min: 1, max: MAX, tv: true, reglages: options }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "course", titre: JEU, min: 1, max: MAX, tv: true, tard: e => Object.keys(e.noms ?? {}), reglages: options }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; pret = ""; L = Tele.lier(s); arrets.forEach(f => f()); preparer();
   arrets = [L.quand("message", message), L.quand("etat", suivre), L.quand("tv", ({ neuve }) => { if (neuve) toi = null; bonjour(); suivre(); }), L.quand("liens", () => suivre()),
@@ -124,7 +124,13 @@ function resultat(r) {
   const fin = e.manche + 1 >= e.courses.length, premier = Object.keys(points).sort((a, b) => points[b] - points[a] || r.ordre.findIndex(x => x.id === a) - r.ordre.findIndex(x => x.id === b))[0];
   L.modifier({ phase: fin ? "fin" : "entre", points, gains, noms, arrivee, records: rec, gagnants: fin && premier ? [premier] : [] });
 }
-const suivante = () => { const e = E(); if (s?.estHote && e?.phase === "entre") L.modifier({ phase: "course", manche: e.manche + 1 }); };
+// Un retardataire prend le volant à la course suivante, avec autant de points que le dernier.
+function accueillir(e) {
+  const gens = Object.keys(e.noms).filter(id => !robot(id)).map(id => ({ id })), noms = { ...e.noms }, points = { ...e.points };
+  for (const j of Salon.accueillir(s, { gens }, points)) noms[j.id] = { p: j.pseudo, c: [0, 1, 2, 3, 4, 5, 6, 7].find(c => !Object.values(noms).some(x => x.c === c)) ?? 0 };
+  return { noms, points };
+}
+const suivante = () => { const e = E(); if (s?.estHote && e?.phase === "entre") L.modifier({ phase: "course", manche: e.manche + 1, ...accueillir(e) }); };
 
 /* ---- Messages de la TV */
 function message(m) {

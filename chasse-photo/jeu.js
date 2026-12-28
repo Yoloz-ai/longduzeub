@@ -126,7 +126,7 @@ const jeJoue = e => e.gens.some(j => j.id === s.moi);
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "chasse-photo", titre: "Chasse photo", min: MIN, max: MAX, tv: true, reglages: (zone, salon) => { Tele.lier(salon); options(zone, salon); }, memoire: () => ({ vues: memo.vus, maison: memo.maison }) }); } finally { entree = false; attendu = null; }
+  let v; try { v = await Salon.ouvrir({ jeu: "chasse-photo", titre: "Chasse photo", min: MIN, max: MAX, tv: true, tard: true, reglages: (zone, salon) => { Tele.lier(salon); options(zone, salon); }, memoire: () => ({ vues: memo.vus, maison: memo.maison }) }); } finally { entree = false; attendu = null; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer();
   L.quand("message", recevoir);
@@ -219,6 +219,8 @@ const presents = () => s.joueurs.map(j => j.id);
 const avancer = (tour, passer) => changer((e, a) => {
   if (e.tour !== tour || e.phase !== (passer ? "chasse" : "resultat") || passer && e.faits.length) return false;
   const canaux = Object.fromEntries(Moteur.inutiles(e).map(p => ["photo-" + p, null]));
+  // Un retardataire reçoit aussi les photos de l'album déjà en ligne.
+  if (e.numero < e.total && Salon.accueillir(s, e, e.points).length) for (const { photo } of e.album) if (s.canaux["photo-" + photo]) canaux["photo-" + photo] = { membres: e.gens.map(j => j.id), data: s.canaux["photo-" + photo] };
   Moteur.suivante(e, a, L.maintenant(), presents(), passer); morceaux.clear(); return { canaux };
 });
 const presser = (tour, phase) => changer((e, a) => { if (e.tour !== tour || e.phase !== phase) return false; Moteur[phase === "chasse" ? "exposer" : "compter"](e, a, L.maintenant()); });

@@ -62,7 +62,7 @@ const cleEtape = e => [e.id, e.manche, e.etape].join("."), reste = e => Math.max
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "dessin-telephone", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "dessin-telephone", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, tard: true }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer(); L.quand("message", recevoir); L.quand("etat", suivre);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -80,7 +80,7 @@ document.getElementById("retour").onclick = ev => {
   if (!s) return; ev.preventDefault(); const e = E(), encours = s.estHote && s.phase === "jeu" && e?.phase && e.phase !== "fin";
   Aides.partie([{ texte: "Les règles", action: regles }, encours && e.finA && !e.pause && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => changer(x => x.pause || !x.finA ? false : void (x.pause = L.maintenant())) },
     encours && { texte: "Terminer la partie", detail: "On passe tout de suite au classement.", action: () => changer(x => { delete x.pause; Moteur.finir(x); }), sur: true },
-    { texte: "Quitter", detail: "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", action: () => { const p = s; s = null; p.quitter(); quitterEcran(); }, sur: true }]);
+    { texte: "Quitter", detail: "Les autres continuent sans toi. Avec le code, tu pourras revenir à la manche suivante.", action: () => { const p = s; s = null; p.quitter(); quitterEcran(); }, sur: true }]);
 };
 
 /* ---- Côté hôte. Chaque carnet a son canal, fermé à tous pendant l'écriture, ouvert à tous après la lecture. */
@@ -118,7 +118,7 @@ function surveiller(e) {
   const passe = x => x.phase === "etape" && (Moteur.complet(x, presents()) || x.finA && heure() > x.finA + 3500), vote = x => x.phase === "vote" && Moteur.complet(x, presents());
   if (passe(e) || vote(e)) { occupe = true; changer((x, a) => passe(x) ? Moteur.avancer(x, a, heure()) : vote(x) ? Moteur.clore(x, a) : false).finally(() => occupe = false); }
 }
-const forcer = e => ev => { ev.currentTarget.disabled = true; changer((x, a) => x.phase !== e.phase || x.manche !== e.manche || x.etape !== e.etape ? false : x.phase === "etape" ? Moteur.avancer(x, a, heure()) : x.phase === "vote" ? Moteur.clore(x, a) : x.phase === "resultat" ? void Moteur.commencer(x, a, heure()) : false); };
+const forcer = e => ev => { ev.currentTarget.disabled = true; changer((x, a) => x.phase !== e.phase || x.manche !== e.manche || x.etape !== e.etape ? false : x.phase === "etape" ? Moteur.avancer(x, a, heure()) : x.phase === "vote" ? Moteur.clore(x, a) : x.phase === "resultat" ? void (Salon.accueillir(s, x, x.points), Moteur.commencer(x, a, heure())) : false); };
 const reprendre = () => changer(e => { if (!e.pause) return false; if (e.finA) e.finA += L.maintenant() - e.pause; delete e.pause; });
 
 /* ---- Suivi */
@@ -139,7 +139,7 @@ function suivre() {
   const nouveau = !cle.startsWith([e.id, e.manche, e.phase, e.phase === "etape" ? e.etape : ""].join("|")); cle = c; rendre = chrono = null; if (fenetre.open && e.phase !== "fin") fenetre.close();
   if (e.phase === "etape") {
     if (nouveau) Sons.commun("papier");
-    if (!joue(e)) return patienter(e, "Tu joueras à la prochaine partie.");
+    if (!joue(e)) return patienter(e, "Tu joueras à la prochaine manche.");
     if (fait) return patienter(e); if (!prete) return patienter(e, "Ton carnet arrive…");
     return { phrase: ecrire, dessin: dessiner, devine: ecrire }[Moteur.genre(e.etape)](e, p);
   }
@@ -310,7 +310,7 @@ async function verserAlbum(e) {
 }
 // Tous les carnets de la partie, à relire et à garder en image.
 function carnets(e) {
-  const l = Object.values(mesCarnets(e)).filter(x => x.pages.length === e.etapes).sort((a, b) => a.manche - b.manche || a.c - b.c); if (!l.length) return null;
+  const l = Object.values(mesCarnets(e)).filter(x => (x.manche < e.manche || x.pages.length === e.etapes)).sort((a, b) => a.manche - b.manche || a.c - b.c); if (!l.length) return null;
   return el("div", { class: "relire" }, el("h2", {}, "Relire les carnets"), el("div", { class: "etagere" }, l.map(x => el("button", { type: "button", onclick: () => relire(x) }, avatar(x.pages[0].de), el("b", {}, x.pages[0].v), el("small", {}, "devenu"), el("b", {}, x.pages.at(-1).v)))));
 }
 function relire(x) {

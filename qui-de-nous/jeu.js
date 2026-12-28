@@ -198,7 +198,7 @@ function reglagesSalon(place, s) {
 const surTV = () => !!s?.tele && s.tele.lienTV !== "absente";
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "qui-de-nous", titre: "Qui de nous ?", min: MIN, max: MAX, tv: true, reglages: reglagesSalon, memoire: () => memo }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "qui-de-nous", titre: "Qui de nous ?", min: MIN, max: MAX, tv: true, tard: true, reglages: reglagesSalon, memoire: () => memo }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; s.tele ??= Tele.lier(s); arbitre = null; preparer();
   s.tele.quand("message", recevoir);
@@ -217,7 +217,7 @@ document.getElementById("retour").onclick = ev => {
   if (!s) { if (retour) { ev.preventDefault(); retour(); } return; } ev.preventDefault();
   Aides.partie([{ texte: "Les règles", action: regles },
     s.estHote && !s.local && E()?.phase && { texte: "Terminer la partie", detail: "Tout le monde revient dans la salle d'attente.", action: () => s.rejouer().catch(rate), sur: true },
-    { texte: "Quitter", detail: s.local ? E().phase === "fin" ? "Le classement ne sera plus affiché." : "Elle reste sur ce téléphone, vous pourrez la reprendre." : "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", sur: !s.local, action: () => { const p = s; s = null; p.quitter(); quitterEcran(); } }]);
+    { texte: "Quitter", detail: s.local ? E().phase === "fin" ? "Le classement ne sera plus affiché." : "Elle reste sur ce téléphone, vous pourrez la reprendre." : "Les autres continuent sans toi. Avec le code, tu pourras revenir à la manche suivante.", sur: !s.local, action: () => { const p = s; s = null; p.quitter(); quitterEcran(); } }]);
 };
 
 /* ---- Côté hôte */
@@ -349,7 +349,7 @@ function resultat(e, anime) {
   pied();
 }
 function piedResultat(e) {
-  zoneBas.replaceChildren(s.estHote ? bouton(e.numero < e.total ? "Question suivante" : "Voir le classement", ev => { ev.currentTarget.disabled = true; changer((x, a) => x.tour === e.tour && x.phase === "resultat" ? Moteur.suivante(x, a) : false); }, "fort")
+  zoneBas.replaceChildren(s.estHote ? bouton(e.numero < e.total ? "Question suivante" : "Voir le classement", ev => { ev.currentTarget.disabled = true; changer((x, a) => x.tour === e.tour && x.phase === "resultat" ? (x.numero < x.total && Salon.accueillir(s, x, a.points), Moteur.suivante(x, a)) : false); }, "fort")
     : el("p", {}, `${fiche(s.hote).pseudo} lance la suite.`));
 }
 
