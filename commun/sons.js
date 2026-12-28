@@ -24,7 +24,7 @@ var Sons = (function () {
   // Les bruitages de chaque page, chargés d'avance. Un autre se charge la première fois qu'on le demande.
   var DE_BASE = "clic retour ouvrir pop niveau", FIN = " victoire defaite", BRUITS = {
     "undercover": "cartes carte papier urgent gong revele suspense bon faux porte tonnerre" + FIN, "fugitif": "bon faux alerte cloche piece bonus nouvelle explosion depart" + FIN,
-    "loup-garou": "cartes carte loup gong cloche oiseau grillons urgent papier porte tonnerre" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "papier envoye suspense revele cloche applaudir" + FIN,
+    "loup-garou": "cartes carte loup gong cloche coq grillons urgent papier porte tonnerre" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "papier envoye suspense revele cloche applaudir" + FIN,
     "braquage": "bon faux coffre alerte urgent papier elan" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle" + FIN,
     "longueur-onde": "carte envoye urgent suspense revele bon faux piece applaudir" + FIN,
     "la-bombe": "tic alerte elan explosion depart applaudir" + FIN,

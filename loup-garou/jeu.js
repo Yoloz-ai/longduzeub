@@ -236,7 +236,7 @@
     const jour = e === "fin" ? E.vainqueur !== "loups" : E.jour && e !== "cartes", table = E.options.lieu === "piece" && !p.s.robots;
     Sons.partout(E.options.lieu === "distance"); Sons.silence(table && !jour && e !== "fin"); Sons.musique(jour ? "loup-jour" : "loup-nuit");
     if (e === "fin") return Sons.fin(E.id, p.col || !E.joueurs.some(j => j.id === p.s.moi) ? undefined : (E.gagnants ?? []).includes(p.s.moi));
-    if (parle(p)) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "oiseau", capitaine: "cloche", vote: "cloche" }[e], { force: true, volume: .7 });
+    if (parle(p)) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e], { force: true, volume: .7 });
   }
   // Toutes les 150 ms : minuteur, sous-titres et voix, d'après l'heure commune.
   function battre(p) {
@@ -261,6 +261,7 @@
   }
   function lumiere(p) {
     const E = p.s.etat, e = E.etape.nom; ambiance(p, E, e);
+    document.body.dataset.scene = e;
     moment(e === "fin" ? (["village", "amoureux", "ange"].includes(E.vainqueur) ? "jour" : "sang") : ["loups", "noir", "blanc", "colere", "grand", "hurleur", "assassin"].includes(e) ? "sang" : E.jour && e !== "cartes" ? "jour" : "nuit");
   }
 

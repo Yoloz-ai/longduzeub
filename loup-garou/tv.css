@@ -1,15 +1,30 @@
 /* Écran TV du loup-garou. Pas de grid, de gap ni de variables (voir ../tele/tv.css) : 1rem = 1 % de la largeur. */
 body{background:#0d111e}
 #ciel,#ciel div{position:absolute;left:0;top:0;right:0;bottom:0}
-#ciel{background:#0d101a url("cartes/village-nuit-tv.jpg") center bottom/cover no-repeat}
+/* Le village dessiné suit la partie : nuit, lune rouge quand les loups attaquent, jour, fin d'après-midi au vote. */
+#ciel{background:#241a52 url("decor/nuit-tv.jpg") center/cover no-repeat;overflow:hidden}
 #ciel div{opacity:0;transition:opacity 2s}
-#ciel .jour{background:#3c5680 url("cartes/village-jour-tv.jpg") center bottom/cover no-repeat}
-#ciel .sang{background:#3a0f14;background:rgba(90,10,18,.72)}
-/* Voile sombre : le texte reste lisible sur le village. */
-#ciel:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(10,14,26,.5);background:linear-gradient(to top,rgba(10,14,26,.85),rgba(10,14,26,.5) 45%)}
+#ciel .jour{background:#7fb6e6 url("decor/jour-tv.jpg") center/cover no-repeat}
+#ciel .sang{background:#3a0f14 url("decor/rouge-tv.jpg") center/cover no-repeat}
 .jour #ciel .jour,.sang #ciel .sang{opacity:1}
+#ciel .soir{background:linear-gradient(to bottom,rgba(91,31,90,.62),rgba(232,102,47,.5) 48%,rgba(122,47,58,.6))}
+.jour #ciel.s-vote .soir,.jour #ciel.s-verdict .soir{opacity:1}
+#ciel .aurore{background:linear-gradient(to bottom,rgba(255,154,92,0) 15%,rgba(255,176,102,.95) 50%,rgba(255,122,92,.5) 72%,rgba(255,154,92,0))}
+.jour #ciel.s-aube .aurore{animation:aurore 7s ease-out both}
+@keyframes aurore{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+#ciel .brume{left:-20%;right:-20%;top:60%;bottom:-6%;background:radial-gradient(ellipse at 25% 70%,rgba(207,198,255,.34),rgba(207,198,255,0) 38%),radial-gradient(ellipse at 72% 80%,rgba(207,198,255,.3),rgba(207,198,255,0) 42%);opacity:1;animation:brume 26s ease-in-out infinite alternate}
+.jour #ciel .brume{opacity:0}
+@keyframes brume{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
+.sang #ciel .yeux{opacity:1}
+.yeux i{position:absolute;width:3rem;height:1rem;animation:guette 5s infinite}
+.yeux i:before,.yeux i:after{content:"";position:absolute;top:.2rem;width:.8rem;height:.5rem;border-radius:50%;background:#ffe27a;box-shadow:0 0 1.2rem #ffb52e}
+.yeux i:before{left:.2rem;transform:rotate(18deg)}.yeux i:after{right:.2rem;transform:rotate(-18deg)}
+.yeux i:nth-child(1){left:36%;top:57%}.yeux i:nth-child(2){left:57%;top:60%;animation-delay:-1.7s}.yeux i:nth-child(3){left:75%;top:66%;animation-delay:-3.1s}.yeux i:nth-child(4){left:24%;top:70%;animation-delay:-4s}
+@keyframes guette{0%,38%,46%,88%,100%{transform:none;opacity:1}42%{transform:scaleY(.1);opacity:1}92%,96%{transform:scaleY(.1);opacity:0}}
+/* Voile : sombre seulement en haut et en bas, là où il y a du texte. */
+#ciel .voile{opacity:1;background:linear-gradient(to bottom,rgba(15,11,35,.72),rgba(15,11,35,.12) 24%,rgba(15,11,35,.16) 60%,rgba(15,11,35,.74) 86%)}
 #haut{position:absolute;left:4rem;right:4rem;top:2.6rem;height:6rem;text-align:center}
-#haut h1{margin:0;font-size:4.4rem;line-height:6rem;font-weight:600}
+#haut h1{margin:0;text-shadow:0 .2rem 1.2rem rgba(15,11,35,.9);font-size:4.4rem;line-height:6rem;font-weight:600}
 #quand,#minuteur{position:absolute;top:1rem;height:4rem;line-height:4rem;padding:0 1.6rem;border-radius:2rem;background:#070913;background:rgba(7,9,19,.55);font-size:2.2rem;font-weight:600}
 #quand{left:0}#minuteur{right:0;min-width:7rem;text-align:center}#quand:empty,#minuteur:empty{display:none}#minuteur.presse{background:#c8303f}
 #scene{position:absolute;left:4rem;right:4rem;top:9.6rem;height:33rem;text-align:center}
@@ -25,7 +40,7 @@ body{background:#0d111e}
 .gens{line-height:0;font-size:0}
 .tete{position:relative;display:inline-block;vertical-align:top;width:10rem;margin:.5rem .1rem;text-align:center}
 .rond{position:relative;text-align:center;display:inline-block;width:7rem;height:7rem;line-height:7rem;border-radius:50%;background:#1c2234 center/cover no-repeat;color:#fff;font-size:3.2rem;font-weight:600}
-.nom{display:block;height:2.4rem;margin-top:.5rem;overflow:hidden;line-height:2.4rem;font-size:1.9rem;white-space:nowrap;text-overflow:ellipsis}
+.nom{text-shadow:0 .1rem .5rem #0f0b23;display:block;height:2.4rem;margin-top:.5rem;overflow:hidden;line-height:2.4rem;font-size:1.9rem;white-space:nowrap;text-overflow:ellipsis}
 .peu .tete{width:14rem;margin:.8rem}.peu .rond{width:10rem;height:10rem;line-height:10rem;font-size:4.6rem}.peu .nom{font-size:2.3rem;height:3rem;line-height:3rem}
 .mort .rond{opacity:.35;filter:grayscale(1)}.mort .nom{opacity:.5;text-decoration:line-through}
 .badge{position:absolute;right:.6rem;top:-.3rem;width:3rem;height:3rem}.badge svg{display:block;width:100%;height:100%}.badge.gauche{right:auto;left:.6rem}.badge.bas{top:4.6rem}
