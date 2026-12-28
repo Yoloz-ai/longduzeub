@@ -42,6 +42,11 @@ const Titres = (() => {
       if (e.phase === "bilan" && e.bilan?.length && une("n" + e.no)) plus(e.bilan[0].id, "gagne"); if (e.phase !== "fin") return;
       const v = e.gens.find(g => !g.sorti)?.id; for (const [de, a] of Object.entries(e.paris ?? {})) if (a === v && une("pari" + de)) plus(de, "pari"); const p = e.gens.find(g => g.sorti === 1); if (p && une("sorti")) plus(p.id, "sorti");
     },
+    tournoi(e, { une, plus }) {
+      if (e.phase === "point" && e.bilan?.v && une("p" + e.n)) plus(e.bilan.l[0].id, "manche");
+      if (e.phase === "vainqueur" && !e.m.ff && une("v" + e.n)) { const m = e.m, gens = c => e.gens.filter(g => g.camp === c); if (m.but > 1 && Math.min(m.sa, m.sb) === m.but - 1) for (const g of gens(m.v)) plus(g.id, "serre"); if (!m.t && !m.i && e.tours.length > 1) for (const g of gens(m.v === m.a ? m.b : m.a)) plus(g.id, "sorti"); }
+      if (e.phase === "fin" && e.devins && une("fin")) for (const id of e.devins.ids) plus(id, "devin", e.devins.max);
+    },
     tanks(e, { mettre }) { const m = e.memo; if (!m?.fin) return; mettre(Object.fromEntries(m.tanks.filter(t => !t.robot).map(t => [t.id, { detruit: t.detruits, paix: t.detruits ? 0 : 1 }]))); },
     "chasse-photo"(e, { une, plus }) { if (!Array.isArray(e.resultats) || !une("d" + e.numero)) return; for (const r of e.resultats) for (const id of r.avec ?? [r.de]) { if (r.gagne) plus(id, "photo"); if (!r.voix) plus(id, "seul"); } }
   };
@@ -57,6 +62,7 @@ const Titres = (() => {
     "longueur-onde": [["guide", "Antenne du groupe", n => n > 1 ? `Des indices compris ${n} fois` : "Un indice parfaitement compris", 1], ["coeur", "Télépathe", n => `${n} fois en plein cœur`, 1], ["perdu", "Sur une autre fréquence", n => `À l'autre bout du cadran ${n} fois`, 1]],
     undercover: [["voix", "Tête de coupable", n => `${n} voix reçues dans la partie`, 2], ["calme", "Sous les radars", () => "Pas une seule voix de toute la partie", 1]],
     rafale: [["gagne", "Réflexes en or", n => `Premier de ${pl(n, "manche")}`, 1], ["pari", "Bonne boule de cristal", () => "A misé sur le bon finaliste", 1], ["sorti", "Parti chercher à boire", () => "Dehors avant tout le monde", 1]],
+    tournoi: [["devin", "Boule de cristal", n => `${pl(n, "point")} de paris`, 1], ["serre", "Nerfs d'acier", n => `${pl(n, "match")} gagné${n > 1 ? "s" : ""} à la dernière manche`, 1], ["manche", "Bête de compétition", n => `${pl(n, "manche")} en tête`, 2], ["sorti", "Parti chercher à boire", () => "Dehors dès le premier match", 1]],
     tanks: [["detruit", "Machine de guerre", n => `${n} tank${n > 1 ? "s" : ""} détruit${n > 1 ? "s" : ""}`, 1], ["paix", "Pacifiste en tank", () => "N'a détruit personne", 1]],
     "chasse-photo": [["photo", "Œil d'artiste", n => `${pl(n, "photo")} préférée${n > 1 ? "s" : ""}`, 1], ["seul", "Artiste incompris", n => `${pl(n, "photo")} sans aucune voix`, 1]]
   };

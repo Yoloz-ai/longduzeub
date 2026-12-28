@@ -100,7 +100,7 @@ var Ecran = (function () {
         else if (e.phase === "pari") { entete("", "Duel final", ""); pari(); }
         else if (e.phase === "debut" || !j) { entete("", "Mini-jeux en rafale", ""); centre.innerHTML = mot("La rafale commence…"); }
         else {
-          entete(e.duel ? "Duel" : "Manche " + e.no, e.phase === "jeu" && t < -3000 ? "" : j.nom, k + " en course");
+          entete(e.gauche || (e.duel ? "Duel" : "Manche " + e.no), e.phase === "jeu" && t < -3000 ? "" : j.nom, e.droite || k + " en course"); // gauche et droite : posés par le tournoi
           if (e.phase === "bilan") bilan(); else if (t < -3000) annonce(); else if (t < 0) centre.innerHTML = '<div class="re-rebours">' + Math.ceil(-t / 1000) + "</div>" + mot(j.court);
           else centre.innerHTML = j.course ? pistes() : MONTER[e.jeu](d);
         }

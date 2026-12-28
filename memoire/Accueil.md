@@ -10,6 +10,7 @@ tags: [index]
 - [[Architecture]] : comment le menu et les jeux s'emboîtent
 - [[Soirée]] : le salon unique, Rejoindre, retrouver son compte
 - [[Jeux d'action]] : Braquage, Rafale, Tanks, Course, règles et choix
+- [[Tournoi]] : tableau, équipes, paris et finale sur la TV
 - [[Jeux de questions]] : Petit bac, Le bon ordre, Le plus proche gagne, Dessin en direct
 - [[Dessin téléphoné]] : règles et choix du jeu
 - [[Jeux d'extérieur]] : Fugitif, Tueur, Mission secrète, Chasse photo

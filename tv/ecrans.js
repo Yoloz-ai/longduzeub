@@ -12,6 +12,7 @@ var ECRANS = [
   { jeu: "dessin", ecran: "../dessin/tv.html", page: "../dessin/", nom: "Dessin en direct", logo: "../commun/objets/dessin.png" },
   { jeu: "dessin-telephone", ecran: "../dessin-telephone/tv.html", page: "../dessin-telephone/", nom: "Dessin téléphoné", logo: "../commun/objets/dessin-telephone.png" },
   { jeu: "rafale", ecran: "../rafale/tv.html", page: "../rafale/", nom: "Mini-jeux en rafale", logo: "../commun/objets/rafale.png" },
+  { jeu: "tournoi", ecran: "../tournoi/tv.html", page: "../tournoi/", nom: "Tournoi", logo: "../commun/objets/tournoi.png" },
   { jeu: "plus-proche", ecran: "../plus-proche/tv.html", page: "../plus-proche/", nom: "Le plus proche gagne", logo: "../commun/objets/plus-proche.png" },
   { jeu: "tanks", ecran: "../tanks/tv.html", page: "../tanks/", nom: "Bataille de tanks", logo: "../commun/objets/tanks.png" },
   { jeu: "course", ecran: "../course/tv.html", page: "../course/", nom: "Course de fous", logo: "../commun/objets/course.png" },
