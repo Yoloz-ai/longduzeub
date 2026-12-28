@@ -39,7 +39,7 @@ const Moteur = (() => {
   const dire = (jeu, r, d) => !r || r.score >= ABSENT ? "Pas de réponse" : JEUX[jeu].dire(r, d);
 
   // Le générique : la TV présente chaque joueur. Plus court quand on rejoue.
-  function ouvrir(e, maintenant, court = false) { e.phase = "debut"; e.t0 = maintenant; e.suite = maintenant + (court ? 3000 : Math.min(9000, 4200 + e.gens.length * 550)); return e; }
+  function ouvrir(e, maintenant, court = false) { e.phase = "debut"; e.t0 = maintenant; e.suite = maintenant + (court ? 2600 : 3900 + Math.min(9000, e.gens.length * 1100)); return e; }
   // options.surprise : une manche, une seule, peut faire perdre le premier.
   function creer(joueurs, vies, { surprise = false, sans = [] } = {}) {
     return { no: 0, surprise, sans, id: Math.random().toString(36).slice(2, 10), phase: "debut", n: 0, sac: [], vides: 0, vies,

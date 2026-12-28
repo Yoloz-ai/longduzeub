@@ -76,7 +76,7 @@ var Ecran = (function () {
     /* ---- Classement de la manche et fin */
     function bilan() {
       var l = e.bilan, n = l.length, col = n > 6 ? 2 : 1, parCol = Math.ceil(n / col), h = Math.min(82, (e.inverse ? 430 : 470) / parCol), s = "", i, r, g, x, y, perdus = [], sortis = [], t = .25, L = col === 2 ? 720 : 980;
-      for (i = 0; i < n; i++) { r = l[i]; g = gens(r.id); x = col === 2 ? 70 + Math.floor(i / parCol) * 740 : 310; y = i % parCol * h + (e.inverse ? 34 : 0); if (r.perd) (r.sort ? sortis : perdus).push(propre(g.pseudo));
+      for (i = 0; i < n; i++) { r = l[i]; g = gens(r.id); x = col === 2 ? 70 + Math.floor(i / parCol) * 740 : 310; y = i % parCol * h + (e.inverse ? 46 : 0); if (r.perd) (r.sort ? sortis : perdus).push(propre(g.pseudo));
         s += '<div class="re-rang' + (r.perd ? " perd" : "") + (r.fantome ? " mort" : "") + '" style="left:' + x + "px;top:" + y + "px;width:" + L + "px;-webkit-animation-delay:" + (i * t + .2) + "s;animation-delay:" + (i * t + .2) + 's"><span class="n">' + (i + 1) + "</span>" + rond(g) + '<span class="p">' + propre(g.pseudo) + (r.fantome ? " (fantôme)" : "") + '</span><span class="s">' + propre(r.dit) + "</span></div>"; }
       function et(a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " et " + a[a.length - 1] : a[0]; }
       for (i = 0, y = ""; i < n && vivants() > 1; i++) if (l[i].sort) { g = gens(l[i].id); y += '<div class="re-adieu-un">' + rond(g, "width:190px;height:190px;font-size:96px;line-height:178px") + '<span class="re-esprit">' + D.svg(D.fantome()) + "</span><b>" + propre(g.pseudo) + "</b></div>"; }
