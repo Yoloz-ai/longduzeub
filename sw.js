@@ -22,15 +22,21 @@ async function charger(u, options, demande = u.href) {
   if (STYLES.includes(s) && EN_STYLE.test(relatif(u))) { const r = await fetch(new URL(`styles/${s}/${relatif(u)}`, registration.scope), options).catch(() => null); if (r?.ok) return r; }
   return fetch(demande, options);
 }
+// Les trois styles ont la même adresse. Une image gardée porte donc son style (x-style), et « no-cache » empêche le navigateur de ressortir
+// de sa propre mémoire celle du style d'avant : sans lui, seul le premier changement se voyait.
+function porter(r, u, s) {
+  const h = new Headers(r.headers); h.set("cache-control", "no-cache"); h.delete("content-encoding"); h.delete("content-length"); if (EN_STYLE.test(relatif(u))) h.set("x-style", s);
+  return new Response(r.body, { status: 200, headers: h });
+}
+const juste = (r, u, s) => !!r && (!EN_STYLE.test(relatif(u)) || r.headers.get("x-style") === s);
 async function changer(s) {
   if (!STYLES.includes(s)) s = "laque"; if (s === await style()) return;
   const r = await caches.open(REGLAGES); await r.put(CHOIX, new Response(s)); choix = Promise.resolve(s);
-  const c = await copie(), l = c ? (await c.keys()).map(k => new URL(k.url)).filter(u => EN_STYLE.test(relatif(u))) : []; for (const u of l) await c.delete(u.href);
-  return () => regarnir(c, l, s);
+  return async () => { const c = await copie(); if (c) await regarnir(c, (await c.keys()).map(k => new URL(k.url)).filter(u => EN_STYLE.test(relatif(u))), s); };
 }
 // Après un changement de style, reprend en fond les images qui étaient gardées, pour que les jeux marchent toujours sans réseau.
 async function regarnir(c, l, s) {
-  await Promise.all([1, 2, 3, 4].map(async () => { while (l.length) { const u = l.shift(); if (s !== await style()) return; if (await c.match(u.href)) continue; const r = await charger(u).catch(() => null); if (r?.ok && s === await style()) await c.put(u.href, r).catch(() => {}); } }));
+  await Promise.all([1, 2, 3, 4].map(async () => { while (l.length) { const u = l.shift(); if (s !== await style()) return; if (juste(await c.match(u.href), u, s)) continue; const r = await charger(u).catch(() => null); if (r?.ok && s === await style()) await c.put(u.href, porter(r, u, s)).catch(() => {}); } }));
 }
 const gardable = u => u.origin === location.origin && u.href.startsWith(registration.scope) && !/\.mp3$|\/sw\.js$|\/bon-ordre\/images\//.test(u.pathname); // sons et photos en nombre : le réseau suffit
 
@@ -41,8 +47,9 @@ addEventListener("fetch", e => {
   if (e.request.method !== "GET" || e.request.headers.has("range") || !gardable(u)) return;
   e.respondWith((async () => {
     try {
-      const c = await copie(), r = await c?.match(e.request, OPTIONS); if (r) return r;
-      const avant = await style(), f = await charger(u, undefined, e.request);
+      const c = await copie(), avant = await style(), r = await c?.match(e.request, OPTIONS); if (juste(r, u, avant)) return r;
+      let f; try { f = await charger(u, undefined, e.request); } catch (x) { if (r) return r; throw x; } // sans réseau, l'image d'un autre style vaut mieux qu'un trou
+      if (f.ok && !f.redirected && EN_STYLE.test(relatif(u))) f = porter(f, u, avant);
       if (c && f.ok && !f.redirected && avant === await style()) e.waitUntil(c.put(u.origin + u.pathname, f.clone()).catch(() => {}));
       return f;
     } catch { return fetch(e.request); }
@@ -75,12 +82,12 @@ async function actualiser(pages) {
     await Promise.all(lot);
   }
   let change = !ancien || (await ancien.keys()).length - 1 !== lus.size;
-  if (!change) for (const [k, r] of lus) { const v = await ancien.match(k, OPTIONS); if (!v || !marque(r) || marque(v) !== marque(r)) { change = true; break; } }
+  if (!change) for (const [k, r] of lus) { const v = await ancien.match(k, OPTIONS); if (!juste(v, new URL(k), debut) || !marque(r) || marque(v) !== marque(r)) { change = true; break; } }
   if (!change) return false;
   if (debut !== await style()) throw new Error("style changé pendant la mise à jour");
   const nom = NOM + Date.now(), c = await caches.open(nom);
   // « no-cache » : le navigateur redemande toujours ici, il ne ressort pas un ancien fichier de sa propre mémoire.
-  for (const [k, r] of lus) { const h = new Headers(r.headers); h.set("cache-control", "no-cache"); h.delete("content-encoding"); h.delete("content-length"); await c.put(k, new Response(r.body, { status: 200, headers: h })); }
+  for (const [k, r] of lus) await c.put(k, porter(r, new URL(k), debut));
   await c.put(PRET, new Response("ok"));
   courant = c;
   for (const n of await caches.keys()) if (n.startsWith(NOM) && n !== nom) await caches.delete(n);

@@ -38,8 +38,8 @@
     for (const [id, nom] of STYLES) {
       const i = new Image(), b = bouton("", async () => {
         if (b.getAttribute("aria-pressed") === "true") return; mot.textContent = "Un instant…";
-        try { await demander({ style: id }); } catch { mot.textContent = "Le style n'a pas pu changer. Réessaie."; return; }
-        try { localStorage.setItem(CLE_STYLE, id); } catch {} location.reload();
+        try { localStorage.setItem(CLE_STYLE, id); } catch {} // d'abord le choix : si la réponse tarde, la page suivante le reprend
+        try { await demander({ style: id }); } catch { mot.textContent = "Le style n'a pas pu changer. Réessaie."; return; } location.reload();
       }, "");
       i.src = `styles/${id}.jpg`; i.alt = ""; i.width = 240; i.height = 300; b.append(i, el("span", "", nom)); b.setAttribute("aria-pressed", id === porte); grille.append(b);
     }
