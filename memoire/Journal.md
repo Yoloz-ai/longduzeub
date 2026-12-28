@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- [[Jeux d'extérieur]], deuxième tour : mode Balises et signaux dans Fugitif, jury et paris des fantômes dans Tueur, missions éclair dans Mission secrète, légendes, remake et TV en émission dans Chasse photo, animations dans les quatre. Essayés avec des bots et à 3 ou 4 téléphones simulés, pas sur de vrais iPhone.
 - Menu commun à toutes les TV (`tele/menu.js`) : volume, plein écran, quitter, à la télécommande, à la souris ou depuis le menu du son d'un téléphone. Musique de départ presque deux fois moins forte. Essayé sur TV simulée.
 - Nouveau jeu [[Tournoi]] : tableau à élimination ou équipes avec les mini-jeux de la rafale, paris des autres, finale sur la TV. Essayé sur téléphones et TV simulés seulement.
 - Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.

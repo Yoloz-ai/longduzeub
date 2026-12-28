@@ -135,7 +135,7 @@
   }
   // Les scores : chacun part de sa place d'avant, puis les lignes montent, descendent et les barres grandissent.
   function scores(e) {
-    var v = nouvelle("scores"), gain = {}, i, k, r, l, n = e.gens.length, h = Math.min(6.4, 42 / n), max = 1, lignes = {}, apres, avant;
+    var v = nouvelle("scores"), gain = {}, i, k, r, l, n = e.gens.length, h = Math.min(8, 42 / n), max = 1, lignes = {}, apres, avant;
     for (i = 0; i < e.resultats.length; i++) { r = e.resultats[i]; l = r.avec || [r.de]; for (k = 0; k < l.length; k++) gain[l[k]] = r.points; }
     for (i = 0; i < n; i++) max = Math.max(max, e.points[e.gens[i].id]);
     function rang(f) { return e.gens.slice().sort(function (a, b) { return f(b.id) - f(a.id); }); }
