@@ -147,7 +147,7 @@ function secret() {
 const publier = etat => { const canaux = { arbitre: { membres: [], data: arbitre } }; return (etat ? L.ecrire(etat, { canaux }) : s.ecrireTout({ canaux })).catch(rate); };
 function demarrer() {
   const parManche = s.joueurs.length > 8 ? Math.max(3, memo.parManche - 1) : memo.parManche;
-  const tous = reserve(), p = Moteur.creer({ gens: s.joueurs, themes: Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.manches * parManche), memo.manches * parManche), manches: memo.manches, parManche, duree: memo.duree, dures: memo.dures, speciales: memo.speciales, defense: memo.defense, maintenant: L.maintenant() });
+  const tous = reserve(), p = Moteur.creer({ gens: s.joueurs, themes: Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.manches * parManche), memo.manches * parManche), manches: memo.manches, parManche, duree: memo.duree, dures: memo.dures, speciales: memo.speciales, defense: memo.defense, maintenant: L.maintenant() + (L.lienTV === "absente" ? 0 : 3500) /* la TV présente les joueurs */ });
   const joues = p.arbitre.themes.slice(0, p.etat.manches * p.etat.parManche);
   memo.vus = [...memo.vus.filter(t => !joues.includes(t)), ...joues].slice(-400); garder();
   arbitre = p.arbitre; publier(p.etat);

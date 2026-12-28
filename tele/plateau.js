@@ -41,7 +41,7 @@ var Plateau = (function () {
   function candidats(cle, titre, joueurs, tete) {
     if (!avant || deja(cle)) return 0; var c = boite("pl-carton pl-candidats", avant), i, n = joueurs.length, pas = Math.min(230, 1480 / Math.max(1, n)), t = Math.min(170, pas - 24), z, b, duree = 2600 + n * 130;
     for (i = 0; i < 4; i++) boite("pl-bande b" + i, c, "background:" + (i % 2 ? couleurs.fond : couleurs.teinte));
-    z = boite("pl-zone", c); bouger(z, scene.style.transform || scene.style.webkitTransform); b = boite("pl-nom", z, null, titre); b.style.fontSize = Math.min(130, 2500 / titre.length) + "px";
+    z = boite("pl-zone", c); bouger(z, "scale(" + scene.getBoundingClientRect().width / 1600 + ")"); b = boite("pl-nom", z, null, titre); b.style.fontSize = Math.min(130, 2500 / titre.length) + "px";
     for (i = 0; i < n; i++) { b = retard(boite("pl-candidat", z, "left:" + (800 + (i - (n - 1) / 2) * pas - pas / 2) + "px;width:" + pas + "px"), .5 + i * .13); tete(b, joueurs[i], (pas - t) / 2, 0, t); boite("pl-pseudo", b, "top:" + (t + 14) + "px", joueurs[i].pseudo); }
     c.style.webkitAnimationDelay = c.style.animationDelay = (duree - 450) / 1000 + "s"; apres(c, duree); return duree;
   }
@@ -84,7 +84,7 @@ var Plateau = (function () {
     ".pl-titre{left:4%;right:4%;top:50%;@-transform:translateY(-60%);font-weight:700;letter-spacing:-.04em;line-height:1;white-space:nowrap;@-animation:pl-sort .3s 1.95s both}.vite .pl-titre{@-animation-delay:1.15s}.pl .pl-mot{position:relative;display:inline-block;@-animation:pl-tombe .5s cubic-bezier(.2,1.4,.4,1) both}",
     ".pl-sous{left:0;right:0;top:63%;font-size:3.1em;font-weight:600;@-animation:pl-passe 1.6s both}.vite .pl-sous{@-animation-duration:.85s}.pl-trait{left:35%;width:30%;top:60.500%;height:.45em;border-radius:1em;@-animation:pl-trait 2.1s cubic-bezier(.3,1,.3,1) both}.vite .pl-trait{@-animation-duration:1.35s}",
     ".pl-candidats{@-animation:pl-fond .45s both}.pl-candidats .pl-bande{@-animation:pl-ouvre .7s cubic-bezier(.3,1,.3,1) both}.pl-zone{left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px}.pl-nom{left:0;width:1600px;top:190px;font-weight:700;letter-spacing:-.045em;line-height:1.1;@-animation:pl-tombe .6s .25s cubic-bezier(.2,1.4,.4,1) both}",
-    ".pl-candidat{top:450px;height:240px;@-animation:pl-entre .6s cubic-bezier(.2,1.4,.4,1) both}.pl-pseudo{left:2px;right:2px;font-size:32px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".pl-candidat{top:450px;height:240px;@-animation:pl-entre .6s cubic-bezier(.2,1.4,.4,1) both}.pl-candidat>:first-child{border-radius:50%;box-shadow:0 0 0 6px #fff,0 18px 40px rgba(0,0,0,.5)}.pl-pseudo{left:2px;right:2px;font-size:32px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".pl-eclair{left:0;top:0;right:0;bottom:0;opacity:0;@-animation:pl-eclair .6s ease-out}.pl-confettis{left:0;top:0;right:0;bottom:0}.pl-papier{height:22px;border-radius:3px;opacity:0;@-animation:pl-jet 3s cubic-bezier(.15,.7,.5,1) both}.pl-papier.d{@-animation-name:pl-jetd}.pl-papier.haut{height:12px;@-animation-timing-function:cubic-bezier(.1,.9,.5,1)}",
     ".pl-tremble{@-animation:pl-tremble .6s linear}",
     "@K pl-balaie{from{@-transform:rotate(-24deg)}to{@-transform:rotate(24deg)}}", "@K pl-pouls{to{opacity:.9}}",

@@ -103,7 +103,7 @@ const publier = etat => L.ecrire(etat, { canaux: { arbitre: { membres: [], data:
 function demarrer() {
   const vues = [...Salon.dejaVues(s, memo.themes.flatMap(t => (QUESTIONS[t] ?? []).map(q => q[0]))), ...memo.vues], questions = Moteur.tirer(QUESTIONS, memo.themes, vues, memo.total + Moteur.RESERVE);
   if (memo.vous && s.joueurs.length > 2) Moteur.melanger(questions, memo.total, SUR_VOUS, memo.vues, s.joueurs);
-  const p = Moteur.creer({ gens: s.joueurs, questions, total: memo.total, duree: memo.duree, maintenant: L.maintenant() });
+  const p = Moteur.creer({ gens: s.joueurs, questions, total: memo.total, duree: memo.duree, maintenant: L.maintenant() + (L.lienTV === "absente" ? 0 : 3500) /* la TV présente les joueurs */ });
   const jouees = questions.slice(0, memo.total).map(q => q.cle ?? q.texte);
   memo.vues = [...memo.vues.filter(q => !jouees.includes(q)), ...jouees]; garder();
   arbitre = p.arbitre; publier(p.etat);

@@ -33,7 +33,8 @@ const Moteur = (() => {
     etapeSuivante(e, maintenant);
   }
   function etapeSuivante(e, maintenant) {
-    e.phase = "etape"; e.etape++; e.faits = []; delete e.defi; if (e.defis && genre(e.etape) === "dessin" && hasard(2)) e.defi = { q: DEFIS[hasard(DEFIS.length)], c: 2 + hasard(8) }; // un dessin sur deux, le même défi pour tous const t = RYTHMES[e.rythme][genre(e.etape)];
+    e.phase = "etape"; e.etape++; e.faits = []; delete e.defi; if (e.defis && genre(e.etape) === "dessin" && hasard(2)) e.defi = { q: DEFIS[hasard(DEFIS.length)], c: 2 + hasard(8) }; // un dessin sur deux, le même défi pour tous
+    const t = RYTHMES[e.rythme][genre(e.etape)];
     if (t) e.finA = maintenant + t * 1000 + 1500; else delete e.finA;
   }
   // Ce qu'un joueur est seul à lire : la page d'avant.

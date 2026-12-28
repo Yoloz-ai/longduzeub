@@ -75,22 +75,30 @@ var EcranTelephone = (function () {
 
   /* ---------- Suivi ---------- */
   var ECRANS = { attente: attente, etape: etape, montre: montre, vote: vote, resultat: resultat, fin: resultat };
+  // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
+  function annonce(nom, e) {
+    var k = e.id + "." + e.manche + ".", p;
+    if (nom === "etape") { if (!e.etape && e.manche === 1) Plateau.candidats(k, "Dessin téléphoné", v.joueurs.length ? v.joueurs : e.gens, tete); else Plateau.carton(k + e.etape, !e.etape ? "Manche " + e.manche : e.etape % 2 ? "Dessinez !" : "Devinez !", "Étape " + (e.etape + 1) + " sur " + e.etapes, { vite: true }); }
+    else if (nom === "montre") { p = e.pages[e.page]; if (!e.page) Plateau.carton(k + "c" + e.carnet, "Le carnet", deNom(fiche(e.ordre[e.carnet]).pseudo), { vite: true }); if (p.t === "dessin") Plateau.projecteur(800, 534, 1150); else Plateau.projecteur(e.page ? 1180 : 800, 560, 900); if (e.page && e.page + 1 === e.etapes && v.heure() - e.tourne < 4000) Plateau.eclair("#ffd76a"); }
+    else if (nom === "vote") Plateau.carton(k + "v", "Au vote", "Le dessin le plus drôle", { vite: true });
+    else if ((nom === "resultat" || nom === "fin") && e.meilleurs.length) Plateau.confettis();
+  }
   function battre() {
     if (!v || !scene) return; var e = v.etat || {}, nom = ECRANS[e.phase] ? e.phase : "attente", i, n, p, t, change;
     var cle = [nom, e.id || "", e.manche || 0, e.etape || 0, nom === "montre" ? e.carnet + "-" + e.page : "", nom === "attente" ? v.code + JSON.stringify(v.joueurs.map(function (j) { return j.id + j.pseudo + !!j.photo; })) : ""].join("|");
     if (cle !== vue) {
-      change = vue !== ""; vue = cle; pieces = {}; if (arret) { arret(); arret = null; } scene.innerHTML = ""; ECRANS[nom]();
+      change = vue !== ""; vue = cle; pieces = {}; if (arret) { arret(); arret = null; } scene.innerHTML = ""; Plateau.ambiance(nom === "fin" || nom === "resultat" && e.meilleurs.length ? "fete" : "calme"); Plateau.projecteur(); ECRANS[nom](); annonce(nom, e);
       if (nom === "fin") Sons.fin(e.id); else if (change) { p = nom === "montre" ? e.pages[e.page] : null; Sons.jouer(p ? p.t === "dessin" ? "crayon" : e.page ? "revele" : "papier" : nom === "vote" ? "cloche" : nom === "resultat" ? "applaudir" : "papier"); }
     }
     if (!pieces.coupe && v.coupe) pieces.coupe = d(scene, "coupe c moyen", 550, 846, 500, 54, "Connexion perdue, un instant…", 30); else if (pieces.coupe && !v.coupe) { scene.removeChild(pieces.coupe); pieces.coupe = null; }
     if (!pieces.pause && e.pause) { pieces.pause = d(scene, "pause", 0, 0, 1600, 900); texte(pieces.pause, "c gros", 0, 330, 1600, "Pause", 160); } else if (pieces.pause && !e.pause) { scene.removeChild(pieces.pause); pieces.pause = null; }
     if (pieces.joueurs && (nom === "etape" || nom === "vote")) for (i = 0; i < e.gens.length; i++) { t = pieces.joueurs[e.gens[i].id]; if (t) classe(t, "fait", (e.faits || []).indexOf(e.gens[i].id) >= 0); }
-    if (pieces.chrono && e.finA) { n = Math.max(0, Math.ceil((e.finA - (e.pause || v.heure())) / 1000)); ecrire(pieces.chrono, n); classe(pieces.chrono, "vite", n <= 10); if (!e.pause) Sons.decompte(cle, n); }
+    if (pieces.chrono && e.finA) { n = Math.max(0, Math.ceil((e.finA - (e.pause || v.heure())) / 1000)); ecrire(pieces.chrono, n); classe(pieces.chrono, "vite", n <= 10); if (nom === "etape") Plateau.ambiance(n <= 10 ? "tendu" : "calme"); if (!e.pause) Sons.decompte(cle, n); }
   }
   function ajuster() { if (!scene) return; var s = "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"; scene.style.webkitTransform = s; scene.style.transform = s; }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "tel"; ou.appendChild(scene); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "tel"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#14050e", teinte: "#8a2f63", vif: "#ffd76a", clair: "#f6b8d7" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };

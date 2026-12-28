@@ -28,7 +28,7 @@ var EcranBac = (function () {
   function noms(l) { var r = [], i; for (i = 0; i < l.length; i++) r.push(fiche(l[i]).pseudo); return r.length > 1 ? r.slice(0, -1).join(", ") + " et " + r[r.length - 1] : r[0] || ""; }
   function lettres(e) { return e.special && e.special.type === "deux" ? e.lettre + e.special.lettre : e.lettre; }
   function consigne(x) { return !x ? "" : x.type === "deux" ? "Deux lettres au choix" : x.type === "trois" ? "Au moins trois mots par réponse" : "La lettre " + x.lettre + " est interdite partout"; }
-  function carre(p, e, x, y, l) { var t = lettres(e), c = d(p, "lettre", x, y, l, l, t, l * (t.length > 1 ? .5 : .7)); c.style.lineHeight = l + "px"; c.style.borderRadius = l * .28 + "px"; return c; }
+  function carre(p, e, x, y, l) { var t = lettres(e), c = d(p, "lettre", x, y, l, l, t, l * (t.length > 1 ? .5 : .7)); c.style.lineHeight = l + "px"; c.style.borderRadius = l * .08 + "px"; return c; }
   function mots(p, classe, x, y, l, h, t, n, max) { var e = d(p, "mots " + classe, x, y, l, h), s = document.createElement("span"); s.appendChild(document.createTextNode(t)); s.style.fontSize = tasse(t, l, n, max) + "px"; e.appendChild(s); return e; }
 
   /* ---------- Les écrans ---------- */
@@ -92,7 +92,7 @@ var EcranBac = (function () {
     for (i = 0; i < n; i++) {
       k = l[i].id; t = h - 34; b = d(scene, "rang arrive" + (i ? "" : " premier"), 300, 205 + i * h, 1000, h - 10); b.style.webkitAnimationDelay = b.style.animationDelay = (n - i) * .12 + "s"; tete(b, fiche(k), 14, 12, t);
       texte(b, "moyen", h + 10, (h - 10 - h * .55) / 2, 560, fiche(k).pseudo, h * .42);
-      texte(b, "clair moyen droite", 640, (h - 10 - h * .55) / 2, 130, e.gains[k] ? "+" + e.gains[k] : "", h * .38); texte(b, "gros droite", 780, (h - 10 - h * .6) / 2, 190, l[i].p, h * .48);
+      texte(b, "clair moyen droite", 640, (h - 10 - h * .55) / 2, 130, e.gains[k] ? "+" + e.gains[k] : "", h * .38); texte(b, "gros droite", 780, (h - 10 - h * .6) / 2, 190, l[i].p, h * .48); Plateau.compter(b.lastChild, l[i].p - (e.gains[k] || 0), l[i].p, 1400);
     }
   }
   function fin() {
@@ -113,19 +113,27 @@ var EcranBac = (function () {
   var ECRANS = { attente: attente, tirage: tirage, ecrire: ecrireEcran, vote: vote, defense: defense, verdict: verdict, manche: manche, fin: fin }, SONS = { vote: "papier", defense: "cloche", manche: "nouvelle" };
   function heure() { return v.etat && v.etat.pause || (v.heure ? v.heure() : +new Date()); }
   function choisir() { var e = v.etat || {}; if (!ECRANS[e.phase]) return "attente"; return e.phase === "ecrire" && heure() < e.debut ? "tirage" : e.phase; }
+  // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
+  function annonce(nom, e) {
+    if (nom === "tirage") { if (e.manche === 1) Plateau.candidats(e.id, "Petit bac express", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); Plateau.projecteur(800, 430, 760); }
+    else if (nom === "vote" && !e.theme) Plateau.carton(e.id + e.manche + "v", "Au vote", "Barrez ce qui ne va pas", { vite: true });
+    else if (nom === "defense") { Plateau.carton(e.id + e.manche + e.theme + "d" + e.defense.texte, "À la barre", noms(e.defense.auteurs), { vite: true }); Plateau.projecteur(800, 336, 620); }
+    else if (nom === "manche") Plateau.projecteur(800, 250, 1200);
+    else if (nom === "fin" && (e.gagnants || []).length) Plateau.confettis();
+  }
   function battre() {
     if (!v || !scene) return; var nom = choisir(), e = v.etat || {}, t, i, k, n, cle = [nom, e.id || "", e.manche || "", e.theme || 0, nom === "attente" ? v.code + JSON.stringify((v.joueurs || []).map(function (j) { return j.id + j.pseudo + !!j.photo; })) : ""].join("|");
-    if (cle !== vue) { k = vue.split("|")[0]; vue = cle; pieces = {}; scene.innerHTML = ""; scene.className = ""; ECRANS[nom](); if (nom === "fin") Sons.fin(e.id); else if (nom === "ecrire" && k === "tirage") Sons.jouer("depart"); else if (SONS[nom]) Sons.jouer(SONS[nom]); }
+    if (cle !== vue) { k = vue.split("|")[0]; vue = cle; pieces = {}; scene.innerHTML = ""; scene.className = ""; Plateau.ambiance(nom === "fin" ? "fete" : "calme"); Plateau.projecteur(); ECRANS[nom](); annonce(nom, e); if (nom === "fin") Sons.fin(e.id); else if (nom === "ecrire" && k === "tirage") Sons.jouer("depart"); else if (SONS[nom]) Sons.jouer(SONS[nom]); }
     if (!pieces.coupe && v.coupe) pieces.coupe = d(scene, "coupe c moyen", 550, 846, 500, 54, "Connexion perdue, un instant…", 30); else if (pieces.coupe && !v.coupe) { scene.removeChild(pieces.coupe); pieces.coupe = null; }
     if (!pieces.pause && e.pause) { pieces.pause = d(scene, "pause", 0, 0, 1600, 900); texte(pieces.pause, "c gros", 0, 330, 1600, "Pause", 160); texte(pieces.pause, "c gris", 0, 540, 1600, "L'hôte reprend quand tout le monde est là", 44); } else if (pieces.pause && !e.pause) { scene.removeChild(pieces.pause); pieces.pause = null; }
     if (pieces.joueurs) { k = nom === "ecrire" ? e.rendus : e.faits; for (i = 0; i < e.gens.length; i++) { t = e.gens[i].id; if (pieces.joueurs[t]) { classe(pieces.joueurs[t], "fait", (k || []).indexOf(t) >= 0); classe(pieces.joueurs[t], "efface", nom === "defense" && e.defense.auteurs.indexOf(t) >= 0); } } }
     if (nom === "tirage") {
       n = e.debut - 1500 - heure();
       if (n > 0) { if (!pieces.apres || heure() > pieces.apres) { pieces.apres = heure() + 60 + 140 * Math.max(0, 1 - n / 2000); ecrire(pieces.lettre, LETTRES.charAt(Math.floor(Math.random() * LETTRES.length))); Sons.jouer("suspense", { volume: .6 }); } pieces.consigne.style.visibility = "hidden"; }
-      else if (!pieces.fixe) { pieces.fixe = true; ecrire(pieces.lettre, lettres(e)); ecrire(pieces.mot, "La lettre est"); classe(pieces.lettre, "fixe", true); pieces.consigne.style.visibility = ""; Sons.jouer("revele"); }
+      else if (!pieces.fixe) { pieces.fixe = true; ecrire(pieces.lettre, lettres(e)); ecrire(pieces.mot, "La lettre est"); classe(pieces.lettre, "fixe", true); Plateau.eclair("#ffe08a"); if (e.special) Plateau.trembler(); pieces.consigne.style.visibility = ""; Sons.jouer("revele"); }
     } else if (nom === "ecrire") {
       t = Math.max(0, e.fin - heure()) / 1000; n = Math.ceil(t); k = "scaleX(" + Math.min(1, t / e.duree) + ")"; pieces.temps.style.webkitTransform = k; pieces.temps.style.transform = k; ecrire(pieces.chrono.firstChild ? pieces.chrono : pieces.chrono.appendChild(document.createTextNode("")).parentNode, n);
-      classe(scene, "presse", t <= 10); classe(scene, "coeur", !!e.premier && t > 0 && t <= 10 && !e.pause); if (!e.pause) Sons.decompte(cle, n);
+      classe(scene, "presse", t <= 10); Plateau.ambiance(t <= 10 ? "tendu" : "calme"); classe(scene, "coeur", !!e.premier && t > 0 && t <= 10 && !e.pause); if (!e.pause) Sons.decompte(cle, n);
       if (e.premier && !pieces.sonnee) { pieces.sonnee = true; Sons.jouer("cloche"); ecrire(pieces.cloche, fiche(e.premier).pseudo + " a fini, dépêchez-vous !"); classe(pieces.cloche, "sonne", true); }
     } else if (nom === "defense") {
       ecrire(pieces.reste.firstChild ? pieces.reste : pieces.reste.appendChild(document.createTextNode("")).parentNode, (heure() < e.defense.ouvre ? "On écoute" : "À vous de juger") + ", encore " + Math.max(0, Math.ceil((e.defense.fin - heure()) / 1000)));
@@ -137,7 +145,7 @@ var EcranBac = (function () {
   function ajuster() { if (!scene) return; var s = "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"; scene.style.webkitTransform = s; scene.style.transform = s; }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "bac"; ou.appendChild(scene); window.addEventListener("resize", ajuster); setInterval(battre, 80); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "bac"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#05140e", teinte: "#17664c", vif: "#ffe08a", clair: "#8fe3c0" }); window.addEventListener("resize", ajuster); setInterval(battre, 80); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };

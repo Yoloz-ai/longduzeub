@@ -127,5 +127,5 @@ const Moteur = (() => {
   }
   function pauser(e, t) { if (e.pause || e.phase === "fin") return false; e.pause = t; }
   function reprendre(e, t) { if (!e.pause) return false; if (e.limite) e.limite += t - e.pause; delete e.pause; }
-  return { DEFIS, interdit, souvenirs, pauser, reprendre, ZONES, LONGUEURS, trier, mode, combien, creer, camp, viseurs, parieurs, possible, changerCamp, remelanger, commencer, autre, donner, viser, moyenne, points, parier, suite, pousser, avancer };
+  return { DEFIS, interdit, souvenirs, pauser, reprendre, ZONES, LONGUEURS, trier, mode, combien, creer, camp, viseurs, parieurs, possible, changerCamp, remelanger, commencer, autre, donner, viser, moyenne, points, parier, suite, pousser, avancer, finir };
 })();

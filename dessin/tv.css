@@ -1,7 +1,7 @@
 /* Écran TV de « Dessin en direct ». Une scène de 1600 x 900 mise à l'échelle. Pas de grid, de gap ni de variables : vieux navigateurs de TV. */
 @font-face{font-family:"Host Grotesk";font-weight:300 800;src:url("../commun/host-grotesk.woff2") format("woff2")}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;background:#0d1223;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
+html,body{height:100%;margin:0;overflow:hidden;background:#070b1a;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
 [hidden]{display:none!important}
 #cadre{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px}
 #feuille{position:absolute;left:40px;top:50px;width:960px;height:800px;border-radius:28px}
@@ -84,4 +84,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d1223;color:#fff;fon
 #arret h2{margin:300px 0 0;font-size:160px;line-height:1.1}#arret p{margin:20px 0 0;font-size:44px;color:#c5cbdc}
 .presse:after{content:"";position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;box-shadow:inset 0 0 0 10px #ff4a5f,inset 0 0 140px 20px #b3223c;-webkit-animation:alarme 1s infinite;animation:alarme 1s infinite}
 @-webkit-keyframes alarme{50%{opacity:.35}}@keyframes alarme{50%{opacity:.35}}
+/* Le plateau : la feuille est posée sous les lumières. Le décor vient de ../tele/plateau.js. */
+#feuille,#feuille canvas,#voile,#rate{border-radius:8px}#feuille{box-shadow:0 0 0 5px #bacdfe,0 30px 80px rgba(0,0,0,.6)}#droite{border-radius:0 8px 8px 0}#voile{background:rgba(10,16,40,.93)}
+#buzz .fond{border-radius:8px}#jauge,#jauge i{border-radius:2px}#voile .defi{border-radius:4px;background:#ffd76a}#galerie div{border-radius:4px}
+#scores .ligne{border-bottom:2px solid rgba(186,205,254,.18)}#reponse h2{color:#ffd76a;-webkit-animation:pouf .45s cubic-bezier(.2,1.5,.4,1);animation:pouf .45s cubic-bezier(.2,1.5,.4,1)}#reponse .gain{border-left:6px solid #bacdfe;background:rgba(5,9,24,.75);padding-left:124px}#reponse .gain .rond{left:16px;top:10px}
+#podium .ligne{-webkit-animation:pouf .4s both;animation:pouf .4s both}.pl .rond{position:absolute}
 @media(prefers-reduced-motion:reduce){.pouf{-webkit-animation:none;animation:none}}
