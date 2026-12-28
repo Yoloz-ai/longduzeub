@@ -146,3 +146,5 @@ button.tete:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.parole .rond,.minuteur.presse{animation:none}}
 
 .note.equilibre{margin-top:14px}
+/* trois liens sous les boutons : chacun prend la largeur de son texte */
+.ac-studio .ac-liens{grid-auto-columns:auto;gap:4px}
