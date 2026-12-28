@@ -3,6 +3,10 @@
 ## 2026-12-28
 - [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course, sur la branche `claude/jeux-action`. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
 - [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo, sur la branche `claude/jeux-dehors`.
+- En ligne sur la copie : style studio partout, onze jeux améliorés (action, bluff, extérieur), musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
+- [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
+- [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo.
+- Nouveau jeu « Le menteur » (dossier `menteur/`, branche `claude/le-menteur`) : une question, une histoire vraie ou inventée, un vote. 130 questions, chacune avec une idée de bluff qui sert aussi de réponse aux bots. À ajouter dans `jeux.js` et `commun/sons.js`.
 
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
@@ -12,3 +16,7 @@
 - Mémoire créée : ces notes, et Graphify pour la carte du code.
 - [[Style studio]] appliqué aux 14 autres jeux et aux écrans TV, sur la branche `style-studio-jeux`. En attente d'un accord avant la mise en ligne.
 - Personnages du Loup-garou (35) et d'Undercover (9) refaits en figurines 3D, village du Loup-garou aussi. Les anciens dessins SVG sont dans l'historique git. Règles des jeux inchangées. Voir [[Objets 3D]].
+
+## 2026-12-28
+- Undercover : bots pour compléter, mode photos (33 paires), paris et bruits des éliminés, pause, thèmes de soirée, écran TV. Qui de nous ? : défends-toi puis second vote, pari sur ses propres voix, portraits de fin, écran TV. Loup-garou : bots pour compléter (dès 2 joueurs), rôle des morts, évènements, temps de parole, récit de fin, équilibre annoncé, partie Découverte, 26 nouvelles phrases. Testé sur téléphones et TV simulés seulement.
+- Nouveau jeu [[La bombe]], dans le menu.

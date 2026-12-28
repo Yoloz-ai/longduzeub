@@ -42,7 +42,7 @@ const Classement = (() => {
   ].map(([nom, but, metal, dessin, compte, cible]) => ({ nom, but, metal, dessin, compte, cible }));
   // Une médaille pour chacun des autres jeux, avec son objet au milieu : [nom, jeu dans les statistiques, dossier].
   MEDAILLES.splice(8, 0, ...[["Agent de l'ombre", "Mission secrète", "mission-secrete"], ["Fin psychologue", "Qui de nous", "qui-de-nous"], ["Perceur de coffres", "Braquage", "braquage"], ["Œil de lynx", "Chasse photo", "chasse-photo"], ["Dernier debout", "Tueur", "tueur"], ["Langue bien pendue", "Petit bac express", "petit-bac"],
-    ["Tout bien rangé", "Le bon ordre", "bon-ordre"], ["Réflexes d'acier", "Mini-jeux en rafale", "rafale"], ["Dans le mille", "Le plus proche", "plus-proche"], ["Commandant", "Bataille de tanks", "tanks"], ["Pied au plancher", "Course de fous", "course"], ["Coup de crayon", "Dessin en direct", "dessin"],
+    ["Démineur", "La bombe", "la-bombe"], ["Langue bien pendue", "Le menteur", "menteur"], ["Tout bien rangé", "Le bon ordre", "bon-ordre"], ["Réflexes d'acier", "Mini-jeux en rafale", "rafale"], ["Dans le mille", "Le plus proche", "plus-proche"], ["Commandant", "Bataille de tanks", "tanks"], ["Pied au plancher", "Course de fous", "course"], ["Coup de crayon", "Dessin en direct", "dessin"],
   ].map(([nom, jeu, objet]) => ({ nom, but: `Gagner ${jeu === "Tueur" ? 2 : 5} fois : ${jeu}`, metal: "argent", dessin: "", objet: `commun/objets/${objet}.png`, compte: j => de(j, jeu, "v"), cible: jeu === "Tueur" ? 2 : 5 })));
 
   function vitrine(j) {
