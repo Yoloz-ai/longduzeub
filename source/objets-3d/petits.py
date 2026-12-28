@@ -221,7 +221,20 @@ def menteur():
     m=L('#4a2470');V=lathe([(.001,1.15),(.35,1.1),(.68,.85),(.82,.4),(.76,-.15),(.55,-.7),(.28,-1.05),(.001,-1.15)],(0,0,0),m,mod=lambda x,y,z:(x,min(y,.05)*.75,z),sub=2)
     for s in(1,-1):sph(.2,(s*.33,-.45,.25),NOI(),(1.25,.5,.65));tube([(s*.33+.29*cos(t),-.53+.09*abs(cos(t))*1.2,.25+.17*sin(t)) for t in[2*pi*k/16 for k in range(17)]],.032,ORR());tube([(s*.1,-.6,.55),(s*.36,-.55,.68),(s*.62,-.36,.55)],.03,ORR());tube([(s*.72,.02,.3),(s*1.05,.3,.15),(s*1.2,.35,-.4),(s*1.0,.3,-.95)],.06,NOI())
     cyl(.2,2.0,(0,-1.45,-.02),ORR(),(R(86),0,0),.01,r2=.025);tor(.21,.035,(0,-.52,.0),ORR(),FX);tube([(-.24,-.5,-.52),(0,-.57,-.58),(.24,-.5,-.52)],.035,ORR());group((R(4),0,R(-40)),(0,0,0),1.05)
-JEUX=dict(bombe=bombe,menteur=menteur)
+def telephone():   # un combiné, dont le fil en ressort finit en crayon
+    m=L('#a52a68');n=len(O);tube([(-.92,0,.0),(-.62,0,.3),(0,0,.42),(.62,0,.3),(.92,0,.0)],.2,m)
+    for s in(1,-1):
+        i=len(O);cyl(.4,.34,(0,0,-.08),m,bev=.1);cyl(.42,.09,(0,0,-.27),ORR(),bev=.03);cyl(.35,.1,(0,0,-.32),NOI(),bev=.03);[sph(.045,(.17*cos(2*pi*k/6),.17*sin(2*pi*k/6),-.37),ORR()) for k in range(6)];group((0,R(-s*12),0),(s*.98,0,-.02),1,O[i:])
+    group((R(-14),R(-38),0),(-.12,0,.42),1.02,O[n:])
+    n=len(O);cyl(.155,1.5,(0,0,.1),L(J_),bev=.02,v=6);cyl(.165,.16,(0,0,.9),ORR(),bev=.02);sph(.16,(0,0,1.02),L('#a52a68'),(1,1,.9));cyl(.05,.36,(0,0,-.83),mat('#f3ece0'),bev=0,r2=.155,v=48);cyl(.004,.13,(0,0,-1.0),NOI(),bev=0,r2=.055,v=32);group((0,R(38),0),(.62,-.5,-.62),1.05,O[n:])
+    # le fil : une hélice le long d'une courbe, du bas du combiné au bout du crayon
+    P=[];A0,B0,C0,D0=(-.92,0,-.42),(-1.25,-.2,-1.5),(.3,-.3,-1.75),(.2,-.45,-1.1)
+    N=230
+    for k in range(N):
+        t=k/(N-1);q=1-t;c=[q**3*a+3*q*q*t*b+3*q*t*t*c_+t**3*d for a,b,c_,d in zip(A0,B0,C0,D0)];v=[3*q*q*(b-a)+6*q*t*(c_-b)+3*t*t*(d-c_) for a,b,c_,d in zip(A0,B0,C0,D0)];h=math.hypot(v[0],v[2]) or 1;nx,nz=-v[2]/h,v[0]/h;a=2*pi*13*t;r=.13*min(1,t*12,q*12)
+        P.append((c[0]+nx*r*cos(a),c[1]+r*sin(a),c[2]+nz*r*cos(a)))
+    tube(P,.036,NOI() if ST_!='laque' else ORR())
+JEUX=dict(bombe=bombe,menteur=menteur,**{'dessin-telephone':telephone})
 def haut(fn,dz=-1.35):fn();group((0,0,0),(0,0,dz))
 def griffes():
     for k in(-1,0,1):tube([(k*.5+.25,-.02,1.0),(k*.5,-.1,0),(k*.5-.3,-.02,-1.0)],.1,ORR())
@@ -333,7 +346,7 @@ def rendre(liste,nom,t,sp):
     S.render.filepath=A.W+'out/%s/petits/%s/%s.png'%(ST_,liste,nom);bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur
-        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'))
+        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),**{'dessin-telephone':(lambda:(telephone(),group((0,0,0),(0,0,1.55),.8)),'#8a3565')})
         for n in ARGS[5:]:Q.rendre('photos',n,*map(int,ARGS[2:5]))
         sys.exit()
     for n in ARGS[4:] or LISTES[ARGS[1]]:

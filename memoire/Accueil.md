@@ -10,6 +10,7 @@ tags: [index]
 - [[Soirée]] : le salon unique, Rejoindre, retrouver son compte
 - [[Jeux d'action]] : Braquage, Rafale, Tanks, Course, règles et choix
 - [[Jeux de questions]] : Petit bac, Le bon ordre, Le plus proche gagne, Dessin en direct
+- [[Dessin téléphoné]] : règles et choix du jeu
 - [[Jeux d'extérieur]] : Fugitif, Tueur, Mission secrète, Chasse photo
 - [[Préférences]] : ce qui plaît et ce qui a été refusé
 - [[Journal]] : ce qui a été fait, par date
