@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Nouveau jeu [[Longueur d'onde]] (« Sur la même longueur d'onde », branche `claude/longueur-onde`), avec musique, objet dans les trois styles et médaille. Essayé avec des bots et jusqu'à 5 téléphones simulés.
 - Trois styles 3D au choix dans le Profil : laque et or (au départ), verre coloré, marbre et bois. Tous les dessins à plat restants sont refaits en 3D. En ligne. Voir [[Style studio]] et [[Objets 3D]].
 - [[Jeux de questions]] : écran TV et défense pour Petit bac, mode équipe pour Le bon ordre, mise et photos pour Le plus proche, défis et dessin à deux pour Dessin. Essayés sur téléphones et TV simulés seulement.
 - En ligne sur la copie : style studio partout, les 15 jeux améliorés, La bombe et Le menteur ajoutés, musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
