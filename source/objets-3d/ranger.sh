@@ -3,7 +3,7 @@
 #   bash ranger.sh out/laque ../..                 -> style de départ, aux chemins habituels
 #   bash ranger.sh out/verre ../../styles/verre    -> mêmes chemins, dans le dossier du style (servi par sw.js)
 # Demande ImageMagick.
-set -u; S=$1; D=$2
+set -u; shopt -s nullglob; S=$1; D=$2
 mkdir -p $D/{commun/photos,commun/objets,undercover/personnages,loup-garou/cartes,fugitif/images,course/images,rafale/images,plus-proche/images,classement/images,tanks/images}
 photo() { convert "$1" -alpha off -strip -depth 8 -quality $3 -interlace Plane "$2"; }
 # objet SOURCE DESTINATION TAILLE MARGE : au plus près de l'objet, centré dans un carré transparent
@@ -20,7 +20,7 @@ for f in $S/objets/*.png $S/petits/jeux/*.png; do n=$(nom $(basename $f .png)); 
   for f in $S/petits/course/*.png; do objet $f $D/course/images/$(basename $f) 176 4; done
   for f in $S/petits/autos/*.png; do fixe $f $D/course/images/$(basename $f) 160; done
   for f in $S/petits/tanks/*.png; do fixe $f $D/tanks/images/$(basename $f) 160; done ) &
-( for f in $S/petits/rafale/*.png; do n=$(basename $f .png); case $n in *-[mcg]) continue ;; esac; objet $f $D/rafale/images/$n.png 240 4; done
+( for f in $S/petits/rafale/*.png; do n=$(basename $f .png); case $n in *-[mcg] | carre-o | rond-o | triangle-o) continue ;; esac; objet $f $D/rafale/images/$n.png 240 4; done
   [ -f $S/petits/rafale/carre-t.png ] || objet $S/petits/rafale/carre-c.png $D/rafale/images/carre-t.png 240 4
   objet $S/petits/fugitif/coeur.png $D/rafale/images/coeur.png 160 4
   for f in $S/petits/themes/*.png; do objet $f $D/plus-proche/images/$(basename $f) 300 4; done ) &
