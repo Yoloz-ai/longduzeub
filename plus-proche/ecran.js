@@ -48,7 +48,7 @@ var Ecran = (function () {
 
   /* ---------- La question ---------- */
   function question(e) {
-    var f = el("vue question"), t = e.q.texte, objet = html("objet geant", Objets.svg(e.q.theme), f), i, n = e.gens.length, pas = Math.min(190, 1400 / n), tete = Math.min(104, pas - 22), files = {};
+    var f = el("vue question"), t = e.q.texte, objet = html("objet geant", Objets.image(e.q.theme), f), i, n = e.gens.length, pas = Math.min(190, 1400 / n), tete = Math.min(104, pas - 22), files = {};
     var halo = el("halo", null, f); halo.style.backgroundImage = "radial-gradient(closest-side," + Objets.teinte(e.q.theme) + ",transparent)"; f.insertBefore(halo, objet);
     el("numero", numero(e), f); el("theme", e.q.theme, f);
     if (e.double) el("double", "Dernière question : points doublés", f);
@@ -65,7 +65,7 @@ var Ecran = (function () {
   /* ---------- La révélation ---------- */
   function revelation(e) {
     var f = el("vue revele"), r = e.revele, q = e.q, ids = [], id, i, n, t = Moteur.rythme(Object.keys(r.rep).length), fait = 0, mini = 118, cols = [], marques = {}, lignes, svg = "";
-    html("objet petit", Objets.svg(q.theme), f); el("numero", numero(e), f); el("titre" + (q.texte.length > 52 ? " long" : ""), insecable(q.texte), f);
+    html("objet petit", Objets.image(q.theme), f); el("numero", numero(e), f); el("titre" + (q.texte.length > 52 ? " long" : ""), insecable(q.texte), f);
     for (id in r.rep) ids.push(id);
     ids.sort(function (a, b) { return r.rep[a].valeur - r.rep[b].valeur; }); n = ids.length; mini = Math.min(170, 1440 / Math.max(1, n));
     // Chaque joueur se place au-dessus de son nombre ; on écarte ceux qui se chevauchent, sans changer l'ordre.

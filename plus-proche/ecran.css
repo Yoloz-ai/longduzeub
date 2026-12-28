@@ -3,7 +3,7 @@
 .scene div{box-sizing:border-box}
 .vue{position:absolute;left:0;top:0;width:1600px;height:900px}
 .vue>*{position:absolute}
-.scene svg{display:block;width:100%;height:100%;overflow:visible}
+.scene .objet img,.scene svg{display:block;width:100%;height:100%;overflow:visible}
 .scene .rond{position:relative;display:block;margin:0 auto;border-radius:50%;background:#8f2236;text-align:center;font-weight:600;color:#fff}
 .scene .rond>img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .nom{margin-top:8px;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;font-weight:600;font-size:24px}

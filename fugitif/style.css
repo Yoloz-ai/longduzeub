@@ -97,7 +97,7 @@ button:disabled{opacity:.45}
 #vie.bas i{background:var(--c)}
 #infos{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 54px 0}
 #infos div{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--trait);border-radius:17px;background:color-mix(in srgb,var(--nuit) 95%,#0000);color:#fffffff0;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-#infos svg{flex:none}
+#infos .ic{flex:none}
 #infos b{color:#ffc42e;font-weight:600}
 #infos .chaud{color:#ffc42e}
 #messages{position:absolute;z-index:1001;top:var(--sous,calc(152px + var(--haut)));left:12px;right:68px;display:grid;gap:6px;justify-items:start;pointer-events:none}

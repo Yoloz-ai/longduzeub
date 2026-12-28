@@ -3,7 +3,6 @@
 {
 const JEU = "Mini-jeux en rafale", MIN = 2, MAX = 12, CLE = "longduzeub.rafale";
 const scene = document.getElementById("scene"), titre = document.getElementById("titre"), fenetre = document.getElementById("fenetre"), { el, Mouvement } = Petits;
-document.body.insertAdjacentHTML("afterbegin", Dessins.defs());
 let memo = { vies: 1, surprise: true, comptee: "" };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
@@ -22,10 +21,8 @@ function accueil() {
     boutons: [{ icone: "chacun", texte: "Jouer sur la TV", detail: "Un téléphone chacun", action: () => { Mouvement.demander(); jouer(); }, fort: true }, { icone: "seul", texte: "S'entraîner", detail: "Seul, sans TV", action: entrainement }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }
-const dessinRegle = html => "data:image/svg+xml," + encodeURIComponent(Dessins.svg(Dessins.defs().replace(/<\/?svg[^>]*>/g, "") + html, 'width="200" height="200"'));
 function regles() {
-  const ic = j => dessinRegle(Dessins.icone(j).replace(/^<svg[^>]*>|<\/svg>$/g, ""));
-  ouvrir(el("h2", {}, "Comment jouer"), Aides.regles([{ image: ic("feu"), texte: "La TV annonce un défi. Tout le monde joue en même temps." }, { image: dessinRegle(Dessins.coeur(true)), texte: "Le dernier de la manche perd une vie." }, { image: dessinRegle(Dessins.fantome()), texte: "Plus de vie ? Tu continues en fantôme, pour l'honneur." }, { image: ic("fleches"), texte: "À deux, c'est le duel : les autres parient sur le gagnant." }]), Accueil.regles(["La TV annonce un mini-jeu et chacun joue sur son téléphone, tous en même temps.",
+  ouvrir(el("h2", {}, "Comment jouer"), Aides.regles([{ image: "images/feu.png", texte: "La TV annonce un défi. Tout le monde joue en même temps." }, { image: "images/coeur.png", texte: "Le dernier de la manche perd une vie." }, { image: "images/fantome.png", texte: "Plus de vie ? Tu continues en fantôme, pour l'honneur." }, { image: "images/martele.png", texte: "À deux, c'est le duel : les autres parient sur le gagnant." }]), Accueil.regles(["La TV annonce un mini-jeu et chacun joue sur son téléphone, tous en même temps.",
     "Celui qui finit dernier perd une vie. À zéro, il est éliminé.",
     "À plus de huit, les deux derniers perdent chacun une vie.",
     "Attention à la manche surprise : une fois dans la partie, c'est le premier qui perd !",

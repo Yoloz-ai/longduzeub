@@ -16,7 +16,7 @@ function el(nom, attrs = {}, ...enfants) {
   e.append(...enfants.flat().filter(x => x != null && x !== false)); return e;
 }
 const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: "button", class: "btn " + classe, onclick, ...plus }, texte);
-const objet = theme => { const e = el("div", { class: "objet" }); e.innerHTML = Objets.svg(theme); return e; };
+const objet = theme => { const e = el("div", { class: "objet" }); e.innerHTML = Objets.image(theme); return e; };
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
 const insecable = t => t.replace(/ ([?!:»])/g, "\u00a0$1"), pause = ms => new Promise(ok => setTimeout(ok, ms));
 const points = n => `${n} point${n > 1 ? "s" : ""}`, ieme = n => n === 1 ? "1er" : n + "e";

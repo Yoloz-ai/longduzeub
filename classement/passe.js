@@ -34,7 +34,7 @@ const Passe = (() => {
     ["undercover/personnages/juge.png", "Juge", 19], ["commun/objets/mission-secrete.png", "Mission", 21], ["undercover/personnages/vengeur.png", "Vengeur", 23], ["commun/objets/tueur.png", "Tueur", 25], ["undercover/personnages/blanc.png", "Mister White", 27], ["commun/objets/loup-garou.png", "Loup-garou", 29],
   ].map(([f, nom, niveau]) => ({ f, nom, niveau, type: "dessin" }));
   const DOSSIER = new URL(".", document.currentScript.src).href;
-  const image = r => r.type === "titre" ? null : r.type === "dessin" ? new URL("../" + r.f, DOSSIER).href : `${DOSSIER}images/${r.id}.svg`;
+  const image = r => r.type === "titre" ? null : r.type === "dessin" ? new URL("../" + r.f, DOSSIER).href : `${DOSSIER}images/${r.id}.${r.type === "contour" || r.type === "fugitif" ? "png" : "jpg"}`;
 
   /* ---------- Expérience et choix ---------- */
   const nombre = n => Math.max(0, Math.floor(Number(n) || 0));
