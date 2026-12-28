@@ -41,7 +41,8 @@
   }
 
   /* ---------- Saisie du code, à la télécommande, à la souris, au doigt ou au clavier ---------- */
-  var code = "", actif = null, minuterie = null, rates = 0, touches = [], dernierTexte = "", etat = null, phase = "", vuBravo = null, vuFlash = null, vuBonus = null, alerteFin = 0, cache = "", photo = "";
+  var code = "", actif = null, minuterie = null, rates = 0, touches = [], dernierTexte = "", etat = null, phase = "", vuBravo = null, vuFlash = null, vuBonus = null, alerteFin = 0, cache = "", photo = "", ecranVu = "", attend = false, neufs = false, compteFin = 0;
+  var IMPREVUS = { prime: ["Contre la montre", "En moins de 90 secondes : 30 secondes gagnées"], chut: ["Gardien tout près", "Toute l'équipe chuchote"], relais: ["Le grand relais", "Celui qui agit change toutes les 25 secondes"] }, PALETTE = ["#2f7fd1", "#d1492f", "#2f9e62", "#b3812a", "#8a4fc4", "#c24a86", "#2a93a1", "#7d8a2c", "#5b62c9", "#a35a34"];
   function montrerCode() { var s = "", i; for (i = 0; i < 6; i++) s += '<span class="' + (i === code.length ? "ici" : "") + '">' + (code.charAt(i) || "&nbsp;") + "</span>"; $("code").innerHTML = s; }
   function mot(t) { $("mot").innerHTML = Decor.propre(t); }
   function taper(c) { if (code.length >= 6) return; code += c; montrerCode(); if (code.length === 6) suivre(code); }
@@ -61,7 +62,7 @@
     if (k >= 37 && k <= 40) { bouger(k === 37 ? -1 : k === 39 ? 1 : 0, k === 38 ? -1 : k === 40 ? 1 : 0); e.preventDefault(); }
     else if (k === 8) { effacer(); e.preventDefault(); } else if (c && LETTRES.indexOf(c) >= 0 && !e.ctrlKey && !e.metaKey) taper(c);
   };
-  function quitter(message) { actif = null; clearTimeout(minuterie); etat = null; Sons.musique(null); cache = dernierTexte = ""; garder(".code", null); $("ecran").style.display = $("alerte").style.display = "none"; $("entree").style.display = "block"; code = ""; montrerCode(); mot(message); if (touches[0]) touches[0].focus(); }
+  function quitter(message) { actif = null; clearTimeout(minuterie); etat = null; Sons.musique(null); Scene.arreter(); ecranVu = ""; attend = false; cache = dernierTexte = ""; garder(".code", null); $("ecran").style.display = $("alerte").style.display = "none"; $("entree").style.display = "block"; code = ""; montrerCode(); mot(message); if (touches[0]) touches[0].focus(); }
 
   /* ---------- Suivi ---------- */
   function suivre(c) { if (actif) return; if (!F) return mot("Le jeu en ligne n'est pas activé."); actif = c; rates = 0; vuBravo = vuFlash = vuBonus = null; mot("Connexion…"); tour(); }
@@ -79,7 +80,7 @@
       dessiner(); minuterie = setTimeout(tour, rates ? Math.min(15000, 2000 * rates) : ESSAI ? 300 : phase === "jeu" && enCours() ? 1500 : 3000);
     });
   }
-  function alerte(classe, t, petit) { var a = $("alerte"); a.className = classe; a.firstChild.innerHTML = Decor.propre(t).replace(/ ([!?:])/g, "&nbsp;$1") + (petit ? "<small>" + Decor.propre(petit) + "</small>" : ""); a.style.display = "block"; alerteFin = +new Date() + 2600; }
+  function alerte(classe, t, petit) { var a = $("alerte"); a.style.display = "none"; a.className = classe; a.firstChild.innerHTML = Decor.propre(t).replace(/ ([!?:])/g, "&nbsp;$1") + (petit ? "<small>" + Decor.propre(petit) + "</small>" : ""); a.style.display = "block"; alerteFin = +new Date() + 2600; }
   Sons.musique(null); // la musique commence sur la TV quand les téléphones se taisent
   function sonner() {
     Sons.musique(ESSAI && etat.id ? "braquage" : null); /* en vrai, la musique sort du téléphone de l'hôte */ if (!etat.id) return; if (etat.phase === "fin") return Sons.fin(etat.id, !!etat.gagne);
@@ -88,7 +89,7 @@
   function nouvelles() {
     sonner();
     var b = etat.bravo ? etat.id + etat.bravo.n : "", f = etat.flash ? etat.id + etat.flash.n : "", o = etat.bonus ? etat.id + etat.bonus.n : "";
-    if (vuBravo !== null) { if (b && b !== vuBravo) { Sons.jouer("bon"); alerte("bravo", etat.bravo.texte); } else if (f && f !== vuFlash && !etat.flash.cout) Sons.jouer("faux"), alerte("aide", etat.flash.texte, "L'équipe est couverte, rien de perdu"); else if (o && o !== vuBonus) Sons.jouer("bon"), alerte("bravo", etat.bonus.texte); else if (f && f !== vuFlash) Sons.jouer(etat.flash.cout === 45 ? "papier" : "faux"), alerte(etat.flash.cout === 45 ? "aide" : "", etat.flash.texte, "−" + etat.flash.cout + " secondes"); }
+    if (vuBravo !== null) { if (b && b !== vuBravo) Sons.jouer("bon"); /* la bande de l'étape suivante le dit, voir dessiner */ else if (f && f !== vuFlash && !etat.flash.cout) Sons.jouer("faux"), alerte("aide", etat.flash.texte, "L'équipe est couverte, rien de perdu"); else if (o && o !== vuBonus) Sons.jouer("bon"), alerte("bravo", etat.bonus.texte); else if (f && f !== vuFlash) Sons.jouer(etat.flash.cout === 45 ? "papier" : "faux"), (etat.flash.cout === 45 || Scene.mouvement($("ecran"), "faux")), alerte(etat.flash.cout === 45 ? "aide" : "", etat.flash.texte, "−" + etat.flash.cout + " secondes"); }
     vuBravo = b; vuFlash = f; vuBonus = o;
   }
 
@@ -99,19 +100,39 @@
   function joueurs(y) { var g = etat.gens || [], n = g.length, pas = Math.min(380, 1480 / Math.max(1, n)), s = "", i, x; for (i = 0; i < n; i++) { x = 800 + (i - (n - 1) / 2) * pas; s += Decor.rond(x, y, 44, 'fill="#1d5f9e"') + Decor.texte(x, y + 16, Decor.initiale(g[i].pseudo), 46, MIL + 'font-weight="700"') + Decor.texte(x, y + 88, g[i].pseudo, pas < 180 ? 24 : 32, MIL + 'font-weight="600"'); if (pas > 290) s += Decor.texte(x, y + 122, g[i].role, 25, 'text-anchor="middle" fill="#c2cddc"'); } return s; }
   function pseudo(id) { var g = etat.gens || [], i; for (i = 0; i < g.length; i++) if (g[i].id === id) return g[i].pseudo; return ""; }
   var ETOILE = "M0-44L13-14 45-12 20 9 29 41 0 23-29 41-20 9-45-12-13-14Z";
-  function etoiles(n, x, y, e) { var s = "", i; for (i = 0; i < 3; i++) s += Decor.place(x + (i - 1) * 105 * e, y, e, '<path d="' + ETOILE + '" stroke-width="7" stroke-linejoin="round" ' + (i < n ? 'fill="#ffd97a" stroke="#ffd97a"' : 'fill="none" stroke="#fff" stroke-opacity=".5"') + "/>"); return s; }
+  function etoiles(n, x, y, e) { var s = "", i; for (i = 0; i < 3; i++) s += Decor.place(x + (i - 1) * 105 * e, y, e, '<path' + (neufs ? ' class="frappe" style="-webkit-animation-delay:' + (1 + i * .35) + "s;animation-delay:" + (1 + i * .35) + 's"' : "") + ' d="' + ETOILE + '" stroke-width="7" stroke-linejoin="round" ' + (i < n ? 'fill="#ffd97a" stroke="#ffd97a"' : 'fill="none" stroke="#fff" stroke-opacity=".5"') + "/>"); return s; }
   function reste() { return ((etat.phase === "vote" ? etat.voteFin : etat.fin) - (etat.pause || +new Date() + decalage)) / 1000; }
   function enCours() { return !!etat && (etat.phase === "jeu" || etat.phase === "route" || etat.phase === "vote"); }
   function cadran(t, a) { return Decor.rect(1240, 32, 310, 124, 24, 'fill="#040911" stroke="' + (t ? "#ff4a55" : a) + '" stroke-width="5"') + '<text id="chrono" x="1395" y="126" font-size="94" text-anchor="middle" font-weight="800" fill="' + (t ? "#ff6a73" : a) + '"></text>'; }
+  // Le passage d'un écran à l'autre : générique et équipe au début, bande à chaque étape, rideau pour le reste. Renvoie vrai s'il faut attendre avant de redessiner.
+  function transition() {
+    var p = phase !== "jeu" || !etat.phase ? "" : etat.phase, k = p ? etat.id + p + (p === "jeu" ? etat.etape : "") : "attente", avant = ecranVu, u = Decor.univers(etat), l = [], i, g = etat.gens || [], b;
+    if (attend) return true; if (k === avant) return false; ecranVu = k; neufs = true; if (!avant || p === "") { Scene.arreter(); if (p !== "plan") return false; }
+    Scene.teinte = u.accent;
+    if (p === "plan") {
+      for (i = 0; i < g.length; i++) l.push({ nom: g[i].pseudo, sous: g[i].role, couleur: PALETTE[i % 10] });
+      Scene.generique({ titre: etat.lieu, sous: "Votre cible : " + etat.butin, image: Decor.photo(etat) }, function () { Scene.joueurs(l); }); return false;
+    }
+    if (p === "jeu" && etat.etape) {
+      b = etat.bravo; i = etat.imprevu && IMPREVUS[etat.imprevu.type]; b = b && avant.indexOf(etat.id + "jeu") === 0 ? b.texte + (b.prime ? " +" + b.prime + " s" : "") : ""; Scene.bande(b || u.etapes[etat.type][0], "Étape " + (etat.etape + 1) + " sur " + etat.etapes.length + (b ? " : " + u.etapes[etat.type][0] : ""), i ? function () { Scene.bande(i[0], i[1]); Sons.jouer("alerte", { volume: .4 }); } : null); return false;
+    }
+    attend = true; Scene.rideau(function () { attend = false; dessiner(); }); return true;
+  }
+  // La somme gagnée défile, puis les confettis.
+  function compter() {
+    var n = ++compteFin, d = +new Date() + 2100, e = etat, m = Decor.univers(e).monnaie; function ici() { return n === compteFin && etat && etat.id === e.id && $("somme"); }
+    (function pas() { var s = ici(), x = Math.max(0, Math.min(1, (new Date() - d) / 1500)); if (!s) return; s.textContent = Decor.argent(x < 1 ? Math.round(e.somme * (1 - Math.pow(1 - x, 3)) / 1000) * 1000 : e.somme, m); if (x < 1) setTimeout(pas, 40); else { Scene.confettis(); Sons.jouer("piece"); } })();
+  }
+  function prix() { var l = etat.prix || [], s = "", i, x; for (i = 0; i < l.length; i++) { x = i ? 1282 : 40; s += '<g class="monte" style="-webkit-animation-delay:' + (2.6 + i * .3) + "s;animation-delay:" + (2.6 + i * .3) + 's">' + Decor.rect(x, 300, 278, 170, 6, 'fill="#0b1626" fill-opacity=".9"') + Decor.rect(x, 300, 8, 170, 0, 'fill="' + Decor.univers(etat).accent + '"') + Decor.texte(x + 28, 346, l[i].titre, 28, 'fill="' + Decor.univers(etat).accent + '" font-weight="600"') + Decor.texte(x + 28, 398, pseudo(l[i].id), Math.min(42, 440 / Math.max(1, pseudo(l[i].id).length)), 'fill="#fff" font-weight="800"') + Decor.texte(x + 28, 442, l[i].texte, 26, 'fill="#c2cddc"') + "</g>"; } return s; }
   function dessiner() {
-    if (!etat) return; var u = Decor.univers(etat), info = u.etapes[etat.type] || [], s = "", r = 0, i, x, n, t, cle, p = etat.phase;
+    if (!etat || transition()) return; var u = Decor.univers(etat), info = u.etapes[etat.type] || [], s = "", r = 0, i, x, n, t, cle, p = etat.phase;
     if (phase !== "jeu" || !p) {
       cle = "attente"; s = '<image href="../commun/objets/braquage.png" xlink:href="../commun/objets/braquage.png" x="580" y="170" width="440" height="440"/>' + Decor.texte(800, 130, "Braquage", 110, MIL + 'font-weight="800"') + Decor.texte(800, 690, "L'écran est prêt", 60, MIL + 'font-weight="600"') + Decor.texte(800, 760, "La partie démarre quand l'hôte la lance", 42, 'text-anchor="middle" fill="#c2cddc"') + Decor.texte(800, 846, actif, 60, 'text-anchor="middle" fill="#fff" font-weight="700" letter-spacing="10"');
     } else if (p === "plan") {
       cle = "plan" + etat.id; s = Decor.fond(etat) + Decor.texte(800, 120, etat.lieu, 92, MIL + 'font-weight="800"') + Decor.texte(800, 190, "Votre cible : " + etat.butin, 46, 'text-anchor="middle" fill="#ffd97a"') + dansCadre(Decor.porte(false, false, etat), 450, 220, 700, 390) + joueurs(670) + Decor.texte(800, 850, Decor.minutes(etat.duree) + " avant " + u.menace, 40, 'text-anchor="middle" fill="#c2cddc"');
     } else if (p === "fin") {
-      cle = "fin" + etat.id; s = Decor.fond(etat, !etat.gagne) + Decor.texte(800, 125, etat.gagne ? u.gagne : u.perdu, 96, MIL + 'font-weight="800"') + dansCadre(Decor.porte(etat.gagne, !etat.gagne, etat), 350, 160, 900, etat.gagne ? 330 : 430); if (etat.gagne) s += etoiles(etat.etoiles, 800, 550, 1);
-      s += etat.gagne ? Decor.texte(800, 680, Decor.argent(etat.somme, u.monnaie), 84, 'text-anchor="middle" fill="#ffd97a" font-weight="800"') + Decor.texte(800, 750, "Vous repartez avec " + etat.butin, 40, MIL) + Decor.texte(800, 796, "Il restait " + Decor.minutes(etat.reste) + " au chrono", 34, MIL) : Decor.texte(800, 680, !etat.temps.length ? "Vous n'avez passé aucune étape" : "Vous avez passé " + etat.temps.length + " étape" + (etat.temps.length > 1 ? "s" : "") + " sur " + etat.etapes.length, 54, MIL + 'font-weight="600"');
+      cle = "fin" + etat.id; s = Decor.fond(etat, !etat.gagne) + prix() + Decor.texte(800, 125, etat.gagne ? u.gagne : u.perdu, 96, MIL + 'font-weight="800"') + dansCadre(Decor.porte(etat.gagne, !etat.gagne, etat), 350, 160, 900, etat.gagne ? 330 : 430); if (etat.gagne) s += etoiles(etat.etoiles, 800, 550, 1);
+      s += etat.gagne ? Decor.texte(800, 680, Decor.argent(etat.somme, u.monnaie), 84, 'id="somme" text-anchor="middle" fill="#ffd97a" font-weight="800"') + Decor.texte(800, 750, "Vous repartez avec " + etat.butin, 40, MIL) + Decor.texte(800, 796, "Il restait " + Decor.minutes(etat.reste) + " au chrono", 34, MIL) : Decor.texte(800, 680, !etat.temps.length ? "Vous n'avez passé aucune étape" : "Vous avez passé " + etat.temps.length + " étape" + (etat.temps.length > 1 ? "s" : "") + " sur " + etat.etapes.length, 54, MIL + 'font-weight="600"');
       s += Decor.texte(800, 855, etat.traitre ? pseudo(etat.traitre) + (etat.gagne ? " était le traître" : " était le traître et gagne la partie") : etat.campagne != null ? "Campagne : casse " + (etat.campagne + 1) + " sur 9" : "L'hôte peut relancer une partie", 36, 'text-anchor="middle" fill="#c2cddc"');
     } else if (p === "route") {
       r = reste(); t = r < 60; cle = dernierTexte + t; s = Decor.fond(etat, t) + Decor.texte(60, 106, "Quel chemin ?", 80, 'fill="#fff" font-weight="800"') + Decor.texte(62, 164, "Votez sur vos téléphones", 40, 'fill="#c2cddc"') + cadran(t, u.accent);
@@ -122,17 +143,19 @@
       r = reste(); t = r < 60; cle = dernierTexte + t;
       n = etat.etapes.length; s = Decor.fond(etat, t) + Decor.texte(60, 96, info[0], 70, 'fill="#fff" font-weight="800"') + Decor.texte(62, 152, etat.risque ? "Raccourci : les erreurs coûtent double" : info[1], 38, 'fill="' + (etat.risque ? "#ff9aa8" : "#c2cddc") + '"');
       s += cadran(t, u.accent); if (t) s += Decor.rect(8, 8, 1584, 884, 20, 'fill="none" stroke="#ff4a55" stroke-width="10" class="clignote"');
-      s += dansCadre(Decor.scene(etat, {}), 200, 180, 1200, 555, etat.type === "coffre");
+      s += '<g' + (neufs ? ' class="monte"' : "") + ">" + dansCadre(Decor.scene(etat, {}), 200, 180, 1200, 555, etat.type === "coffre") + "</g>";
+      if (etat.imprevu) s += Decor.rect(860, 60, 350, 68, 4, 'fill="' + u.accent + '"') + '<text id="imprevu" x="1035" y="105" font-size="32" text-anchor="middle" font-weight="700" fill="#0b1626">' + IMPREVUS[etat.imprevu.type][0] + "</text>";
       if (etat.aide && etat.aide.length) s += Decor.rect(150, 742, 1300, 74, 20, 'fill="#4a3207"') + bloc(800, etat.aide[etat.aide.length - 1].length > 78 ? 773 : 789, etat.aide[etat.aide.length - 1], etat.aide[etat.aide.length - 1].length > 78 ? 27 : 32, 96, MIL);
       else if (etat.main) s += Decor.texte(800, 790, pseudo(etat.main) + " " + info[2], 44, 'text-anchor="middle" fill="#ffd97a" font-weight="600"');
       for (i = 0; i < n; i++) { x = 800 + (i - (n - 1) / 2) * 92; if (i) s += Decor.rect(x - 70, 851, 48, 8, 4, 'fill="' + (i <= etat.etape ? u.accent : "#263952") + '"'); s += Decor.rond(x, 855, i === etat.etape ? 26 : 19, 'fill="' + (i < etat.etape ? "url(#d-vert)" : i === etat.etape ? "url(#d-or)" : "#263952") + '"') + Decor.texte(x, i === etat.etape ? 866 : 864, i + 1, i === etat.etape ? 32 : 25, 'text-anchor="middle" font-weight="700" fill="' + (i === etat.etape ? "#3b1d00" : "#fff") + '"'); }
     }
     if (etat.pause && p !== "fin") { cle += "pause"; s = Decor.fond(etat) + Decor.texte(800, 470, "Pause", 190, MIL + 'font-weight="800"') + Decor.texte(800, 570, "L'hôte reprend sur son téléphone", 46, 'text-anchor="middle" fill="#c2cddc"'); }
     var ph = cle === "attente" ? "" : Decor.photo(etat); if (ph !== photo) { photo = ph; $("ecran").style.backgroundImage = ph ? 'url("' + ph + '")' : "none"; }
-    if (cle !== cache) { cache = cle; $("ecran").innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + L + " " + H + '">' + Decor.defs() + s + "</svg>"; }
-    if ($("chrono")) $("chrono").textContent = Decor.minutes(r);
+    if (cle !== cache) { cache = cle; $("ecran").innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + L + " " + H + '">' + Decor.defs() + s + "</svg>"; if (p === "fin" && phase === "jeu" && etat.gagne && neufs) compter(); neufs = false; }
+    if ($("chrono")) $("chrono").textContent = Decor.minutes(r); restant();
   }
-  setInterval(function () { if (actif && enCours()) { if (etat.phase !== "vote" && !etat.pause && (reste() < 60) !== (cache.slice(-4) === "true")) dessiner(); else if ($("chrono")) $("chrono").textContent = Decor.minutes(reste()); } if (alerteFin && +new Date() > alerteFin) { alerteFin = 0; $("alerte").style.display = "none"; } }, 250);
+  function restant() { var i = etat && etat.imprevu, x = $("imprevu"), r; if (!i || !x || !i.jusque) return; r = Math.max(0, Math.ceil((i.jusque - (etat.pause || +new Date() + decalage)) / 1000)); x.textContent = i.type === "prime" ? r ? "Prime : " + Decor.minutes(r) : "Trop tard pour la prime" : "Relais dans " + r + " s"; }
+  setInterval(function () { if (actif && enCours()) { restant(); if (etat.phase !== "vote" && !etat.pause && (reste() < 60) !== (cache.slice(-4) === "true")) dessiner(); else if ($("chrono")) $("chrono").textContent = Decor.minutes(reste()); } if (alerteFin && +new Date() > alerteFin) { alerteFin = 0; $("alerte").style.display = "none"; } }, 250);
   function eveil() { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen")["catch"](function () {}); } catch (e) {} }
   document.addEventListener("visibilitychange", eveil); document.addEventListener("click", eveil); eveil();
 
