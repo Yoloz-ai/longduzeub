@@ -5,7 +5,7 @@
 //   e.m { t, i, a, b, sa, sb, no, eg, but }       le match en cours
 const Tournoi = (() => {
   const M = typeof Moteur === "undefined" ? require("../rafale/moteur.js") : Moteur, I = typeof Infos === "undefined" ? require("../rafale/infos.js") : Infos;
-  const TIRAGE = 9000, AFFICHE = 6000, ATTENTE = 25000, POINT = 6000, VAINQUEUR = 7000, MIN = 3, MAX = 16;
+  const TIRAGE = 11500, AFFICHE = 6000, ATTENTE = 25000, POINT = 6000, VAINQUEUR = 7000, MIN = 3, MAX = 16;
   // but : manches à gagner pour passer ; finale : manches à gagner en finale
   const FORMATS = { rapide: { but: 1, finale: 2 }, normal: { but: 2, finale: 3 }, long: { but: 3, finale: 4 } };
   // Deux équipes seulement : il n'y a qu'un match, on le fait durer.
