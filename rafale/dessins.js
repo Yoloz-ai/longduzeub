@@ -41,6 +41,15 @@ var Dessins = (function () {
     intrus: function () { var s = "", i; for (i = 0; i < 9; i++) s += a(2 + i % 3 * 33, 2 + Math.floor(i / 3) * 33, .3, i === 5 ? forme(3) : forme(0, "b")); return s; },
     ordre: function () { return tuile(6, 6, "b", 1) + tuile(54, 6, "m", 3) + tuile(6, 54, "o", 4) + tuile(54, 54, "v", 2); },
     vide: function () { return '<path d="M0 74H66L60 100H0Z" ' + f("o") + "/>" + a(4, 4, .78, voiture("#ff4f62")) + '<g stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"><path d="M84 80v12M93 72v14"/></g>'; } };
+  // Une flèche dans un disque : s = 0 droite, 1 bas, 2 gauche, 3 haut ; barree = il faut aller à l'opposé.
+  function fleche(s, barree) { return '<circle cx="50" cy="50" r="46" ' + f(barree ? "r" : "b") + '/><path transform="rotate(' + s * 90 + ' 50 50)" d="M22 42H52V24L82 50 52 76V58H22Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' + (barree ? '<path d="M18 82 82 18" stroke="#2b0512" stroke-width="13" stroke-linecap="round"/>' : ""); }
+  ICONES.taupe = function () { return '<rect x="4" y="4" width="92" height="92" rx="22" ' + f("v") + "/>" + a(14, 12, .72, bete(0)); };
+  ICONES.calcul = function () { return tuile(6, 6, "b", "7") + tuile(54, 6, "o", "+") + tuile(6, 54, "m", "5") + tuile(54, 54, "v", "="); };
+  ICONES.fleches = function () { return fleche(0); };
+  ICONES.cible = function () { return '<circle cx="50" cy="50" r="46" ' + f("r") + '/><circle cx="50" cy="50" r="33" fill="#fff"/><circle cx="50" cy="50" r="20" ' + f("r") + '/><rect x="46" y="2" width="8" height="96" rx="4" fill="#23203a"/>'; };
+  var tel = function (t) { return '<rect x="30" y="8" width="40" height="84" rx="10" ' + f("g") + '/><rect x="35" y="16" width="30" height="66" rx="4" ' + f(t) + "/>"; };
+  ICONES.secouer = function () { return '<g transform="rotate(14 50 50)">' + tel("j") + '</g><path d="M14 30Q4 50 14 72M86 26Q98 48 88 70" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'; };
+  ICONES.equilibre = function () { return '<circle cx="50" cy="50" r="46" ' + f("t") + '/><circle cx="50" cy="50" r="18" fill="none" stroke="#fff" stroke-width="4"/><circle cx="58" cy="44" r="14" ' + f("o") + "/>"; };
   function icone(jeu) { return svg(ICONES[jeu]()); }
   // Une case de la grille de l'intrus : i = numéro de la case, g = la grille tirée.
   function caseIntrus(g, i) {
@@ -48,6 +57,6 @@ var Dessins = (function () {
     if (g.genre === "tourne") return forme(2, ton).replace("<path", '<g transform="rotate(' + (x ? 180 : 0) + ' 50 54)"><path') + "</g>";
     return x && g.genre === "taille" ? a(14, 14, .72, s) : s;
   }
-  return { defs: defs, svg: svg, forme: forme, bete: bete, voiture: voiture, coeur: coeur, fantome: fantome, icone: icone, caseIntrus: caseIntrus, TONS: TONS4, ENCRES: ENCRES, MOTS: MOTS };
+  return { defs: defs, svg: svg, forme: forme, bete: bete, voiture: voiture, coeur: coeur, fantome: fantome, icone: icone, fleche: fleche, caseIntrus: caseIntrus, TONS: TONS4, ENCRES: ENCRES, MOTS: MOTS };
 })();
 if (typeof module !== "undefined") module.exports = Dessins;

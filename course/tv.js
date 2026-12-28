@@ -73,6 +73,7 @@
   // Deux voitures arrivent presque ensemble : on montre l'image de la ligne.
   function photographier() {
     var p = $("photo"), c = p.getElementsByTagName("canvas")[0], x = c.getContext("2d"), q = piste.p[0], l = 400, h = 225, gx = Math.max(0, Math.min(1600 - l, q.x - l / 2)) * ech, gy = Math.max(0, Math.min(900 - h, q.y - h / 2)) * ech;
+    var avantG = grains, avantT = textes; grains = []; textes = []; dessiner(0, dernier); grains = avantG; textes = avantT; // sans confettis devant les voitures
     x.drawImage(decor, gx, gy, l * ech, h * ech, 0, 0, 720, 405); x.drawImage(toile, gx, gy, l * ech, h * ech, 0, 0, 720, 405);
     p.getElementsByTagName("b")[0].innerHTML = net(gens[aPhoto.a].pseudo) + " devant " + net(gens[aPhoto.b].pseudo); p.getElementsByTagName("span")[0].innerHTML = "Photo-finish : " + (Math.max(.01, aPhoto.e)).toFixed(2).replace(".", ",") + " s d'écart";
     p.style.display = "none"; void p.offsetWidth; p.style.display = "block"; photoFin = 4; aPhoto = null; Sons.jouer("photo", { volume: .6 }); if (tempsFin > 0) tempsFin = Math.max(tempsFin, 4.2);
