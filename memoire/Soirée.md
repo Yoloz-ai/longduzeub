@@ -40,3 +40,10 @@ Voir [[Architecture]].
 - `commun/titres.js` lit les états publics du jeu pendant la partie, l'hôte choisit un titre par joueur et l'écrit dans sa fiche (`titres`), tous les téléphones montrent les mêmes. Un jeu avec `gens` et `points` n'a rien à faire. Pour des titres à lui : `REGARDS` et `PROPRES`.
 - Pas de titres dans Fugitif, Tueur, Mission secrète, Loup-garou, Qui de nous et Braquage : ils ont déjà leur récit de fin.
 - `commun/reactions.js` : six objets 3D (`commun/objets/r-*.png`, dans les trois styles), une réaction toutes les 3 secondes, 40 par partie, pour rester gratuit. Jamais dans le Loup-garou (réagir la nuit dirait qui est réveillé) ni dans les jeux de réflexe, dehors ou en secret. Un nouveau jeu s'ajoute dans `AVEC`.
+
+## Fin de soirée et envies
+- **Remise des prix** (`Soiree.donnerPrix`) : dès deux jeux joués, l'hôte finit la soirée. Les prix viennent des vrais résultats, tous les téléphones les montrent au même rythme, puis le podium et les confettis.
+- **Soirée surprise** : « Surprends-nous » dans « Enchaîner plusieurs jeux » choisit quatre jeux sans TV, d'envies différentes, en commençant par ceux que le groupe a demandés.
+- `jeux.js` : `envie` (bluff, rire, action, tete, dehors) sert aux filtres du menu et à la soirée surprise ; `stats` si le nom du jeu dans les statistiques est différent.
+- Deux joueurs d'un salon n'ont plus la même couleur (`Compte.distinguer`).
+- Les titres gagnés sont gardés sur le téléphone et montrés dans le Profil.

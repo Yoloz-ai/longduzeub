@@ -306,11 +306,12 @@ const Salon = (() => {
     const n = s.joueurs.length, mot = el("p", { role: "status" }, s.estHote ? "Tout le monde suit, avec le même code." : "L'hôte verra ce qui te fait envie.");
     const voix = {}; for (const j of s.joueurs) if (j.data?.envie) voix[j.data.envie] = (voix[j.data.envie] ?? 0) + 1;
     const l = JEUX.filter(j => j.page && j.soiree !== false && dossier(j) !== s.jeu).map(j => ({ j, d: dossier(j), v: voix[dossier(j)] ?? 0, non: n > j.max ? `${j.max} joueurs au plus` : n < j.min ? `Il faut être ${j.min}` : "" })).map(x => ({ ...x, vu: dejaCeSoir(s).has(nomStats(x.j)), neuf: jamaisJoue(x.j) })).sort((a, b) => !!a.non - !!b.non || b.v - a.v || a.vu - b.vu);
+    const rares = l.filter(x => x.neuf).length <= l.length / 2; // les signaler tous ne dirait rien
     const ul = el("ul", { class: "salon-jeux" }, ...l.map(({ j, d, v, non, vu, neuf }) => { const i = el("img", { src: RACINE + (j.photo || j.image), alt: "", loading: "lazy" }), c = el("span", { style: `background:${j.teinte}` }, i);
       return el("li", {}, el("button", { type: "button", disabled: !!non, onclick: async () => {
         if (!s.estHote) { fermer(); s.maFiche({ envie: d }).catch(() => {}); return; }
         ul.inert = true; mot.textContent = `On passe à ${j.nom}…`; try { await s.changerJeu(d); } catch (e) { ul.inert = false; mot.textContent = phrase(e); }
-      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || [v ? `${v} ${v > 1 ? "envies" : "envie"}` : "", vu ? "Déjà joué ce soir" : neuf ? "Jamais essayé" : v ? "" : genres(j), j.tv ? "avec une TV" : ""].filter(Boolean).join(", "))))); }));
+      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || [v ? `${v} ${v > 1 ? "envies" : "envie"}` : "", vu ? "Déjà joué ce soir" : v ? "" : genres(j), neuf && !vu && rares ? "jamais essayé" : "", j.tv ? "avec une TV" : ""].filter(Boolean).join(", "))))); }));
     const suite = s.estHote && !s.essai ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); soiree().then(S => S.preparer(s, l)).catch(() => {}); } }, "Enchaîner plusieurs jeux") : null;
     const fermer = feuille(s.estHote ? "Changer de jeu" : "Proposer un jeu", mot, suite, ul);
   }

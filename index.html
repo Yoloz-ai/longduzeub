@@ -137,8 +137,8 @@ nav a:focus-visible{outline-offset:-3px}
 <div id="pages" tabindex="0" aria-label="Les jeux, à faire glisser"></div>
 <div id="socle"><a class="btn fort" id="jouer">Jouer</a><div id="puces"></div></div>
 <section id="tous" aria-label="Tous les jeux"><header><h2>Tous les jeux</h2><button class="icone" id="f-tous" type="button" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="un-seul" type="button" aria-pressed="false">Un seul téléphone</button><button id="neufs" type="button" aria-pressed="false" hidden>Jamais essayés</button><button id="hasard" type="button">Au hasard</button></div>
-<div class="filtres envies" id="envies" role="group" aria-label="De quoi avez-vous envie ?"></div>
+<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="hasard" type="button">Au hasard</button></div>
+<div class="filtres envies" id="envies" role="group" aria-label="De quoi avez-vous envie ?"><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="un-seul" type="button" aria-pressed="false">Un seul téléphone</button><button id="neufs" type="button" aria-pressed="false" hidden>Jamais essayés</button></div>
 <ul id="liste"></ul><p id="aucun" hidden>Aucun jeu ne correspond. Change le nombre de joueurs ou enlève un filtre.</p></section>
 </main>
 <dialog class="feuille" id="rejoindre" aria-label="Rejoindre une partie"><div>
@@ -253,11 +253,11 @@ JEUX.forEach((j,i)=>{
 // Filtres : combien on est, avec ou sans TV. « Au hasard » tire parmi ce qui reste affiché.
 let combien=0,sansTV=false,seul=false,neufs=false,envie='';
 const essaye=j=>!!Compte.moi().stats?.[j.stats??j.nom]?.p;
-$('envies').append(...Object.entries(ENVIES).map(([k,n])=>{const b=faire('button','',n);b.onclick=()=>{envie=envie===k?'':k;filtrer()};b.dataset.k=k;return b}));
+$('envies').prepend(...Object.entries(ENVIES).map(([k,n])=>{const b=faire('button','',n);b.onclick=()=>{envie=envie===k?'':k;filtrer()};b.dataset.k=k;return b}));
 function filtrer(){
   $('n-joueurs').textContent=combien?`On est ${combien}`:'On est…';$('n-moins').disabled=!combien;$('n-plus').disabled=combien>29;$('sans-tv').setAttribute('aria-pressed',sansTV);$('un-seul').setAttribute('aria-pressed',seul);
   const l=[...$('liste').children];JEUX.forEach((j,i)=>{l[i].hidden=!!combien&&(combien<j.min||combien>j.max)||sansTV&&!!j.tv||seul&&!j.seul||neufs&&essaye(j)||!!envie&&!(j.envie||'').split(' ').includes(envie)});
-  const novice=!Compte.total(Compte.moi()).p,inconnus=JEUX.filter(j=>j.page&&!essaye(j)).length;$('neufs').hidden=novice||!inconnus;$('neufs').setAttribute('aria-pressed',neufs);for(const b of $('envies').children)b.setAttribute('aria-pressed',b.dataset.k===envie);
+  const novice=!Compte.total(Compte.moi()).p,inconnus=JEUX.filter(j=>j.page&&!essaye(j)).length;$('neufs').hidden=novice||!inconnus;$('neufs').setAttribute('aria-pressed',neufs);for(const b of $('envies').querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===envie);
   const reste=l.filter(x=>!x.hidden).length;$('aucun').hidden=!!reste;$('hasard').disabled=!reste;
 }
 $('n-moins').onclick=()=>{combien=combien<2?0:combien-1;filtrer()};$('n-plus').onclick=()=>{combien=combien?combien+1:4;filtrer()};
