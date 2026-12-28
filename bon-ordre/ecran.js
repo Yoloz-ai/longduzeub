@@ -129,28 +129,34 @@ var EcranOrdre = (function () {
     var e = v.etat || {}; if (!ECRANS[e.phase]) return "attente";
     return e.phase === "resultat" && e.numero < e.total && heure() - e.revele > RYTHME.attente + e.noms.length * ligne(e.noms.length) + RYTHME.bilan + CLASSEMENT ? "classement" : e.phase;
   }
+  // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
+  function annonce(nom, e) {
+    if (nom === "classer") { if (e.numero === 1) Plateau.candidats(e.id, "Le bon ordre", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); else Plateau.carton(e.id + e.numero, e["double"] ? "Points doublés" : "Manche " + e.numero, e.sujet); }
+    else if (nom === "fin" && (e.gagnants || []).length) Plateau.confettis();
+  }
   function battre() {
     if (!v || !scene) return; var nom = choisir(), e = v.etat || {}, cle = nom + "|" + (e.id || "") + "|" + (e.numero || "") + "|" + (nom === "attente" ? v.code + JSON.stringify((v.joueurs || []).map(function (j) { return j.id + j.pseudo; })) : ""), t, i, k, n = (e.noms || []).length, pasLigne = ligne(n);
     if (!pieces.coupe && v.coupe && cle === vue) { pieces.coupe = d(scene, "coupe c moyen", 550, 846, 500, 54, "Connexion perdue, un instant…", 30); } else if (pieces.coupe && !v.coupe) { scene.removeChild(pieces.coupe); pieces.coupe = null; }
-    if (cle !== vue) { vue = cle; pieces = {}; scene.innerHTML = ""; scene.className = ""; ECRANS[nom](); if (nom === "classer") Sons.jouer("envoye"); else if (nom === "fin") Sons.fin(e.id); }
+    if (cle !== vue) { vue = cle; pieces = {}; scene.innerHTML = ""; scene.className = ""; Plateau.ambiance(nom === "fin" && (!e.equipe || (e.gagnants || []).length) ? "fete" : "calme"); Plateau.projecteur(); ECRANS[nom](); annonce(nom, e); if (nom === "classer") Sons.jouer("envoye"); else if (nom === "fin") Sons.fin(e.id); }
     if (!pieces.pause && e.pause) { pieces.pause = d(scene, "pause", 0, 0, 1600, 900); texte(pieces.pause, "c gros", 0, 330, 1600, "Pause", 160); texte(pieces.pause, "c gris", 0, 540, 1600, "L'hôte reprend quand tout le monde est là", 44); } else if (pieces.pause && !e.pause) { scene.removeChild(pieces.pause); pieces.pause = null; }
     if (nom === "classer") {
       if (e.equipe) for (i = 0; i < n; i++) pieces.tuiles[e.ligne[i]].style.left = pieces.x0 + i * pieces.pas + "px";
       t = Math.max(0, e.fin - heure()) / 1000; k = "scaleX(" + Math.min(1, t / e.duree) + ")"; pieces.temps.style.webkitTransform = k; pieces.temps.style.transform = k; k = String(Math.min(e.duree, Math.ceil(t)));
-      if (pieces.chrono.firstChild.nodeValue !== k) pieces.chrono.firstChild.nodeValue = k; classe(scene, "presse", t <= 10); if (!e.pause) Sons.decompte(cle, Math.ceil(t));
+      if (pieces.chrono.firstChild.nodeValue !== k) pieces.chrono.firstChild.nodeValue = k; classe(scene, "presse", t <= 10); Plateau.ambiance(t <= 10 ? "tendu" : "calme"); if (!e.pause) Sons.decompte(cle, Math.ceil(t));
       for (i = 0; i < e.gens.length; i++) classe(pieces.joueurs[e.gens[i].id], "fait", e.faits.indexOf(e.gens[i].id) >= 0);
     } else if (nom === "resultat") {
       t = heure() - e.revele - RYTHME.attente; k = t < 0 ? 0 : Math.min(n, Math.floor(t / pasLigne) + 1);
       if (k > (pieces.sonnees || 0)) { pieces.sonnees = k; if (t < n * pasLigne) Sons.jouer("revele"); } // une note par ligne, muette si la TV arrive après
       if (t >= n * pasLigne && !pieces.applaudi) { pieces.applaudi = true; if (t < n * pasLigne + 3000) Sons.jouer("applaudir"); }
-      for (i = 0; i < n; i++) { k = t - i * pasLigne; classe(pieces.lignes[i], "vu", k >= 0); classe(pieces.lignes[i], "suspense", k < 0 && k >= -pasLigne); }
+      for (i = 0; i < n; i++) { k = t - i * pasLigne; classe(pieces.lignes[i], "vu", k >= 0); classe(pieces.lignes[i], "suspense", k < 0 && k >= -pasLigne); if (k < 0 && k >= -pasLigne && pieces.vise !== i) { pieces.vise = i; Plateau.projecteur(400, 222 + (i + .5) * Math.min(130, 570 / n), 760); } }
+      if (t < 0) Plateau.ambiance("tendu"); else if (t >= n * pasLigne && !pieces.eteint) { pieces.eteint = true; Plateau.projecteur(); Plateau.ambiance("fete"); for (i in e.copies) if (t < n * pasLigne + 3000 && e.copies[i] && e.copies[i].join() === e.ordre.join()) { Plateau.confettis(); break; } }
       classe(scene, "fini", t >= n * pasLigne);
     } else if (nom === "classement" && !pieces.bouge) { pieces.bouge = true; k = pieces.rangs; setTimeout(function () { for (var r = 0; r < k.length; r++) k[r].e.style.top = k[r].y + "px"; }, 900); }
   }
   function ajuster() { if (!scene) return; var s = "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"; scene.style.webkitTransform = s; scene.style.transform = s; }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "ordre"; ou.appendChild(scene); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "ordre"; ou.appendChild(scene); Plateau.monter(scene, { photo: "bon-ordre", fond: "#170904", teinte: "#8a3d18", vif: "#ffc46b", clair: "#febca1" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };
