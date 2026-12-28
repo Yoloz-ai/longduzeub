@@ -7,6 +7,17 @@ const Moteur = (() => {
   const LONGUEURS = { courte: [3, 6], normale: [4, 10], longue: [6, 16] }; // tours par équipe ; tours en tout sinon
   const hasard = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
   function melanger(l) { const r = [...l]; for (let i = r.length - 1; i > 0; i--) { const k = hasard(i + 1); [r[i], r[k]] = [r[k], r[i]]; } return r; }
+  // Un défi un tour sur trois : l'indice doit suivre une règle. Réussi (au moins 2 points), il rapporte 1 point de plus.
+  const DEFIS = ["Un seul mot", "Le nom de quelqu'un que vous connaissez tous", "Une chanson, un film ou une série", "Un objet qu'on voit d'ici", "Un geste ou une grimace, sans un mot", "Un bruit fait avec la bouche", "Quelque chose qui se mange", "Un souvenir que vous avez en commun", "Un lieu", "Une célébrité"];
+  // Un indice écrit ne peut contenir ni nombre, ni mot du cadran. Rend le mot fautif, sinon "".
+  const nu = t => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+  const VIDES = "avec dans pour plus tres sans tout toute tous fait faire etre elle elles leur leurs mais cette comme meme quand chez bien sont".split(" ");
+  const NOMBRES = "deux trois quatre cinq sept huit onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent mille moitie pourcent".split(" ");
+  function interdit(theme, texte) {
+    const g = nu(theme.gauche), d = nu(theme.droite), racines = [...g.filter(m => !d.includes(m)), ...d.filter(m => !g.includes(m))].filter(m => m.length > 3 && !VIDES.includes(m)) // un mot des deux bords ne dit rien
+      .map(m => m.slice(0, Math.max(4, m.length - 2)));
+    return nu(texte).find(m => /\d/.test(m) || NOMBRES.includes(m) || racines.some(r => m.startsWith(r))) ?? "";
+  }
   // Les cadrans jamais vus d'abord, puis les plus anciens.
   function trier(tous, vus) {
     const rang = new Map(vus.map((c, i) => [c, i]));
@@ -16,10 +27,10 @@ const Moteur = (() => {
   // Chez « chacun pour soi », tout le monde est guide autant de fois.
   const combien = (m, longueur, n) => { const [a, b] = LONGUEURS[longueur]; return m === "equipes" ? 2 * a : m === "solo" ? n * Math.max(1, Math.round(b / n)) : b; };
 
-  function creer({ gens, themes, mode: m, longueur, duree }) {
+  function creer({ gens, themes, mode: m, longueur, duree, defis = false }) {
     const id = Date.now().toString(36) + hasard(1e6).toString(36), l = melanger(gens);
-    const etat = { id, n: 0, mode: m, longueur, duree, tour: 0, total: combien(m, longueur, gens.length), phase: "camps", gens: l.map(({ id, pseudo }, i) => ({ id, pseudo, camp: m === "equipes" ? i % 2 : 0 })), dernier: [null, null], scores: {} };
-    const arbitre = { id, themes: themes.map(({ gauche, droite }) => [gauche, droite]), cible: 50, caches: {} };
+    const etat = { id, n: 0, mode: m, longueur, duree, tour: 0, total: combien(m, longueur, gens.length), phase: "camps", gens: l.map(({ id, pseudo }, i) => ({ id, pseudo, camp: m === "equipes" ? i % 2 : 0 })), dernier: [null, null], scores: {}, histoire: [] };
+    const arbitre = { id, themes: themes.map(({ gauche, droite }) => [gauche, droite]), cible: 50, caches: {}, defis: defis ? melanger(DEFIS) : null };
     if (m === "equipes") etat.scores = { 0: 0, 1: 0 }; else if (m === "solo") for (const j of l) etat.scores[j.id] = 0; else { etat.scores = { tous: 0 }; etat.but = 2 * etat.total; }
     if (m !== "equipes") tour(etat, arbitre, gens.map(j => j.id));
     return { etat, arbitre };
@@ -47,6 +58,10 @@ const Moteur = (() => {
     // Le suivant de la liste après le dernier guide, parmi ceux qui sont là.
     const l = e.gens.filter(j => e.mode !== "equipes" || j.camp === e.camp).map(j => j.id), i = l.indexOf(e.dernier[e.camp]);
     e.guide = e.dernier[e.camp] = [...l.slice(i + 1), ...l.slice(0, i + 1)].find(id => presents.includes(id));
+    if (!meme) { // en équipes, les deux camps ont un défi l'un après l'autre
+      const rang = e.mode === "equipes" ? Math.ceil(e.tour / 2) : e.tour; e.defi = null; if (a.defis && rang % 3 === 0) { e.defi = a.defis.shift(); a.defis.push(e.defi); }
+      e.double = e.mode === "equipes" && e.tour > e.total - 2;
+    }
     Object.assign(e, { phase: "indice", indice: "", aiguilles: {}, faits: [], paris: {}, limite: 0, resultat: null, refus: CHANGER }); a.caches = {}; cadran(e, a);
   }
   function autre(e, a, de) { if (e.phase !== "indice" || de !== e.guide || !e.refus) return false; e.refus--; cadran(e, a); }
@@ -77,10 +92,15 @@ const Moteur = (() => {
       gains[e.guide] = l.length ? Math.round(l.reduce((s, id) => s + gains[id], 0) / l.length) : 0;
     } else {
       const g = points(e.aiguille, cible); gains[e.mode === "equipes" ? e.camp : "tous"] = g;
+      if (g > 1 && e.defi) gains[e.mode === "equipes" ? e.camp : "tous"]++;
       if (e.mode === "equipes") { p = pari(e); bon = !!p && g < 4 && e.aiguille !== null && (cible < e.aiguille ? "g" : "d") === p; gains[1 - e.camp] = bon ? 1 : 0; }
     }
+    if (e.mode === "solo" && e.defi && gains[e.guide] > 1) gains[e.guide]++;
+    if (e.double) for (const k in gains) gains[k] *= 2;
+    const vue = e.mode === "solo" ? moyenne(Object.values(e.aiguilles)) : e.aiguille;
+    if (vue !== null) e.histoire = [...(e.histoire ?? []), { g: e.guide, i: e.indice, t: [e.theme.gauche, e.theme.droite], c: cible, a: vue }].slice(-24);
     for (const [k, v] of Object.entries(gains)) e.scores[k] = (e.scores[k] ?? 0) + v;
-    e.phase = "revele"; e.limite = 0; e.resultat = { cible, gains, pari: p, bon }; e.n++;
+    e.phase = "revele"; e.limite = 0; e.resultat = { cible, gains, pari: p, bon, base: e.mode === "solo" ? null : points(e.aiguille, cible) }; e.n++;
   }
   function suite(e, a, presents) { if (e.phase !== "revele") return false; if (e.tour >= e.total || !equilibrer(e, presents)) return finir(e); tour(e, a, presents); }
   function finir(e) {
@@ -92,7 +112,7 @@ const Moteur = (() => {
 
   // Ce que l'hôte doit faire maintenant, sans attendre personne. Rend false s'il n'y a rien à faire.
   function avancer(e, a, presents, t) {
-    if (e.phase === "fin" || e.phase === "revele") return false;
+    if (e.pause || e.phase === "fin" || e.phase === "revele") return false;
     if (e.phase === "camps") { const l = e.gens.filter(j => presents.includes(j.id)); if (l.length === e.gens.length) return false; e.gens = l; e.n++; return l.length < 4 ? finir(e) : undefined; }
     if (!possible(e, presents)) return equilibrer(e, presents) ? tour(e, a, presents, true) : finir(e);
     const tard = e.limite && t > e.limite + RETARD;
@@ -100,5 +120,12 @@ const Moteur = (() => {
     if (e.phase === "vise") return tard || viseurs(e, presents).every(id => e.faits.includes(id)) ? fermer(e, a, presents, t) : false;
     return tard || parieurs(e, presents).every(id => e.paris[id]) ? reveler(e, a) : false;
   }
-  return { ZONES, LONGUEURS, trier, mode, combien, creer, camp, viseurs, parieurs, possible, changerCamp, remelanger, commencer, autre, donner, viser, moyenne, points, parier, suite, pousser, avancer };
+  // Le meilleur indice et le plus raté, parmi ceux qui ont été écrits.
+  function souvenirs(e) {
+    const l = (e.histoire ?? []).filter(h => h.i).map(h => ({ ...h, d: Math.abs(h.a - h.c) })).sort((x, y) => x.d - y.d); if (l.length < 2) return [];
+    return [l[0].d <= ZONES[2][0] && { ...l[0], bon: true }, l.at(-1).d > ZONES[2][0] && { ...l.at(-1), bon: false }].filter(Boolean);
+  }
+  function pauser(e, t) { if (e.pause || e.phase === "fin") return false; e.pause = t; }
+  function reprendre(e, t) { if (!e.pause) return false; if (e.limite) e.limite += t - e.pause; delete e.pause; }
+  return { DEFIS, interdit, souvenirs, pauser, reprendre, ZONES, LONGUEURS, trier, mode, combien, creer, camp, viseurs, parieurs, possible, changerCamp, remelanger, commencer, autre, donner, viser, moyenne, points, parier, suite, pousser, avancer };
 })();
