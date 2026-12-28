@@ -35,3 +35,4 @@
 - Loup-garou : vraie tête de loup sculptée dans les trois styles (menu, cartes des loups, renard, chien, passe), forme de TlVl8 en CC BY 4.0, lien « Crédits » sur l'accueil du jeu. Voir [[Objets 3D]].
 - Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].
 - Braquage, Rafale, Tanks et Course : déroulé de jeu télé sur la TV, animations sur les téléphones, trois mini-jeux, obus guidés, dérapages, imprévus. Testé sur téléphones et TV simulés seulement. Voir [[Jeux d'action]].
+- Écrans TV pour [[La bombe]] et [[Longueur d'onde]], plateau de jeu télé (`tele/plateau.js`) dans les sept jeux de questions et de dessin, défis dans [[Dessin téléphoné]]. Voir [[Jeux de questions]].
