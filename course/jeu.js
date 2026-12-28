@@ -104,6 +104,7 @@ function garderTour(e) {
 /* ---- Côté hôte */
 function nouvelle() {
   const c = Object.keys(Moteur.CIRCUITS); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+  const vus = E()?.courses ?? []; c.sort((a, b) => vus.includes(a) - vus.includes(b)); // une revanche change de circuits
   L.ecrire({ id: Math.random().toString(36).slice(2, 10), phase: "course", manche: 0, courses: c.slice(0, memo.courses), elan: memo.elan, mini: Math.max(memo.mini, s.essai ? 4 : 0), aide: memo.aide, folies: memo.folies, points: {}, gains: {}, records, noms: Object.fromEntries(s.joueurs.map((j, i) => [j.id, { p: j.pseudo, c: i % 8 }])) });
 }
 // Le meilleur tour de chaque circuit, point par point, reste sur le téléphone de l'hôte. La TV en fait un fantôme.
