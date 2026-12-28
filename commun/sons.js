@@ -88,10 +88,22 @@ var Sons = (function () {
     if (!marche() || voix > 14) return; var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; if (o.vitesse) s.playbackRate.value = o.vitesse; g.gain.value = o.volume || 1;
     s.connect(g); g.connect(sortieB); voix++; s.onended = function () { voix--; try { g.disconnect(); } catch (e) { rien(); } }; s.start(ctx.currentTime + (o.dans || 0));
   }
+  // Les bruits répétés souvent changent un peu de hauteur à chaque fois. Les bonnes réponses d'affilée montent d'un ton, jusqu'à la première erreur.
+  var VARIES = { "carte": 1, "tir": 1, "impact": 1, "brique": 1, "envoye": 1, "pop": 1, "crayon": 1, "clic": 1 }, serie = 0, serieT = 0;
+  // Android vibre avec les moments forts (l'iPhone ne le permet pas à une page web). Les jeux qui vibrent déjà eux-mêmes gardent leurs réglages.
+  var VIBRE = { "victoire": [60, 60, 60, 60, 160], "defaite": 220, "gong": 90, "alerte": [90, 70, 90], "loup": 140, "lame": [40, 40, 160], "nouvelle": 60 }, VIBRENT = { "tanks": 1, "rafale": 1, "course": 1, "dessin": 1 };
+  function vibrer(nom, o) { if (!VIBRE[nom] || VIBRENT[page] || ecranTV || muet && !o.force || document.hidden || !geste || !navigator.vibrate) return; try { navigator.vibrate(VIBRE[nom]); } catch (e) { rien(); } }
+  function nuance(nom, o, t) {
+    var v = o.vitesse || 1; if (nom === "faux") serie = 0; else if (nom === "bon") { if (t - serieT > 90000) serie = 0; serieT = t; v *= Math.pow(2, Math.min(serie++, 6) / 6); } else if (VARIES[nom]) v *= .94 + Math.random() * .12;
+    return v === 1 ? o : { volume: o.volume, dans: o.dans, vitesse: v };
+  }
+  // Une révélation s'entend mieux si la musique s'efface juste autour.
+  var creux = 0;
+  function effacer() { if (!ctx || bas || creux) return; glisser(sortieM.gain, VOLUME.musique * choix.vm * .12, .05); creux = setTimeout(function () { creux = 0; regler(1.2); }, 1700); }
   // options : { volume, vitesse, dans (secondes), force }
   function jouer(nom, o) {
-    var t = +new Date(), c = "bruits/" + nom; o = o || {}; if (!nom || muet && !o.force || !choix.bruits || !marche() || document.hidden || derniers[nom] && t - derniers[nom] < 45) return;
-    derniers[nom] = dernierSon = t; charger(c, function (b) { if (b && +new Date() - t < 300) lancer(b, o); });
+    var t = +new Date(), c = "bruits/" + nom; o = o || {}; if (nom && !(derniers[nom] && t - derniers[nom] < 45)) vibrer(nom, o); if (!nom || muet && !o.force || !choix.bruits || !marche() || document.hidden || derniers[nom] && t - derniers[nom] < 45) return;
+    derniers[nom] = dernierSon = t; if (nom === "revele") effacer(); o = nuance(nom, o, t); charger(c, function (b) { if (b && +new Date() - t < 300) lancer(b, o); });
   }
   function commun(nom, o) { if (!telePresente || ecranTV) jouer(nom, o); }
   function scene(cle, nom, o) { var d = String(cle).split("|")[0]; if (scenes[d] === cle) return false; scenes[d] = cle; if (nom) commun(nom, o); return true; }

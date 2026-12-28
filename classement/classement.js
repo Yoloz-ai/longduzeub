@@ -40,13 +40,17 @@ const Classement = (() => {
     ["Cinquante victoires", "Gagner 50 parties", "or", D.coupe, (j, t) => t.v, 50],
     ["Passe terminé", "Atteindre le niveau 30", "or", D.couronne, j => Passe.niveau(j), 30],
   ].map(([nom, but, metal, dessin, compte, cible]) => ({ nom, but, metal, dessin, compte, cible }));
+  // Une médaille pour chacun des autres jeux, avec son objet au milieu : [nom, jeu dans les statistiques, dossier].
+  MEDAILLES.splice(8, 0, ...[["Agent de l'ombre", "Mission secrète", "mission-secrete"], ["Fin psychologue", "Qui de nous", "qui-de-nous"], ["Perceur de coffres", "Braquage", "braquage"], ["Œil de lynx", "Chasse photo", "chasse-photo"], ["Dernier debout", "Tueur", "tueur"], ["Langue bien pendue", "Petit bac express", "petit-bac"],
+    ["Tout bien rangé", "Le bon ordre", "bon-ordre"], ["Réflexes d'acier", "Mini-jeux en rafale", "rafale"], ["Dans le mille", "Le plus proche", "plus-proche"], ["Commandant", "Bataille de tanks", "tanks"], ["Pied au plancher", "Course de fous", "course"], ["Coup de crayon", "Dessin en direct", "dessin"],
+  ].map(([nom, jeu, objet]) => ({ nom, but: `Gagner ${jeu === "Tueur" ? 2 : 5} fois : ${jeu}`, metal: "argent", dessin: "", objet: `commun/objets/${objet}.png`, compte: j => de(j, jeu, "v"), cible: jeu === "Tueur" ? 2 : 5 })));
 
   function vitrine(j) {
     const t = Compte.total(j), ul = el("ul", "cl-medailles");
     let gagnees = 0;
     for (const m of MEDAILLES) {
       const n = Math.min(m.cible, m.compte(j, t)), ok = n >= m.cible, li = el("li", ok ? "" : "ferme"); if (ok) gagnees++;
-      li.innerHTML = medaille(ok ? m.metal : "eteint", m.dessin);
+      const rond = medaille(ok ? m.metal : "eteint", m.dessin); li.innerHTML = m.objet ? `<span class="objet">${rond}<img src="${m.objet}" alt="" loading="lazy"></span>` : rond;
       li.append(el("b", "", m.nom), el("small", "", ok ? "Gagnée" : m.cible > 1 ? `${m.but} (${n}/${m.cible})` : m.but));
       ul.append(li);
     }
@@ -58,11 +62,31 @@ const Classement = (() => {
     if (fond) haut.style.backgroundImage = `url("${Passe.image(fond)}")`;
     haut.append(Passe.avatar(j, 92), el("h2", "", j.pseudo), el("p", "", (titre ? titre.nom + ", " : "") + `niveau ${Passe.niveau(j)}`));
     const c = el("p", "", t.p ? `${pl(t.v, "victoire")} en ${pl(t.p, "partie")}, ${t.taux} % de réussite` : "Pas encore de partie");
-    const v = vitrine(j);
-    Passe.fenetre(haut, c, el("h3", "", `Médailles : ${v.gagnees} sur ${MEDAILLES.length}`), v.ul);
+    const v = vitrine(j), f = face(j);
+    Passe.fenetre(haut, c, ...(f ? [el("h3", "", "Contre toi"), f] : []), el("h3", "", `Médailles : ${v.gagnees} sur ${MEDAILLES.length}`), v.ul);
   }
 
-  let filtre = "", tour = 0;
+  // Les face-à-face avec ce joueur, vus de ce téléphone. Un joueur qui a changé de téléphone garde ses anciens numéros.
+  function face(j) {
+    if (j.toi) return null; const f = Compte.moi().stats._face ?? {}, l = {};
+    for (const id of [j.id, ...Object.keys(j.stats?._anciens ?? {})]) for (const [jeu, [v, d]] of Object.entries(f[id]?.j ?? {})) { const x = l[jeu] ??= [0, 0]; x[0] += v; x[1] += d; }
+    const t = Object.entries(l).filter(([, [v, d]]) => v + d > 0).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 4); if (!t.length) return null;
+    const ul = el("ul", "cl-face"); for (const [jeu, [v, d]] of t) ul.append(el("li", "", v === d ? `${jeu} : égalité, ${v} partout` : `${jeu} : ${v > d ? "tu gagnes" : j.pseudo + " gagne"} ${Math.max(v, d)} fois sur ${v + d}`)); return ul;
+  }
+
+  // Les soirées de ce téléphone, notées par commun/salon.js.
+  function soirees() {
+    let l = []; try { l = JSON.parse(localStorage.getItem("longduzeub.soirees")) ?? []; } catch {} if (!l.length) return null;
+    const s = el("section", "cl-soirees"), ul = el("ul"); s.append(el("h2", "", "Nos soirées"), ul);
+    for (const x of l.slice(-10).reverse()) {
+      const li = el("li"), pts = {}; for (const g of x.jeux) for (const n of g.g) pts[n] = (pts[n] ?? 0) + 1; const haut = Math.max(0, ...Object.values(pts)), rois = Object.keys(pts).filter(n => pts[n] === haut);
+      li.append(el("b", "", new Date(x.t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase())), el("small", "", x.gens.join(", ")));
+      for (const g of x.jeux) li.append(el("small", "", `${g.nom} : ${g.g.length ? g.g.join(", ") : "personne n'a gagné"}`)); if (haut > 1) li.append(el("small", "", `Meilleur de la soirée : ${rois.join(", ")}`)); ul.append(li);
+    }
+    return s;
+  }
+
+  let filtre = "", tour = 0, duMois = false;
   async function page(ou) {
     const moi = ++tour, corps = el("div");
     ou.replaceChildren(el("h1", "passe-titre", "Classement"), corps);
@@ -74,15 +98,20 @@ const Classement = (() => {
   }
 
   function dessiner(corps, joueurs, panne) {
+    const m0 = Compte.mois(), mensuel = (j, n) => { const v = j.stats?._mois; return v?.n === m0 ? (n ? [v.j?.[n]] : Object.values(v.j ?? {})).reduce((t, x) => ({ p: t.p + (Number(x?.[0]) || 0), v: t.v + (Number(x?.[1]) || 0) }), { p: 0, v: 0 }) : { p: 0, v: 0 }; };
     const noms = [...new Set(joueurs.flatMap(j => Passe.jeux(j).filter(([, s]) => s?.p > 0).map(([n]) => n)))].sort((a, b) => a.localeCompare(b, "fr"));
     if (filtre && !noms.includes(filtre)) filtre = "";
-    const score = j => filtre ? { v: de(j, filtre, "v"), p: de(j, filtre, "p") } : Compte.total(j);
-    const l = joueurs.map(j => ({ j, ...score(j) })).filter(x => !filtre || x.p).sort((a, b) => b.v - a.v || a.p - b.p || a.j.pseudo.localeCompare(b.j.pseudo, "fr"));
+    const score = j => duMois ? mensuel(j, filtre) : filtre ? { v: de(j, filtre, "v"), p: de(j, filtre, "p") } : Compte.total(j);
+    const l = joueurs.map(j => ({ j, ...score(j) })).filter(x => !filtre && !duMois || x.p).sort((a, b) => b.v - a.v || a.p - b.p || a.j.pseudo.localeCompare(b.j.pseudo, "fr"));
     l.forEach((x, i) => { const a = l[i - 1]; x.rang = a && a.v === x.v && a.p === x.p ? a.rang : i + 1; });
     corps.replaceChildren();
     if (panne) corps.append(el("p", "passe-aide", "Impossible de charger tes amis. Vérifie ta connexion, puis rouvre cet onglet."));
+    const quand = el("div", "cl-filtres"); quand.setAttribute("role", "group"); quand.setAttribute("aria-label", "Période");
+    for (const [t, v] of [["Depuis toujours", false], ["Ce mois-ci", true]]) { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", v === duMois); b.onclick = () => { duMois = v; dessiner(corps, joueurs, panne); }; quand.append(b); }
+    if (noms.length) corps.append(quand);
+    if (!l.length && duMois) { corps.append(el("p", "passe-aide", "Aucune partie ce mois-ci. La première victoire prend la tête du classement.")); return; }
     if (!l.length) {
-      corps.append(el("p", "passe-aide", "Personne au classement pour l'instant. Choisis ton pseudo pour y entrer."), lien("Choisir mon pseudo"));
+      corps.append(el("p", "passe-aide", "Personne au classement pour l'instant. Choisis ton pseudo pour y entrer."), lien("Choisir mon pseudo"), exemple());
       return;
     }
     if (noms.length) {
@@ -93,6 +122,7 @@ const Classement = (() => {
       }
       corps.append(f);
     }
+    if (!noms.length) corps.append(exemple());
     // Podium : seulement ceux qui ont gagné au moins une partie.
     const tete = l.filter(x => x.v > 0).slice(0, 3);
     if (tete.length) {
@@ -125,6 +155,13 @@ const Classement = (() => {
     if (joueurs.length < 2 && !panne) corps.append(el("p", "passe-aide", "Il n'y a que toi au classement. Crée le groupe ou entre son code pour affronter tes amis."), lien("Aller au groupe"));
     const m = joueurs.find(j => j.toi);
     if (m) { const v = vitrine(m); corps.append(el("h2", "", `Mes médailles : ${v.gagnees} sur ${MEDAILLES.length}`), v.ul); }
+    const nuits = soirees(); if (nuits) corps.append(nuits);
+  }
+  // Avant la première partie : à quoi ressemblera le podium.
+  function exemple() {
+    const s = el("section", "cl-exemple"), pod = el("ol", "cl-podium"); s.append(el("p", "passe-aide", "Voilà à quoi ressemblera votre podium après la première partie. Ce sont des joueurs inventés."), pod);
+    [["Zoé", 7], ["Max", 5], ["Léo", 3]].forEach(([pseudo, v], i) => { const li = el("li", "p" + (i + 1)), b = el("div", "cl-place"), m = el("span", "cl-marche"); m.innerHTML = medaille(["or", "argent", "bronze"][i], chiffre(i + 1)); b.append(Passe.avatar({ pseudo }, i ? 62 : 82), el("b", "", pseudo), el("small", "", pl(v, "victoire")), m); li.append(b); pod.append(li); });
+    return s;
   }
   const lien = t => { const a = el("a", "passe-fort", t); a.href = "#profil"; return a; };
   return { page };

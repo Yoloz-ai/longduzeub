@@ -2,18 +2,19 @@
 // Pour ajouter un jeu : remplir "nom" et "page" dans une case.
 //   { nom: "Mon jeu", page: "mon-jeu/", image: "mon-jeu/logo.svg", photo: "commun/photos/mon-jeu.jpg", teinte: "#7d1c3a", phrase: "Une phrase.", joueurs: "3 à 16 joueurs" }
 // "min" et "max" servent au filtre « On est … » et au changement de jeu ; "tv: true" si une TV est indispensable ; "soiree: false" si le jeu ne partage pas le salon de la soirée.
+// "seul: true" si le jeu se joue aussi en se passant un seul téléphone, sans réseau.
 // Sans "page", le jeu s'affiche « À venir ». Sans "photo", le menu montre "image" sur un fond de la couleur "teinte".
 const JEUX = [
   { nom: "Undercover", page: "undercover/", image: "undercover/logo.svg", photo: "commun/photos/undercover.jpg", teinte: "#7d1c3a",
-    phrase: "Tout le monde a le même mot. Sauf un.", joueurs: "3 à 16 joueurs", min: 3, max: 16 },
+    phrase: "Tout le monde a le même mot. Sauf un.", joueurs: "3 à 16 joueurs", min: 3, max: 16, seul: true },
   { nom: "Fugitif", page: "fugitif/", image: "fugitif/logo.svg", photo: "commun/photos/fugitif.jpg", teinte: "#b5451f",
     phrase: "Un cache-cache grandeur nature, dehors, sur une vraie carte.", joueurs: "2 à 16 joueurs", min: 2, max: 16 },
   { nom: "Loup-garou", page: "loup-garou/", image: "loup-garou/logo.svg", photo: "commun/photos/loup-garou.jpg", teinte: "#1c2647",
-    phrase: "Le village s'endort. Les loups, non.", joueurs: "4 à 18 joueurs", min: 4, max: 18 },
+    phrase: "Le village s'endort. Les loups, non.", joueurs: "4 à 18 joueurs", min: 4, max: 18, seul: true },
   { nom: "Mission secrète", page: "mission-secrete/", image: "mission-secrete/logo.svg", photo: "commun/photos/mission-secrete.jpg", teinte: "#7c1c1c",
     phrase: "Trois missions secrètes, toute la soirée. Ne te fais pas griller.", joueurs: "3 à 16 joueurs", min: 3, max: 16 },
   { nom: "Qui de nous ?", page: "qui-de-nous/", image: "qui-de-nous/logo.svg", photo: "commun/photos/qui-de-nous.jpg", teinte: "#125a62",
-    phrase: "Une question, un vote secret, un coupable.", joueurs: "3 à 16 joueurs", min: 3, max: 16 },
+    phrase: "Une question, un vote secret, un coupable.", joueurs: "3 à 16 joueurs", min: 3, max: 16, seul: true },
   { nom: "Braquage", page: "braquage/", image: "braquage/logo.svg", photo: "commun/photos/braquage.jpg", teinte: "#173f70",
     phrase: "Ouvrez le coffre ensemble avant l'arrivée de la police.", joueurs: "2 à 10 joueurs", min: 2, max: 10 },
   { nom: "Chasse photo", page: "chasse-photo/", image: "chasse-photo/logo.svg", photo: "commun/photos/chasse-photo.jpg", teinte: "#b27a22",
