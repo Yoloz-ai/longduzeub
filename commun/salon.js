@@ -305,7 +305,9 @@ const Salon = (() => {
   }
   // Tout ce qui entoure la soirée (score, suite de jeux, tirage, image à partager) est dans soiree.js, chargé quand on en a besoin.
   const soiree = () => Promise.all([charger("jeux.js"), charger("commun/soiree.js")]).then(() => Soiree);
-  function apresBilan(e) { const s = courante; if (s && !s.fini && !s.longue) soiree().then(S => S.bilan(e, s)).catch(() => {}); }
+  // Les titres de fin (titres.js) et les réactions (reactions.js) accompagnent la partie dès son début.
+  const accompagner = s => { if (s.longue || s.fini) return; charger("commun/titres.js").then(() => { if (!s.fini) Titres.suivre(s); }).catch(() => {}); charger("commun/reactions.js").then(() => { if (!s.fini && s.phase === "jeu") Reactions.ouvrir(s); }).catch(() => {}); };
+  function apresBilan(e) { const s = courante; if (!s || s.fini || s.longue) return; if (typeof Titres !== "undefined") Titres.montrer(e, s); soiree().then(S => S.bilan(e, s)).catch(() => {}); }
   const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE };
 
   // Le réseau tombe : on le dit, et on le dit aussi quand il revient. Firebase renvoie tout seul ce qui attendait.
@@ -414,8 +416,8 @@ const Salon = (() => {
     const depart = () => { if (s.phase !== "jeu") return; Sons.commun("ouvrir"); finir(); sortir(s); };
     arrets.push(s.ecouter("phase", depart), s.ecouter("fin", r => { finir(); e.accueil?.(r === "exclu" ? "L'hôte t'a retiré de la partie." : r === "perdu" ? "Connexion perdue. Tu peux reprendre la partie." : "L'hôte a fermé la partie."); }));
     if (!s._retour) { s._retour = true; // après s.rejouer() : la salle d'attente revient, puis « lancement » relance le jeu
-      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, memoire, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") s._joue = true; }); }
-    if (s.phase === "jeu") s._joue = true;
+      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, memoire, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") { s._joue = true; accompagner(s); } }); }
+    if (s.phase === "jeu" && !s._joue) { s._joue = true; accompagner(s); } // page rouverte en pleine partie
     dessiner(); depart();
   }
 
