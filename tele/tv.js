@@ -47,6 +47,7 @@ var TeleTV = (function () {
       if (m.y === "_gens") { T.gens = m.v; habiller(); return; }
       if (m.y === "_photo") { photos[m.v.id] = m.v.photo; habiller(); return; }
       if (m.y === "_sig") return repondre(m.f, m.v);
+      if (m.y === "_regler") { if (typeof MenuTV !== "undefined") MenuTV.regler(m.v); return; } // un téléphone règle le volume ou libère la TV
       dire("message", { de: m.f, type: m.y, data: m.v, t: m.t, vif: !!m.r });
     }
     // Chaque joueur : { id, pseudo, photo, style, hote, lien }, lien : "direct", "relais", "secours" ou "coupe".
