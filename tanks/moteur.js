@@ -14,7 +14,7 @@ var Moteur = (function () {
   var TYPES = {
     leger: { nom: "Léger", aide: "Rapide", vies: 3, vitesse: 1.3, recharge: 0.65, pouvoir: "Élan", pause: 5 },
     moyen: { nom: "Moyen", aide: "Tire vite", vies: 3, vitesse: 1, recharge: RECHARGE, pouvoir: "Mine", pause: 8 },
-    lourd: { nom: "Lourd", aide: "Lent, 4 vies", vies: 4, vitesse: 0.72, recharge: 1.2, pouvoir: "Onde", pause: 10 }
+    lourd: { nom: "Lourd", aide: "Lent, 4 vies", vies: 4, vitesse: 0.72, recharge: 1.5, pouvoir: "Onde", pause: 10 }
   };
   // Ce que change la force des robots : erreur de visée, attente entre deux tirs, temps de réaction, allure, anticipation.
   var FORCES = [{ erreur: 0.75, tir: 1.4, pense: 0.4, allure: 0.75, vise: 0 }, { erreur: 0.5, tir: 1, pense: 0.3, allure: 0.85, vise: 0 }, { erreur: 0.36, tir: 0.8, pense: 0.24, allure: 0.95, vise: 0.4 }];
