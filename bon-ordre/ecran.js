@@ -131,7 +131,7 @@ var EcranOrdre = (function () {
   }
   // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
   function annonce(nom, e) {
-    if (nom === "classer") { if (e.numero === 1) Plateau.candidats(e.id, "Le bon ordre", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); else Plateau.carton(e.id + e.numero, e["double"] ? "Points doublés" : "Manche " + e.numero, e.sujet, { vite: true }); }
+    if (nom === "classer") { if (e.numero === 1) Plateau.candidats(e.id, "Le bon ordre", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); else Plateau.carton(e.id + e.numero, e["double"] ? "Points doublés" : "Manche " + e.numero, e.sujet); }
     else if (nom === "fin" && (e.gagnants || []).length) Plateau.confettis();
   }
   function battre() {
@@ -156,7 +156,7 @@ var EcranOrdre = (function () {
   function ajuster() { if (!scene) return; var s = "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"; scene.style.webkitTransform = s; scene.style.transform = s; }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "ordre"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#170904", teinte: "#8a3d18", vif: "#ffc46b", clair: "#febca1" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "ordre"; ou.appendChild(scene); Plateau.monter(scene, { photo: "bon-ordre", fond: "#170904", teinte: "#8a3d18", vif: "#ffc46b", clair: "#febca1" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };

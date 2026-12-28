@@ -111,7 +111,7 @@ var EcranOnde = (function () {
     if (cle !== vue) {
       m = vue !== ""; vue = cle; pieces = {}; scene.innerHTML = ""; scene.className = ""; Plateau.ambiance("calme"); if (nom === "camps" || nom === "attente" || nom === "indice") scores = nom === "indice" ? e.scores : null;
       if (nom === "camps" && !(avant && avant.phase === "camps")) Plateau.candidats(e.id, "Longueur d'onde", v.joueurs || [], tete);
-      if (nom === "indice") { if (e.mode !== "equipes" && e.tour === 1) Plateau.candidats(e.id, "Longueur d'onde", v.joueurs || [], tete); else Plateau.carton(e.id + e.tour, e["double"] ? "Points doublés" : e.defi ? "Défi" : "Tour " + e.tour, (e.defi ? e.defi + ". " : "") + (e.mode === "equipes" ? CAMPS[e.camp] + " jouent, " : "") + pseudo(e.guide) + " guide", { vite: !e.defi && !e["double"] }); }
+      if (nom === "indice") { if (e.mode !== "equipes" && e.tour === 1) Plateau.candidats(e.id, "Longueur d'onde", v.joueurs || [], tete); else Plateau.carton(e.id + e.tour, e["double"] ? "Points doublés" : e.defi ? "Défi" : "Tour " + e.tour, (e.defi ? e.defi + ". " : "") + (e.mode === "equipes" ? CAMPS[e.camp] + " jouent, " : "") + pseudo(e.guide) + " guide"); }
       ECRANS[nom](); if (nom === "fin") Sons.fin(e.id); else if (m && SONS[nom]) Sons.jouer(SONS[nom]); avant = { id: e.id, tour: e.tour, phase: e.phase };
     }
     if (!pieces.coupe && v.coupe) pieces.coupe = d(scene, "coupe c moyen", 550, 846, 500, 54, "Connexion perdue, un instant…", 30); else if (pieces.coupe && !v.coupe) { scene.removeChild(pieces.coupe); pieces.coupe = null; }
@@ -139,7 +139,7 @@ var EcranOnde = (function () {
   function ajuster() { if (scene) O.bouger(scene, "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"); }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "onde"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#0f050d", teinte: "#74205f", vif: "#efc36a", clair: "#6fd6d2" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "onde"; ou.appendChild(scene); Plateau.monter(scene, { photo: "longueur-onde", fond: "#0f050d", teinte: "#74205f", vif: "#efc36a", clair: "#6fd6d2" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };

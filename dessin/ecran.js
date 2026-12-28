@@ -32,7 +32,7 @@ var Ecran = (function () {
     var k = Math.min(window.innerWidth / 1600, window.innerHeight / 900), d = Math.min(2, window.devicePixelRatio || 1) * k, t = "scale(" + k + ")";
     cadre.style.webkitTransform = t; cadre.style.transform = t; d = Math.max(.6, Math.min(1.6, d)); toiles[0].taille(Math.round(960 * d), Math.round(800 * d)); toiles[1].taille(Math.round(960 * d), Math.round(800 * d));
   }
-  window.addEventListener("resize", echelle); echelle(); Plateau.monter(cadre, { fond: "#070b1a", teinte: "#24409a", vif: "#ffd76a", clair: "#bacdfe" });
+  window.addEventListener("resize", echelle); echelle(); Plateau.monter(cadre, { photo: "dessin", fond: "#070b1a", teinte: "#24409a", vif: "#ffd76a", clair: "#bacdfe" });
 
   /* ---------- Le dessin, rejoué en douceur ---------- */
   function garder() { if (numero >= 0) dessins[numero] = JSON.parse(JSON.stringify([toiles[0].traits, toiles[1].traits])); }
@@ -122,7 +122,7 @@ var Ecran = (function () {
   function annonce() {
     var k = [e.id, e.tour, e.phase, e.phase === "buzz" ? e.buzz + e.fin : ""].join(), l = [], i, neuf = annoncee !== ""; if (k === annoncee) return; annoncee = k;
     Plateau.ambiance(e.phase === "fin" || e.phase === "resultat" && e.trouve ? "fete" : e.phase === "buzz" ? "tendu" : "calme"); Plateau.projecteur();
-    if (e.phase === "choix") { if (!e.tour) { for (i = 0; i < e.gens.length; i++) l.push(gens[e.gens[i].id] || e.gens[i]); Plateau.candidats(e.id, "Dessin en direct", l, function (p, j, x, y, t) { var b = el("div"); b.style.cssText = "left:" + x + "px;top:" + y + "px"; b.appendChild(rond(j.id, t)); p.appendChild(b); }); } else Plateau.carton(e.id + e.tour, "Dessin " + (e.tour + 1), nom(e.dessinateur) + (e.second ? " et " + nom(e.second) : "") + (e.second ? " dessinent" : " dessine"), { vite: !defi() }); Plateau.projecteur(520, 330, 620); }
+    if (e.phase === "choix") { if (!e.tour) { for (i = 0; i < e.gens.length; i++) l.push(gens[e.gens[i].id] || e.gens[i]); Plateau.candidats(e.id, "Dessin en direct", l, function (p, j, x, y, t) { var b = el("div"); b.style.cssText = "left:" + x + "px;top:" + y + "px"; b.appendChild(rond(j.id, t)); p.appendChild(b); }); } else Plateau.carton(e.id + e.tour, "Dessin " + (e.tour + 1), nom(e.dessinateur) + (e.second ? " et " + nom(e.second) : "") + (e.second ? " dessinent" : " dessine")); Plateau.projecteur(520, 330, 620); }
     else if (e.phase === "buzz" && neuf) { Plateau.eclair(TEINTES[fiche(e.buzz).c || 0]); Plateau.trembler(); }
     else if (e.phase === "resultat") { Plateau.projecteur(1300, 260, 700); if (e.trouve && neuf) Plateau.confettis(); }
     else if (e.phase === "fin") Plateau.confettis();

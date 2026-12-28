@@ -32,7 +32,7 @@ var Ecran = (function () {
   function monter(racine) {
     racine.innerHTML = ""; scene = el("scene", null, racine); heure = function () { return +new Date(); };
     function taille() { var l = window.innerWidth, h = window.innerHeight, k = Math.min(l / 1600, h / 900), t = "translate(" + (l - 1600 * k) / 2 + "px," + (h - 900 * k) / 2 + "px) scale(" + k + ")"; scene.style.webkitTransform = t; scene.style.transform = t; }
-    taille(); window.addEventListener("resize", taille); Plateau.monter(scene, { fond: "#16060a", teinte: "#8a1f36", vif: "#ffd76a", clair: "#feb9bc" });
+    taille(); window.addEventListener("resize", taille); Plateau.monter(scene, { photo: "plus-proche", fond: "#16060a", teinte: "#8a1f36", vif: "#ffd76a", clair: "#feb9bc" });
     boucle = boucle || setInterval(function () { if (vue && vue.battre) vue.battre(heure()); }, 100);
   }
 
@@ -134,7 +134,7 @@ var Ecran = (function () {
   // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
   function annonce(e) {
     var l = [], i; for (i = 0; i < e.gens.length; i++) l.push(joueurs[e.gens[i].id]);
-    if (e.phase === "question") { if (e.numero === 1 && !(e.annule && e.annule.tour === e.tour)) Plateau.candidats(e.id, "Le plus proche gagne", l, function (p, j, x, y, t) { var b = placer(el("", null, p), x, y, t, t); avatar(j.id, t, b); }); else Plateau.carton(e.id + e.tour, e.double ? "Points doublés" : "Question " + e.numero, e.q.sur ? "Une question sur " + nom(e.q.sur) : e.q.theme, { vite: true }); }
+    if (e.phase === "question") { if (e.numero === 1 && !(e.annule && e.annule.tour === e.tour)) Plateau.candidats(e.id, "Le plus proche gagne", l, function (p, j, x, y, t) { var b = placer(el("", null, p), x, y, t, t); avatar(j.id, t, b); }); else Plateau.carton(e.id + e.tour, e.double ? "Points doublés" : "Question " + e.numero, e.q.sur ? "Une question sur " + nom(e.q.sur) : e.q.theme); }
     else if (e.phase === "fin" && e.gagnants.length) setTimeout(Plateau.confettis, 2500);
   }
   function montrer(o) {

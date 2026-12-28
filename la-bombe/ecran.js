@@ -17,7 +17,7 @@ var EcranBombe = (function () {
       b = d(scene, "joueur", x - 100, y - t / 2, 200, t + 64); tete(b, fiche(j.id), 100 - t / 2, 0, t); texte(b, "c moyen", 0, t + 4, 200, pseudo(j.id), 28); z = d(b, "vies", 0, t + 42, 200, 16);
       for (k = 0; k < e.max; k++) d(z, "vie", 100 + (k - e.max / 2) * 24 + 4, 0, 16, 16); pieces.places[j.id] = { x: x, y: y, e: b, vies: z };
     }
-    pieces.bombe = d(scene, "bombe", 0, 0, 200, 200); b = document.createElement("img"); b.src = "../commun/objets/la-bombe.png"; b.alt = ""; pieces.bombe.appendChild(b); d(pieces.bombe, "etincelle"); poser(e, true); pieces.centre = d(scene, "c centre", 420, 430, 760, 240);
+    pieces.bombe = d(scene, "bombe", 0, 0, 200, 200); b = document.createElement("img"); b.src = "../commun/objets/la-bombe.png"; b.alt = ""; pieces.bombe.appendChild(b); d(pieces.bombe, "etincelle"); poser(e, true); pieces.centre = d(scene, "c centre", 490, 430, 620, 240);
   }
   // La bombe se pose sur le bord du joueur, du côté du centre.
   function poser(e, vite) {
@@ -26,7 +26,7 @@ var EcranBombe = (function () {
     for (id in pieces.places) classe(pieces.places[id].e, "tient", id === e.porteur); Plateau.projecteur(p.x, p.y, 460);
   }
   function vies(e) { var id, k, l; for (id in pieces.places) { l = pieces.places[id].vies.childNodes; for (k = 0; k < l.length; k++) classe(l[k], "perdue", k >= e.vies[id]); classe(pieces.places[id].e, "mort", !(e.vies[id] > 0)); } }
-  function centre(grand, petit, c) { pieces.centre.innerHTML = ""; mots(pieces.centre, "c gros " + (c || ""), 0, 0, 760, 130, grand, 2, 72); if (petit) mots(pieces.centre, "c gris moyen", 0, 136, 760, 90, petit, 2, 36); }
+  function centre(grand, petit, c) { pieces.centre.innerHTML = ""; mots(pieces.centre, "c gros " + (c || ""), 0, 0, 620, 130, grand, 2, 72); if (petit) mots(pieces.centre, "c gris moyen", 0, 136, 620, 90, petit, 2, 36); }
   function sujet(e) { mots(scene, "c gros sujet", 90, 36, 1420, 180, e.theme, 2, 96); if (e.contrainte) mots(scene, "c contrainte", 500, 222, 600, 58, e.contrainte, 1, 36); }
 
   /* ---------- Les écrans ---------- */
@@ -59,7 +59,7 @@ var EcranBombe = (function () {
       k = vue !== ""; vue = cle; pieces = {}; scene.innerHTML = ""; if (nom !== "fin") Plateau.ambiance("calme");
       if (nom === "manche") {
         manche(); duel = vivants(e).length === 2 && e.gens.length > 2;
-        if (e.manche === 1) Plateau.candidats(e.id, "La bombe", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); else if (e.phase === "pret" && !(etaient === e.id + e.manche)) Plateau.carton(e.id + e.manche, duel ? "Duel final" : "Manche " + e.manche, e.contrainte || (duel ? O.liste(vivants(e).map(function (j) { return j.pseudo; })) : pseudo(e.porteur) + " commence"), { vite: !e.contrainte && !duel });
+        if (e.manche === 1) Plateau.candidats(e.id, "La bombe", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); else if (e.phase === "pret" && !(etaient === e.id + e.manche)) Plateau.carton(e.id + e.manche, duel ? "Duel final" : "Manche " + e.manche, e.contrainte || (duel ? O.liste(vivants(e).map(function (j) { return j.pseudo; })) : pseudo(e.porteur) + " commence"));
         etaient = e.id + e.manche;
       } else if (nom === "boum") boum(heure() - e.quand < FUMEE); else if (nom === "fin") { fin(); Sons.fin(e.id); } else attente();
       if (k && nom === "manche") Sons.jouer("carte");
@@ -83,7 +83,7 @@ var EcranBombe = (function () {
   function ajuster() { if (scene) O.bouger(scene, "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"); }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "bombe"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#0f0604", teinte: "#8a3412", vif: "#ffd36b", clair: "#ff8a3c" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "bombe"; ou.appendChild(scene); Plateau.monter(scene, { photo: "la-bombe", fond: "#0f0604", teinte: "#8a3412", vif: "#ffd36b", clair: "#ff8a3c" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };

@@ -78,9 +78,9 @@ var EcranTelephone = (function () {
   // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
   function annonce(nom, e) {
     var k = e.id + "." + e.manche + ".", p;
-    if (nom === "etape") { if (!e.etape && e.manche === 1) Plateau.candidats(k, "Dessin téléphoné", v.joueurs.length ? v.joueurs : e.gens, tete); else Plateau.carton(k + e.etape, !e.etape ? "Manche " + e.manche : e.etape % 2 ? "Dessinez !" : "Devinez !", "Étape " + (e.etape + 1) + " sur " + e.etapes, { vite: true }); }
-    else if (nom === "montre") { p = e.pages[e.page]; if (!e.page) Plateau.carton(k + "c" + e.carnet, "Le carnet", deNom(fiche(e.ordre[e.carnet]).pseudo), { vite: true }); if (p.t === "dessin") Plateau.projecteur(800, 534, 1150); else Plateau.projecteur(e.page ? 1180 : 800, 560, 900); if (e.page && e.page + 1 === e.etapes && v.heure() - e.tourne < 4000) Plateau.eclair("#ffd76a"); }
-    else if (nom === "vote") Plateau.carton(k + "v", "Au vote", "Le dessin le plus drôle", { vite: true });
+    if (nom === "etape") { if (!e.etape && e.manche === 1) Plateau.candidats(k, "Dessin téléphoné", v.joueurs.length ? v.joueurs : e.gens, tete); else Plateau.carton(k + e.etape, !e.etape ? "Manche " + e.manche : e.etape % 2 ? "Dessinez !" : "Devinez !", "Étape " + (e.etape + 1) + " sur " + e.etapes); }
+    else if (nom === "montre") { p = e.pages[e.page]; if (!e.page) Plateau.carton(k + "c" + e.carnet, "Le carnet", deNom(fiche(e.ordre[e.carnet]).pseudo)); if (p.t === "dessin") Plateau.projecteur(800, 534, 1150); else Plateau.projecteur(e.page ? 1180 : 800, 560, 900); if (e.page && e.page + 1 === e.etapes && v.heure() - e.tourne < 4000) Plateau.eclair("#ffd76a"); }
+    else if (nom === "vote") Plateau.carton(k + "v", "Au vote", "Le dessin le plus drôle");
     else if ((nom === "resultat" || nom === "fin") && e.meilleurs.length) Plateau.confettis();
   }
   function battre() {
@@ -98,7 +98,7 @@ var EcranTelephone = (function () {
   function ajuster() { if (!scene) return; var s = "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"; scene.style.webkitTransform = s; scene.style.transform = s; }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "tel"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#14050e", teinte: "#8a2f63", vif: "#ffd76a", clair: "#f6b8d7" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "tel"; ou.appendChild(scene); Plateau.monter(scene, { photo: "dessin-telephone", fond: "#14050e", teinte: "#8a2f63", vif: "#ffd76a", clair: "#f6b8d7" }); window.addEventListener("resize", ajuster); setInterval(battre, 100); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };

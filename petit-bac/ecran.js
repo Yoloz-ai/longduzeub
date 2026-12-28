@@ -116,8 +116,8 @@ var EcranBac = (function () {
   // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
   function annonce(nom, e) {
     if (nom === "tirage") { if (e.manche === 1) Plateau.candidats(e.id, "Petit bac express", v.joueurs && v.joueurs.length ? v.joueurs : e.gens, tete); Plateau.projecteur(800, 430, 760); }
-    else if (nom === "vote" && !e.theme) Plateau.carton(e.id + e.manche + "v", "Au vote", "Barrez ce qui ne va pas", { vite: true });
-    else if (nom === "defense") { Plateau.carton(e.id + e.manche + e.theme + "d" + e.defense.texte, "À la barre", noms(e.defense.auteurs), { vite: true }); Plateau.projecteur(800, 336, 620); }
+    else if (nom === "vote" && !e.theme) Plateau.carton(e.id + e.manche + "v", "Au vote", "Barrez ce qui ne va pas");
+    else if (nom === "defense") { Plateau.carton(e.id + e.manche + e.theme + "d" + e.defense.texte, "À la barre", noms(e.defense.auteurs)); Plateau.projecteur(800, 336, 620); }
     else if (nom === "manche") Plateau.projecteur(800, 250, 1200);
     else if (nom === "fin" && (e.gagnants || []).length) Plateau.confettis();
   }
@@ -145,7 +145,7 @@ var EcranBac = (function () {
   function ajuster() { if (!scene) return; var s = "scale(" + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ")"; scene.style.webkitTransform = s; scene.style.transform = s; }
   // donnees : { code, coupe: vrai sans réseau, etat, joueurs: [{ id, pseudo, photo }], heure: fonction qui rend l'heure commune en ms }
   function montrer(ou, donnees) {
-    if (!scene) { scene = document.createElement("div"); scene.id = "bac"; ou.appendChild(scene); Plateau.monter(scene, { fond: "#05140e", teinte: "#17664c", vif: "#ffe08a", clair: "#8fe3c0" }); window.addEventListener("resize", ajuster); setInterval(battre, 80); }
+    if (!scene) { scene = document.createElement("div"); scene.id = "bac"; ou.appendChild(scene); Plateau.monter(scene, { photo: "petit-bac", fond: "#05140e", teinte: "#17664c", vif: "#ffe08a", clair: "#8fe3c0" }); window.addEventListener("resize", ajuster); setInterval(battre, 80); }
     v = donnees; ajuster(); battre();
   }
   return { montrer: montrer };
