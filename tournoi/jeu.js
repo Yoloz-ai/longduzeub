@@ -122,12 +122,13 @@ function tableau(e) {
     ...(l.some(m => m.seul) ? [doux(l.filter(m => m.seul).map(m => nomCamp(e, m.a)).join(", ") + " : directement au tour suivant.")] : [])]).flat());
 }
 // Mon prochain match, dit simplement.
+const sansCoupe = t => el("span", { style: "white-space:nowrap" }, t); // « demi-finale » reste sur une ligne
 function prochain(e) {
   const c = monCamp(); if (c == null) return "Tu regardes ce tournoi. Tu pourras parier.";
-  for (let t = 0; t < e.tours.length; t++) for (const m of e.tours[t]) if (m.v == null && (m.a === c || m.b === c)) { const x = m.a === c ? m.b : m.a, n = T.nomTour(e, t).toLowerCase(); return x == null ? `Prochain match : ${n}. Ton adversaire n'est pas encore connu.` : `Prochain match : ${n}, contre ${dansPhrase(e, x)}.`; }
+  for (let t = 0; t < e.tours.length; t++) for (const m of e.tours[t]) if (m.v == null && (m.a === c || m.b === c)) { const x = m.a === c ? m.b : m.a, n = T.nomTour(e, t).toLowerCase(); return x == null ? ["Prochain match : ", sansCoupe(n), ". Ton adversaire n'est pas encore connu."] : ["Prochain match : ", sansCoupe(n), `, contre ${dansPhrase(e, x)}.`]; }
   return "Tu es hors course. Tu peux encore parier.";
 }
-function tirage(e) { montrer("Le tirage au sort", el("p", { class: "texte centre" }, prochain(e)), tableau(e)); }
+function tirage(e) { montrer("Le tirage au sort", el("p", { class: "texte centre" }, ...[prochain(e)].flat()), tableau(e)); }
 
 function duel(e, milieu) { return el("div", { class: "duel" }, ["a", "b"].map((k, i) => el("div", { class: "cote" + (e.m[k] === monCamp() ? " moi" : ""), style: `--c:${teinte(e, e.m[k])}` }, visages(e, e.m[k]), el("b", {}, nomCamp(e, e.m[k])), milieu ? el("strong", {}, String(i ? e.m.sb : e.m.sa)) : null))); }
 function affiche(e) {
@@ -141,7 +142,7 @@ function affiche(e) {
   const boutons = ["a", "b"].map(k => el("button", { type: "button", "aria-pressed": String(monPari.n === n && monPari.sur === k), style: `--c:${teinte(e, e.m[k])}`, onclick() { monPari = { type: "pari", n, sur: k }; boutons.forEach((b, i) => b.setAttribute("aria-pressed", String("ab"[i] === k))); L.envoyer("hote", "pari", { n, sur: k }); L.envoyer("tv", "pari", { n, sur: k }); Sons.jouer("pop"); } }, visages(e, e.m[k]), el("span", {}, nomCamp(e, e.m[k]))));
   montrer(entete, milieu(T.estFinale(e) && el("img", { class: "coupe", src: OBJET, alt: "" }), el("h2", {}, "Qui va gagner ?"), el("div", { class: "paris" }, boutons), doux(T.estFinale(e) ? "2 points si tu as raison." : "1 point si tu as raison.")), monScore(e));
 }
-const monScore = e => { const n = e.pronos[s.moi] ?? 0; return el("div", { class: "pied" }, doux(n ? `Tes paris : ${pl(n, "point")}` : prochain(e))); };
+const monScore = e => { const n = e.pronos[s.moi] ?? 0; return el("div", { class: "pied" }, doux(...(n ? [`Tes paris : ${pl(n, "point")}`] : [prochain(e)].flat()))); };
 
 /* Une manche : ceux du match jouent, les autres regardent la TV, ou la même image sur leur téléphone s'il n'y a pas de TV. */
 function enMatch(e, etape, t) {
