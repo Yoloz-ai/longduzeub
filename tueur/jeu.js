@@ -240,7 +240,7 @@ function final() {
     bilanDe = etat.id; bilan = null; Sons.musique("tueur"); Sons.fin(etat.id, joueur(salon.moi) ? etat.gagnants.includes(salon.moi) : undefined);
     if (memo.comptee !== etat.id && joueur(salon.moi)) {
       memo.comptee = etat.id; garder();
-      try { Compte.terminer(JEU, etat.gagnants.includes(salon.moi), { victimes: joueur(salon.moi).tues }); bilan = Passe.bilan(); } catch (x) { console.warn(x); }
+      try { Compte.terminer(JEU, etat.gagnants.includes(salon.moi), { victimes: joueur(salon.moi).tues, duree: "long.tueur" }); bilan = Passe.bilan(); } catch (x) { console.warn(x); }
     }
     fermer(); scrollTo(0, 0);
   }
