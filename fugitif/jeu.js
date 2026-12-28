@@ -937,6 +937,7 @@ function menuPartie() {
     mien()?.actif && { texte: "Sons du mode Poche", detail: { coupes: "Coupés", discrets: "Discrets", forts: "Forts" }[sonsPoche()], action: () => reglerPoche(false) },
     libre && mien() && { texte: "J'ai un problème", detail: "Tout le monde s'arrête et voit où tu es.", action: () => arreterJeu(true), sur: true },
     libre && hote && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => arreterJeu(false) },
+    hote && Object.values(situation.joueurs).some(j => j.actif && j.id !== s.moi) && { texte: "Quelqu'un ne répond plus ?", detail: "Le retirer, pour que la partie puisse finir.", action: listeJoueurs },
     hote && { texte: "Arrêter la partie", detail: "Elle s'arrête pour tout le monde.", action: () => { emettre("arret", { hote: true }); tour(); }, sur: true },
     s.entrainement ? { texte: "Quitter", action: sortir } : { texte: "Quitter la partie", detail: "Tu ne pourras pas revenir dans celle-ci.", action: () => { if (mien()?.actif) emettre("abandon"); setTimeout(sortir, 600); }, sur: true }]);
 }
