@@ -105,7 +105,7 @@ const Album = (() => {
     choisir(async fichiers => {
       const mot = el("p", { role: "status" }, "Un instant…"), vues = el("div", { class: "al-choix" }), urls = [], saisie = el("input", { class: "champ", maxlength: 90, placeholder: "Une légende, si tu veux", "aria-label": "Légende", enterkeyhint: "done" }); saisie.value = legende;
       const aller = bouton(fichiers.length > 1 ? "Ajouter ces photos" : "Ajouter à l'album", async () => {
-        aller.disabled = true; try { for (const b of l) await ajouter(s, { image: b, texte: saisie.value }); fermer(); } catch (x) { console.warn(x); aller.disabled = false; mot.textContent = "Ce téléphone n'a plus de place pour garder la photo."; }
+        aller.disabled = true; try { for (const b of l) await ajouter(s, { image: b, texte: saisie.value }); Sons.jouer("photo"); fermer(); } catch (x) { console.warn(x); aller.disabled = false; mot.textContent = "Ce téléphone n'a plus de place pour garder la photo."; }
       }, "fort"); aller.disabled = true; const l = [];
       const fermer = feuille(legende ? "La photo du gage" : fichiers.length > 1 ? "Ajouter des photos" : "Ajouter une photo", [vues, mot, saisie, aller], () => urls.forEach(u => URL.revokeObjectURL(u)));
       try { await outilImages(); } catch (x) { mot.textContent = x.message; return; }
@@ -149,7 +149,7 @@ const Album = (() => {
     suivis.add(voir); voir(); return b;
   }
   function ouvrir(c, s = null) {
-    if (document.querySelector(".al-page")) return; if (!actif(s) || s.code !== c) s = null;
+    if (document.querySelector(".al-page")) return; Sons.prevoir("photo"); Sons.jouer("papier", { volume: .7 }); if (!actif(s) || s.code !== c) s = null;
     const d = el("dialog", { class: "al-page", "aria-label": "Album de la soirée" }), corps = el("div", { class: "al-corps" }), bas = el("div", { class: "al-bas" }), urls = new Map(), date = el("span", {});
     const fleche = el("button", { type: "button", "aria-label": "Retour", onclick: () => d.close() }); fleche.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>';
     const url = x => { if (!urls.has(x.id)) urls.set(x.id, URL.createObjectURL(new Blob([x.image], { type: "image/jpeg" }))); return urls.get(x.id); };

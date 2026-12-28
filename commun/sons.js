@@ -1,6 +1,7 @@
 // Les bruitages et les musiques de tous les jeux, du menu et des écrans TV. Fichiers et auteurs : commun/sons/credits.html. Mode d'emploi : BASE-COMMUNE.md.
 //   Sons.jouer("bon")                 un bruitage (la liste est dans commun/sons/bruits/)
 //   Sons.commun("gong")               un évènement que toute la table entend : muet sur les téléphones quand la TV est là
+//   Sons.prevoir("photo pop")          charge d'avance des bruitages en plus de ceux de la page, pour qu'ils partent sans retard
 //   Sons.scene(cle, "gong")           comme commun, une seule fois tant que la clé ne change pas
 //   Sons.decompte(cle, n)             un tic par seconde sur les dix dernières
 //   Sons.musique("tueur" | null)      change ou arrête la musique ; au départ, c'est celle du dossier du jeu
@@ -111,6 +112,9 @@ var Sons = (function () {
     var t = +new Date(), c = "bruits/" + nom; o = o || {}; if (nom && !(derniers[nom] && t - derniers[nom] < 45)) vibrer(nom, o); if (!nom || muet && !o.force || !choix.bruits || !marche() || document.hidden || derniers[nom] && t - derniers[nom] < 45) return;
     derniers[nom] = dernierSon = t; if (nom === "revele") effacer(); o = nuance(nom, o, t); charger(c, function (b) { if (b && +new Date() - t < 300) lancer(b, o); });
   }
+  var prevus = [];
+  function prevoir(noms) { prevus = prevus.concat(noms.split(" ")); if (prete && choix.bruits) suite(noms.split(" ")); }
+  function suite(l) { var n = 0; function suivant() { if (n < l.length) charger("bruits/" + l[n++], suivant); } suivant(); }
   function commun(nom, o) { if (!telePresente || ecranTV) jouer(nom, o); }
   function scene(cle, nom, o) { var d = String(cle).split("|")[0]; if (scenes[d] === cle) return false; scenes[d] = cle; if (nom) commun(nom, o); return true; }
   function decompte(cle, n) { if (n > 0 && n <= 10) scene("decompte|" + cle + "|" + n, "urgent", { volume: n <= 3 ? 1 : .6, vitesse: n <= 3 ? 1.15 : 1 }); }
@@ -191,7 +195,7 @@ var Sons = (function () {
     clearTimeout(attente); attente = setTimeout(function () {
       if (!choix.musique && !choix.bruits || prete) return; if (!ouvrir()) return; prete = true; if (!marche()) reveiller(); avancer();
       var l = (DE_BASE + " " + (BRUITS[page] || "")).split(" "), n = 0; function suivant() { if (n === l.length) return; charger("bruits/" + l[n++], suivant); }
-      suivre(); if (choix.bruits) { suivant(); suivant(); }
+      suivre(); if (choix.bruits) { suivant(); suivant(); if (prevus.length) suite(prevus); }
       if (ecranTV) setTimeout(function () { if (!marche()) indice(true); }, 1500);
     }, vite === true ? 0 : haute ? 60 : 300); // dans un cadre, le son est déjà autorisé : la musique part tout de suite
   }
@@ -264,6 +268,6 @@ var Sons = (function () {
   function baisser(oui) { oui = !!oui; if (bas === oui) return; bas = oui; regler(oui ? .15 : .8); }
 
   var entetes = document.querySelectorAll ? document.querySelectorAll("header.haut") : []; for (i = 0; i < entetes.length; i++) poser(entetes[i]);
-  return { jouer: jouer, commun: commun, scene: scene, decompte: decompte, fin: fin, silence: silence, partout: partout, musique: musique, baisser: baisser, salon: salon, tv: tv, bouton: bouton, poser: poser, reglage: reglage, reglages: reglages, reveiller: reveiller, suivi: suivi, possible: possible, entrer: entrer, hote: hote, preter: contexte, ceder: ceder, deposer: deposer,
+  return { jouer: jouer, commun: commun, scene: scene, prevoir: prevoir, decompte: decompte, fin: fin, silence: silence, partout: partout, musique: musique, baisser: baisser, salon: salon, tv: tv, bouton: bouton, poser: poser, reglage: reglage, reglages: reglages, reveiller: reveiller, suivi: suivi, possible: possible, entrer: entrer, hote: hote, preter: contexte, ceder: ceder, deposer: deposer,
     etat: function () { return { marche: marche(), musique: enCours && enCours.s ? enCours.nom : null, voulue: voulue, porteur: porteur(), charges: Object.keys(sons).length }; } };
 })();

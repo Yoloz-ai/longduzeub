@@ -2,6 +2,7 @@
 :root{--teinte:#74205f;--nuit:#12060f;--carte:#2a1024;--actif:#5a1a4b;--doux:#d9bfd2;--clair:#f0b9df;--or:#efc36a;--turquoise:#6fd6d2}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{overflow-x:clip;flex:1;display:flex;flex-direction:column;gap:14px}
+#scene:has(.ac){overflow-x:visible}
 #scene>*,#fenetre>*{margin:0}
 h2{margin:0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
 h2.grand{font-size:32px;line-height:1.08;letter-spacing:-.03em}

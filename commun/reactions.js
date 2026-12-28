@@ -15,12 +15,12 @@ const Reactions = (() => {
   }
   function ouvrir(s) {
     arret?.(); arret = null; if (!AVEC.includes(s.jeu) || s.local) return; const entete = document.querySelector("header.haut"); if (!entete) return;
-    let libre = 0, envois = 0, plateau = null, minuteur; const vus = new Map();
+    Sons.prevoir(Object.keys(OBJETS).map(q => "r-" + q).join(" ")); let libre = 0, envois = 0, plateau = null, minuteur; const vus = new Map();
     const fermer = () => { plateau?.remove(); plateau = null; b.setAttribute("aria-expanded", "false"); clearTimeout(minuteur); document.removeEventListener("pointerdown", dehors, true); };
     const dehors = ev => { if (!plateau?.contains(ev.target) && !b.contains(ev.target)) fermer(); };
     const envoyer = q => {
       const t = Date.now(); if (t < libre || envois >= MAX || s.fini) return; libre = t + PAUSE; envois++; fermer(); b.classList.add("attend"); setTimeout(() => b.classList.remove("attend"), PAUSE);
-      vus.set(s.moi, t); voler(q, "Toi"); Sons.commun("pop", { volume: .6 }); noter(s.moi); Promise.resolve(s.maFiche({ reac: { q, t } })).catch(() => {});
+      vus.set(s.moi, t); voler(q, "Toi"); Sons.commun("r-" + q, { volume: .7 }); noter(s.moi); Promise.resolve(s.maFiche({ reac: { q, t } })).catch(() => {});
     };
     const b = el("button", { class: "re-bouton", type: "button", "aria-label": "Réagir", "aria-expanded": "false", onclick: () => {
       if (plateau) return fermer(); if (envois >= MAX) return b.classList.add("attend");
@@ -30,7 +30,7 @@ const Reactions = (() => {
     entete.classList.add("re-haut"); entete.append(b);
     const noter = id => { if (typeof Titres !== "undefined") Titres.noter(id, "reac"); };
     let premier = true; const stop = s.ecouter("joueurs", () => {
-      for (const j of s.joueurs) { const r = j.data?.reac; if (!r || vus.get(j.id) === r.t) continue; vus.set(j.id, r.t); if (premier || j.moi || !Object.hasOwn(OBJETS, r.q)) continue; voler(r.q, j.pseudo); Sons.commun("pop", { volume: .35 }); noter(j.id); }
+      for (const j of s.joueurs) { const r = j.data?.reac; if (!r || vus.get(j.id) === r.t) continue; vus.set(j.id, r.t); if (premier || j.moi || !Object.hasOwn(OBJETS, r.q)) continue; voler(r.q, j.pseudo); Sons.commun("r-" + r.q, { volume: .45 }); noter(j.id); }
       premier = false;
     });
     const permis = QUAND[s.jeu], stopEtat = permis && s.ecouter("etat", () => { const oui = permis(s.etat); if (!oui) fermer(); b.style.visibility = oui ? "" : "hidden"; });
