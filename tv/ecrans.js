@@ -5,6 +5,8 @@
 var ECRANS = [
   { jeu: "braquage", ecran: "../braquage/tv.html" },
   { jeu: "loup-garou", ecran: "../loup-garou/tv.html", page: "../loup-garou/", nom: "Loup-garou", logo: "../commun/objets/loup-garou.png" },
+  { jeu: "undercover", ecran: "../undercover/tv.html", page: "../undercover/", nom: "Undercover", logo: "../commun/objets/undercover.png" },
+  { jeu: "qui-de-nous", ecran: "../qui-de-nous/tv.html", page: "../qui-de-nous/", nom: "Qui de nous ?", logo: "../commun/objets/qui-de-nous.png" },
   { jeu: "bon-ordre", ecran: "../bon-ordre/tv.html", page: "../bon-ordre/", nom: "Le bon ordre", logo: "../commun/objets/bon-ordre.png" },
   { jeu: "dessin", ecran: "../dessin/tv.html", page: "../dessin/", nom: "Dessin en direct", logo: "../commun/objets/dessin.png" },
   { jeu: "rafale", ecran: "../rafale/tv.html", page: "../rafale/", nom: "Mini-jeux en rafale", logo: "../commun/objets/rafale.png" },
