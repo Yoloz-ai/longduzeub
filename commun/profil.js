@@ -22,6 +22,13 @@
     sons.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
+  // Les titres gagnés à la fin des parties (titres.js), du plus récent au plus ancien.
+  function titres() {
+    let c = {}; try { c = JSON.parse(localStorage.getItem("longduzeub.mestitres")) ?? {}; } catch {} const l = Object.entries(c).sort((a, b) => b[1].t - a[1].t), zone = $("mes-titres"); if (!l.length) return zone.replaceChildren();
+    const ligne = ([t, x]) => { const li = el("li"), d = el("div", "", t), j = JEUX.find(j => j.page === x.j + "/"); d.append(el("small", "", `${x.d}${j ? ", " + j.nom : ""}`)); li.append(d); if (x.n > 1) li.append(el("b", "", "× " + x.n)); return li; }, ul = el("ul", "liste"); ul.append(...l.slice(0, 3).map(ligne));
+    const tout = l.length > 3 ? bouton(`Voir mes ${l.length} titres`, () => { ul.replaceChildren(...l.map(ligne)); tout.remove(); }, "btn lien") : ""; zone.replaceChildren(el("h2", "", "Mes titres"), ul, tout);
+  }
+
   function confort() {
     const zone = $("confort"), c = Compte.confort(); zone.replaceChildren(el("h2", "", "Confort"));
     for (const [cle, nom, quoi] of [["gros", "Textes plus gros", ""], ["calme", "Moins d'animations", ""]]) { const b = bouton(nom, () => { Compte.changerConfort({ [cle]: !Compte.confort()[cle] }); confort(); }, "pr-choix"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", !!c[cle]); b.append(el("i")); zone.append(b); }
@@ -54,10 +61,10 @@
     feuille("Ça a planté", el("p", "", l.length ? "Copie ce texte et envoie-le à la personne qui s'occupe de l'app. Il ne contient ni ton nom, ni tes codes." : "Aucune erreur notée sur ce téléphone. Décris ce qui s'est passé à la personne qui s'occupe de l'app."), l.length ? zone : "", l.length ? b : "");
   }
 
-  $("dessins").onclick = choisirDessin; $("plante").onclick = plante; dessiner(); confort(); Onglets.profil(() => dessiner());
+  $("dessins").onclick = choisirDessin; $("plante").onclick = plante; dessiner(); confort(); Onglets.profil(() => { dessiner(); titres(); });
 
   /* ---------- Nouveautés : une fois après chaque mise à jour, sauf à la toute première ouverture ---------- */
-  const VERSION = "2026-12-28-10", NOUVEAUTES = [["Quitter et régler la TV", "Sur la TV, touche Retour ou Échap : volume, plein écran, quitter. Ou depuis ton téléphone, dans le menu du son."], ["Le tournoi", "Un tableau, des duels, des paris et une finale sur la TV. De 3 à 16, chacun pour soi ou par équipes."], ["Dessin téléphoné", "Une phrase, un dessin, et le message se perd en route."], ["Sur la même longueur d'onde", "Un seul donne l'indice, les autres cherchent où il pense sur le cadran."], ["Réagis en pleine partie", "Touche le masque en haut de l'écran : un rire, un cœur ou une tomate s'envole sur tous les téléphones."], ["Chacun son titre", "À la fin, tout le monde repart avec un titre, comme « Pinocchio en or » ou « Aimant à bombes »."], ["L'album de la soirée", "Vos photos, gages et moments forts, à envoyer au groupe à la fin."], ["Trois styles d'images", "Laque et or, verre coloré, ou marbre et bois. Choisis le tien dans ton profil."], ["Vos idées réunies", "Les questions, mots et défis écrits par chacun se glissent dans la même partie, et ceux déjà joués ne reviennent pas quand l'hôte change."], ["La musique du menu au choix", "Lo-fi ou Hip-hop : Profil, puis « Musique et bruitages »."]];
+  const VERSION = "2026-12-28-11", NOUVEAUTES = [["La remise des prix", "Après deux jeux, l'hôte peut finir la soirée : des prix, un podium et des confettis sur tous les téléphones."], ["Soirée surprise", "Changer de jeu, Enchaîner, Surprends-nous : l'app choisit quatre jeux pour vous."], ["Vos envies", "Dans tous les jeux, filtre par envie : bluff, fou rire, action, méninges ou dehors."], ["Quitter et régler la TV", "Sur la TV, touche Retour ou Échap : volume, plein écran, quitter. Ou depuis ton téléphone, dans le menu du son."], ["Le tournoi", "Un tableau, des duels, des paris et une finale sur la TV. De 3 à 16, chacun pour soi ou par équipes."], ["Dessin téléphoné", "Une phrase, un dessin, et le message se perd en route."]];
   const CLE = "longduzeub.nouveautes"; let vue = VERSION; try { vue = localStorage.getItem(CLE); localStorage.setItem(CLE, VERSION); } catch {}
   if (vue !== VERSION && Compte.total(Compte.moi()).p && !new URLSearchParams(location.search).get("code") && !document.body.classList.contains("en-cadre")) setTimeout(() => {
     if (document.querySelector("dialog[open]") || document.body.classList.contains("en-cadre")) return; const ul = el("ul", "pr-neuf"); for (const [t, x] of NOUVEAUTES) { const li = el("li"); li.append(el("b", "", t), el("span", "", x)); ul.append(li); } feuille("Quoi de neuf", ul);
