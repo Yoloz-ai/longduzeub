@@ -21,17 +21,17 @@ function salonEntrainement() {
   const emettre = (id, type, donnees) => fiche(id, { j: [...(de(id).data.j ?? []), { id: id + Date.now() + type, type, t: Date.now(), donnees }] });
 
   // Les robots marchent, fuient, cherchent et touchent, selon le mode.
-  let robots = {}, envoye = {}, chutes = null;
+  let robots = {}, envoye = {}, chutes = null, traces = {};
   s.equipesEssai = mode => {
     const m = M.MODES[mode], moiC = s.camp === "c", l = {};
     if (m.solo) for (const j of s.joueurs) l[j.id] = "f";
     else if (m.moitie) Object.assign(l, { moi: s.camp, robot0: s.camp, robot1: moiC ? "f" : "c", robot2: moiC ? "f" : "c" });
     else if (m.un) { for (const j of s.joueurs) l[j.id] = "c"; l[moiC ? "robot1" : "moi"] = "f"; if (mode === "solo" && !moiC) { delete l.robot2; delete l.robot3; } }
     else Object.assign(l, { robot1: "f", robot2: "f" }, moiC ? { moi: "c", robot3: "f" } : { moi: "f", robot0: "c" });
-    robots = {}; envoye = {}; chutes = null;
+    robots = {}; envoye = {}; chutes = null; traces = {};
     return l;
   };
-  s.robots = () => robots;
+  s.robots = () => robots; s.traces = () => traces;
   // Où ce robot a-t-il envie d'aller ?
   function choisir(e, sit, j, r, z, t, bases) {
     const autre = j.camp === "c" ? "f" : "c", vers = p => M.dansCercle(p, 6, Math.random), ou = id => id === moi ? s.positions[moi] : robots[id]?.pos;
@@ -48,7 +48,9 @@ function salonEntrainement() {
   }
   function avancer() {
     const e = s.etat; if (!e?.debut) return;
-    const t = Date.now(), journal = s.joueurs.flatMap(j => (j.data.j ?? []).map(v => ({ ...v, de: j.id })));
+    const brut = s.joueurs.flatMap(j => (j.data.j ?? []).map(v => ({ ...v, de: j.id }))), arrets = M.pauses(brut), heure = M.horloge(arrets);
+    if (arrets.at(-1)?.b === Infinity) return;
+    const t = heure(Date.now()), journal = brut.map(v => ({ ...v, t: heure(v.t) }));
     const sit = M.situation(e, journal, t), z = M.zone(e, t), mode = e.reglages.mode, chasse = sit.phase === "chasse";
     if (sit.phase === "fin" || t < e.debut) return;
     chutes ??= M.meteores(e);
@@ -61,6 +63,8 @@ function salonEntrainement() {
       if (!r.but || M.distance(r.pos, r.but) < 6 || danger || (!bases && M.distance(r.but, z) > z.r * .92) || (bases && (j.renvoye || sit.porte[j.camp === "c" ? "f" : "c"] === j.id) && M.distance(r.but, bases[j.camp]) > 10)) r.but = choisir(e, sit, j, r, z, t, bases);
       const d = M.distance(r.pos, r.but), v = j.gele || mode === "sardines" && j.camp === "f" && chasse ? 0 : j.camp === "c" || bases ? 2.6 : 1.9, f = Math.min(1, v / Math.max(d, .01));
       r.pos = { lat: r.pos.lat + (r.but.lat - r.pos.lat) * f, lng: r.pos.lng + (r.but.lng - r.pos.lng) * f };
+      if (e.reglages.interdits?.length && M.interdit(e.reglages, r.but)) r.but = M.lieu(e.reglages, z, z.r * .8, Math.random);
+      const l = traces[j.id] ??= []; if (!l.length || M.distance({ lat: l.at(-1)[1], lng: l.at(-1)[2] }, r.pos) > 6) l.push([(t - e.debut) / 1000, r.pos.lat, r.pos.lng]);
       const envoi = q => { s.positions[j.id] = { ...r.pos, p: 8, t, q }; dire("positions"); };
       const m = envoye[j.id] ??= { n: 0, vus: new Set(), t: 0 };
       if (!chasse) continue;
