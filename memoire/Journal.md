@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-28
+- [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course, sur la branche `claude/jeux-action`. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
+
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
 - [[Soirée]] : un seul salon d'un jeu à l'autre, bouton Rejoindre avec scan, code de secours du compte, volumes, filtres du menu.
