@@ -62,9 +62,26 @@ small{font-size:14px;color:var(--doux)}
 #fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
 .dedans{display:flex;flex-direction:column;gap:12px;padding:24px 16px 0;overflow-wrap:anywhere}
 .etapes{margin:0;padding-left:22px;display:grid;gap:8px}
+/* Réglages */
+.options-salon p{margin:8px 0 0}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:12px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);color:#fff;text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.options-salon .aide-formules{margin-top:10px}
+/* Une nouvelle en grand */
+.annonce{position:fixed;z-index:65;inset:0;display:grid;place-items:center;padding:24px;background:#8a2424;color:#fff;text-align:center;animation:annonce .35s cubic-bezier(.22,1,.36,1)}
+.annonce>div{display:grid;justify-items:center;gap:12px}.annonce b{font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}.annonce p{margin:0;font-size:18px}
+@keyframes annonce{from{opacity:0;transform:scale(1.06)}}
+.film img{width:40px}
+/* Le journal du crime */
+.gazette{display:grid;gap:10px;padding:20px 18px;border-radius:6px;background:#f3ead9;color:#241a1a;overflow-wrap:anywhere}
+.gazette small{color:#6d5a60;padding-bottom:8px;border-bottom:1px solid #241a1a55}.gazette h3{margin:0;font-size:28px;font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+#scene .gazette p{font-size:16px;line-height:1.45}#scene .gazette .chapeau{font-size:18px;font-weight:600;line-height:1.35}
 /* Fin */
 .vainqueurs{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;padding:18px 0 4px}
 .vainqueurs img{width:112px}.vainqueurs .rond>img{width:100%}
 #scene h2.gagne{margin-top:0;font-size:28px;font-weight:700;text-align:center}
 #bilan:empty{display:none}
-@media(prefers-reduced-motion:reduce){.neuve .contrat{animation:none}}
+@media(prefers-reduced-motion:reduce){.neuve .contrat,.annonce{animation:none}}

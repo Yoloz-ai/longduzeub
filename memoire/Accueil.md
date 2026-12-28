@@ -8,5 +8,6 @@ tags: [index]
 - [[Architecture]] : comment le menu et les jeux s'emboîtent
 - [[Soirée]] : le salon unique, Rejoindre, retrouver son compte
 - [[Jeux d'action]] : Braquage, Rafale, Tanks, Course, règles et choix
+- [[Jeux d'extérieur]] : Fugitif, Tueur, Mission secrète, Chasse photo
 - [[Préférences]] : ce qui plaît et ce qui a été refusé
 - [[Journal]] : ce qui a été fait, par date

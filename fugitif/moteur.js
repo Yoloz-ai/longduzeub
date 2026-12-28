@@ -35,7 +35,7 @@ const Moteur = (() => {
   // Tous les temps sont en minutes. finale : taille du dernier cercle, en % du premier.
   const REGLAGES = { mode: "cavale", equipes: "hasard", chasseurs: 1, duree: 30, cache: 5, ping: 3, dehors: 1, meche: 3, impacts: 1, drapeaux: 2,
     retrecit: true, etapes: 4, attente: 6, vitesse: 2, pause: 4, finale: 20,
-    voir: false, noms: false, pouvoirs: true, effets: .75, largages: true, premier: 5, intervalle: 10, vie: 6, nombre: 1, zone: null };
+    voir: false, noms: false, pouvoirs: true, effets: .75, largages: true, premier: 5, intervalle: 10, vie: 6, nombre: 1, nuit: false, interdits: [], zone: null };
   // Les temps de la zone et des largages qui vont bien avec une durée de partie.
   function caler(duree) {
     const rond = v => v >= 1.5 ? Math.round(v) : Math.max(.5, Math.round(v * 2) / 2);
@@ -54,6 +54,58 @@ const Moteur = (() => {
     return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function dansCercle(c, r, h) { const a = h() * 2 * Math.PI, d = Math.sqrt(h()) * r; return decaler(c, Math.cos(a) * d, Math.sin(a) * d); }
+  // Zones interdites : des polygones [[lat, lng], …] dessinés par l'hôte. fond : à combien de mètres du bord on se trouve, 0 si on est dehors.
+  function dansPolygone(p, l) {
+    let dedans = false;
+    for (let i = 0, k = l.length - 1; i < l.length; k = i++) if (l[i][0] > p.lat !== l[k][0] > p.lat && p.lng < (l[k][1] - l[i][1]) * (p.lat - l[i][0]) / (l[k][0] - l[i][0]) + l[i][1]) dedans = !dedans;
+    return dedans;
+  }
+  function auBord(p, l) {
+    const kx = RAD * Math.cos(p.lat * RAD) * TERRE, ky = RAD * TERRE; let mieux = Infinity;
+    for (let i = 0; i < l.length; i++) {
+      const [a, b] = [l[i], l[(i + 1) % l.length]].map(q => [(q[1] - p.lng) * kx, (q[0] - p.lat) * ky]), dx = b[0] - a[0], dy = b[1] - a[1], f = Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / (dx * dx + dy * dy || 1)));
+      mieux = Math.min(mieux, Math.hypot(a[0] + f * dx, a[1] + f * dy));
+    }
+    return mieux;
+  }
+  const fond = (g, p) => Math.max(0, ...(g.interdits ?? []).filter(l => dansPolygone(p, l)).map(l => auBord(p, l)));
+  const interdit = (g, p) => (g.interdits ?? []).some(l => dansPolygone(p, l));
+  // Un point tiré au hasard hors des zones interdites, autant que possible.
+  function lieu(g, c, r, h) { let p; for (let k = 0; k < 25; k++) { p = dansCercle(c, r, h); if (!interdit(g, p)) break; } return p; }
+  // Un trait de doigt simplifié : seuls restent les points qui s'écartent de plus de `ecart` mètres.
+  function simplifier(l, ecart) {
+    if (l.length < 3) return l; const kx = Math.cos(l[0][0] * RAD) * RAD * TERRE, ky = RAD * TERRE, a = l[0], b = l.at(-1); let loin = 0, ou = 0;
+    for (let i = 1; i < l.length - 1; i++) {
+      const [px, py, bx, by] = [(l[i][1] - a[1]) * kx, (l[i][0] - a[0]) * ky, (b[1] - a[1]) * kx, (b[0] - a[0]) * ky], n = bx * bx + by * by, f = n ? Math.max(0, Math.min(1, (px * bx + py * by) / n)) : 0, d = Math.hypot(px - f * bx, py - f * by);
+      if (d > loin) { loin = d; ou = i; }
+    }
+    return loin > ecart ? [...simplifier(l.slice(0, ou + 1), ecart).slice(0, -1), ...simplifier(l.slice(ou), ecart)] : [a, b];
+  }
+
+  // Les pauses, dans l'ordre du journal brut. Le temps du jeu s'arrête pendant une pause :
+  // horloge(l)(t) change une heure réelle en heure de jeu, la même sur tous les téléphones.
+  function pauses(evenements) {
+    const l = []; let ouverte = null;
+    for (const v of evenements.filter(v => v.type === "pause" || v.type === "reprise").sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))) {
+      if (v.type === "pause" && !ouverte) l.push(ouverte = { id: v.id, de: v.de, a: v.t, b: Infinity, ...v.donnees });
+      else if (v.type === "reprise" && ouverte && v.donnees?.id === ouverte.id) { ouverte.b = v.t; ouverte = null; }
+    }
+    return l;
+  }
+  const horloge = l => t => l.reduce((r, p) => r - Math.max(0, Math.min(t, p.b) - p.a), t);
+
+  // Le trajet d'un joueur, pour le film : [secondes, est, nord, …] en écarts successifs, en mètres depuis le centre de la zone.
+  function coder(trace, z) {
+    let l = trace; while (l.length > 300) l = l.filter((_, i) => i % 2 === 0 || i === l.length - 1);
+    const kx = RAD * Math.cos(z.lat * RAD) * TERRE, ky = RAD * TERRE, r = []; let a = [0, 0, 0];
+    for (const [t, lat, lng] of l) { const b = [Math.round(t), Math.round((lng - z.lng) * kx), Math.round((lat - z.lat) * ky)]; r.push(b[0] - a[0], b[1] - a[1], b[2] - a[2]); a = b; }
+    return r;
+  }
+  function decoder(l, z) {
+    const r = []; let t = 0, x = 0, y = 0; if (!Array.isArray(l)) return r;
+    for (let i = 0; i + 2 < l.length && i < 1200; i += 3) { t += +l[i] || 0; x += +l[i + 1] || 0; y += +l[i + 2] || 0; r.push({ t, ...decaler(z, x, y) }); }
+    return r;
+  }
   function melanger(liste, h = Math.random) {
     const l = [...liste];
     for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
@@ -97,7 +149,7 @@ const Moteur = (() => {
       if (t >= finA(e)) break;
       const z = zone(e, t), c = z.suivante ?? z;
       for (let i = 0; i < g.nombre; i++) {
-        const p = dansCercle(c, c.r * .8, h), sorte = h();
+        const p = lieu(g, c, c.r * .8, h), sorte = h();
         l.push({ id: `${k}-${i}`, t, fin: t + g.vie * MIN, lat: p.lat, lng: p.lng, bonus: sorte < .5 ? "points" : "pouvoir", tirage: h() });
       }
     }
@@ -123,8 +175,10 @@ const Moteur = (() => {
 
   // Mode Drapeau : une base de chaque côté de la zone.
   function bases(e) {
-    const z = e.reglages.zone, a = hasard(e.graine ^ 0x2545f491)() * 2 * Math.PI, d = z.r * .65, x = Math.cos(a) * d, y = Math.sin(a) * d;
-    return { c: decaler(z, x, y), f: decaler(z, -x, -y) };
+    const g = e.reglages, z = g.zone, a = hasard(e.graine ^ 0x2545f491)() * 2 * Math.PI, d = z.r * .65; let b;
+    // Le même axe tourne jusqu'à ce que les deux bases soient hors des zones interdites.
+    for (let k = 0; k < 24; k++) { const x = Math.cos(a + k * Math.PI / 12) * d, y = Math.sin(a + k * Math.PI / 12) * d; b = { c: decaler(z, x, y), f: decaler(z, -x, -y) }; if (!interdit(g, b.c) && !interdit(g, b.f)) break; }
+    return b;
   }
   // Mode Météorites : les impacts à venir, annoncés un peu avant.
   function meteores(e) {
@@ -133,7 +187,7 @@ const Moteur = (() => {
     for (let k = 1; k < 400; k++) {
       const t = chasseA(e) + k * pas; if (t > finA(e)) break;
       const z = zone(e, t), r = Math.max(15, Math.min(60, z.r * .22));
-      for (let i = 0; i < Math.min(7, 2 + Math.floor(k / 2)); i++) l.push({ id: `${k}-${i}`, t, annonce: t - Math.min(40000, pas * .8), r, ...dansCercle(z, z.r * .95, h) });
+      for (let i = 0; i < Math.min(7, 2 + Math.floor(k / 2)); i++) l.push({ id: `${k}-${i}`, t, annonce: t - Math.min(40000, pas * .8), r, ...lieu(g, z, z.r * .95, h) });
     }
     return l;
   }
@@ -262,6 +316,6 @@ const Moteur = (() => {
     const n = m.solo ? 0 : m.un === "f" ? l.length - 1 : m.moitie ? Math.floor(l.length / 2) : Math.max(1, Math.min(l.length - 1, nbChasseurs));
     return Object.fromEntries(l.map((id, i) => [id, i < n ? "c" : "f"]));
   }
-  return { MIN, MODES, POUVOIRS, GAINS, REGLAGES, caler, finZone, distance, decaler, hasard, dansCercle, melanger, chasseA, finA, cercles, zone, caisses, contenu, envoi, envoiA, codeDe, pouvoirsDe, bases, meteores, cibles, voit, enContinu, situation, gagne, camouflage, equipes };
+  return { MIN, MODES, POUVOIRS, GAINS, REGLAGES, caler, finZone, distance, decaler, hasard, dansCercle, fond, interdit, lieu, simplifier, pauses, horloge, coder, decoder, melanger, chasseA, finA, cercles, zone, caisses, contenu, envoi, envoiA, codeDe, pouvoirsDe, bases, meteores, cibles, voit, enContinu, situation, gagne, camouflage, equipes };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

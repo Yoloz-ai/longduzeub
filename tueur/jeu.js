@@ -5,10 +5,15 @@ const $ = (s, r = document) => r.querySelector(s);
 const e = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 const scene = $("#scene"), fenetre = $("#fenetre");
-const DUREES = [[0, "Jusqu'au dernier"], [4, "4 h"], [24, "24 h"], [48, "48 h"]];
+const DUREES = [[0, "Jusqu'au dernier"], [1, "1 h"], [4, "4 h"], [24, "24 h"], [48, "48 h"]];
+const FORMULES = [
+  { nom: "Rapide", detail: "1 h", valeurs: { duree: 1, plages: [], prime: true, finale: true } },
+  { nom: "Soirée", detail: "4 h", valeurs: { duree: 4, plages: [], prime: true, finale: true } },
+  { nom: "Week‑end", detail: "48 h, sans les repas ni la nuit", valeurs: { duree: 48, plages: ["repas", "nuit"], prime: true, finale: true } },
+];
 
 /* ---------- Ce que le téléphone retient ---------- */
-const CLE = "longduzeub.tueur", memo = { duree: 0, lieux: ["m", "t", "d"], comptee: "" };
+const CLE = "longduzeub.tueur", memo = { duree: 4, lieux: ["m", "t", "d"], plages: [], refuges: [], prime: true, finale: true, comptee: "" };
 try { Object.assign(memo, JSON.parse(localStorage.getItem(CLE))); } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
@@ -45,24 +50,37 @@ function accueil() {
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }
 function regles() {
-  ouvrir(`<h2>Comment on joue</h2>
-<ol class="etapes"><li>L'app te donne en secret une cible et une façon de l'éliminer, par exemple lui faire tenir une cuillère.</li>
-<li>Vivez normalement et piège ta cible dans la vraie vie, sans qu'elle se doute de rien.</li>
-<li>C'est réussi ? Annonce-le-lui, puis touche « Je l'ai eue ». Ta cible confirme sur son téléphone.</li>
-<li>Elle est éliminée, et tu hérites de sa cible avec une nouvelle façon de faire.</li></ol>
+  const o = n => `../undercover/personnages/${n}.png`;
+  ouvrir(`<h2>Comment on joue</h2><div id="demo"></div>
 <h2>Qui gagne</h2><p class="doux">Le dernier en vie. Si la partie s'arrête avant, c'est le survivant qui a fait le plus de victimes.</p>
 <h2>Éliminé ?</h2><p class="doux">Tu deviens un fantôme : tu vois qui chasse qui. Garde-le pour toi !</p>
 <h2>À respecter</h2><p class="doux">Pas de force et rien de dangereux. On n'élimine personne au volant, au lit ou aux toilettes. Un objet posé de force dans la main ne compte pas.</p>
+<h2>Trêve et heures protégées</h2><p class="doux">Pendant un repas, la nuit ou une trêve de l'hôte, personne ne peut mourir. Les lieux protégés choisis au départ marchent sur l'honneur.</p>
+<h2>Prime et finale</h2><p class="doux">Trop de discrétion ? Une prime tombe sur toi, et te tuer compte pour deux victimes. Quand il ne reste que trois joueurs, la fin approche : 30 minutes, ou 4 heures dans une longue partie.</p>
 <h2>Bon à savoir</h2><p class="doux">Tu peux changer de façon ${Moteur.CHANGEMENTS} fois par partie. L'app ne peut pas sonner quand elle est fermée. La partie reste enregistrée tant que l'un de vous ouvre le jeu au moins une fois par 24 heures et le laisse affiché une minute.</p>
 <div class="bas">${btn("fermer", "Compris", "fort")}</div>`);
+  $("#demo").replaceWith(Aides.regles([
+    { image: "../commun/objets/tueur.png", texte: "Tu reçois en secret une cible et une façon de l'éliminer." },
+    { image: o("undercover"), texte: "Piège ta cible dans la vraie vie, par exemple en lui faisant tenir une cuillère." },
+    { image: o("juge"), texte: "Réussi ? Touche « Je l'ai eue ». Ta cible confirme sur son téléphone." },
+    { image: o("vengeur"), texte: "Tu hérites de sa cible, avec une nouvelle façon de faire. Le dernier en vie gagne." }]));
 }
 
 /* ---------- Salle d'attente ---------- */
 let zone = null;
 function reglages(el) {
   zone = el; el.classList.add("options-salon");
-  el.innerHTML = `<h2>Durée</h2><div class="puces">${DUREES.map(([v, t]) => `<button type="button" data-a="duree" data-v="${v}" aria-pressed="${memo.duree === v}">${t}</button>`).join("")}</div>
-<h2>Où êtes-vous ?</h2><div class="puces">${Object.entries(FACONS.lieux).map(([v, t]) => `<button type="button" data-a="lieu" data-v="${v}" aria-pressed="${memo.lieux.includes(v)}">${t}</button>`).join("")}</div>`;
+  const puces = (a, l, actif) => `<div class="puces">${l.map(([v, t]) => `<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${actif(v)}">${t}</button>`).join("")}</div>`;
+  const bascule = (v, t, d) => `<button type="button" class="bascule" role="switch" aria-checked="${memo[v]}" data-a="option" data-v="${v}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`;
+  el.innerHTML = `<h2>Partie</h2><div class="formules"></div>
+<h2>Durée</h2>${puces("duree", DUREES, v => memo.duree === v)}
+<h2>Où êtes-vous ?</h2>${puces("lieu", Object.entries(FACONS.lieux), v => memo.lieux.includes(v))}
+<h2>Heures sans meurtre</h2>${puces("plage", Object.entries(Moteur.PLAGES).map(([v, p]) => [v, p.nom]), v => memo.plages.includes(v))}
+${memo.plages.length ? `<p class="doux">${memo.plages.map(v => Moteur.PLAGES[v].detail).join(". ")}.</p>` : ""}
+<h2>Lieux protégés</h2>${puces("refuge", Moteur.REFUGES.map((n, i) => [i, n]), v => memo.refuges.includes(v))}
+<p class="doux">Les toilettes, le lit et la voiture le sont toujours.</p>
+${bascule("prime", "Prime sur les discrets", "Un joueur qui ne tente rien vaut deux victimes.")}${bascule("finale", "Finale accélérée", "À trois joueurs, le temps devient court.")}`;
+  $(".formules", el).replaceWith(Aides.formules(FORMULES, memo, v => { Object.assign(memo, v); garder(); reglages(el); }));
 }
 const patienter = t => montrer(`<div class="attente"><img src="../commun/objets/tueur.png" alt=""><p>${t}</p></div>`);
 
@@ -105,6 +123,7 @@ async function arbitrer(a) {
   if (!G || !salon?.estHote) return;
   const t = a.t ?? salon.maintenant();
   if (a.type === "arreter") { if (a.de === salon.hote && Moteur.finir(G, t)) publier(); return; }
+  if (a.type === "treve" || a.type === "reprendre") { if (a.de === salon.hote && (a.type === "treve" ? Moteur.poserTreve(G, Math.max(0, Math.min(1440, +a.data?.min || 0)), t) : Moteur.leverTreve(G, t))) publier(); return; }
   // Après une relève, une action déjà traitée peut revenir : son numéro est gardé avec l'état.
   if (a.id && G.vues?.includes(a.id)) return;
   if (a.id) G.vues = [...(G.vues ?? []).slice(-59), a.id];
@@ -129,14 +148,25 @@ function envoyer(type, data) {
 function battre() {
   if (!salon || !etat || etat.phase !== "jeu") return;
   const z = $("#temps"), t = salon.maintenant();
-  if (z) z.textContent = etat.fin ? duree(etat.fin - t) : duree(t - etat.debut);
-  const f = $("#forcer"); if (f && secret?.coup) f.hidden = t - secret.coup.t < Moteur.ATTENTE;
+  // Pendant une trêve, le chrono est arrêté.
+  if (z) z.textContent = etat.treve && !etat.treve.fin ? "Trêve" : etat.fin ? duree(etat.fin - (etat.treve ? Math.max(t, etat.treve.fin) : t)) : duree(t - etat.debut);
+  const f = $("#forcer"); if (f && secret?.coup) f.hidden = t - secret.coup.t < etat.attente;
+  if (cleAbri(t) !== abriVu) return dessiner();
+  if (G && salon.estHote && Moteur.veiller(G, t)) publier();
   // Petit délai : les actions parties juste avant la fin arrivent d'abord.
   if (etat.fin && t >= etat.fin + 5000 && G && salon.estHote && Moteur.finir(G, G.fin)) publier();
 }
 function duree(ms) {
   const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, deux = n => String(n).padStart(2, "0");
   return d ? `${d} j ${h} h` : h ? `${h} h ${deux(m)}` : `${m}:${deux(s % 60)}`;
+}
+// La protection en cours, calculée par chaque téléphone à partir de l'état public.
+let abriVu = "";
+const abri = (t = salon.maintenant()) => Moteur.protege(etat, t), cleAbri = t => { const p = abri(t); return p ? p.nom + p.fin : ""; };
+const horaire = t => new Date(t).toLocaleTimeString("fr", { hour: "2-digit", minute: "2-digit" });
+function treve() {
+  const p = abri(); if (!p) return "";
+  return `<section class="alerte-carte"><h2>${p.nom === "Trêve" ? "C'est la trêve" : `${p.nom}, personne ne meurt`}</h2><p class="doux">${p.fin ? `Les meurtres reprennent à ${horaire(p.fin)}.` : "L'hôte dira quand les meurtres reprennent."}</p>${etat.treve && salon.estHote ? btn("reprendre", "Reprendre la partie", "fort") : ""}</section>`;
 }
 const moment = t => { const d = new Date(t), h = d.toLocaleTimeString("fr", { hour: "2-digit", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? `à ${h}` : `${d.toLocaleDateString("fr", { weekday: "long" })} à ${h}`; };
 
@@ -153,28 +183,41 @@ function attente() {
 function contrat() {
   const c = secret.contrat, off = envoi ? "disabled" : "";
   if (!ouvert) return `<button type="button" class="dos" data-a="tourner"><img src="../commun/objets/tueur.png" alt=""><b>Ta cible</b><small>Touche pour voir, à l'abri des regards</small></button>`;
-  return `<div class="bloc ${vientDOuvrir ? "neuve" : ""}"><button type="button" class="contrat" data-a="tourner" aria-label="Cacher ma cible">${av(c.cible)}<span class="cible">${pseudo(c.cible)}</span><span class="facon">${e(c.texte)}</span>${c.aide ? `<span class="aide">${e(c.aide)}</span>` : ""}<small>Touche pour cacher</small></button>
-<div class="duo">${btn("touche", "Je l'ai eue", "fort", c.k, off)}${btn("changer", `Changer (${c.change})`, "", c.k, off || !c.change ? "disabled" : "")}</div></div>`;
+  return `<div class="bloc ${vientDOuvrir ? "neuve" : ""}"><button type="button" class="contrat" data-a="tourner" aria-label="Cacher ma cible">${av(c.cible)}<span class="cible">${pseudo(c.cible)}</span>${etat.prime === c.cible ? `<span class="aide">Sa tête est mise à prix : deux victimes d'un coup.</span>` : ""}<span class="facon">${e(c.texte)}</span>${c.aide ? `<span class="aide">${e(c.aide)}</span>` : ""}<small>Touche pour cacher</small></button>
+<div class="duo">${btn("touche", "Je l'ai eue", "fort", c.k, off || abri() ? "disabled" : "")}${btn("changer", `Changer (${c.change})`, "", c.k, off || !c.change ? "disabled" : "")}</div></div>`;
 }
-const film = l => `<ul class="film">${l.map(x => x.type === "parti" ? `<li>${av(x.a)}<p><b>${pseudo(x.a)}</b> a quitté la partie<small>${moment(x.t)}</small></p></li>`
-  : `<li>${av(x.a)}<p><b>${pseudo(x.a)}</b> a éliminé <b>${pseudo(x.b)}</b><small>${e(x.texte)}</small><small>${moment(x.t)}</small></p></li>`).join("")}</ul>`;
+const film = l => `<ul class="film">${l.map(x => x.type === "finale" ? `<li><img src="../commun/objets/tueur.png" alt=""><p><b>Finale à trois</b><small>${moment(x.t)}</small></p></li>` : x.type === "prime" ? `<li>${av(x.a)}<p>Une prime sur <b>${pseudo(x.a)}</b><small>${moment(x.t)}</small></p></li>` : x.type === "parti" ? `<li>${av(x.a)}<p><b>${pseudo(x.a)}</b> a quitté la partie<small>${moment(x.t)}</small></p></li>`
+  : `<li>${av(x.a)}<p><b>${pseudo(x.a)}</b> a éliminé <b>${pseudo(x.b)}</b><small>${e(x.texte)}${x.prime ? ", avec la prime" : ""}</small><small>${moment(x.t)}</small></p></li>`).join("")}</ul>`;
 const gens = () => [...etat.joueurs].sort((a, b) => !!a.mort - !!b.mort || b.tues - a.tues || (b.mort ?? 0) - (a.mort ?? 0));
-const liste = () => `<ul class="gens">${gens().map(j => `<li class="${j.mort ? "mort" : ""}">${av(j.id)}<div><b>${nom(j.id)}</b><small>${j.parti ? "A quitté la partie" : j.mort ? "Éliminé" : "En vie"}</small></div><strong>${j.tues ? pl(j.tues, "victime") : ""}</strong></li>`).join("")}</ul>`;
+const liste = () => `<ul class="gens">${gens().map(j => `<li class="${j.mort ? "mort" : ""}">${av(j.id)}<div><b>${nom(j.id)}</b><small>${j.parti ? "A quitté la partie" : j.mort ? "Éliminé" : j.id === etat.prime ? "Prime : vaut deux victimes" : "En vie"}</small></div><strong>${j.tues ? pl(j.tues, "victime") : ""}</strong></li>`).join("")}</ul>`;
 
 // La partie dure toute la soirée : pas de musique pendant, et un bruit seulement pour ce que tout le monde apprend.
+// La même nouvelle s'affiche en grand : on la voit même sans le son.
+function annoncer(t, id) {
+  if (!t || document.hidden) return; document.querySelector(".annonce")?.remove();
+  const d = document.createElement("div"); d.className = "annonce"; d.setAttribute("role", "status"); d.innerHTML = `<div>${id ? av(id, "geant") : ""}<b>${e(t[0])}</b><p>${e(t[1])}</p></div>`;
+  photos(d); d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 4000);
+}
 let entendu = null;
 function sonner() {
   Sons.musique(etat.phase === "jeu" ? null : "tueur"); const n = etat.id + etat.journal.length;
-  if (entendu?.startsWith(etat.id) && entendu !== n && etat.journal.length) Sons.commun((() => "gong")(etat.journal.at(-1))); entendu = n;
+  if (entendu?.startsWith(etat.id) && entendu !== n && etat.journal.length) {
+    const l = etat.journal.at(-1); Sons.commun(l.type === "prime" ? "nouvelle" : "gong");
+    annoncer(l.type === "finale" ? ["Finale à trois", "Le temps devient court."] : l.type === "prime" ? [l.a === salon.moi ? "Ta tête est mise à prix" : `Une prime sur ${joueur(l.a)?.pseudo ?? "?"}`, "Deux victimes d'un coup pour qui l'élimine."] : l.type === "parti" ? null : [`${joueur(l.b)?.pseudo ?? "?"}, c'est fini`, l.texte], l.b ?? l.a);
+  }
+  entendu = n;
 }
 function dessiner() {
   if (!etat || !salon) return;
   if (etat.phase === "fin") return final();
   sonner();
   if (!secret || secret.partie !== etat.id) return patienter("Ta cible arrive…");
+  abriVu = cleAbri();
   const vivants = etat.joueurs.filter(j => !j.mort).length, moi = joueur(salon.moi);
   montrer(`<div class="bandeau"><div><small>En vie</small><b>${vivants}/${etat.joueurs.length}</b></div><div><small>${etat.fin ? "Reste" : "Durée"}</small><b id="temps"></b></div><div><small>Mes victimes</small><b>${moi?.tues ?? 0}</b></div></div>
 ${touche()}
+${treve()}
+${etat.finale && !abri() ? `<section class="alerte-carte"><h2>Finale à trois</h2><p class="doux">À la fin du temps, le survivant avec le plus de victimes gagne.</p></section>` : ""}
 ${secret.refus && !secret.coup ? `<section class="alerte-carte"><h2>${pseudo(secret.refus)} dit que non</h2><p class="doux">Mettez-vous d'accord, puis réessaie si besoin.</p></section>` : ""}
 ${secret.coup ? attente() : secret.contrat ? contrat() : ""}
 ${envoi ? `<p class="doux centre" role="status">Envoi en cours, une minute au plus…</p>` : ""}
@@ -182,11 +225,16 @@ ${secret.fantome ? `<section class="alerte-carte"><h2>Tu es un fantôme</h2><p c
 <ul class="chaine">${secret.chaine.map(c => `<li><span class="paire">${av(c.de)}${av(c.vers)}</span><p><b>${pseudo(c.de)}</b> chasse <b>${pseudo(c.vers)}</b><br><small>${e(c.texte)}</small></p></li>`).join("")}</ul>` : ""}
 <h2>Les joueurs</h2>${liste()}
 ${etat.journal.length ? `<h2>Ce qui s'est passé</h2>${film([...etat.journal].reverse())}` : ""}
-${salon.estHote ? btn("stop", "Terminer la partie", "lien") : ""}<div></div>`);
+<h2>Lieux protégés</h2><p class="doux">${["Les toilettes", "le lit", "la voiture", ...etat.refuges.map(i => Moteur.REFUGES[i]?.toLowerCase()).filter(Boolean)].join(", ")}.</p><div></div>`);
+  if (!document.hidden && !secret.fantome) (secret.touche ? 0 : ouvert ? Aides.astuce("tueur.fait", "Quand c'est réussi, dis-le à ta cible puis touche « Je l'ai eue ».") : Aides.astuce("tueur.cible", "Touche la carte pour voir ta cible, à l'abri des regards."));
   battre();
 }
 
 /* ---------- Fin ---------- */
+function article() {
+  const a = Article.ecrire(etat, FACONS.liste);
+  return `<article class="gazette"><small>Édition spéciale, ${new Date(etat.termine).toLocaleDateString("fr", { day: "numeric", month: "long", year: "numeric" })}</small><h3>${e(a.titre)}</h3><p class="chapeau">${e(a.chapeau)}</p>${a.paragraphes.map(p => `<p>${e(p)}</p>`).join("")}</article>${btn("partager", "Partager l'article")}`;
+}
 function final() {
   if (bilanDe !== etat.id) {
     bilanDe = etat.id; bilan = null; Sons.musique("tueur"); Sons.fin(etat.id, joueur(salon.moi) ? etat.gagnants.includes(salon.moi) : undefined);
@@ -201,6 +249,7 @@ function final() {
   montrer(`<div class="vainqueurs">${g.map(i => av(i, "geant")).join("") || '<img src="../commun/objets/tueur.png" alt="">'}</div><h2 class="gagne">${titre}</h2>
 <p class="doux centre">${!g.length ? "Aucun survivant n'a fait de victime." : seul ? "Dernier en vie." : "Le plus de victimes parmi les survivants."}</p><div id="bilan"></div>
 <h2>Les joueurs</h2>${liste()}
+<h2>Le journal du crime</h2>${article()}
 ${etat.journal.length ? `<h2>Le film de la partie</h2>${film(etat.journal)}` : ""}
 <div class="bas">${salon.estHote ? btn("rejouer", "Rejouer", "fort") : "<p>L'hôte peut relancer une partie.</p>"}</div>`, "Résultat");
   if (bilan) $("#bilan").append(bilan);
@@ -221,7 +270,14 @@ const BOUTONS = {
   "avoue-oui"(v) { fermer(); envoyer("repondre", { k: +v, oui: true }); },
   nie(v) { envoyer("repondre", { k: +v, oui: false }); },
   annuler(v) { envoyer("annuler", { k: +v }); }, forcer(v) { envoyer("forcer", { k: +v }); },
-  stop() { ouvrir(`<h2>Terminer la partie ?</h2><p class="doux">Elle s'arrête pour tout le monde. Le survivant qui a fait le plus de victimes gagne.</p><div class="bas">${btn("stop-oui", "Terminer", "fort")}${btn("fermer", "Continuer à jouer", "lien")}</div>`); },
+  option(v) { memo[v] = !memo[v]; garder(); reglages(zone); },
+  plage(v) { memo.plages = alterner(memo.plages, v); garder(); reglages(zone); }, refuge(v) { memo.refuges = alterner(memo.refuges, +v); garder(); reglages(zone); },
+  treve() { ouvrir(`<h2>Mettre en trêve</h2><p class="doux">Personne ne peut mourir et le chrono s'arrête chez tout le monde.</p>${[[30, "30 minutes"], [60, "1 heure"], [120, "2 heures"], [0, "Jusqu'à ce que je reprenne"]].map(([v, t]) => btn("treve-oui", t, "", v)).join("")}<div class="bas">${btn("fermer", "Annuler", "lien")}</div>`); },
+  "treve-oui"(v) { fermer(); envoyer("treve", { min: +v }); }, reprendre() { envoyer("reprendre"); },
+  async partager() {
+    const a = Article.ecrire(etat, FACONS.liste), text = [a.titre.toUpperCase(), a.chapeau, ...a.paragraphes].join("\n\n");
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); signaler("Article copié."); } } catch (x) { if (x.name !== "AbortError") signaler("L'article n'a pas pu être partagé."); }
+  },
   "stop-oui"() { fermer(); envoyer("arreter"); },
   rejouer(v, b) { b.disabled = true; salon.rejouer().catch(() => { b.disabled = false; signaler("Pas de connexion. Réessaie dans un instant."); }); },
   menu() { location.href = "../"; },
@@ -229,8 +285,13 @@ const BOUTONS = {
 };
 document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-a]"); if (b && !b.disabled) BOUTONS[b.dataset.a]?.(b.dataset.v, b); });
 $("#retour").addEventListener("click", ev => {
-  if (!salon) return; ev.preventDefault();
-  ouvrir(`<h2>Revenir au menu ?</h2><p class="doux">La partie continue. Reviens ici et touche « Jouer », puis « Reprendre la partie ».</p><div class="bas">${btn("menu", "Revenir au menu", "fort")}${btn("quitter", "Abandonner la partie", "")}${btn("fermer", "Rester", "lien")}</div>`);
+  if (!salon) return; ev.preventDefault(); fermer();
+  const enJeu = etat?.phase === "jeu", hote = salon.estHote && enJeu;
+  Aides.partie([{ texte: "Les règles", action: regles },
+    hote && (etat.treve ? { texte: "Reprendre la partie", action: BOUTONS.reprendre } : { texte: "Mettre en trêve", detail: "Personne ne meurt, le chrono s'arrête.", action: BOUTONS.treve }),
+    { texte: "Revenir au menu", detail: enJeu ? "La partie continue. Tu la reprends avec «\u00a0Jouer\u00a0»." : "", action: BOUTONS.menu },
+    hote && { texte: "Terminer la partie", detail: "Elle s'arrête pour tout le monde.", action: BOUTONS["stop-oui"], sur: true },
+    { texte: enJeu ? "Abandonner la partie" : "Quitter le salon", detail: enJeu ? "Tu ne pourras pas revenir. Ton chasseur prend une autre cible." : "", action: BOUTONS.quitter, sur: enJeu }]);
 });
 // La cible ne reste pas à l'écran quand on range ou prête son téléphone.
 document.addEventListener("visibilitychange", () => { if (document.hidden && ouvert) { ouvert = false; dessiner(); } });

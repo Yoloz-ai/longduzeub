@@ -179,4 +179,40 @@ quelque chose qui reflète le ciel
 un trésor trouvé par terre
 la rue comme dans un film de mafieux
 `),
+"En équipe": enLignes(`
+une pyramide humaine, sans danger
+l'affiche d'un film qui n'existe pas
+une photo de groupe volontairement floue
+la pochette d'album d'un groupe qui se déteste
+un animal formé avec plusieurs personnes
+une lettre de l'alphabet écrite avec vos corps
+une famille du siècle dernier
+des touristes complètement perdus
+une équipe de sport qui vient de perdre
+un orchestre sans aucun instrument
+des statues au musée et leur gardien
+une machine faite de personnes
+le braquage le plus raté de l'histoire
+un seul monstre à plusieurs têtes
+une scène de film que tout le monde reconnaît
+des collègues qui se détestent à la photo d'entreprise
+un ascenseur en panne depuis trois heures
+une photo de mariage qui tourne mal
+des inconnus dans le même bus
+un repas de famille très gênant
+une équipe de superhéros au chômage
+un secret qui passe d'oreille en oreille
+des naufragés sur une île minuscule
+les pieds de toute l'équipe, sans aucun visage
+une ombre faite à plusieurs
+un défilé de mode avec ce que vous trouvez
+des astronautes en apesanteur
+une photo où quelqu'un a l'air minuscule
+le portrait officiel d'une secte sympathique
+la même grimace, tous ensemble
+`),
 };
+// Pour ces défis, on joue par équipes de deux à quatre, avec une seule photo par équipe.
+const EN_EQUIPE = new Set(DEFIS["En équipe"]);
+// Avec les votes par catégorie, chacun donne une voix dans chacune.
+const CATEGORIES = ["La plus drôle", "La plus belle", "La plus gênante"];
