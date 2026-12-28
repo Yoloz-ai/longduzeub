@@ -28,3 +28,7 @@ Choisis par la personne qui a demandé l'app, qui trouvait les premiers objets p
 - [x] Derniers dessins à plat refaits en 3D : Fugitif, Rafale, Le plus proche, Tanks, Course, récompenses du passe (branche `laque-et-or`)
 - [x] Mise en ligne des trois styles (28 décembre)
 - Les objets du Braquage restent de vraies photos : c'est voulu.
+
+## Mouvements des écrans TV
+- `tele/scene.js` et `tele/scene.css` : générique, présentation des joueurs, bandeau de manche, rideau, classement qui bouge, podium, confettis. Mode d'emploi en tête de `scene.js`. Seulement le mouvement : les couleurs restent celles du jeu.
+- `tele/menu.js` : volume et quitter, sur chaque TV. À mettre en dernier dans `tv.html`.
