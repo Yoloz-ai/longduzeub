@@ -140,3 +140,5 @@ form.duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .prix{display:flex;gap:10px}.prix>div{flex:1;padding:12px 14px;border-left:4px solid var(--accent);background:var(--carte);text-align:left}.prix small,.prix b,.prix span{display:block;overflow-wrap:anywhere}.prix small{color:var(--accent);font-weight:600;font-size:14px}.prix b{font-size:20px}.prix span{color:var(--doux);font-size:14px}
 @keyframes br-frappe{from{opacity:0;transform:scale(1.9)}}
 @media(prefers-reduced-motion:reduce){.imprevu,.etoiles.grandes svg{animation:none!important}}
+/* Sans réseau, la photo manque : une couleur unie à la place */
+.affiches button{background-color:color-mix(in srgb,var(--a) 32%,#0b1626)}

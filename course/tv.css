@@ -22,7 +22,7 @@
 #folie b{float:left;font-weight:800;font-size:3.4rem;line-height:6.4rem;white-space:nowrap}#folie span{float:right;font-weight:600;font-size:2.4rem;line-height:6.4rem}
 @-webkit-keyframes tombe{from{-webkit-transform:translateY(-20rem)}}
 @keyframes tombe{from{transform:translateY(-20rem)}}
-#panneau{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(18,20,23,.8)}
+#panneau{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(18,20,23,.88)}
 #panneau .boite{position:absolute;left:50%;top:50%;width:88rem;height:47rem;margin:-23.5rem 0 0 -44rem}
 #panneau h1{margin:0;font-weight:800;font-size:5rem;line-height:5.6rem}
 #panneau h2{margin:0;font-weight:600;font-size:2.6rem;line-height:3.4rem;color:#d4d5d8}
