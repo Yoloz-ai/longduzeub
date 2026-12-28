@@ -45,7 +45,8 @@ var EcranTelephone = (function () {
     mots(scene, "c gros", 100, 390, 1400, 130, !k ? "Écrivez une phrase bizarre" : k % 2 ? "Dessinez ce que vous lisez" : "Écrivez ce que vous voyez", 1, 100);
     texte(scene, "c gris", 0, 530, 1600, "Ne montrez pas votre téléphone", 42); rangee(e.gens, 640, 130);
   }
-  function legende(p, k) { return p.vide ? p.t === "dessin" ? " a laissé la feuille blanche" : " n'a rien écrit, l'app a mis" : p.t === "dessin" ? " a dessiné" : k ? " a cru voir" : " a écrit"; }
+  var DEFIS = { yeux: " les yeux fermés", trait: " d'un seul trait", main: " de l'autre main", couleur: " d'une seule couleur" };
+  function legende(p, k) { return p.vide ? p.t === "dessin" ? " a laissé la feuille blanche" : " n'a rien écrit, l'app a mis" : p.t === "dessin" ? " a dessiné" + (DEFIS[p.d] || "") : k ? " a cru voir" : " a écrit"; }
   function montre() {
     var e = v.etat, k = e.page, p = e.pages[k], a = e.pages[k - 1], frais = v.heure() - e.tourne < 4000, b;
     texte(scene, "gris moyen", 60, 36, 900, "Le carnet " + deNom(fiche(e.ordre[e.carnet]).pseudo), 36); texte(scene, "gris moyen droite", 1040, 36, 500, (e.carnet + 1) + " sur " + e.ordre.length, 36);

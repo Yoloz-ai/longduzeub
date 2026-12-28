@@ -184,6 +184,7 @@ function pret(e) {
     (moi || hote) && el("div", { class: "bas" }, bouton("Allumer la mèche", envoyer("allumer"), moi ? "fort" : ""), bouton("Autre thème", envoyer("autre"), "lien")));
 }
 
+const soufflet = l => (l.length > 1 ? `${l.map(nom).join(", ")} ont` : l[0] === s.moi ? "Tu as" : `${nom(l[0])} a`) + " soufflé sur la mèche";
 let joker = false; // le porteur a choisi de la passer sans répondre
 function meche(e, a, neuf) {
   const moi = e.porteur === s.moi, recue = neuf && a?.porteur !== e.porteur, p = e.passe;
@@ -205,11 +206,11 @@ function meche(e, a, neuf) {
   const peut = joue(e) && Moteur.refusable(e) && p.de !== s.moi, dit = e.contre.includes(s.moi), faut = Moteur.seuil(e, presents());
   montrer(duel(e) ? "Duel final" : `Manche ${e.manche}`, "", theme(e), contrainte(e),
     el("div", { class: "porteur" + (recue ? " neuf" : "") }, avatar(e.porteur, "geant"), bombe("petite")),
-    el("p", { class: "qui", role: "status" }, p?.rendue ? `Refusé ! La bombe revient à ${nom(e.porteur)}.` : p?.joker ? `${nom(p.de)} ${p.de === s.moi ? "as" : "a"} joué son joker, ${nom(e.porteur)} a la bombe`.replace("Toi as joué son", "Tu as joué ton") : `${nom(e.porteur)} a la bombe`),
+    el("p", { class: "qui", role: "status" }, p?.rendue ? `Refusé ! La bombe revient à ${nom(e.porteur)}.` : p?.joker ? `${p.de === s.moi ? "Tu as joué ton" : nom(p.de) + " a joué son"} joker, ${nom(e.porteur)} a la bombe` : `${nom(e.porteur)} a la bombe`),
     table(e),
     el("div", { class: "bas" }, p && !p.rendue && p.de === s.moi && e.contre.length ? el("p", {}, `Ta réponse est refusée par ${e.contre.length} sur ${faut}`)
       : peut ? bouton(dit ? `Refusée par ${e.contre.length} sur ${faut}` : `Je refuse la réponse de ${fiche(p.de).pseudo}` + (e.contre.length ? ` (${e.contre.length} sur ${faut})` : ""), envoyer("contester"), "", { disabled: dit }) : el("p", { class: "doux" }, e.vies[s.moi] > 0 ? "Prépare ta réponse." : joue(e) ? "Tu es éliminé, mais tu peux refuser les réponses." : "Tu joueras à la prochaine partie."),
-      Moteur.soufflable(e, s.moi) && el("button", { type: "button", class: "btn souffle", onclick(ev) { ev.currentTarget.disabled = true; Sons.jouer("elan"); s.agir("souffler").catch(rate); } }, "Souffler sur la mèche"), e.souffles?.length > 0 && el("p", { class: "doux" }, `${e.souffles.map(nom).join(", ")} ${e.souffles.length > 1 ? "ont soufflé" : e.souffles[0] === s.moi ? "as soufflé".replace("as", "a") : "a soufflé"} sur la mèche`.replace(/^Toi a /, "Tu as "))));
+      Moteur.soufflable(e, s.moi) && el("button", { type: "button", class: "btn souffle", onclick(ev) { ev.currentTarget.disabled = true; Sons.jouer("elan"); s.agir("souffler").catch(rate); } }, "Souffler sur la mèche"), e.souffles?.length > 0 && el("p", { class: "doux" }, soufflet(e.souffles))));
 }
 // La bombe s'envole tout de suite ; l'hôte confirme juste après.
 async function lancer(e, vers, b) {

@@ -19,19 +19,21 @@ const Moteur = (() => {
   const cle = (e, c) => `c${e.manche}x${c}`;
   const carnet = (e, a, c) => a.carnets[cle(e, c)];
 
-  function creer({ gens, manches, rythme, maintenant }) {
+  const DEFIS = ["yeux", "trait", "main", "couleur"]; // les mêmes que dans ../dessin/toile.js
+  function creer({ gens, manches, rythme, defis = false, maintenant }) {
     const id = Date.now().toString(36) + hasard(1e6).toString(36);
     const e = { id, manche: 0, manches, rythme: RYTHMES[rythme] ? rythme : "normal", gens: gens.map(({ id, pseudo }) => ({ id, pseudo })), points: Object.fromEntries(gens.map(j => [j.id, 0])) }, a = { id, carnets: {}, votes: {} };
+    if (defis) e.defis = 1;
     commencer(e, a, maintenant); return { etat: e, a };
   }
   function commencer(e, a, maintenant) {
     e.manche++; e.ordre = melanger(e.gens.map(j => j.id)); e.etapes = etapes(e.ordre.length); e.etape = -1; a.votes = {};
-    for (const k of ["carnet", "page", "pages", "meilleurs", "gains", "gagnants"]) delete e[k];
+    for (const k of ["carnet", "page", "defi", "pages", "meilleurs", "gains", "gagnants"]) delete e[k];
     e.ordre.forEach((_, c) => { a.carnets[cle(e, c)] = { id: e.id, manche: e.manche, c, pages: [] }; });
     etapeSuivante(e, maintenant);
   }
   function etapeSuivante(e, maintenant) {
-    e.phase = "etape"; e.etape++; e.faits = []; const t = RYTHMES[e.rythme][genre(e.etape)];
+    e.phase = "etape"; e.etape++; e.faits = []; delete e.defi; if (e.defis && genre(e.etape) === "dessin" && hasard(2)) e.defi = { q: DEFIS[hasard(DEFIS.length)], c: 2 + hasard(8) }; // un dessin sur deux, le même défi pour tous const t = RYTHMES[e.rythme][genre(e.etape)];
     if (t) e.finA = maintenant + t * 1000 + 1500; else delete e.finA;
   }
   // Ce qu'un joueur est seul à lire : la page d'avant.
@@ -43,7 +45,7 @@ const Moteur = (() => {
     if (e.phase !== "etape" || manche !== e.manche || etape !== e.etape || e.faits.includes(de)) return false;
     const c = carnetDe(e, de), dessin = genre(etape) === "dessin"; if (c < 0) return false;
     const valeur = dessin ? (/^[\w.-]*$/.test(v ?? "") ? String(v ?? "").slice(0, 7600) : "") : propre(v);
-    carnet(e, a, c).pages[etape] = valeur ? { t: dessin ? "dessin" : "mot", de, v: valeur } : vide(dessin, de);
+    carnet(e, a, c).pages[etape] = valeur ? { t: dessin ? "dessin" : "mot", de, v: valeur, ...(dessin && e.defi && { d: e.defi.q }) } : vide(dessin, de);
     e.faits = [...e.faits, de]; return cle(e, c);
   }
   const vide = (dessin, de) => ({ t: dessin ? "dessin" : "mot", de, v: dessin ? "" : PHRASES[hasard(PHRASES.length)], vide: 1 });

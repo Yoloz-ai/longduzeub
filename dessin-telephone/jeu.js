@@ -5,7 +5,7 @@ const scene = document.getElementById("scene"), titre = document.getElementById(
 const calme = () => matchMedia("(prefers-reduced-motion:reduce)").matches || document.documentElement.classList.contains("calme");
 
 /* ---------- Mémoire du téléphone ---------- */
-let memo = { manches: 1, rythme: "normal", vues: [], comptee: "", rendu: "", brouillon: null, vote: null };
+let memo = { manches: 1, rythme: "normal", defis: true, vues: [], comptee: "", rendu: "", brouillon: null, vote: null };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
@@ -48,6 +48,7 @@ function options(zone, salon) {
   zone.classList.add("options");
   const regler = v => { Object.assign(memo, v); garder(); options(zone); };
   zone.replaceChildren(el("h2", {}, "Rythme"), Aides.formules(NOMS_RYTHME.map(([rythme, nom, detail]) => ({ nom, detail, valeurs: { rythme } })), memo, regler),
+    el("button", { type: "button", class: "bascule", role: "switch", "aria-checked": String(memo.defis), onclick: () => regler({ defis: !memo.defis }) }, el("span", {}, el("b", {}, "Défis"), el("small", {}, "Un dessin sur deux : les yeux fermés, un seul trait, l'autre main…")), el("i")),
     el("h2", {}, "Nombre de manches"), el("div", { class: "puces" }, [1, 2, 3].map(n => el("button", { type: "button", class: "puce", "aria-pressed": String(memo.manches === n), onclick: () => regler({ manches: n }) }, String(n)))));
 }
 
@@ -99,7 +100,7 @@ function publier(e, a, avant) {
   a.ecrits = Object.fromEntries(Object.entries(a.carnets).map(([k, x]) => [k, JSON.stringify(x)]));
   return L.ecrire(e, { canaux, prives }).catch(rate);
 }
-function demarrer() { const p = Moteur.creer({ gens: s.joueurs, manches: memo.manches, rythme: memo.rythme, maintenant: L.maintenant() }); arbitre = p.a; publier(p.etat, p.a, null); }
+function demarrer() { const p = Moteur.creer({ gens: s.joueurs, manches: memo.manches, rythme: memo.rythme, defis: memo.defis, maintenant: L.maintenant() }); arbitre = p.a; publier(p.etat, p.a, null); }
 // Change l'état puis l'envoie. agir reçoit une copie : rien ne bouge si elle renvoie false.
 async function changer(agir) {
   for (let i = 0; i < 60 && s?.estHote && !secret(); i++) await dormir(150);
@@ -183,17 +184,17 @@ function papier(v, { duree = 0, vide = "Feuille blanche", taille = 720 } = {}) {
 const NOMS = ["Noir", "Gomme", "Rouge", "Orange", "Jaune", "Vert", "Bleu", "Violet", "Rose", "Marron"];
 let outil = { c: 0, e: 1 };
 function dessiner(e, p) {
-  const zone = el("div", { class: "papier" }), toile = el("canvas", { "aria-label": "Feuille de dessin" }), f = Toile.creer(toile), jauge = el("i"), encre = el("div", { class: "encre", role: "img", "aria-label": "Encre restante", hidden: true }, jauge), go = bouton("J'ai fini", () => rendre?.(), "fort");
+  const q = e.defi?.q, zone = el("div", { class: "papier" + (q === "yeux" ? " aveugle" : "") }, q === "yeux" && el("p", {}, "Les yeux fermés : tu verras ton dessin à la fin.")), toile = el("canvas", { "aria-label": "Feuille de dessin" }), f = Toile.creer(toile), jauge = el("i"), encre = el("div", { class: "encre", role: "img", "aria-label": "Encre restante", hidden: true }, jauge), go = bouton("J'ai fini", () => rendre?.(), "fort");
   zone.append(toile); f.remplacer(Trace.decoder(brouillon(e) ?? "")); let poids = 0, tenu = null, x0, y0, coin, son = 0;
   const peser = () => { poids = Trace.coder(f.traits).length; voir(); }, voir = () => { const r = Math.max(0, 1 - poids / Trace.MAX); encre.hidden = r > .4; jauge.style.width = r * 100 + "%"; go.disabled = !f.traits.length; };
   const ranger = () => { noter(e, Trace.coder(f.traits)); peser(); };
-  montrer(entete(e), "dessine", el("div", { class: "consigne" }, el("div", {}, el("span", { class: "petit" }, (p.soi ? "Dessine ta phrase" : "Dessine") + ", sans lettres ni chiffres"), el("h2", { class: "sujet" }, p.v)), temps(e)), zone, encre, outils({ annuler() { if (tenu === null && f.traits.length) { f.ordre([2]); ranger(); } }, effacer() { if (tenu === null && f.traits.length) { f.ordre([3]); ranger(); } } }), go);
+  montrer(entete(e), "dessine", el("div", { class: "consigne" }, el("div", {}, el("span", { class: "petit" }, (p.soi ? "Dessine ta phrase" : "Dessine") + ", sans lettres ni chiffres"), el("h2", { class: "sujet" }, p.v)), temps(e)), q && el("p", { class: "defi" }, el("b", {}, "Défi : " + Toile.DEFIS[q][0].toLowerCase()), { yeux: "Rien ne s'affiche sur ta feuille.", trait: "Dès que tu lèves le doigt, c'est fini.", main: "Celle dont tu ne te sers jamais.", couleur: "Elle est tirée au sort." }[q]), zone, encre, outils({ annuler() { if (tenu === null && f.traits.length) { f.ordre([2]); ranger(); } }, effacer() { if (tenu === null && f.traits.length) { f.ordre([3]); ranger(); } }, defi: e.defi }), go);
   zoneBas = null; peser();
   const taille = () => { const r = zone.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (r.width) f.taille(Math.round(r.width * d), Math.round(r.height * d)); }; taille(); const o = new ResizeObserver(taille); o.observe(zone); arrets.push(() => o.disconnect());
   const point = ev => [[ev.clientX - coin.left, coin.width, Toile.L], [ev.clientY - coin.top, coin.height, Toile.H]].map(([v, l, m]) => Math.round(Math.min(1, Math.max(0, v / l)) * m / Trace.PAS) * Trace.PAS);
   toile.addEventListener("touchstart", ev => ev.preventDefault(), { passive: false });
   toile.onpointerdown = ev => {
-    if (tenu !== null || ev.button) return; ev.preventDefault(); if (poids > Trace.MAX - 20) return signaler("Plus d'encre ! Annule un trait pour en retrouver.");
+    if (tenu !== null || ev.button) return; ev.preventDefault(); if (q === "trait" && f.traits.length) return signaler("Un seul trait, c'est fini !"); if (poids > Trace.MAX - 20) return signaler("Plus d'encre ! Annule un trait pour en retrouver.");
     tenu = ev.pointerId; try { toile.setPointerCapture(tenu); } catch {} coin = toile.getBoundingClientRect(); [x0, y0] = point(ev); f.ordre([0, outil.c, outil.e, x0, y0]); poids += 7; voir();
     if (Date.now() - son > 1500) { son = Date.now(); Sons.jouer("crayon", { volume: .35 }); }
   };
@@ -202,16 +203,17 @@ function dessiner(e, p) {
     for (const q of l.length ? l : [ev]) { const [x, y] = point(q), d = Math.hypot(x - x0, y - y0); if (d >= ecart && poids < Trace.MAX - 20) { r.push(x, y); poids += 2 * Math.ceil(d / 124); x0 = x; y0 = y; } }
     if (r.length > 1) { f.ordre(r); voir(); }
   };
-  toile.onpointerup = toile.onpointercancel = ev => { if (ev.pointerId !== tenu) return; tenu = null; f.ordre([4]); ranger(); };
+  toile.onpointerup = toile.onpointercancel = ev => { if (ev.pointerId !== tenu) return; tenu = null; f.ordre([4]); if (q === "trait" && f.traits.at(-1)?.p.length < 12) f.ordre([2]); ranger(); }; // un effleurement ne compte pas comme le seul trait
   rendre = force => { if (f.traits.length || force) envoyer(e, Trace.coder(f.traits)); };
 }
-function outils({ annuler, effacer }) {
+function outils({ annuler, effacer, defi }) {
+  const couleurs = defi?.q === "couleur" ? [defi.c] : defi?.q === "trait" ? [0, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]; if (!couleurs.includes(outil.c)) outil = { c: couleurs[0], e: 1 };
   const zone = el("div", { class: "outils" });
   const refaire = () => zone.replaceChildren(
-    el("div", { class: "couleurs" }, [0, 2, 3, 4, 5, 6, 7, 8, 9, 1].map(c => { const b = el("button", { type: "button", "aria-label": NOMS[c], "aria-pressed": String(outil.c === c), style: "background:" + Toile.COULEURS[c], onclick() { if (c === 1 !== (outil.c === 1)) outil.e = c === 1 ? 2 : 1; outil.c = c; refaire(); } });
+    el("div", { class: "couleurs" }, couleurs.map(c => { const b = el("button", { type: "button", "aria-label": NOMS[c], "aria-pressed": String(outil.c === c), style: "background:" + Toile.COULEURS[c], onclick() { if (c === 1 !== (outil.c === 1)) outil.e = c === 1 ? 2 : 1; outil.c = c; refaire(); } });
       if (c === 1) b.append(svg('<path d="M9 20 3.500 14.500a2 2 0 0 1 0-2.800L12 3.200a2 2 0 0 1 2.800 0l5.700 5.700a2 2 0 0 1 0 2.800L12.200 20ZM7.700 7.600l8.500 8.500M9 20h11"/>')); return b; })),
     el("div", { class: "gestes" }, ["Trait fin", "Trait moyen", "Gros trait"].map((n, i) => el("button", { type: "button", "aria-label": n, "aria-pressed": String(outil.e === i), onclick() { outil.e = i; refaire(); } }, el("i", { style: `width:${[7, 14, 26][i]}px;height:${[7, 14, 26][i]}px` }))),
-      el("button", { type: "button", "aria-label": "Annuler le dernier trait", onclick: annuler }, svg('<path d="M8 5 3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/>')), el("button", { type: "button", "aria-label": "Tout effacer", onclick: effacer }, svg('<path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/>'))));
+      ...defi?.q === "trait" ? [] : [el("button", { type: "button", "aria-label": "Annuler le dernier trait", onclick: annuler }, svg('<path d="M8 5 3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/>')), el("button", { type: "button", "aria-label": "Tout effacer", onclick: effacer }, svg('<path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/>'))]));
   refaire(); return zone;
 }
 
@@ -240,6 +242,7 @@ let pages = null;
 const qui = id => id === s?.moi ? "Tu" : fiche(id).pseudo;
 function legende(p, k) {
   const a = id => qui(id) + (id === s?.moi ? " as " : " a ");
+  if (p.d && !p.vide) return a(p.de) + "dessiné" + { yeux: " les yeux fermés", trait: " d'un seul trait", main: " de l'autre main", couleur: " d'une seule couleur" }[p.d];
   if (p.vide) return p.t === "dessin" ? a(p.de) + "laissé la feuille blanche" : `${id_(p.de)} rien écrit, l'app a mis`;
   return a(p.de) + (p.t === "dessin" ? "dessiné" : k ? "cru voir" : "écrit");
 }
