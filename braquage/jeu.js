@@ -42,7 +42,7 @@ const univers = () => affiches().find(([id]) => id === memo.univers) ?? affiches
 function choixUnivers(classe, apres) {
   const liste = el("div", { class: "affiches " + classe, role: "group", "aria-label": "Univers" }, affiches().map(([id, u]) => el("button", { type: "button", "aria-pressed": String(univers()[0] === id), style: `--a:${u.accent}`,
     onclick(ev) { memo.univers = id; garder(); for (const b of liste.children) b.setAttribute("aria-pressed", String(b === ev.currentTarget)); if (classe === "rail") centrer(ev.currentTarget, "smooth"); apres?.(u); } },
-    el("img", { class: "photo", src: `photos/fonds/${id}-p.jpg`, alt: "", width: 640, height: 360, draggable: "false" }), el("span", {}, el("b", {}, u.nom), el("small", {}, u.accroche), memo.etoiles[id] && etoiles(memo.etoiles[id])))));
+    el("img", { class: "photo", src: `photos/fonds/${id}-p.jpg`, alt: "", width: 640, height: 360, draggable: "false", onerror() { this.remove(); } }), el("span", {}, el("b", {}, u.nom), el("small", {}, u.accroche), memo.etoiles[id] && etoiles(memo.etoiles[id])))));
   const centrer = (b, behavior) => liste.scrollTo({ left: b.offsetLeft - (liste.clientWidth - b.offsetWidth) / 2, behavior });
   if (classe === "rail") requestAnimationFrame(() => { const b = liste.querySelector("[aria-pressed=true]"); if (b) centrer(b, "instant"); });
   return liste;
