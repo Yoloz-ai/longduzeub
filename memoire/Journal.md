@@ -4,6 +4,7 @@
 - Retardataires : entrée à la manche suivante dans sept jeux, voir [[Soirée]]. Essayé à quatre téléphones simulés et une TV simulée.
 
 ## 2026-12-28
+- Réunit les scènes d'accueil de 15 jeux, le tour de l'objet à la souris et leurs sons, faits dans une copie de l'app (branche `claude/scenes-accueil`, pas en ligne). Films et tours encore dans l'ancien style 3D. Les 20 jeux et le menu ouverts en 390 × 844 et 1280 × 800 dans les trois styles, pas sur de vrais appareils. Voir [[Scènes d'accueil]].
 - TV du tournoi en jeu télé, deuxième tour des jeux d'action, de questions et de bluff réunis. Icônes animées essayées puis retirées ([[Objets 3D]]).
 - Essai avec des bots sur PC et tablette couchée (`commun/essai.html`) : la TV simulée ne cache plus le téléphone, ils sont côte à côte. Vérifié en 1280 × 720, 1024 × 768 et 768 × 1024.
 - Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.

@@ -23,14 +23,14 @@ var Sons = (function () {
   var MENUS = [["lofi", "Lo-fi"], ["hiphop", "Hip-hop"]];
   // Les bruitages de chaque page, chargés d'avance. Un autre se charge la première fois qu'on le demande.
   var DE_BASE = "clic retour ouvrir pop niveau", FIN = " victoire defaite", BRUITS = {
-    "undercover": "cartes carte papier urgent gong revele suspense bon faux porte tonnerre" + FIN, "fugitif": "bon faux alerte cloche piece bonus nouvelle explosion depart" + FIN,
-    "loup-garou": "cartes carte loup gong cloche oiseau grillons urgent papier porte tonnerre" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "papier envoye suspense revele cloche applaudir" + FIN,
-    "braquage": "bon faux coffre alerte urgent papier elan" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle" + FIN,
+    "undercover": "cartes carte papier urgent gong revele suspense bon faux porte tonnerre glisse" + FIN, "fugitif": "bon faux alerte cloche piece bonus nouvelle explosion depart sirene glisse ressort" + FIN,
+    "loup-garou": "cartes carte loup gong cloche oiseau grillons urgent papier porte tonnerre" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "papier envoye suspense revele cloche applaudir glisse ressort" + FIN,
+    "braquage": "bon faux coffre alerte urgent papier elan piece" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle impact" + FIN,
     "longueur-onde": "carte envoye urgent suspense revele bon faux piece applaudir" + FIN,
     "la-bombe": "tic alerte elan explosion depart applaudir" + FIN,
-    "petit-bac": "suspense depart crayon urgent cloche bon faux envoye" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir" + FIN, "rafale": "compte depart bon faux envoye revele applaudir" + FIN, "tournoi": "compte depart bon faux envoye revele suspense cloche gong nouvelle applaudir" + FIN,
-    "plus-proche": "tic envoye urgent suspense revele piece applaudir" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
-    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "dessin-telephone": "papier crayon envoye urgent revele cloche applaudir" + FIN, "menteur": "papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece" };
+    "petit-bac": "suspense depart crayon urgent cloche bon faux envoye brique" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir elan brique" + FIN, "rafale": "compte depart bon faux envoye revele applaudir tonnerre" + FIN, "tournoi": "compte depart bon faux envoye revele suspense cloche gong nouvelle applaudir" + FIN,
+    "plus-proche": "tic envoye urgent suspense revele piece applaudir impact" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
+    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir pneus choc" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "dessin-telephone": "papier crayon envoye urgent revele cloche applaudir" + FIN, "menteur": "papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece effleure" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);

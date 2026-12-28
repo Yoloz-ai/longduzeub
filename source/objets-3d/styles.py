@@ -93,13 +93,13 @@ FONDS=dict(laque=dict(V='#1f3a66',L='#5c1a22',S='#5e4116'),verre=dict(V='#3a63a8
 
 JEUX=dict(P.JEUX);JEUX['loup-garou']=dict(P.JEUX['loup-garou'],chasseur=(chasseur,P.V));JEUX['photos']={n:((lambda f=f,c=c:f(c)),bg) for n,f,bg,c in A.G};JEUX['photos']['undercover']=(lambda:undercover('#241a1e'),'#7d1c3a')
 CAMP={P.V:FONDS['V'],P.L:FONDS['L'],P.S:FONDS['S']}
-def rendre(jeu,nom,w,h,sp):
+def rendre(jeu,nom,w,h,sp,monte=None):   # monte : une scène à animer à la place de l'objet seul (scenes.py, tank_tire.py)
     fn,bg=JEUX[jeu][nom];O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;photo=jeu=='photos'
     if bg:bg=CAMP.get(bg) or ton(bg,*dict(laque=(1.08,.88),verre=(1.05,1.3),matiere=(.8,1.0))[ST_])
     S.render.engine='CYCLES';S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=12 if ST_=='verre' else 7;S.cycles.transmission_bounces=10;S.cycles.caustics_refractive=False;S.cycles.caustics_reflective=False;S.cycles.sample_clamp_indirect=6
     S.render.resolution_x=w;S.render.resolution_y=h;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast' if ST_=='laque' else 'AgX - Medium High Contrast';S.view_settings.exposure=.2
     wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;f=wd.node_tree.nodes['Background'].inputs;f[0].default_value=lin('#cfd9ee');f[1].default_value=dict(laque=.09 if bg else .16,verre=.35 if bg else .7,matiere=.16 if bg else .25)[ST_]
-    fn();o=None
+    (monte or fn)();o=None
     if ST_=='verre':   # verre dépoli dans la masse : trop de facettes pour un verre clair, le loup devenait noir
         for q in [q for q in bpy.data.objects if q.type=='MESH' and q.data.name.startswith('w')]:
             i=noeuds(q.data.materials[0])[1].inputs;i['Transmission Weight'].default_value=min(i['Transmission Weight'].default_value,.6)
