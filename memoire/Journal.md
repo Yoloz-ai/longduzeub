@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Essai avec des bots sur PC et tablette couchée (`commun/essai.html`) : la TV simulée ne cache plus le téléphone, ils sont côte à côte. Vérifié en 1280 × 720, 1024 × 768 et 768 × 1024.
 - Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.
 - [[Soirée]] : remise des prix, soirée surprise, filtres par envie, titres gardés dans le Profil, couleurs distinctes. Essayé à trois téléphones simulés.
 - L'habillage des interfaces en laque, verre et marbre a été refusé, ne pas y revenir. Les transitions plaisent.
