@@ -6,11 +6,11 @@
 // Sans "page", le jeu s'affiche « À venir ». Sans "photo", le menu montre "image" sur un fond de la couleur "teinte".
 const JEUX = [
   { nom: "Undercover", page: "undercover/", image: "undercover/logo.svg", photo: "commun/photos/undercover.jpg", teinte: "#7d1c3a",
-    phrase: "Tout le monde a le même mot. Sauf un.", joueurs: "3 à 16 joueurs", min: 3, max: 16, seul: true },
+    phrase: "Tout le monde a le même mot. Sauf un.", joueurs: "2 à 16 joueurs", min: 2, max: 16, seul: true },
   { nom: "Fugitif", page: "fugitif/", image: "fugitif/logo.svg", photo: "commun/photos/fugitif.jpg", teinte: "#b5451f",
     phrase: "Un cache-cache grandeur nature, dehors, sur une vraie carte.", joueurs: "2 à 16 joueurs", min: 2, max: 16 },
   { nom: "Loup-garou", page: "loup-garou/", image: "loup-garou/logo.svg", photo: "commun/photos/loup-garou.jpg", teinte: "#1c2647",
-    phrase: "Le village s'endort. Les loups, non.", joueurs: "4 à 18 joueurs", min: 4, max: 18, seul: true },
+    phrase: "Le village s'endort. Les loups, non.", joueurs: "2 à 18 joueurs", min: 2, max: 18, seul: true },
   { nom: "Mission secrète", page: "mission-secrete/", image: "mission-secrete/logo.svg", photo: "commun/photos/mission-secrete.jpg", teinte: "#7c1c1c",
     phrase: "Trois missions secrètes, toute la soirée. Ne te fais pas griller.", joueurs: "3 à 16 joueurs", min: 3, max: 16 },
   { nom: "Qui de nous ?", page: "qui-de-nous/", image: "qui-de-nous/logo.svg", photo: "commun/photos/qui-de-nous.jpg", teinte: "#125a62",
