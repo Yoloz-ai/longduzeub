@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-28
+- Nouveau jeu « Le menteur » (dossier `menteur/`, branche `claude/le-menteur`) : une question, une histoire vraie ou inventée, un vote. 130 questions, chacune avec une idée de bluff qui sert aussi de réponse aux bots. À ajouter dans `jeux.js` et `commun/sons.js`.
+
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
 - [[Soirée]] : un seul salon d'un jeu à l'autre, bouton Rejoindre avec scan, code de secours du compte, volumes, filtres du menu.
