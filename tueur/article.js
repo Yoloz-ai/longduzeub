@@ -135,7 +135,7 @@ trois fois|trois fois « oui »`.split("\n").map(l => l.split("|"));
   function ecrire(etat, liste) {
     const nom = id => etat.joueurs.find(j => j.id === id)?.pseudo ?? "Quelqu'un", morts = etat.journal.filter(l => l.type === "elimine"), v = etat.joueurs.filter(j => !j.mort), g = etat.gagnants.map(nom);
     let n = 0; for (const c of etat.id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-    const choisir = (l, i = 0) => l[(n + i) % l.length], long = etat.termine - etat.debut > 20 * 3600e3, armes = morts.map(l => arme(liste[l.arme]?.texte ?? ""));
+    const choisir = (l, i = 0) => l[(n + i) % l.length], long = etat.termine - etat.debut > 20 * 3600e3, armes = morts.map(l => arme(liste[l.arme]?.texte ?? l.texte ?? ""));
     const quand = t => long ? `${new Date(t).toLocaleDateString("fr", { weekday: "long" })} à ${heure(t)}` : `à ${heure(t)}`, Maj = t => t[0].toUpperCase() + t.slice(1);
     const titre = !morts.length ? "Une nuit étrangement calme" : choisir([`${Maj(nombre(morts.length))} victime${morts.length > 1 ? "s" : ""}, et personne n'a rien vu`, `Le groupe décimé : ${nombre(morts.length)} mort${morts.length > 1 ? "s" : ""}`, `L'affaire ${nom(morts[0].b)} secoue le groupe`]);
     const chapeau = !morts.length ? `${etat.joueurs.length} suspects, aucune victime. La police classe l'affaire.` : `Tout commence ${quand(etat.debut)}. ${etat.joueurs.length} amis, autant de cibles, et au moins ${armes.length > 1 ? "une arme improbable" : "une arme"} : ${armes[n % armes.length]}.`;
@@ -147,7 +147,7 @@ trois fois|trois fois « oui »`.split("\n").map(l => l.split("|"));
       (a, b, x) => `« Je ne me doutais de rien », aurait soufflé ${b}. Sur les lieux, on retrouve ${x} et les empreintes de ${a}.`,
     ];
     let k = 0; const paragraphes = etat.journal.map(l => {
-      if (l.type === "elimine") { const i = k++; return `${Maj(quand(l.t))}. ${SCENES[(n + i) % SCENES.length](nom(l.a), nom(l.b), armes[i])}${l.prime ? ` La prime compte double pour ${nom(l.a)}.` : ""}`; }
+      if (l.type === "elimine") { const i = k++; return `${Maj(quand(l.t))}. ${SCENES[(n + i) % SCENES.length](nom(l.a), nom(l.b), armes[i])}${l.prime ? ` La prime compte double pour ${nom(l.a)}.` : ""}${l.jury ? ` ${nom(l.b)} a tout nié, mais les fantômes ont tranché.` : ""}`; }
       if (l.type === "prime") return `${Maj(quand(l.t))}. Trop de discrétion finit par se voir : une prime est placée sur ${nom(l.a)}.`;
       if (l.type === "finale") return `${Maj(quand(l.t))}. Il ne reste que trois personnes en vie. Chacune sait que les deux autres mentent.`;
       return `${Maj(quand(l.t))}. ${nom(l.a)} prend la fuite et ne donne plus signe de vie.`;
@@ -155,6 +155,8 @@ trois fois|trois fois « oui »`.split("\n").map(l => l.split("|"));
     const tueurs = [...etat.joueurs].sort((a, b) => b.tues - a.tues);
     paragraphes.push(g.length === 1 ? `L'enquête s'arrête sur un nom : ${g[0]}. ${v.length === 1 ? "Personne d'autre n'est là pour contester." : "Les autres survivants préfèrent se taire."}` : g.length ? `L'enquête hésite entre ${g.slice(0, -1).join(", ")} et ${g.at(-1)}.` : "Faute de preuves, tout le monde rentre chez soi.");
     if (tueurs[0]?.tues > 1 && !g.includes(tueurs[0].pseudo)) paragraphes.push(`Reste ${tueurs[0].pseudo}, ${tueurs[0].tues} victimes au compteur, et aucune victoire.`);
+    const voyants = (etat.paris ?? []).filter(p => p.juste).map(p => nom(p.de));
+    if (voyants.length) paragraphes.push(`Depuis l'au-delà, ${voyants.length > 1 ? `${voyants.slice(0, -1).join(", ")} et ${voyants.at(-1)} avaient` : `${voyants[0]} avait`} tout deviné.`);
     return { titre, chapeau, paragraphes };
   }
   return { ecrire, arme };
