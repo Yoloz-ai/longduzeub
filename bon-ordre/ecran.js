@@ -79,7 +79,7 @@ var EcranOrdre = (function () {
       }
     }
     for (k = 0; k < n; k++) { g = e.gains[G[k].id]; c = e.copies[G[k].id]; p = c && c.join() === e.ordre.join(); jeton = d(scene, "bilan gain" + (p ? " parfait" : ""), debut + k * pas + 5, 800, pas - 10, 66, "+" + g, 40); jeton.style.lineHeight = "66px"; }
-    if (e.equipe) { p = d(scene, "bilan case", 60, 798, large, 84); texte(p, "moyen", 24, 22, large - 48, e.points.equipe + " cartes bien placées, il en faut " + e.but + " pour gagner", 30); }
+    if (e.equipe) { p = d(scene, "bilan case", 60, 798, large, 84); texte(p, "moyen", 24, 22, large - 48, e.points.equipe + (e.points.equipe > 1 ? " cartes bien placées" : " carte bien placée") + ", il en faut " + e.but + " pour gagner", 30); }
     else if (e.plantage) { p = d(scene, "bilan plantage", 60, 798, large, 84); texte(p, "moyen", 24, 8, large - 48, fiche(e.plantage.id).pseudo + " s'est bien planté", 30); texte(p, "", 24, 44, large - 48, e.noms[e.plantage.x] + " : mis " + position(e.plantage.mis + 1) + ", c'était " + position(e.plantage.vrai + 1), 26); }
     else { p = d(scene, "bilan case", 60, 798, large, 84); texte(p, "moyen", 24, 22, large - 48, "Pas de gros plantage cette fois", 32); }
   }

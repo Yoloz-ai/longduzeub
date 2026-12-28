@@ -96,7 +96,7 @@ var EcranBac = (function () {
     }
   }
   function fin() {
-    var e = v.etat, l = trier(e), g = e.gagnants || [], i, j, m, place, h = [300, 220, 160], x = [320, 30, 610], p = e.palmares || [], t = !g.length ? "Personne n'a marqué" : g.length > 1 ? "Égalité : " + noms(g.slice(0, 3)) : fiche(g[0]).pseudo + " gagne la partie", large = p.length ? 940 : 1600, dx = p.length ? 0 : 310, pas, reste = l.slice(3);
+    var e = v.etat, l = trier(e), g = e.gagnants || [], i, j, m, place, h = [300, 220, 160], x = [320, 30, 610], p = e.palmares || [], t = !g.length ? "Personne n'a marqué" : g.length > 3 ? "Égalité à " + g.length + " !" : g.length > 1 ? "Égalité : " + noms(g) : fiche(g[0]).pseudo + " gagne la partie", large = p.length ? 940 : 1600, dx = p.length ? 0 : 310, pas, reste = l.slice(3);
     texte(scene, "c gros", 0, 26, 1600, t, tient(t, 1500, 80));
     for (i = 0; i < 3 && i < l.length; i++) {
       place = i; while (place && l[place - 1].p === l[i].p) place--; j = fiche(l[i].id); m = 720 - h[place];

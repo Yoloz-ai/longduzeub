@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- [[Jeux de questions]] : écran TV et défense pour Petit bac, mode équipe pour Le bon ordre, mise et photos pour Le plus proche, défis et dessin à deux pour Dessin. Essayés sur téléphones et TV simulés seulement.
 - En ligne sur la copie : style studio partout, onze jeux améliorés (action, bluff, extérieur), musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
 - [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
 - [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo.

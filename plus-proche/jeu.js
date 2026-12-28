@@ -32,7 +32,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; document.body.class
 function accueil() {
   montrer(NOM, Accueil.creer({ teinte: "#8f2236", photo: "../commun/photos/plus-proche.jpg", nom: "Le plus proche gagne", phrase: "Combien pèse un éléphant\u00a0? Vise au plus juste.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "La TV et un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
-    liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: surTV }] }));
+    liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: surTV }, { texte: "Crédits des photos", action: () => { location.href = "../bon-ordre/credits.html"; } }] }));
 }
 function regles() {
   const image = "../commun/objets/plus-proche.png";
@@ -155,7 +155,7 @@ function question(e) {
   montrer(entete(e), el("div", { class: "temps" }, el("i")), el("div", { class: "enonce" }, vue(q), e.double && el("span", { class: "double" }, "Points doublés"), q.sur && el("span", { class: "double toi" }, moi ? "Question sur toi : réponds la vérité" : `C'est ${fiche(q.sur).pseudo} qui le dit`), el("h2", {}, insecable(moi ? q.toi : q.texte).split(" ").flatMap(m => [el("span", { class: "mot" }, m), " "]))), curseur(e), zoneBas);
   pied(); tic();
   if (e.annule?.tour === e.tour) signaler(`${fiche(e.annule.qui).pseudo} n'a pas répondu : question annulée.`);
-  else Aides.astuce("plusproche.curseur", "Fais glisser le rond, puis affine avec − et +.") || !moi && e.numero > 1 && Aides.astuce("plusproche.sur", "« Je suis sûr » double tes points. Si tu n'en marques pas, tu en perds 2.");
+  else Aides.astuce("plusproche.curseur", "Fais glisser le rond, puis affine avec les deux boutons.") || !moi && e.numero > 1 && Aides.astuce("plusproche.sur", "« Je suis sûr » double tes points. Si tu n'en marques pas, tu en perds 2.");
 }
 function curseur(e) {
   const q = e.q, n = Math.round((q.max - q.min) / q.pas), fige = () => maReponse(e) || E()?.tour !== e.tour || e.faits.includes(s.moi);

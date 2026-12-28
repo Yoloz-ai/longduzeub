@@ -83,7 +83,7 @@ main.dessine .papier{grid-row:1/3;width:auto;height:calc(100vh - 20px - var(--ha
 /* Défis */
 .defi{display:grid;gap:4px;padding:14px 18px;border-radius:22px;background:var(--actif);text-align:center}.defi b{font-size:20px;font-weight:700}.defi span{color:var(--doux);font-size:16px;line-height:1.35}
 .papier p{position:absolute;z-index:1;pointer-events:none;color:#5a6380;font-size:17px;text-align:center}
-.aveugle canvas{opacity:0}.cache{inset:0;display:grid;place-items:center;padding:24px}
+.papier.aveugle canvas{opacity:0}.cache{inset:0;display:grid;place-items:center;padding:24px}
 .moitie{top:0;bottom:0;left:0;width:50%;display:grid;place-items:center;padding:10px;background:#dfe4f1;border-right:3px dashed #9aa5c4}.moitie.droite{left:50%;border-right:0;border-left:3px dashed #9aa5c4}
 /* Galerie */
 .galerie{display:grid;grid-template-columns:1fr 1fr;gap:10px}.galerie figure{margin:0;padding-bottom:8px;border-radius:16px;background:#fff;color:#101524;overflow:hidden;text-align:center}.galerie canvas{display:block;width:100%;height:auto}.galerie figcaption{padding:0 6px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.galerie b{display:block;font-size:16px}
