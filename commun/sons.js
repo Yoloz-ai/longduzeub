@@ -16,7 +16,7 @@
 // ES5 : ce fichier sert aussi aux vieilles TV.
 var Sons = (function () {
   "use strict";
-  var CLE = "longduzeub.sons", RESERVE = "sons-longduzeub-2", VOLUME = { musique: .34, bruits: .8 }, BORD = .12;
+  var CLE = "longduzeub.sons", RESERVE = "sons-longduzeub-2", VOLUME = { musique: .2, bruits: .7 }, BORD = .12;
   // Durée de chaque boucle, en secondes. Le fichier déborde un peu des deux côtés : le raccord ne s'entend pas, même si le téléphone ajoute un silence au début du mp3.
   var BOUCLES = { "menu-lofi": 70.7368, "menu-hiphop": 67.7878, "undercover": 72.8564, "fugitif": 78.5261, "loup-nuit": 66.3997, "loup-jour": 49.9514, "mission-secrete": 48, "qui-de-nous": 66.2727, "braquage": 48, "chasse-photo": 54, "tueur": 51, "petit-bac": 46.3637, "bon-ordre": 48.6588, "rafale": 50, "plus-proche": 59.6114, "tanks": 54, "course": 54.8562, "dessin": 72, "menteur": 61.1549, "la-bombe": 67.7647, "longueur-onde": 67.5, "dessin-telephone": 68.4165 };
   // La musique du menu, au choix de chaque joueur dans les réglages du son. La première est celle de départ.
@@ -46,6 +46,8 @@ var Sons = (function () {
   function contexte() { var C = window.AudioContext || window.webkitAudioContext; return ouvert || (C ? ouvert = new C() : null); }
 
   /* ---------- Le moteur ---------- */
+  // Le volume choisi, de 0 à 1 : « vm » la musique, « vb » les bruitages. À zéro, c'est coupé.
+  function volume(cle, v) { var quoi = cle === "vm" ? "musique" : "bruits"; if (v === undefined) return choix[quoi] ? choix[cle] : 0; choix[quoi] = v > 0; if (v > 0) choix[cle] = niveau(v); garder(); }
   function niveau(v) { return v >= 0 && v <= 1 ? +v : 1; }
   // Depuis iOS 17, une page peut demander à être entendue même quand l'iPhone est en silencieux. Pas dans les jeux où un bruit trahirait quelqu'un.
   function session() { try { var a = (haute || window).navigator.audioSession; if (a) a.type = choix.fort && (choix.musique || choix.bruits) && !DISCRETS[page] ? "playback" : "auto"; } catch (e) { rien(); } }
@@ -237,6 +239,12 @@ var Sons = (function () {
       function une(m) { var c = fait("button", "", m[1]); c.type = "button"; c.setAttribute("role", "radio"); c.onclick = function () { choix.menu = m[0]; choix.musique = true; garder(); voir(); for (var i = 0; i < voirs.length; i++) voirs[i](); }; l.push(c); r.appendChild(c); }
       for (i = 0; i < MENUS.length; i++) une(MENUS[i]); voir(); b.appendChild(r); d.appendChild(b);
     }
+    // Le volume de la TV, réglé d'ici : une TV n'a souvent ni souris ni clavier. L'hôte peut aussi la libérer (voir ../tele/menu.js).
+    function laTV() {
+      var b = fait("div", "sons-pistes"), r = fait("div"); b.appendChild(fait("b", "", "Volume de la TV")); d.appendChild(b); b.appendChild(r);
+      function une(t, x) { var c = fait("button", "", t); c.type = "button"; c.onclick = function () { liaison.envoyer("tv", "_regler", x); if (x.quitter) fermer(); }; r.appendChild(c); }
+      une("Moins fort", { pas: -1 }); une("Plus fort", { pas: 1 }); if (partie.estHote) { r = fait("div"); r.style.marginTop = "8px"; b.appendChild(r); une("Quitter la partie sur la TV", { quitter: 1 }); }
+    }
     // Pendant une partie, la musique sort d'un seul appareil ; l'interrupteur la demande sur celui-ci aussi.
     function expliquer() { mot.innerHTML = (telePresente && !ici ? "La musique sort de la TV. " : partie && !partie.fini && !partie.estHote && !ici ? "La musique sort du téléphone de l'hôte. " : "") + (navigator.audioSession && !DISCRETS[page] ? "Rien ne s'entend ? Monte le volume du téléphone. " : "Rien ne s'entend ? Enlève le mode silencieux de ton téléphone et monte le volume. ") + "<a href=\"" + racine + 'credits.html">Auteurs des sons</a>'; }
     function fermer() { if (f.parentNode) f.parentNode.removeChild(f); }
@@ -245,6 +253,7 @@ var Sons = (function () {
     if (page === "menu") pistes();
     ligne("Bruitages", function () { return choix.bruits; }, function (oui) { choix.bruits = oui; garder(); }, "vb");
     if (navigator.audioSession && !DISCRETS[page]) ligne("Même en mode silencieux", function () { return choix.fort; }, function (oui) { choix.fort = oui; garder(); });
+    if (partie && !partie.fini && liaison && liaison.lienTV !== "absente") laTV();
     for (i = 0; i < plus.length; i++) ligne(plus[i].nom, plus[i].lire, plus[i].changer);
     expliquer(); d.appendChild(mot); d.appendChild(ok); f.appendChild(d); document.body.appendChild(f); ok.onclick = fermer; f.onclick = function (e) { if (e.target === f) fermer(); }; f.addEventListener("close", fermer);
     if (f.showModal) f.showModal();
@@ -256,11 +265,12 @@ var Sons = (function () {
   }
 
   /* ---------- Qui joue la musique ---------- */
+  var liaison = null;
   function salon(s) {
-    if (partie === s) return; partie = s; ici = chacun = muet = telePresente = false; suivre(); if (!s) return;
+    if (partie === s) return; partie = s; liaison = null; ici = chacun = muet = telePresente = false; suivre(); if (!s) return;
     function voir() { if (partie === s) suivre(); }
     s.ecouter("hote", voir); s.ecouter("fin", voir);
-    if (typeof Tele !== "undefined" && page !== "braquage") { var L = Tele.lier(s); L.quand("tv", function () { if (partie === s) tv(L.lienTV !== "absente" && L.sonTV !== false); }); /* une TV muette laisse le son aux téléphones */ }
+    if (typeof Tele !== "undefined" && page !== "braquage") { var L = liaison = Tele.lier(s); L.quand("tv", function () { if (partie === s) tv(L.lienTV !== "absente" && L.sonTV !== false); }); /* une TV muette laisse le son aux téléphones */ }
   }
   function partout(oui) { chacun = !!oui; suivre(); }
   function possible() { return !!(window.AudioContext || window.webkitAudioContext) && (choix.musique || choix.bruits); }
@@ -268,6 +278,6 @@ var Sons = (function () {
   function baisser(oui) { oui = !!oui; if (bas === oui) return; bas = oui; regler(oui ? .15 : .8); }
 
   var entetes = document.querySelectorAll ? document.querySelectorAll("header.haut") : []; for (i = 0; i < entetes.length; i++) poser(entetes[i]);
-  return { jouer: jouer, commun: commun, scene: scene, prevoir: prevoir, decompte: decompte, fin: fin, silence: silence, partout: partout, musique: musique, baisser: baisser, salon: salon, tv: tv, bouton: bouton, poser: poser, reglage: reglage, reglages: reglages, reveiller: reveiller, suivi: suivi, possible: possible, entrer: entrer, hote: hote, preter: contexte, ceder: ceder, deposer: deposer,
+  return { jouer: jouer, volume: volume, commun: commun, scene: scene, prevoir: prevoir, decompte: decompte, fin: fin, silence: silence, partout: partout, musique: musique, baisser: baisser, salon: salon, tv: tv, bouton: bouton, poser: poser, reglage: reglage, reglages: reglages, reveiller: reveiller, suivi: suivi, possible: possible, entrer: entrer, hote: hote, preter: contexte, ceder: ceder, deposer: deposer,
     etat: function () { return { marche: marche(), musique: enCours && enCours.s ? enCours.nom : null, voulue: voulue, porteur: porteur(), charges: Object.keys(sons).length }; } };
 })();

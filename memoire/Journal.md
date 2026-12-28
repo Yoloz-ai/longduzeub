@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Menu commun à toutes les TV (`tele/menu.js`) : volume, plein écran, quitter, à la télécommande, à la souris ou depuis le menu du son d'un téléphone. Musique de départ presque deux fois moins forte. Essayé sur TV simulée.
 - Nouveau jeu [[Tournoi]] : tableau à élimination ou équipes avec les mini-jeux de la rafale, paris des autres, finale sur la TV. Essayé sur téléphones et TV simulés seulement.
 - Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.
 - Album de la soirée voir [[Soirée]] : photos, dessins, gages, phrases et moments forts, envoyés au groupe en images. Essayé à trois téléphones simulés, pas sur un vrai iPhone.
