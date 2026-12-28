@@ -223,7 +223,14 @@ def menteur():
     cyl(.2,2.0,(0,-1.45,-.02),ORR(),(R(86),0,0),.01,r2=.025);tor(.21,.035,(0,-.52,.0),ORR(),FX);tube([(-.24,-.5,-.52),(0,-.57,-.58),(.24,-.5,-.52)],.035,ORR());group((R(4),0,R(-40)),(0,0,0),1.05)
 def tournoi():   # la coupe du vainqueur, sur un socle laqué bleu
     coupe();cyl(.62,.34,(0,0,-1.02),L('#2446c8'),bev=.05);tor(.61,.03,(0,0,-.86),ORR());cyl(.76,.16,(0,0,-1.25),NOI(),bev=.05);tor(.67,.045,(0,0,.86),L('#2446c8'))
-JEUX=dict(tournoi=lambda:(tournoi(),fin(4,-10)),bombe=bombe,menteur=menteur)
+def cadran():   # Sur la même longueur d'onde : un cadran en demi-cercle, la zone à viser en or, une aiguille
+    arc=lambda r,a,b,n=48:[(r*cos(R(a+(b-a)*k/n)),r*sin(R(a+(b-a)*k/n))) for k in range(n+1)]
+    part=lambda a,b,m,y,r=1.22:ext(arc(r,a,b,16)+arc(.36,b,a,8),.08,(0,y,-.55),m,.012)
+    ext(rnd(arc(1.5,0,180)+[(-1.5,-.42),(1.5,-.42)],.06),.5,(0,0,-.55),L('#8f2a78'),.09);ext(arc(1.32,0,180),.1,(0,-.24,-.55),NOI(),.02);tube([(x,-.29,z-.55) for x,z in arc(1.34,0,180,32)],.045,ORR())
+    for a,b,m in((101,115,IVO()),(87,101,L(O_)),(69,87,ORR()),(55,69,L(O_)),(41,55,IVO())):part(a+.6,b-.6,m,-.3)
+    [box((.03,.05,.13),(1.14*cos(R(a)),-.3,1.14*sin(R(a))-.55),ORR(),0,(0,R(90-a),0)) for a in(12,26,130,143,156,169)]
+    i=len(O);ext(rnd([(-.075,0),(.075,0),(.02,1.12),(-.02,1.12)],.015),.09,(0,0,0),L(R_),.02);group((0,R(12),0),(0,-.43,-.55),1,O[i:]);cyl(.25,.34,(0,-.36,-.55),ORR(),FX,.05);cyl(.13,.4,(0,-.37,-.55),NOI(),FX,.03);fin(4,-18)
+JEUX=dict(**{'longueur-onde':cadran},tournoi=lambda:(tournoi(),fin(4,-10)),bombe=bombe,menteur=menteur)
 def haut(fn,dz=-1.35):fn();group((0,0,0),(0,0,dz))
 def griffes():
     for k in(-1,0,1):tube([(k*.5+.25,-.02,1.0),(k*.5,-.1,0),(k*.5-.3,-.02,-1.0)],.1,ORR())
@@ -334,8 +341,8 @@ def rendre(liste,nom,t,sp):
         area((-1.5,5,6),4,2,460,'#fff6ea');area((-5,2,3.5),4,1,240,'#fff0dc');area((5,-2,3.5),4,1,200,'#cfdcff');area((0,-5,3),4,1.5,220,'#fff6ea')
     S.render.filepath=A.W+'out/%s/petits/%s/%s.png'%(ST_,liste,nom);bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
-    if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur tournoi
-        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))
+    if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur longueur-onde tournoi
+        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),**{'longueur-onde':(lambda:(cadran(),group((0,0,0),(0,0,1.5),.9)),'#74205f')},tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))
         for n in ARGS[5:]:Q.rendre('photos',n,*map(int,ARGS[2:5]))
         sys.exit()
     for n in ARGS[4:] or LISTES[ARGS[1]]:

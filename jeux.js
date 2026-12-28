@@ -27,6 +27,8 @@ const JEUX = [
     phrase: "Réponds, passe la bombe, ne sois pas le dernier à la tenir.", joueurs: "3 à 16 joueurs", min: 3, max: 16 },
   { nom: "Le menteur", page: "menteur/", image: "menteur/logo.svg", photo: "commun/photos/menteur.jpg", teinte: "#4d2a6e",
     phrase: "Une question, une histoire. Vraie ou inventée ?", joueurs: "3 à 16 joueurs", min: 3, max: 16, seul: true },
+  { nom: "Sur la même longueur d'onde", page: "longueur-onde/", image: "longueur-onde/logo.svg", photo: "commun/photos/longueur-onde.jpg", teinte: "#74205f",
+    phrase: "Un indice, un cadran, et ton équipe qui comprend tout de travers.", joueurs: "2 à 16 joueurs", min: 2, max: 16 },
   { nom: "Le bon ordre", page: "bon-ordre/", image: "bon-ordre/logo.svg", photo: "commun/photos/bon-ordre.jpg", teinte: "#b7603a",
     phrase: "Tout le monde classe, la TV montre qui s'est planté.", joueurs: "2 à 10 joueurs, avec une TV", min: 2, max: 10, tv: true },
   { nom: "Tournoi", page: "tournoi/", image: "commun/objets/tournoi.png", photo: "commun/photos/tournoi.jpg", teinte: "#2138a8",

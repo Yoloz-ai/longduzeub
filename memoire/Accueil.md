@@ -5,6 +5,7 @@ tags: [index]
 
 - [[Style studio]] : le style choisi, ses règles et où il est déjà en place
 - [[La bombe]] : règles et choix du jeu
+- [[Longueur d'onde]] : règles et choix du jeu
 - [[Objets 3D]] : comment les images des jeux sont faites
 - [[Architecture]] : comment le menu et les jeux s'emboîtent
 - [[Soirée]] : le salon unique, Rejoindre, retrouver son compte
