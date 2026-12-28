@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-28
+- [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo, sur la branche `claude/jeux-dehors`.
+
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
 - [[Soirée]] : un seul salon d'un jeu à l'autre, bouton Rejoindre avec scan, code de secours du compte, volumes, filtres du menu.

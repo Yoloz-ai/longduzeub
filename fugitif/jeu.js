@@ -285,7 +285,7 @@ function creerMini() {
   cadrer(); dessinerTerrain();
 }
 const NUIT = 400, rayon = () => Math.min(RAYONS(+$("rayon").value), reglages.nuit ? NUIT : Infinity);
-const curseurDe = r => Math.max(0, Math.min(100, Math.round(100 * Math.log(r / 80) / Math.log(3000 / 80))));
+const curseurDe = r => Math.max(0, Math.min(100, 100 * Math.log(r / 80) / Math.log(3000 / 80)));
 function cadrer() { cercle.setRadius(rayon()).setLatLng(mini.getCenter()); mini.fitBounds(mini.getCenter().toBounds(rayon() * 2.15), { animate: false }); cercle.setLatLng(mini.getCenter()); $("rayontxt").textContent = metres(rayon()) + (reglages.nuit && rayon() === NUIT ? ", le plus grand de nuit" : ""); }
 $("rayon").oninput = () => mini && cadrer();
 $("recentrer").onclick = () => { if (gps.pos) { mini.setView(gps.pos); cadrer(); } else { centree = false; suivreGps(etatGps); } };
@@ -497,7 +497,7 @@ function suivrePause() {
   if (!p) { if (pauseVue) { message(regle().icone, "La partie reprend"); marques.aide?.remove(); delete marques.aide; pauseVue = ""; suivi = true; } return; }
   if (p.id !== pauseVue) {
     pauseVue = p.id; feuille.close(); if (vise) finVisee();
-    if (p.probleme) { poche(false); // on entend l'appel même sur un téléphone muet : la partie est arrêtée, il ne trahit plus personne
+    if (p.probleme) { poche(false); document.querySelector(".aide-bulle")?.remove(); // on entend l'appel même sur un téléphone muet : la partie est arrêtée, il ne trahit plus personne
       Sons.jouer("alerte", { force: true }); if (ici) { suivi = false; carte.setView(ici, 17); } moi.aide = 0; }
   }
   if (!p.probleme) return;
