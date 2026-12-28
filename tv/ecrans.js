@@ -11,6 +11,8 @@ var ECRANS = [
   { jeu: "bon-ordre", ecran: "../bon-ordre/tv.html", page: "../bon-ordre/", nom: "Le bon ordre", logo: "../commun/objets/bon-ordre.png" },
   { jeu: "dessin", ecran: "../dessin/tv.html", page: "../dessin/", nom: "Dessin en direct", logo: "../commun/objets/dessin.png" },
   { jeu: "dessin-telephone", ecran: "../dessin-telephone/tv.html", page: "../dessin-telephone/", nom: "Dessin téléphoné", logo: "../commun/objets/dessin-telephone.png" },
+  { jeu: "la-bombe", ecran: "../la-bombe/tv.html", page: "../la-bombe/", nom: "La bombe", logo: "../commun/objets/la-bombe.png" },
+  { jeu: "longueur-onde", ecran: "../longueur-onde/tv.html", page: "../longueur-onde/", nom: "Sur la même longueur d'onde", logo: "../commun/objets/longueur-onde.png" },
   { jeu: "rafale", ecran: "../rafale/tv.html", page: "../rafale/", nom: "Mini-jeux en rafale", logo: "../commun/objets/rafale.png" },
   { jeu: "tournoi", ecran: "../tournoi/tv.html", page: "../tournoi/", nom: "Tournoi", logo: "../commun/objets/tournoi.png" },
   { jeu: "plus-proche", ecran: "../plus-proche/tv.html", page: "../plus-proche/", nom: "Le plus proche gagne", logo: "../commun/objets/plus-proche.png" },

@@ -109,7 +109,7 @@ function demarrer() {
   // Une manche sur quatre porte sur les joueurs : jamais la première, jamais la dernière.
   if (memo.vous && !memo.equipe && s.joueurs.length > 2) { const v = Moteur.tirer(ENTRE_VOUS.map(l => ({ ...l, sujet: "Entre vous", theme: "Entre vous" })), memo.vues, 3); for (let i = 2; i < listes.length - 1; i += 4) { const l = v.shift(); if (l) { listes[i] = { ...l, visages: s.joueurs }; jouees.push(l.sujet + l.q); } } }
   memo.vues = [...memo.vues.filter(q => !jouees.includes(q)), ...jouees]; garder();
-  const p = Moteur.creer({ gens: s.joueurs, listes, total: memo.total, duree: memo.duree, monte: memo.monte, equipe: memo.equipe, maintenant: L.maintenant() + 1500 });
+  const p = Moteur.creer({ gens: s.joueurs, listes, total: memo.total, duree: memo.duree, monte: memo.monte, equipe: memo.equipe, maintenant: L.maintenant() + 1500 + (L.lienTV === "absente" ? 0 : 3500) /* la TV présente les joueurs */ });
   arbitre = p.arbitre; publier(p.etat);
 }
 // Change l'état puis l'envoie. agir reçoit une copie : rien ne bouge si elle renvoie false.
