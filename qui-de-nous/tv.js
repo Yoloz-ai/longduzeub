@@ -2,7 +2,7 @@
 // Il ne reçoit que l'état public : les votes ne portent un visage que si l'hôte a choisi de les montrer.
 (function () {
   "use strict";
-  var t = null, coupe = false, vu = "", etape = "", depuis = 0, poses = -1, sec = -1;
+  var t = null, coupe = false, vu = "", etape = "", depuis = 0, poses = -1, sec = -1, salle = false;
   var COULEURS = ["#c8414f", "#2f7de1", "#2f8f4e", "#8a4be0", "#c46a12", "#0f8a94", "#c2368a", "#6b7390"];
   var FAIT = '<i class="badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2aa866"/><path d="M6 12.500l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
   function $(id) { return document.getElementById(id); }
@@ -26,11 +26,11 @@
     return l;
   }
   function resultat(e, temps) {
-    var l = bulletins(e), pas = Math.min(600, 6000 / Math.max(1, l.length)), n = Math.min(l.length, Math.floor(temps / pas)), i, k, c = {}, s = "", g = e.gens, serre;
+    var l = bulletins(e), pas = Math.min(600, 6000 / Math.max(1, l.length)), n = Math.min(l.length, Math.floor(temps / pas)), i, k, c = {}, s = "", g = e.gens, serre, tete = 0;
     if (temps < l.length * pas + 900) { // le même calcul est dans jeu.js (attenteTV)
       if (n !== poses) { if (n > 0 && poses >= 0) Sons.jouer("pop", { vitesse: 1 + n * .04 }); poses = n; }
-      for (i = 0; i < l.length; i++) c[l[i][1]] = c[l[i][1]] || []; for (i = 0; i < n; i++) c[l[i][1]].push(i); k = 0; for (i in c) k++; serre = k > 8;
-      for (i = 0; i < g.length; i++) if (c[g[i].id]) { s += '<div class="urne">' + rond(g[i].id) + "<b>" + esc(nom(g[i].id)) + "</b><strong>" + (c[g[i].id].length || "") + "</strong><div>"; for (k = 0; k < c[g[i].id].length; k++) s += "<em" + (c[g[i].id][k] === n - 1 ? "" : ' style="animation:none"') + ">" + (l[c[g[i].id][k]][0] ? rond(l[c[g[i].id][k]][0]) : '<span class="rond jeton"></span>') + "</em>"; s += "</div></div>"; }
+      for (i = 0; i < l.length; i++) c[l[i][1]] = c[l[i][1]] || []; for (i = 0; i < n; i++) c[l[i][1]].push(i); k = 0; for (i in c) { k++; if (c[i].length > tete) tete = c[i].length; } serre = k > 8;
+      for (i = 0; i < g.length; i++) if (c[g[i].id]) { s += '<div class="urne' + (c[g[i].id].length > 1 && c[g[i].id].length === tete ? " tete-de-liste" : "") + '">' + rond(g[i].id) + "<b>" + esc(nom(g[i].id)) + "</b><strong>" + (c[g[i].id].length || "") + "</strong><div>"; for (k = 0; k < c[g[i].id].length; k++) s += "<em" + (c[g[i].id][k] === n - 1 ? "" : ' style="animation:none"') + ">" + (l[c[g[i].id][k]][0] ? rond(l[c[g[i].id][k]][0]) : '<span class="rond jeton"></span>') + "</em>"; s += "</div></div>"; }
       return { cle: "v" + n, bas: "Les votes tombent…", html: '<div class="milieu gens' + (serre ? " serre" : "") + '">' + s + "</div>" };
     }
     if (poses !== 1000) { poses = 1000; Sons.jouer("revele"); if (e.elus.length) Sons.jouer("applaudir", { volume: .4, dans: .4 }); }
@@ -43,24 +43,42 @@
     if (e.phase === "vote") return { bas: e.accuse ? "Second vote : la défense de " + esc(nom(e.accuse)) + " vous a-t-elle convaincus ?" : e.faits.length + (e.faits.length > 1 ? " votes" : " vote") + " sur " + e.gens.length, html: visages(e.gens, e.faits) };
     if (e.phase === "defense") return { bas: "On revote juste après", html: '<div class="milieu defend"><div class="elu">' + rond(e.accuse) + "<b>" + esc(nom(e.accuse)) + '</b><span class="voix">' + voix(e.avant) + ", défends-toi !</span></div>" + '<span class="compte" id="compte"></span></div>' };
     if (e.phase === "resultat") return resultat(e, temps);
+    if (temps < 8000 && e.gagnants.length === 1) return { cle: "podium", bas: "", podium: true };
     l = e.gens.slice().sort(function (a, b) { return e.points[b.id] - e.points[a.id]; });
     for (i = 0; i < l.length; i++) { d = dossier(e, l[i].id); s += '<div class="score' + (e.gagnants.indexOf(l[i].id) >= 0 ? " gagne" : "") + '">' + rond(l[i].id) + "<b>" + esc(nom(l[i].id)) + "</b><small>" + (d ? esc(d.q) : "Jamais désigné") + "</small><i>" + e.points[l[i].id] + "</i></div>"; }
-    return { bas: "", html: '<div class="milieu gens' + (l.length > 8 ? " court" : "") + '">' + s + "</div>" };
+    return { bas: "", cle: "liste", entree: true, html: '<div class="milieu gens' + (l.length > 8 ? " court" : "") + '">' + s + "</div>" };
   }
   function attente() {
     var l = t.gens || [], s = "", i; for (i = 0; i < l.length; i++) s += '<span class="tete">' + rond(l[i].id) + '<span class="nom">' + esc(l[i].pseudo) + "</span></span>";
     return '<div class="milieu attente"><img class="logo" src="../commun/objets/qui-de-nous.png" alt=""><p>Sur ton téléphone, ouvre Qui de nous ? et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="gens">' + s + "</div></div>";
   }
   function texte(id, x) { var e = $(id); if (e.innerHTML !== x) e.innerHTML = x; }
+  /* ---------- Le déroulé de jeu télé (voir ../tele/scene.js) ---------- */
+  Scene.teinte = "#7fe3ef"; Scene.sons = { generique: "suspense", joueur: "pop", bande: "glisse", podium: "suspense" };
+  var annoncee = "";
+  // Rien n'est annoncé sur une TV rechargée en pleine partie : `avant` est alors vide, et la salle n'a pas été vue.
+  function annoncer(e, avant) {
+    var q = e.id + "." + e.numero + e.question, l = [], i, neuve = salle; salle = false; if (e.phase !== "vote") { Scene.arreter(); annoncee = q; return; }
+    if (q === annoncee) return Scene.bande("Second vote", "La défense a-t-elle convaincu ?"); annoncee = q;
+    if (neuve) {
+      for (i = 0; i < e.gens.length; i++) l.push({ nom: nom(e.gens[i].id), photo: (trouver(t.gens || [], e.gens[i].id) || {}).photo, couleur: COULEURS[i % COULEURS.length] });
+      return Scene.generique({ titre: "Qui de nous ?", sous: e.total + " questions, et toujours un coupable", image: "../commun/photos/qui-de-nous.jpg" }, function () { Scene.joueurs(l); });
+    }
+    if (avant) Scene.bande(e.numero === e.total ? "Dernière question" : "Question " + e.numero, e.auteur ? "Proposée par " + nom(e.auteur) : "sur " + e.total);
+  }
+  function podium(e) {
+    var l = [], i, g; for (i = 0; i < e.gens.length; i++) { g = e.gens[i]; l.push({ nom: nom(g.id), photo: (trouver(t.gens || [], g.id) || {}).photo, couleur: COULEURS[i % COULEURS.length], points: e.points[g.id] }); }
+    l.sort(function (a, b) { return b.points - a.points; }); Scene.podium($("scene"), l.slice(0, 3));
+  }
   function battre() {
     if (!t) return; var e = t.etat, c, cle, x, h = +new Date(), reste, m = $("minuteur");
-    if (t.phase !== "jeu" || !e || !e.phase) { cle = "attente" + JSON.stringify(t.gens); if (cle !== vu) { vu = cle; etape = ""; document.body.className = "debut"; texte("numero", ""); texte("minuteur", ""); texte("question", ""); texte("bas", ""); $("scene").innerHTML = attente(); } return; }
+    if (t.phase !== "jeu" || !e || !e.phase) { salle = true; cle = "attente" + JSON.stringify(t.gens); if (cle !== vu) { vu = cle; etape = ""; document.body.className = "debut"; texte("numero", ""); texte("minuteur", ""); texte("question", ""); texte("bas", ""); $("scene").innerHTML = attente(); } return; }
     c = [e.id, e.tour, e.phase].join(".");
-    if (c !== etape) { depuis = etape ? h : 0; etape = c; poses = depuis ? -1 : 1000; sec = -1; if (e.phase === "vote") Sons.jouer("papier"); if (e.phase === "defense") Sons.jouer("cloche"); if (e.phase === "fin") Sons.fin(e.id); }
+    if (c !== etape) { annoncer(e, etape); depuis = etape ? h : 0; etape = c; poses = depuis ? -1 : 1000; sec = -1; if (e.phase === "vote") Sons.jouer("papier"); if (e.phase === "defense") Sons.jouer("cloche"); if (e.phase === "fin") Sons.fin(e.id); }
     x = contenu(e, h - depuis); cle = c + (x.cle || e.faits.join()) + JSON.stringify(t.gens);
     if (cle !== vu) {
-      vu = cle; document.body.className = ""; $("scene").innerHTML = x.html; texte("numero", e.phase === "fin" ? "" : e.numero + " / " + e.total);
-      texte("question", e.phase === "fin" ? "<small>Classement</small>" + (e.gagnants.length === 1 ? esc(nom(e.gagnants[0])) + " connaît le mieux le groupe" : e.gagnants.length ? "Égalité" : "Personne n'est d'accord") : "<small>Qui de nous</small>" + esc(e.question) + "&nbsp;?"); $("question").className = e.phase !== "fin" && e.question.length > 55 ? "longue" : "";
+      vu = cle; document.body.className = ""; if (x.podium) podium(e); else $("scene").innerHTML = x.html; if (x.entree) Scene.entree($("scene").firstChild, 70); texte("numero", e.phase === "fin" ? "" : e.numero + " / " + e.total);
+      texte("question", e.phase === "fin" ? "<small>Classement</small>" + (e.gagnants.length === 1 ? esc(nom(e.gagnants[0])) + " connaît le mieux le groupe" : e.gagnants.length ? "Égalité" : "Personne n'est d'accord") : "<small>" + (e.auteur ? "Question de " + esc(nom(e.auteur)) + " : qui de nous" : "Qui de nous") + "</small>" + esc(e.question) + "&nbsp;?"); $("question").className = e.phase !== "fin" && e.question.length > 55 ? "longue" : "";
     }
     texte("bas", coupe ? "Plus de réseau. La TV réessaie…" : x.bas);
     reste = e.phase === "defense" ? Math.max(0, Math.ceil((e.fin - t.maintenant()) / 1000)) : null;

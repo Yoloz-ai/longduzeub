@@ -1,14 +1,14 @@
 // Les écrans du « Menteur ». Les règles sont dans moteur.js, les questions dans questions.js.
 {
-const JEU = "Le menteur", MIN = 3, MAX = 16, CLE = "longduzeub.menteur";
+const JEU = "Le menteur", MIN = 3, MAX = 16, MAISON = "Nos questions", CLE = "longduzeub.menteur";
 const scene = document.getElementById("scene"), titre = document.getElementById("titre"), fenetre = document.getElementById("fenetre");
 const calme = matchMedia("(prefers-reduced-motion:reduce)");
 
 /* ---------- Mémoire du téléphone ---------- */
 const THEMES = Object.keys(QUESTIONS);
-let memo = { themes: THEMES, tours: 2, duree: 0, ecrit: false, vues: [], comptee: "", vote: null, choix: null, locaux: null };
+let memo = { themes: THEMES, tours: 2, duree: 0, ecrit: false, mode: "question", maison: [], vues: [], comptee: "", vote: null, choix: null, locaux: null };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
-memo.themes = memo.themes.filter(t => QUESTIONS[t]);
+memo.themes = memo.themes.filter(t => QUESTIONS[t] || t === MAISON && memo.maison.length);
 if (!memo.themes.length) memo.themes = [...THEMES];
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
@@ -36,12 +36,29 @@ function accueil() {
   montrer("Le menteur", Accueil.creer({ teinte: "#4d2a6e", photo: "../commun/photos/menteur.jpg", nom: "Le menteur", phrase: "Une question, une histoire. Vraie ou inventée ?", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [gardee && { icone: "reprendre", texte: "Reprendre la partie", detail: "Là où vous en étiez", action: () => jouerLocal(gardee), fort: true },
       { icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: jouer, fort: !gardee }, { icone: "seul", texte: "Un seul téléphone", detail: "On se le passe", action: preparerLocal }, Essai.bouton()],
-    liens: [{ texte: "Comment jouer", action: regles }] }));
+    liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos questions", action: () => maison() }] }));
+}
+/* ---------- Nos questions ---------- */
+function maison(apres = () => {}) {
+  const champ = el("input", { class: "champ", id: "nouvelle", maxlength: 90, autocomplete: "off", placeholder: "Quelle est ta pire soirée chez Léo ?", enterkeyhint: "done" });
+  const mot = el("p", { class: "doux", role: "status" }), ul = el("ul", { class: "liste maison" });
+  const dessiner = () => {
+    mot.textContent = memo.maison.length ? "" : "Une question à laquelle chacun de vous pourrait répondre. Elles restent sur ce téléphone.";
+    ul.replaceChildren(...memo.maison.map((q, i) => el("li", {}, el("span", {}, q), el("button", { type: "button", class: "oter", "aria-label": "Effacer : " + q, onclick() { memo.maison.splice(i, 1); if (!memo.maison.length) { memo.themes = memo.themes.filter(t => t !== MAISON); if (!memo.themes.length) memo.themes = [...THEMES]; } garder(); dessiner(); apres(); } }, "×"))));
+  };
+  const ajouter = ev => {
+    ev.preventDefault(); let q = champ.value.trim().replace(/\s+/g, " ").replace(/\|/g, " ").replace(/[\s?]+$/, ""); if (!q) return champ.focus();
+    q = q[0].toUpperCase() + q.slice(1) + " ?"; if (memo.maison.includes(q)) { mot.textContent = "Cette question est déjà dans la liste."; return; }
+    memo.maison.unshift(q); if (!memo.themes.includes(MAISON)) memo.themes.push(MAISON); champ.value = ""; garder(); dessiner(); champ.focus(); apres();
+  };
+  dessiner();
+  ouvrir(el("h2", {}, MAISON), el("form", { class: "ajout", onsubmit: ajouter }, champ, el("button", { class: "btn fort" }, "Ajouter")), mot, ul, bouton("Fermer", () => fenetre.close()));
 }
 function regles() {
   ouvrir(el("h2", {}, "Comment jouer"), Accueil.regles(["Chacun son tour, un joueur reçoit une question et choisit en secret : dire la vérité ou bluffer.",
     "Il raconte sa réponse à voix haute. Les autres peuvent le cuisiner, puis votent : vérité ou bluff ?",
     "Deviner juste rapporte 1 point. Le menteur gagne 1 point par personne trompée, même en disant la vérité."]),
+    el("p", { class: "doux" }, "« Je suis sûr » double la mise : 2 points si tu as raison, 2 points pour le menteur sinon. En mode Deux vérités, un mensonge, chacun écrit trois phrases et les autres cherchent la fausse."),
     bouton("Compris", () => fenetre.close(), "fort"));
 }
 
@@ -50,17 +67,23 @@ function options(zone, seul = false) {
   const puce = (texte, actif, onclick) => el("button", { type: "button", class: "puce", "aria-pressed": String(actif), onclick }, texte);
   const regler = champs => { Object.assign(memo, champs); garder(); options(zone, seul); };
   zone.classList.add("options");
+  const trois = !seul && memo.mode === "trois";
   zone.replaceChildren(...[
+    !seul && el("h2", {}, "À quoi on joue"),
+    !seul && el("div", { class: "puces egales" }, [["question", "Vérité ou bluff"], ["trois", "Deux vérités, un mensonge"]].map(([m, t]) => puce(t, memo.mode === m, () => regler({ mode: m })))),
+    trois && el("p", { class: "doux" }, "Chacun écrit trois phrases sur sa vie, dont une fausse. Les autres cherchent laquelle."),
     el("h2", {}, "Combien de fois chacun raconte"),
     el("div", { class: "puces egales" }, [1, 2, 3].map(n => puce(`${n} fois`, memo.tours === n, () => regler({ tours: n })))),
     !seul && el("h2", {}, "Temps pour raconter et voter"),
     !seul && el("div", { class: "puces egales" }, [[0, "Libre"], [60, "1 min"], [120, "2 min"]].map(([n, t]) => puce(t, memo.duree === n, () => regler({ duree: n })))),
-    el("h2", {}, "Thèmes"),
-    el("div", { class: "puces" }, THEMES.map(t => puce(t, memo.themes.includes(t), () => {
+    !trois && el("h2", {}, "Thèmes"),
+    !trois && el("div", { class: "puces" }, [...THEMES, MAISON].map(t => puce(t === MAISON ? `${t} (${memo.maison.length})` : t, memo.themes.includes(t), () => {
+      if (t === MAISON && !memo.maison.length) return maison(() => options(zone, seul));
       const l = memo.themes.includes(t) ? memo.themes.filter(x => x !== t) : [...memo.themes, t];
       l.length ? regler({ themes: l }) : signaler("Garde au moins un thème.");
     }))),
-    !seul && el("button", { type: "button", class: "bascule", role: "switch", "aria-checked": String(memo.ecrit), onclick: () => regler({ ecrit: !memo.ecrit }) },
+    !trois && bouton("Écrire nos questions", () => maison(() => options(zone, seul)), "lien"),
+    !seul && !trois && el("button", { type: "button", class: "bascule", role: "switch", "aria-checked": String(memo.ecrit), onclick: () => regler({ ecrit: !memo.ecrit }) },
       el("span", {}, el("b", {}, "Réponses écrites"), el("small", {}, memo.ecrit ? "Pour jouer à distance : la réponse s'affiche chez tous." : "Coupé : on raconte à voix haute.")), el("i"))].filter(Boolean));
 }
 
@@ -137,12 +160,19 @@ const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 const entete = e => `Histoire ${e.tour + 1} sur ${e.total}`;
 const meme = (m, e) => m?.id === e.id && m.tour === e.tour;
 
+// Les réglages dans la salle d'attente, avec la TV en premier.
+function reglagesSalon(place, s) {
+  s.tele = Tele.lier(s); const zone = el("div"), tv = s.essai ? parent === window && bouton("Avec une TV simulée", () => { location.href = "../commun/essai.html?jeu=menteur"; }) : el("p", { class: "doux", role: "status" });
+  place.replaceChildren(...[tv, zone].filter(Boolean)); place.classList.add("options"); options(zone);
+  if (!s.essai) s.tele.quand("tv", ({ lien }) => tv.replaceChildren(...(lien === "absente" ? ["Avec une TV, si vous voulez : ouvre ", el("b", {}, Salon.adresseTV), " dessus et entre le code ", el("b", {}, s.code), "."] : [el("b", {}, "La TV est reliée.")])));
+}
+const surTV = () => !!s?.tele && s.tele.lienTV !== "absente";
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "menteur", titre: "Le menteur", min: MIN, max: MAX, reglages: z => options(z), memoire: () => memo }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "menteur", titre: "Le menteur", min: MIN, max: MAX, tv: true, reglages: reglagesSalon, memoire: () => memo }); } finally { entree = false; }
   if (!v) return accueil();
-  s = v; arbitre = null; preparer();
-  s.surAction(recevoir);
+  s = v; s.tele ??= Tele.lier(s); arbitre = null; preparer();
+  s.tele.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
   s.ecouter("etat", suivre); s.ecouter("prive", suivre); s.ecouter("canaux", verifier);
   s.ecouter("hote", () => { arbitre = null; suivre(); pied(); verifier(); });
@@ -157,7 +187,9 @@ async function eveil() { try { if (s && !document.hidden) veille = await navigat
 document.addEventListener("visibilitychange", eveil);
 document.getElementById("retour").onclick = ev => {
   if (!s) { if (retour) { ev.preventDefault(); retour(); } return; } ev.preventDefault();
-  ouvrir(el("h2", {}, "Quitter la partie ?"), el("p", { class: "doux" }, s.local ? E().phase === "fin" ? "Le classement ne sera plus affiché." : "Elle reste sur ce téléphone, vous pourrez la reprendre." : "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie."), bouton("Rester", () => fenetre.close(), "fort"), bouton("Quitter", () => { const p = s; s = null; p.quitter(); quitterEcran(); }));
+  Aides.partie([{ texte: "Les règles", action: regles },
+    s.estHote && !s.local && E()?.phase && { texte: "Terminer la partie", detail: "Tout le monde revient dans la salle d'attente.", action: () => s.rejouer().catch(rate), sur: true },
+    { texte: "Quitter", detail: s.local ? E().phase === "fin" ? "Le classement ne sera plus affiché." : "Elle reste sur ce téléphone, vous pourrez la reprendre." : "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", sur: !s.local, action: () => { const p = s; s = null; p.quitter(); quitterEcran(); } }]);
 };
 
 /* ---- Côté hôte */
@@ -169,11 +201,12 @@ function secret() {
 // La question du tour ne part qu'au menteur ; celle du tour d'avant s'efface.
 function publier(etat) {
   const prives = etat.phase === "choix" ? { [etat.menteur]: Moteur.fiche(etat, arbitre) } : {};
+  s.tele?.ecrire(etat, { leger: true }); // la TV d'abord, sans attendre Firestore
   return s.ecrireTout({ etat, prives, canaux: { arbitre: { membres: [], data: arbitre } } }).catch(rate);
 }
 function demarrer() {
-  const total = memo.tours * s.joueurs.length, toutes = memo.themes.flatMap(t => QUESTIONS[t]);
-  const questions = Moteur.tirer(toutes, [...Salon.dejaVues(s, toutes), ...memo.vues], total * (1 + Moteur.CHANGES)), p = Moteur.creer({ gens: s.joueurs, questions, tours: memo.tours, duree: s.local ? 0 : memo.duree, ecrit: !s.local && memo.ecrit });
+  const total = memo.tours * s.joueurs.length, toutes = memo.themes.flatMap(t => t === MAISON ? memo.maison : QUESTIONS[t]);
+  const questions = Moteur.tirer(toutes, [...Salon.dejaVues(s, toutes), ...memo.vues], total * (1 + Moteur.CHANGES)), p = Moteur.creer({ gens: s.joueurs, questions, tours: memo.tours, duree: s.local ? 0 : memo.duree, ecrit: !s.local && memo.ecrit, mode: s.local ? "question" : memo.mode });
   arbitre = p.arbitre; publier(p.etat);
 }
 function vue(ligne) { memo.vues = [...memo.vues.filter(q => q !== ligne), ligne].slice(-1000); garder(); }
@@ -186,11 +219,15 @@ async function changer(agir) {
 async function recevoir({ de, type, data }) {
   data ??= {};
   if (type === "autre") return changer((e, a) => { const q = a.questions[a.pos % a.questions.length]; if (!Moteur.changerQuestion(e, a, de, data)) return false; vue(q); });
-  if (type === "pret") return changer((e, a) => { if (!Moteur.pret(e, a, de, data, s.maintenant())) return false; vue(a.questions[a.pos % a.questions.length]); });
+  if (type === "pret") return changer((e, a) => { if (!Moteur.pret(e, a, de, data, s.maintenant())) return false; if (e.mode !== "trois") vue(a.questions[a.pos % a.questions.length]); });
   if (type === "vote") return changer((e, a) => { if (!Moteur.voter(e, a, de, data)) return false; if (Moteur.complet(e, s.joueurs.map(j => j.id))) Moteur.reveler(e, a); });
 }
 const presents = () => s.joueurs.map(j => j.id);
-function verifier() { if (s?.estHote && !s.local && E()?.phase === "recit" && s.joueurs.some(j => j.moi) && Moteur.complet(E(), presents())) changer((e, a) => Moteur.complet(e, presents()) ? Moteur.reveler(e, a) : false); }
+// Le tour de quelqu'un qui est parti est passé tout seul.
+function verifier() {
+  if (s?.estHote && !s.local && E()?.phase === "choix" && s.joueurs.some(j => j.moi) && !presents().includes(E().menteur)) return sauter(E());
+  if (s?.estHote && !s.local && E()?.phase === "recit" && s.joueurs.some(j => j.moi) && Moteur.complet(E(), presents())) changer((e, a) => Moteur.complet(e, presents()) ? Moteur.reveler(e, a) : false);
+}
 const reveler = e => changer((x, a) => x.tour === e.tour ? Moteur.reveler(x, a) : false);
 const sauter = e => changer((x, a) => x.tour === e.tour && x.phase === e.phase ? Moteur.suivant(x, a) : false);
 
@@ -207,7 +244,7 @@ function suivre() {
   if (s.local && (e.phase === "verdict" || e.phase === "fin")) s.moi = null; // le téléphone est posé, il n'est à personne
   Sons.baisser(e.phase === "recit");
   if (e.phase === "choix") {
-    if (nouveau) Sons.commun("papier");
+    if (nouveau) { Sons.commun("papier"); verifier(); }
     if (s.local) return s.moi === e.menteur && !nouveau ? choisir(e) : donner(e);
     return p ? choisir(e) : attendre(e);
   }
@@ -219,14 +256,16 @@ function suivre() {
 const insecable = t => t.replace(/-/g, "-\u2060");
 const question = (e, qui, plus = "") => el("div", { class: "question " + plus }, qui && el("span", { class: "qui" }, qui), el("h2", {}, insecable(e.question)));
 // Les deux grandes touches, pour choisir comme pour voter.
+// En mode « trois », ce sont les trois phrases.
+function phrasesATrouver(e) { return el("div", { class: "phrases" }, e.phrases.map((t, i) => el("button", { type: "button", class: "touche phrase", "data-v": i, "aria-pressed": "false", onclick: () => { choix = i; Sons.jouer("clic"); pied(); } }, el("i", {}, String(i + 1)), el("b", {}, t)))); }
 function touches(textes, choisi) {
-  return el("div", { class: "choix" }, [false, true].map(v => el("button", { type: "button", class: "touche " + (v ? "faux" : "vrai"), "aria-pressed": "false", onclick: () => { choix = v; Sons.jouer("clic"); choisi(); } }, el("b", {}, textes[+v][0]), textes[+v][1] && el("small", {}, textes[+v][1]))));
+  return el("div", { class: "choix" }, [false, true].map(v => el("button", { type: "button", class: "touche " + (v ? "faux" : "vrai"), "data-v": String(v), "aria-pressed": "false", onclick: () => { choix = v; Sons.jouer("clic"); choisi(); } }, el("b", {}, textes[+v][0]), textes[+v][1] && el("small", {}, textes[+v][1]))));
 }
-function peindre(verrou) { for (const b of scene.querySelectorAll(".touche")) { b.setAttribute("aria-pressed", String(choix !== null && b.classList.contains("faux") === choix)); b.disabled = verrou; } }
+function peindre(verrou) { for (const b of scene.querySelectorAll(".touche")) { b.setAttribute("aria-pressed", String(choix !== null && b.dataset.v === String(choix))); b.disabled = verrou; } }
 
 /* Le menteur découvre sa question et choisit. */
 function choisir(e) {
-  const p = s.prive; choix = null;
+  const p = s.prive; choix = null; if (e.mode === "trois") return ecrireTrois(e);
   const texte = e.ecrit && el("textarea", { class: "champ", id: "reponse", maxlength: Moteur.REPONSE, rows: 3, placeholder: "Écris ta réponse, vraie ou inventée", "aria-label": "Ta réponse" });
   const idee = bouton("Une idée de bluff", () => idee.replaceWith(el("p", { class: "idee" }, p.idee)), "lien");
   const go = bouton("Je suis prêt", async () => {
@@ -241,24 +280,46 @@ function choisir(e) {
     touches([["La vérité", "Raconte ce qui s'est passé"], ["Je bluffe", "Invente tout"]], dessiner), texte, p.idee && idee, zoneBas);
   dessiner();
 }
+// Deux vérités, un mensonge : on écrit les trois, puis on touche le numéro de la fausse. Ce qu'on a tapé reste si l'écran se redessine.
+let brouillon = { cle: "", l: ["", "", ""] };
+function ecrireTrois(e) {
+  const c = e.id + "." + e.tour; if (brouillon.cle !== c) brouillon = { cle: c, l: ["", "", ""] };
+  const champs = [0, 1, 2].map(i => el("input", { class: "champ", maxlength: Moteur.PHRASE, autocomplete: "off", value: brouillon.l[i], placeholder: ["J'ai déjà dormi dans une gare", "Je parle à mes plantes", "J'ai peur des pigeons"][i], "aria-label": `Phrase ${i + 1}`, oninput: ev => { brouillon.l[i] = ev.target.value; dessiner(); } }));
+  const faux = [0, 1, 2].map(i => el("button", { type: "button", class: "menti", "data-v": i, "aria-pressed": "false", "aria-label": `La phrase ${i + 1} est le mensonge`, onclick: () => { choix = i; Sons.jouer("clic"); dessiner(); } }, "Faux"));
+  const go = bouton("", async () => {
+    go.disabled = true; Sons.jouer("envoye"); memo.choix = { id: e.id, tour: e.tour, bluff: choix }; garder();
+    try { await s.agir("pret", { tour: e.tour, bluff: choix, phrases: brouillon.l }); } catch (x) { go.disabled = false; rate(x); }
+  }, "fort");
+  const dessiner = () => { const plein = brouillon.l.every(t => t.trim()); faux.forEach((b, i) => b.setAttribute("aria-pressed", String(choix === i))); go.disabled = !plein || choix === null; go.textContent = !plein ? "Écris les trois phrases" : choix === null ? "Touche la fausse" : "Je suis prêt"; };
+  zoneBas = el("div", { class: "bas choisir" }, go);
+  montrer(entete(e), el("div", { class: "question" }, el("span", { class: "qui" }, "Trois phrases sur ta vie"), el("h2", {}, "Deux vraies, une fausse")), el("div", { class: "trois" }, champs.map((x, i) => el("div", {}, x, faux[i]))), zoneBas);
+  dessiner();
+}
 function attendre(e) {
   zoneBas = el("div", { class: "bas" });
   const moi = e.menteur === s.moi;
-  montrer(entete(e), el("div", { class: "vide" }, avatar(e.menteur, "geant"), el("b", { class: "passe" }, moi ? "C'est ton tour" : fiche(e.menteur).pseudo), el("p", { class: "doux" }, moi ? "Ta question arrive…" : "découvre sa question. Vérité ou bluff ?")), zoneBas);
+  montrer(entete(e), el("div", { class: "vide" }, avatar(e.menteur, "geant"), el("b", { class: "passe" }, moi ? "C'est ton tour" : fiche(e.menteur).pseudo), el("p", { class: "doux" }, moi ? "Ta question arrive…" : e.mode === "trois" ? "écrit deux vérités et un mensonge…" : "découvre sa question. Vérité ou bluff ?")), zoneBas);
   pied();
 }
 
 /* Le récit et les votes. */
+// Des questions à poser au menteur, pour le faire hésiter.
+const RELANCES = ["Qui était là, exactement ?", "C'était quel jour de la semaine ?", "Tu portais quoi ?", "Et juste après, tu as fait quoi ?", "Qui d'autre peut confirmer ?", "Raconte la fin, mais à l'envers.", "Il faisait quel temps ?", "Combien ça a coûté ?", "Qu'est-ce que tu as dit, mot pour mot ?", "Pourquoi tu ne nous l'as jamais raconté ?", "Ça sentait quoi ?", "Quel âge tu avais ?", "Regarde-moi et répète.", "Quel détail tu as oublié ?", "Tu l'as dit à tes parents ?"];
+function cuisiner(e) {
+  const l = RELANCES.filter((_, i) => (i + e.tour) % 3 === 0 || e.tour % 2 === i % 2); let i = Moteur.hasard(l.length);
+  const b = bouton("Que lui demander ?", () => { b.textContent = `« ${l[i++ % l.length]} »`; }, "lien"); return b;
+}
+let sur = false;
 const monVote = e => meme(memo.vote, e) ? memo.vote.bluff : null;
 function raconter(e) {
-  const moi = e.menteur === s.moi; choix = monVote(e); zoneBas = el("div", { class: "bas" });
+  const moi = e.menteur === s.moi; choix = monVote(e); sur = false; zoneBas = el("div", { class: "bas" });
   const chrono = e.finA && el("div", { class: "chrono", role: "timer" });
   let rappel = null;
-  if (moi && meme(memo.choix, e)) rappel = bouton("Revoir mon choix", () => { rappel.textContent = memo.choix.bluff ? "Tu bluffes" : "Tu dis la vérité"; setTimeout(() => { rappel.textContent = "Revoir mon choix"; }, 1500); }, "lien");
+  if (moi && meme(memo.choix, e)) rappel = bouton("Revoir mon choix", () => { rappel.textContent = e.phrases ? `Le mensonge : la ${memo.choix.bluff + 1}` : memo.choix.bluff ? "Tu bluffes" : "Tu dis la vérité"; setTimeout(() => { rappel.textContent = "Revoir mon choix"; }, 1500); }, "lien");
   montrer(entete(e), el("div", { class: "question" }, avatar(e.menteur, "grand"), el("span", { class: "qui" }, moi ? "À toi de raconter" : `${fiche(e.menteur).pseudo} raconte`), el("h2", {}, insecable(e.question))),
     e.reponse && el("p", { class: "reponse" }, e.reponse), chrono,
-    moi ? el("p", { class: "centre doux" }, e.reponse ? "Ta réponse est affichée chez tout le monde." : "Raconte à voix haute, et tiens bon s'ils te cuisinent.")
-      : touches([["Vérité"], ["Bluff"]], () => pied()), rappel, zoneBas);
+    moi ? e.phrases ? el("ol", { class: "reponse" }, e.phrases.map(t => el("li", {}, t))) : null : e.phrases ? phrasesATrouver(e) : touches([["Vérité"], ["Bluff"]], () => pied()),
+    moi ? el("p", { class: "centre doux" }, e.reponse ? "Ta réponse est affichée chez tout le monde." : e.phrases ? "Raconte chaque histoire, et tiens bon s'ils te cuisinent." : "Raconte à voix haute, et tiens bon s'ils te cuisinent.") : cuisiner(e), rappel, zoneBas);
   if (chrono) {
     const battre = () => {
       const n = Math.max(0, Math.ceil((e.finA - s.maintenant()) / 1000)); chrono.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; chrono.classList.toggle("vite", n <= 10);
@@ -280,36 +341,40 @@ function pied() {
   if (!moi) peindre(vote);
   zoneBas.replaceChildren(...[
     moi || vote ? el("p", { role: "status" }, !attendus.length ? "Tout le monde a voté !" : (vote ? "A voté ! " : "") + (attendus.length > 3 ? `Il manque ${attendus.length} votes.` : `On attend ${liste(attendus.map(j => fiche(j.id).pseudo))}.`))
-      : bouton(choix === null ? "Vérité ou bluff ?" : choix ? "Voter bluff" : "Voter vérité", envoyer, "fort", { disabled: choix === null }),
+      : bouton(e.phrases ? choix === null ? "Touche le mensonge" : `Voter la ${choix + 1}` : choix === null ? "Vérité ou bluff ?" : choix ? "Voter bluff" : "Voter vérité", envoyer, "fort", { disabled: choix === null }),
+    !moi && !vote && choix !== null && el("button", { type: "button", class: "sur", "aria-pressed": String(sur), onclick: () => { sur = !sur; Sons.jouer("clic"); pied(); } }, sur ? "Je suis sûr : quitte ou double" : "Je suis sûr ?"),
     s.estHote && e.faits.length > 0 && bouton("Révéler sans attendre", () => reveler(e), "lien")].filter(Boolean));
 }
 function envoyer() {
   const e = E(); if (choix === null || monVote(e) !== null) return; Sons.jouer("envoye");
   memo.vote = { id: e.id, tour: e.tour, bluff: choix }; garder(); pied();
-  s.agir("vote", { tour: e.tour, bluff: choix }).catch(x => { memo.vote = null; garder(); rate(x); pied(); });
+  s.agir("vote", { tour: e.tour, bluff: choix, sur }).catch(x => { memo.vote = null; garder(); rate(x); pied(); });
 }
 
 /* Le verdict : la carte tremble, puis se retourne. */
+// Avec une TV, les votes tombent d'abord sur le grand écran, puis la carte se retourne : le téléphone attend (même calcul dans tv.js).
+const attenteTV = e => { const n = Object.keys(e.votes).length; return Math.min(500, 4000 / Math.max(1, n)) * n + 2300; };
 async function verdict(e, c, suspense) {
-  const lui = fiche(e.menteur).pseudo, moi = e.menteur === s.moi && !s.local, n = Object.keys(e.votes).length, t = Moteur.trompes(e);
-  const carte = el("div", { class: "verdict" + (suspense ? "" : " ouvert"), role: "img", "aria-label": suspense ? "Suspense" : e.bluff ? "Bluff" : "Vérité" }, el("div", {}, el("span", { class: "dos" }, "?"), el("span", { class: e.bluff ? "faux" : "vrai" }, e.bluff ? "Bluff !" : "Vérité !")));
+  if (suspense && surTV()) { zoneBas = el("div", { class: "bas" }); montrer(entete(e), el("div", { class: "vide" }, masque(), el("p", { class: "passe" }, "Regardez la TV…"))); await pause(attenteTV(e)); if (cle !== c) return; suspense = false; }
+  const lui = fiche(e.menteur).pseudo, moi = e.menteur === s.moi && !s.local, n = Object.keys(e.votes).length, t = Moteur.trompes(e), dit = e.phrases ? `La ${e.bluff + 1} !` : e.bluff ? "Bluff !" : "Vérité !";
+  const carte = el("div", { class: "verdict" + (suspense ? "" : " ouvert"), role: "img", "aria-label": suspense ? "Suspense" : dit }, el("div", {}, el("span", { class: "dos" }, "?"), el("span", { class: e.phrases || e.bluff ? "faux" : "vrai" }, dit)));
   zoneBas = el("div", { class: "bas" });
   montrer(entete(e), el("div", { class: "question petite" }, avatar(e.menteur, "grand"), el("h2", {}, insecable(e.question))), carte);
   if (suspense) {
     for (let i = 0; i < 4; i++) { Sons.commun("suspense", { vitesse: 1 + i * .12 }); await pause(420); if (cle !== c) return; }
-    carte.classList.add("ouvert"); carte.setAttribute("aria-label", e.bluff ? "Bluff" : "Vérité");
+    carte.classList.add("ouvert"); carte.setAttribute("aria-label", dit);
   }
   Sons.commun("revele"); if (n && t === n) Sons.commun("applaudir", { volume: .4, dans: .4 });
   if (suspense) { await pause(650); if (cle !== c) return; }
   const vote = s.local ? undefined : e.votes[s.moi];
   if (vote !== undefined) Sons.jouer(vote === e.bluff ? "bon" : "faux");
-  const camp = v => { const l = Object.keys(e.votes).filter(id => e.votes[id] === v); return el("div", { class: "camp" + (v === e.bluff ? " juste" : "") }, el("h3", {}, v ? "Ont dit bluff" : "Ont dit vérité"), l.length ? l.map(id => el("div", {}, avatar(id, "mini"), el("b", {}, id === s.moi && !s.local ? "Toi" : fiche(id).pseudo))) : el("p", {}, "Personne")); };
-  const gain = moi ? t : vote === undefined ? null : +(vote === e.bluff);
+  const camp = v => { const l = Object.keys(e.votes).filter(id => e.votes[id] === v); return el("div", { class: "camp" + (v === e.bluff ? " juste" : "") }, el("h3", {}, e.phrases ? `${v + 1}. ${e.phrases[v]}` : v ? "Ont dit bluff" : "Ont dit vérité"), l.length ? l.map(id => el("div", {}, avatar(id, "mini"), el("b", {}, id === s.moi && !s.local ? "Toi" : fiche(id).pseudo), e.surs?.includes(id) && el("em", {}, "sûr"))) : el("p", {}, "Personne")); };
+  const gain = moi || vote !== undefined ? Moteur.gain(e, s.moi) : null;
   scene.append(el("div", { class: "apres" + (suspense ? " entre" : "") },
     el("h2", { class: "centre" }, !n ? "Personne n'a voté" : !t ? moi ? "Personne n'est tombé dans le panneau" : `Personne ne s'est fait avoir par ${lui}` : moi ? t === n ? "Tu as trompé tout le monde" : `Tu as trompé ${pl(t, "personne")} sur ${n}` : t === n ? `${lui} a trompé tout le monde` : `${lui} a trompé ${pl(t, "personne")} sur ${n}`),
     gain !== null && el("p", { class: "gain" + (gain ? " oui" : "") }, gain ? `+${pl(gain, "point")}` : "0 point"),
-    n > 0 && el("div", { class: "camps" }, camp(false), camp(true)),
-    e.bluff && el("p", { class: "centre doux" }, moi ? "Alors, c'est quoi la vraie réponse ?" : `Demandez à ${lui} la vraie réponse.`)), zoneBas);
+    n > 0 && el("div", { class: "camps" + (e.phrases ? " un" : "") }, e.phrases ? [0, 1, 2].map(camp) : [camp(false), camp(true)]),
+    !e.phrases && e.bluff && el("p", { class: "centre doux" }, moi ? "Alors, c'est quoi la vraie réponse ?" : `Demandez à ${lui} la vraie réponse.`)), zoneBas);
   pied();
 }
 function piedVerdict(e) {

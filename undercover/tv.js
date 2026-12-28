@@ -2,7 +2,7 @@
 // Il ne reçoit que l'état public (Moteur.public), le même que tous les téléphones : aucun mot secret n'arrive ici avant la fin.
 (function () {
   "use strict";
-  var t = null, coupe = false, vu = "", etape = "", depuis = 0, poses = -1, dernierBruit = null, sec = -1, fantome = 0;
+  var t = null, coupe = false, vu = "", etape = "", depuis = 0, poses = -1, dernierBruit = null, sec = -1, fantome = 0, salle = false;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   var CAMPS = { civil: "C'était un civil", undercover: "C'était un undercover", blanc: "C'était Mister White" };
@@ -82,18 +82,36 @@
     return '<div class="milieu attente"><img class="logo" src="../commun/objets/undercover.png" alt=""><p>Sur ton téléphone, ouvre Undercover et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="gens">' + s + "</div></div>";
   }
   function texte(id, x) { var e = $(id); if (e.innerHTML !== x) e.innerHTML = x; }
+  /* ---------- Le déroulé de jeu télé (voir ../tele/scene.js) ---------- */
+  Scene.teinte = "#ff8a94"; Scene.sons = { generique: "suspense", joueur: "pop", bande: "glisse" };
+  // Rien n'est annoncé sur une TV rechargée en pleine partie : `avant` est alors vide, et la salle n'a pas été vue.
+  function annoncer(p, avant) {
+    var l = [], i, j, f, neuve = salle; salle = false;
+    if (p.phase === "distribution" && neuve) {
+      for (i = 0; i < p.joueurs.length; i++) { j = p.joueurs[i]; f = fiche(j.id); l.push({ nom: j.pseudo, photo: f && f.photo, couleur: COULEURS[i % COULEURS.length] }); }
+      return Scene.generique({ titre: "Undercover", sous: p.options.cache ? "Combien d'infiltrés parmi vous ? Personne ne le sait" : "Quelqu'un ici n'a pas le même mot", image: "../commun/photos/undercover.jpg" }, function () { Scene.joueurs(l); });
+    }
+    if (!avant && !neuve) return;
+    if (p.phase === "distribution") Scene.bande("Nouvelle partie", p.options.images ? "Regardez votre photo" : "Regardez votre mot");
+    else if (p.phase === "indices") Scene.bande("Tour " + p.tour, p.vivants.length + " joueurs encore en jeu");
+    else if (p.phase === "vote") Scene.bande(p.bilan && p.bilan.second ? "Égalité" : "Au vote", p.bilan && p.bilan.second ? "On revote" : "Qui est l'infiltré ?");
+    else if (p.phase === "blanc") Scene.bande("Dernière chance", "Mister White tente de deviner");
+    else if (p.phase === "vengeance") Scene.bande("La vengeance", "Quelqu'un va partir avec lui");
+    else if (p.phase === "fin") Scene.rideau(function () {}, function () { Scene.confettis(); });
+    else Scene.arreter();
+  }
   function battre() {
     if (!t) return; var p = t.etat && t.etat.partie, c, cle, reste, m = $("minuteur"), h = +new Date();
-    if (t.phase !== "jeu" || !p) { cle = "attente" + JSON.stringify(t.gens); if (cle !== vu) { vu = cle; etape = ""; dernierBruit = null; texte("quand", ""); texte("titre", "Undercover"); texte("minuteur", ""); texte("bas", ""); $("scene").innerHTML = attente(); } return; }
+    if (t.phase !== "jeu" || !p) { salle = true; cle = "attente" + JSON.stringify(t.gens); if (cle !== vu) { vu = cle; etape = ""; dernierBruit = null; texte("quand", ""); texte("titre", "Undercover"); texte("minuteur", ""); texte("bas", ""); $("scene").innerHTML = attente(); } return; }
     c = [p.numero, p.phase, p.tour, p.sortis.length, p.bilan && p.bilan.second ? 1 : 0].join(".");
     if (c !== etape) { // une page rouverte en pleine révélation ne rejoue pas les votes
-      depuis = etape ? h : 0; etape = c; poses = -1; sec = -1; if (depuis || p.phase !== "revelation") {
+      annoncer(p, etape); depuis = etape ? h : 0; etape = c; poses = -1; sec = -1; if (depuis || p.phase !== "revelation") {
         if (p.phase === "fin") Sons.fin(p.numero); else if (p.phase !== "revelation") Sons.jouer({ distribution: "cartes", indices: "papier", vote: "gong", juge: "gong", blanc: "suspense", personne: "faux", vengeance: "gong", reponse: p.reponse && p.reponse.juste ? "bon" : "faux" }[p.phase]);
       } else poses = 2000;
     }
     if (p.bruit && dernierBruit !== null && dernierBruit !== p.numero + p.bruit.n) { Sons.jouer(p.bruit.nom); fantome = h + 4000; } dernierBruit = p.bruit ? p.numero + p.bruit.n : "";
     x = contenu(p, h - depuis); cle = c + (x.cle || JSON.stringify([p.vus, p.indices.length, p.ontVote, p.pause])) + JSON.stringify(t.gens);
-    if (cle !== vu) { vu = cle; $("scene").innerHTML = x.html; texte("titre", x.titre); texte("quand", p.tour && p.phase !== "fin" ? "Tour " + p.tour : ""); }
+    if (cle !== vu) { vu = cle; $("scene").innerHTML = x.html; if (p.phase === "fin" && depuis) Scene.entree(document.querySelector(".scores"), 90); texte("titre", x.titre); texte("quand", p.tour && p.phase !== "fin" ? "Tour " + p.tour : ""); }
     texte("bas", coupe ? "Plus de réseau. La TV réessaie…" : h < fantome ? "Un fantôme rôde autour de la table…" : x.bas || "");
     reste = p.phase === "vote" && p.fin ? Math.max(0, Math.ceil((p.fin - (p.pause || t.maintenant())) / 1000)) : null;
     texte("minuteur", reste === null ? "" : reste ? Math.floor(reste / 60) + ":" + ("0" + reste % 60).slice(-2) : "Votez"); m.className = reste !== null && reste <= 10 && !p.pause ? "presse" : "";

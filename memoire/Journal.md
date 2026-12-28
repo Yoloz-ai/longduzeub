@@ -36,3 +36,4 @@
 - Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].
 - Braquage, Rafale, Tanks et Course : déroulé de jeu télé sur la TV, animations sur les téléphones, trois mini-jeux, obus guidés, dérapages, imprévus. Testé sur téléphones et TV simulés seulement. Voir [[Jeux d'action]].
 - Écrans TV pour [[La bombe]] et [[Longueur d'onde]], plateau de jeu télé (`tele/plateau.js`) dans les sept jeux de questions et de dessin, défis dans [[Dessin téléphoné]]. Voir [[Jeux de questions]].
+- Undercover, Qui de nous ? et Le menteur : déroulé de jeu télé sur la TV (Le menteur a maintenant son écran), mode « Deux vérités, un mensonge », pari « Je suis sûr », questions proposées en pleine partie, nombre d'infiltrés secret. Voir [[Jeux de bluff]].

@@ -33,6 +33,14 @@ const Moteur = (() => {
   }
   const complet = (e, presents) => e.phase === "vote" && e.faits.length > 0 && presents.length > 0 && presents.every(id => e.faits.includes(id) || !e.gens.some(j => j.id === id));
 
+  // Un joueur propose une question pendant la partie : elle passe juste après celle en cours. Une seule en attente par joueur.
+  const LONGUEUR = 90;
+  function proposer(e, a, de, texte) {
+    const j = e.gens.find(x => x.id === de), q = typeof texte === "string" ? texte.trim().replace(/\s+/g, " ").slice(0, LONGUEUR) : "", attente = a.auteurs ??= {}, ici = rang(e);
+    if (!j || !q || e.phase === "fin" || e.numero >= e.total || a.questions.includes(q) || a.questions.slice(ici + 1).some(x => attente[x] === de)) return false;
+    let k = ici + 1; while (attente[a.questions[k]]) k++; // après celles déjà proposées
+    a.questions.splice(k, 0, q); attente[q] = de; e.proposees = [...(e.proposees ?? []), de]; return true;
+  }
   function elus(voix) { const max = Math.max(0, ...Object.values(voix)); return max < 2 ? [] : Object.keys(voix).filter(id => voix[id] === max); }
   const gain = (de, pour, gagnants) => gagnants.includes(pour) ? de === pour ? 2 : 1 : 0;
   function reveler(e, a, t = 0) {
@@ -52,7 +60,7 @@ const Moteur = (() => {
   function suivante(e, a, passer = false) {
     if (!passer && e.numero >= e.total) return finir(e, a);
     if (!passer) e.numero++;
-    e.rang = rang(e) + 1; e.tour++; a.votes = {}; a.paris = {}; e.question = a.questions[e.rang]; e.faits = []; e.phase = "vote";
+    e.rang = rang(e) + 1; e.tour++; a.votes = {}; a.paris = {}; e.question = a.questions[e.rang]; e.auteur = a.auteurs?.[e.question] ?? null; if (e.auteur) e.proposees = e.proposees.filter(id => id !== e.auteur); e.faits = []; e.phase = "vote";
     for (const c of ["elus", "voix", "qui", "accuse", "avant", "fin", "justes"]) delete e[c]; e.passable = passable(e, a);
   }
   function finir(e, a) {
@@ -65,6 +73,6 @@ const Moteur = (() => {
   // Le portrait d'un joueur : le thème où le groupe le désigne le plus souvent. Il faut 2 voix dans ce thème.
   const TITRES = { "Caractère": "Sacré caractère", "Survie": "Instinct de survie", "Soirée": "Pilier de soirée", "Argent": "Panier percé", "Amour": "Cœur d'artichaut", "Téléphone et internet": "Accro à l'écran", "Vie de tous les jours": "Catastrophe du quotidien", "École et travail": "Terreur du bureau", "Voyages": "Boussole cassée", "Absurde": "Cas désespéré", "Trash": "Âme damnée", "Coups bas": "Coup de poignard", "Osé 18+": "Température élevée", "Nos questions": "Légende du groupe" };
   function portrait(themes) { const [t, n] = Object.entries(themes ?? {}).sort((a, b) => b[1] - a[1])[0] ?? []; return n >= 2 ? { theme: t, titre: TITRES[t] ?? "Champion : " + t.toLowerCase(), voix: n } : null; }
-  return { tirer, creer, voter, complet, reveler, revoter, portrait, DEFENSE, suivante, finir, gain, dossier, hasard, RESERVE };
+  return { tirer, creer, voter, complet, reveler, revoter, portrait, DEFENSE, suivante, finir, gain, dossier, hasard, RESERVE, proposer, LONGUEUR };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;
