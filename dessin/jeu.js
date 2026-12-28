@@ -70,7 +70,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "dessin", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, s) { const o = el("div"); options(o); zone.append(Liaison.salle(s), o); } }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "dessin", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, s) { const o = el("div"); options(o); zone.append(Liaison.salle(s), o); }, memoire: () => ({ maison: memo.maison }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; preparer();
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -108,7 +108,7 @@ function publier(etat) {
   return Liaison.ecrire(etat, { prives: p, canaux: { arbitre: { membres: [], data: arbitre } } });
 }
 function demarrer() {
-  const p = Moteur.creer({ gens: s.joueurs, tours: memo.tours, duree: s.joueurs.length > 8 ? Math.min(60, memo.duree) : memo.duree, niveau: memo.niveau, defis: memo.defis, ecrit: memo.ecrit, maison: memo.maison, vus: memo.vus, maintenant: heure() }), vus = p.arbitre.trios.flat().map(m => m.mot);
+  const p = Moteur.creer({ gens: s.joueurs, tours: memo.tours, duree: s.joueurs.length > 8 ? Math.min(60, memo.duree) : memo.duree, niveau: memo.niveau, defis: memo.defis, ecrit: memo.ecrit, maison: [...new Set([...memo.maison, ...Salon.boite(s)])], vus: memo.vus, maintenant: heure() }), vus = p.arbitre.trios.flat().map(m => m.mot);
   if (s.essai) Bots.preparer(p);
   memo.vus = [...memo.vus.filter(m => !vus.includes(m)), ...vus].slice(-150); garder();
   arbitre = p.arbitre; publier(p.etat);

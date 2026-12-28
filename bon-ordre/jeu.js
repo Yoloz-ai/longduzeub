@@ -75,7 +75,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "bon-ordre", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "bon-ordre", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -105,7 +105,7 @@ function secret() {
 }
 const publier = etat => L.ecrire(etat, { canaux: { arbitre: { membres: [], data: arbitre } } });
 function demarrer() {
-  const toutes = memo.themes.flatMap(theme => LISTES[theme].map(l => ({ ...l, theme }))), listes = Moteur.tirer(toutes, memo.vues, memo.total), jouees = listes.map(l => l.sujet + l.q);
+  const toutes = memo.themes.flatMap(theme => LISTES[theme].map(l => ({ ...l, theme }))), listes = Moteur.tirer(toutes, [...Salon.dejaVues(s, toutes.map(l => l.sujet + l.q)), ...memo.vues], memo.total), jouees = listes.map(l => l.sujet + l.q);
   // Une manche sur quatre porte sur les joueurs : jamais la première, jamais la dernière.
   if (memo.vous && !memo.equipe && s.joueurs.length > 2) { const v = Moteur.tirer(ENTRE_VOUS.map(l => ({ ...l, sujet: "Entre vous", theme: "Entre vous" })), memo.vues, 3); for (let i = 2; i < listes.length - 1; i += 4) { const l = v.shift(); if (l) { listes[i] = { ...l, visages: s.joueurs }; jouees.push(l.sujet + l.q); } } }
   memo.vues = [...memo.vues.filter(q => !jouees.includes(q)), ...jouees]; garder();

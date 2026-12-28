@@ -45,7 +45,9 @@ function regles() {
 }
 
 /* ---------- Options de l'hôte, dans la salle d'attente ---------- */
-const reserve = () => memo.genres.flatMap(g => THEMES[g]);
+const permis = g => g !== "Trash" || !Salon.toutPublic(); // la soirée « Tout public »
+const actifs = () => { const l = memo.genres.filter(permis); return l.length ? l : Object.keys(THEMES).filter(permis); };
+const reserve = () => actifs().flatMap(g => THEMES[g]);
 function options(zone) {
   const puce = (texte, actif, onclick) => el("button", { type: "button", class: "puce", "aria-pressed": String(actif), onclick }, texte);
   const redessiner = () => { garder(); options(zone); };
@@ -56,10 +58,10 @@ function options(zone) {
     el("h2", {}, "Vies"), choix("vies", [[1, "1"], [2, "2"], [3, "3"], [5, "5"]]),
     el("h2", {}, "Mèche"), choix("meche", [["courte", "Courte"], ["normale", "Normale"], ["longue", "Longue"]]), el("p", { class: "doux" }, `Elle explose entre ${min} et ${max} secondes.`),
     el("h2", {}, "La bombe passe"), choix("tour", [[false, "À qui tu veux"], [true, "Au suivant"]]), memo.tour && el("p", { class: "doux" }, "Dans l'ordre de la liste des joueurs."),
-    el("h2", {}, "Thèmes"),
-    el("div", { class: "puces" }, Object.keys(THEMES).map(g => puce(g, memo.genres.includes(g), () => {
+    ...Salon.choixAmbiance(redessiner), el("h2", {}, "Thèmes"),
+    el("div", { class: "puces" }, Object.keys(THEMES).filter(permis).map(g => puce(g, actifs().includes(g), () => {
       const l = memo.genres.includes(g) ? memo.genres.filter(x => x !== g) : [...memo.genres, g];
-      if (l.length) memo.genres = l; else signaler("Garde au moins un genre."); redessiner();
+      if (l.some(permis)) memo.genres = l; else signaler("Garde au moins un genre."); redessiner();
     })))].filter(Boolean));
 }
 
@@ -74,7 +76,7 @@ const joue = e => e.gens.some(j => j.id === s.moi);
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "la-bombe", titre: JEU, min: MIN, max: MAX, reglages: options }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "la-bombe", titre: JEU, min: MIN, max: MAX, reglages: options, memoire: () => ({ vues: memo.vus }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; preparer();
   s.surAction(recevoir);
@@ -102,7 +104,7 @@ function secret() {
   return arbitre;
 }
 function demarrer() {
-  const p = Moteur.creer({ gens: s.joueurs, themes: Moteur.trier(reserve(), memo.vus), vies: memo.vies, meche: memo.meche, tour: memo.tour });
+  const tous = reserve(), p = Moteur.creer({ gens: s.joueurs, themes: Moteur.trier(tous, [...Salon.dejaVues(s, tous), ...memo.vus]), vies: memo.vies, meche: memo.meche, tour: memo.tour });
   arbitre = p.arbitre; noter(p.etat); s.ecrireTout({ etat: p.etat, canaux: { arbitre: { membres: [], data: arbitre } } }).catch(rate);
 }
 const noter = e => { memo.vus = [...memo.vus.filter(t => t !== e.theme), e.theme].slice(-400); garder(); };

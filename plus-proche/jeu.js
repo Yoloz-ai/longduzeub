@@ -71,7 +71,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "plus-proche", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, salon) { Tele.lier(salon); options(zone); } }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "plus-proche", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, salon) { Tele.lier(salon); options(zone); }, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -101,7 +101,7 @@ function secret() {
 }
 const publier = etat => L.ecrire(etat, { canaux: { arbitre: { membres: [], data: arbitre } } });
 function demarrer() {
-  const questions = Moteur.tirer(QUESTIONS, memo.themes, memo.vues, memo.total + Moteur.RESERVE);
+  const vues = [...Salon.dejaVues(s, memo.themes.flatMap(t => (QUESTIONS[t] ?? []).map(q => q[0]))), ...memo.vues], questions = Moteur.tirer(QUESTIONS, memo.themes, vues, memo.total + Moteur.RESERVE);
   if (memo.vous && s.joueurs.length > 2) Moteur.melanger(questions, memo.total, SUR_VOUS, memo.vues, s.joueurs);
   const p = Moteur.creer({ gens: s.joueurs, questions, total: memo.total, duree: memo.duree, maintenant: L.maintenant() });
   const jouees = questions.slice(0, memo.total).map(q => q.cle ?? q.texte);

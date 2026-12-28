@@ -235,7 +235,8 @@ ${Object.values(memo.scores).some(Boolean) ? btn("zero", "Remettre les scores à
 function tirerPaire() {
   const toutes = (o.images ? Object.values(PHOTOS).flat().map(([a, , b]) => [a, b]) : o.categories.flatMap(c => c === "Nos mots" ? memo.maison : MOTS[c] ?? [])).filter(p => !ecartee(p));
   const sac = toutes.length ? toutes : Object.values(MOTS).flat();
-  let neuves = sac.filter(p => !memo.vues.includes(p.join("/")));
+  const autres = salon ? Salon.dejaVues(salon, sac.map(p => p.join("/"))) : []; // déjà eues sur le téléphone d'un autre
+  let neuves = sac.filter(p => !memo.vues.includes(p.join("/"))); if (neuves.some(p => !autres.includes(p.join("/")))) neuves = neuves.filter(p => !autres.includes(p.join("/")));
   if (!neuves.length) { const s = new Set(sac.map(p => p.join("/"))); memo.vues = memo.vues.filter(v => !s.has(v)); neuves = sac; }
   const p = neuves[Math.floor(Math.random() * neuves.length)];
   memo.vues.push(p.join("/"));
@@ -329,7 +330,7 @@ async function enligne() {
   if (typeof Salon === "undefined") return ouvrir(`<h2>Le mode en ligne ne se charge pas</h2><p class="doux">Vérifie ta connexion, puis rouvre le jeu.</p><div class="bas">${btn("fermer", "D'accord", "fort large")}</div>`);
   ecran = "salon";
   const s = await Salon.ouvrir({
-    jeu: "undercover", titre: JEU, min: 2, max: 16, tv: true,
+    jeu: "undercover", titre: JEU, min: 2, max: 16, tv: true, memoire: () => ({ vues: memo.vues }),
     reglages(el, s) {
       nombre = () => s.joueurs?.length ?? 3; zoneOptions = el; s.tele = Tele.lier(s);
       el.replaceChildren(aideTV(s)); poserOptions();

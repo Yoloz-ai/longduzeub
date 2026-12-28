@@ -23,3 +23,8 @@ Un seul salon sert toute la soirée : l'hôte change de jeu, les téléphones et
 - À chaque mise à jour visible, changer `VERSION` et `NOUVEAUTES` dans `commun/profil.js`.
 
 Voir [[Architecture]].
+
+## Ce que chacun apporte
+- `Salon.ouvrir({ memoire })` : dans la salle d'attente, chaque téléphone partage les empreintes de ses 300 dernières questions jouées et ses idées écrites à la main (`vu` et `boite` dans sa fiche). Le jeu s'en sert avec `Salon.dejaVues`, `Salon.glisser` ou `Salon.boite`.
+- L'hôte peut refuser les idées des autres. Au plus une question sur quatre vient d'eux.
+- « Tout public » (`Salon.choixAmbiance`) cache Trash, Coups bas et Osé dans Qui de nous ?, Petit bac et La bombe. Le choix reste sur le téléphone de l'hôte. « Osé 18+ » demande toujours sa confirmation.

@@ -118,7 +118,7 @@ const jeJoue = e => e.gens.some(j => j.id === s.moi);
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "chasse-photo", titre: "Chasse photo", min: MIN, max: MAX, tv: true, reglages: (zone, salon) => { Tele.lier(salon); options(zone, salon); } }); } finally { entree = false; attendu = null; }
+  let v; try { v = await Salon.ouvrir({ jeu: "chasse-photo", titre: "Chasse photo", min: MIN, max: MAX, tv: true, reglages: (zone, salon) => { Tele.lier(salon); options(zone, salon); }, memoire: () => ({ vues: memo.vus, maison: memo.maison }) }); } finally { entree = false; attendu = null; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer();
   L.quand("message", recevoir);
@@ -165,7 +165,7 @@ const publier = (etat, canaux = {}) => L.ecrire(etat, { canaux: { arbitre: { mem
 function demarrer() {
   const possibles = reserve(), seuls = possibles.filter(q => !EN_EQUIPE.has(q));
   // À trois, pas d'équipes : ces défis restent de côté.
-  const defis = Moteur.tirer(s.joueurs.length > 3 ? possibles : seuls.length ? seuls : DEFIS["Objets"], memo.vus, memo.total + Moteur.RESERVE), p = Moteur.creer({ gens: s.joueurs, defis, total: memo.total, duree: memo.duree, galerie: memo.galerie, equipes: EN_EQUIPE, categories: memo.categories ? CATEGORIES.length : 0, t: L.maintenant() });
+  const tous = s.joueurs.length > 3 ? possibles : seuls.length ? seuls : DEFIS["Objets"], defis = Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.total + Moteur.RESERVE), memo.total), p = Moteur.creer({ gens: s.joueurs, defis, total: memo.total, duree: memo.duree, galerie: memo.galerie, equipes: EN_EQUIPE, categories: memo.categories ? CATEGORIES.length : 0, t: L.maintenant() });
   const joues = defis.slice(0, memo.total);
   memo.vus = [...memo.vus.filter(q => !joues.includes(q)), ...joues].slice(-500); garder();
   arbitre = p.arbitre; publier(p.etat);

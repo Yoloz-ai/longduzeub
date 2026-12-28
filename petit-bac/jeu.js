@@ -65,7 +65,9 @@ function maison(apres = () => {}) {
 }
 
 /* ---------- Options de l'hôte, dans la salle d'attente ---------- */
-const reserve = () => [...new Set(memo.themes.flatMap(t => t === MAISON ? memo.maison : THEMES[t] ?? []))];
+const permis = t => t !== "Trash" || !Salon.toutPublic(); // la soirée « Tout public »
+const actifs = () => { const l = memo.themes.filter(permis); return l.length ? l : Object.keys(THEMES).filter(permis); };
+const reserve = () => [...new Set(actifs().flatMap(t => t === MAISON ? memo.maison : THEMES[t] ?? []))];
 const minutes = v => Math.round(v.manches * (10 + v.duree * .8 + v.parManche * 32) / 60), DUREES = { Rapide: { manches: 3, parManche: 3, duree: 45 }, Normal: { manches: 3, parManche: 4, duree: 60 }, Longue: { manches: 5, parManche: 5, duree: 60 } };
 function options(zone, salon) {
   if (salon) { // appelé chez tout le monde à l'entrée dans la salle d'attente : la liaison avec la TV se prépare tout de suite
@@ -84,11 +86,11 @@ function options(zone, salon) {
     el("h2", {}, "Nombre de manches"), choix("manches", [3, 5, 8]),
     el("h2", {}, "Thèmes par manche"), choix("parManche", [3, 4, 5]),
     el("h2", {}, "Temps par manche"), choix("duree", [45, 60, 90], " s"),
-    el("h2", {}, "Genres de thèmes"),
-    el("div", { class: "puces" }, [...Object.keys(THEMES), MAISON].map(t => puce(t === MAISON ? `${t} (${memo.maison.length})` : t, memo.themes.includes(t), () => {
+    ...Salon.choixAmbiance(redessiner), el("h2", {}, "Genres de thèmes"),
+    el("div", { class: "puces" }, [...Object.keys(THEMES), MAISON].filter(permis).map(t => puce(t === MAISON ? `${t} (${memo.maison.length})` : t, actifs().includes(t), () => {
       if (t === MAISON && !memo.maison.length) return maison(redessiner);
       const l = memo.themes.includes(t) ? memo.themes.filter(x => x !== t) : [...memo.themes, t];
-      if (l.length) memo.themes = l; else signaler("Garde au moins un genre."); redessiner();
+      if (l.some(permis)) memo.themes = l; else signaler("Garde au moins un genre."); redessiner();
     }))),
     bouton("Écrire nos thèmes", () => maison(redessiner), "lien"),
     bascule("speciales", "Manches spéciales", "Une manche sur deux : deux lettres au choix, trois mots, ou une lettre interdite."),
@@ -107,7 +109,7 @@ const presents = () => s.joueurs.map(j => j.id);
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "petit-bac", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "petit-bac", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, memoire: () => ({ vues: memo.vus, maison: memo.maison }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); arbitre = null; preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -145,7 +147,7 @@ function secret() {
 const publier = etat => { const canaux = { arbitre: { membres: [], data: arbitre } }; return (etat ? L.ecrire(etat, { canaux }) : s.ecrireTout({ canaux })).catch(rate); };
 function demarrer() {
   const parManche = s.joueurs.length > 8 ? Math.max(3, memo.parManche - 1) : memo.parManche;
-  const p = Moteur.creer({ gens: s.joueurs, themes: Moteur.tirer(reserve(), memo.vus, memo.manches * parManche), manches: memo.manches, parManche, duree: memo.duree, dures: memo.dures, speciales: memo.speciales, defense: memo.defense, maintenant: L.maintenant() });
+  const tous = reserve(), p = Moteur.creer({ gens: s.joueurs, themes: Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.manches * parManche), memo.manches * parManche), manches: memo.manches, parManche, duree: memo.duree, dures: memo.dures, speciales: memo.speciales, defense: memo.defense, maintenant: L.maintenant() });
   const joues = p.arbitre.themes.slice(0, p.etat.manches * p.etat.parManche);
   memo.vus = [...memo.vus.filter(t => !joues.includes(t)), ...joues].slice(-400); garder();
   arbitre = p.arbitre; publier(p.etat);
