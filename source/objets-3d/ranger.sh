@@ -15,6 +15,7 @@ for f in $S/photos/*.png; do n=$(nom $(basename $f .png)); photo $f $D/commun/ph
 for f in $S/objets/*.png $S/petits/jeux/*.png; do n=$(nom $(basename $f .png)); objet $f $D/commun/objets/$n.png 400 20; done &
 ( for f in $S/undercover/*.png; do objet $f $D/undercover/personnages/$(basename $f) 360 20; done
   for f in $S/loup-garou/*.png; do photo $f $D/loup-garou/cartes/$(basename $f .png).jpg 84; done
+  for f in $S/petits/potions/*.png; do objet $f $D/loup-garou/cartes/$(basename $f) 224 4; done
   for m in nuit jour; do photo $S/village/$m-telephone.png $D/loup-garou/cartes/village-$m.jpg 84; photo $S/village/$m-tv.png $D/loup-garou/cartes/village-$m-tv.jpg 84; done ) &
 ( for f in $S/petits/fugitif/*.png; do objet $f $D/fugitif/images/$(basename $f) 224 8; done; rm -f $D/fugitif/images/drapeau-c.png
   for f in $S/petits/course/*.png; do objet $f $D/course/images/$(basename $f) 176 4; done

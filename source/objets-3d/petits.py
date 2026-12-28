@@ -1,4 +1,4 @@
-# Les petits objets des jeux, sans fond : python petits.py LISTE taille qualité [noms]   (LISTE : fugitif, course, autos, tanks, themes, rafale, passe, contours, fonds, jeux)
+# Les petits objets des jeux, sans fond : python petits.py LISTE taille qualité [noms]   (LISTE : fugitif, course, autos, tanks, themes, rafale, passe, contours, fonds, jeux, potions)
 #   -> out/<style>/petits/<liste>/<nom>.png ; le style se choisit comme dans styles.py (STYLE=verre). Puis ranger.sh met tout à sa place.
 import sys
 ARGS=sys.argv[:]
@@ -281,7 +281,10 @@ DESSUS={}
 for n in list(TANKS)+list(AUTOS):
     if n.split('-')[0] in('chassis','tourelle','auto','mine'):DESSUS[n]=(0,dict(chassis=3,tourelle=4.5,auto=3.2,mine=2.4)[n.split('-')[0]])   # penchant de la caméra, largeur vue
     elif n in('acier','brique1','brique2','porte') or n[:4]=='base' or n=='buisson':DESSUS[n]=(25,3.7 if n=='buisson' else 3.6)
-LISTES=dict(tanks=TANKS,autos=AUTOS,fonds=FONDSP,fugitif=FUGITIF,course=COURSE,themes=THEMES,rafale=RAFALE,jeux=JEUX,passe=PASSE,contours=CONTOURS)
+def potion(c):   # une fiole ronde, bouchon de liège et collier d'or ; sans couleur : vide
+    v=mat(c or '#aab4c8',.1,0,.8,.25);sph(.82,(0,0,-.42),v);cyl(.3,.75,(0,0,.52),v,bev=.03);tor(.31,.055,(0,0,.3),ORR());tor(.34,.06,(0,0,.88),ORR());cyl(.25,.36,(0,0,1.06),mat('#9a6a3c',.7),bev=.05);etoile(.3,(0,-.8,-.42),ORR(),.12) if c else 0;fin(4,0,8)
+POTIONS={'potion-vie':lambda:potion('#35c46b'),'potion-mort':lambda:potion('#d1304a'),'potion-vide':lambda:potion(None)}
+LISTES=dict(potions=POTIONS,tanks=TANKS,autos=AUTOS,fonds=FONDSP,fugitif=FUGITIF,course=COURSE,themes=THEMES,rafale=RAFALE,jeux=JEUX,passe=PASSE,contours=CONTOURS)
 def rendre(liste,nom,t,sp):
     O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=12 if ST_=='verre' else 6;S.cycles.transmission_bounces=10;S.cycles.caustics_refractive=False;S.cycles.caustics_reflective=False;S.cycles.sample_clamp_indirect=6
     S.render.resolution_x=t;S.render.resolution_y=t//3 if liste=='fonds' else t;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.view_settings.exposure=-.15;S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
