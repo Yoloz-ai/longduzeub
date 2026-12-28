@@ -15,10 +15,14 @@ Essai.robots(b => {
   let mienne = "";
   return e => {
     if (e.phase === "chasse" && !e.faits.includes(b.moi)) b.une([e.id, e.tour, "photo"].join(), 7000, Math.min(35000, e.duree * 700), async () => {
+      if (b.L.etat.faits.includes(b.moi)) return; // un équipier a déjà rendu la photo
       const { texte } = await Images.reduire(await tableau(b)), l = Images.couper(texte), id = "bot" + Math.random().toString(36).slice(2, 11).padEnd(9, "0"); mienne = id;
       await Promise.all(l.map((d, i) => b.s.agir("photo", { tour: e.tour, id, i, n: l.length, d })));
     });
-    if (e.phase === "vote" && !e.faits.includes(b.moi)) b.une([e.id, e.tour, "vote"].join(), 2500, 8000, () => b.s.agir("vote", { tour: e.tour, pour: b.pris(e.photos.filter(p => p !== mienne)) }));
+    if (e.phase === "vote" && !e.faits.includes(b.moi)) b.une([e.id, e.tour, "vote"].join(), 2500, 8000, () => {
+      const d = b.s.canaux["equipe-" + b.moi], sienne = d?.partie === e.id && d.tour === e.tour ? d.id : mienne, l = e.photos.filter(p => p !== sienne);
+      return b.s.agir("vote", { tour: e.tour, pour: Array.from({ length: e.categories || 1 }, () => b.pris(l)) });
+    });
   };
 });
 }
