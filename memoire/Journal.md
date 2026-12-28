@@ -16,4 +16,5 @@
 - Personnages du Loup-garou (35) et d'Undercover (9) refaits en figurines 3D, village du Loup-garou aussi. Les anciens dessins SVG sont dans l'historique git. Règles des jeux inchangées. Voir [[Objets 3D]].
 
 ## 2026-12-28
-- Undercover : bots pour compléter, mode photos (33 paires), paris et bruits des éliminés, pause, thèmes de soirée, écran TV. Qui de nous ? : défends-toi puis second vote, pari sur ses propres voix, portraits de fin, écran TV. Loup-garou : bots pour compléter (dès 2 joueurs), rôle des morts, évènements, temps de parole, récit de fin, équilibre annoncé, partie Découverte, 26 nouvelles phrases. Sur la branche `claude/bluff`. Testé sur téléphones et TV simulés seulement.
+- Undercover : bots pour compléter, mode photos (33 paires), paris et bruits des éliminés, pause, thèmes de soirée, écran TV. Qui de nous ? : défends-toi puis second vote, pari sur ses propres voix, portraits de fin, écran TV. Loup-garou : bots pour compléter (dès 2 joueurs), rôle des morts, évènements, temps de parole, récit de fin, équilibre annoncé, partie Découverte, 26 nouvelles phrases. Testé sur téléphones et TV simulés seulement.
+- Nouveau jeu [[La bombe]], dans le menu.
