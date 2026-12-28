@@ -3,8 +3,10 @@
 // Une réaction = une écriture de sa fiche : une toutes les 3 secondes, 40 par partie, pour rester dans la part gratuite de Firebase.
 // Les jeux où tout se joue au réflexe, dehors ou en secret n'en ont pas : dans le loup-garou, réagir la nuit dirait qui est réveillé.
 const Reactions = (() => {
-  const { el, RACINE } = Salon.outils, AVEC = ["undercover", "qui-de-nous", "petit-bac", "bon-ordre", "plus-proche", "dessin", "dessin-telephone", "chasse-photo", "menteur"], PAUSE = 3000, MAX = 40;
+  const { el, RACINE } = Salon.outils, AVEC = ["undercover", "qui-de-nous", "petit-bac", "bon-ordre", "plus-proche", "dessin", "dessin-telephone", "chasse-photo", "menteur", "longueur-onde"], PAUSE = 3000, MAX = 40;
   const OBJETS = { rire: "Je suis mort de rire", choc: "Je suis choqué", bravo: "Bravo", coeur: "J'adore", tomate: "Tomate", crane: "Je suis mort" }, image = q => el("img", { src: `${RACINE}commun/objets/r-${q}.png`, alt: "", draggable: "false" });
+  // Sur la même longueur d'onde : pas pendant l'indice ni la visée, la réaction du guide trahirait la zone.
+  const QUAND = { "longueur-onde": e => !["indice", "vise"].includes(e?.phase) };
   let arret = null;
 
   function voler(q, qui) {
@@ -31,7 +33,8 @@ const Reactions = (() => {
       for (const j of s.joueurs) { const r = j.data?.reac; if (!r || vus.get(j.id) === r.t) continue; vus.set(j.id, r.t); if (premier || j.moi || !Object.hasOwn(OBJETS, r.q)) continue; voler(r.q, j.pseudo); Sons.commun("pop", { volume: .35 }); noter(j.id); }
       premier = false;
     });
-    arret = () => { stop?.(); fermer(); b.remove(); entete.classList.remove("re-haut"); };
+    const permis = QUAND[s.jeu], stopEtat = permis && s.ecouter("etat", () => { const oui = permis(s.etat); if (!oui) fermer(); b.style.visibility = oui ? "" : "hidden"; });
+    arret = () => { stop?.(); stopEtat?.(); fermer(); b.remove(); entete.classList.remove("re-haut"); };
   }
   const fermer = () => { arret?.(); arret = null; };
 

@@ -30,6 +30,10 @@ const Titres = (() => {
       if ((e.phase === "resultat" || e.phase === "fin") && une("m" + e.manche)) for (const [id, n] of Object.entries(e.gains ?? {})) if (n) plus(id, "drole", n);
     },
     "la-bombe"(e, { une, plus }) { if (e.passe && une("p" + e.n)) plus(e.passe.de, "passe"); if (e.phase === "boum" && une("b" + e.manche)) plus(e.porteur, "boum"); if (e.phase === "fin" && une("fin")) { const r = e.gens.filter(g => !(e.sortis ?? []).some(x => (x.id ?? x) === g.id)); if (r.length === 1) plus(r[0].id, "debout"); } },
+    "longueur-onde"(e, { une, plus }) {
+      if (e.phase !== "revele" || !une("t" + e.tour)) return; const c = e.resultat?.cible, l = Object.entries(e.aiguilles ?? {}).map(([id, v]) => [id, Math.abs(v - c)]), loin = Math.max(...l.map(x => x[1]));
+      for (const [id, d] of l) { if (d <= 3.5) plus(id, "coeur"); if (d === loin && d > 30) plus(id, "perdu"); } if (l.length && l.reduce((s, x) => s + x[1], 0) / l.length <= 9) plus(e.guide, "guide");
+    },
     undercover(e, { mettre }) {
       const n = {}; if ((e.scrutins ?? []).length < 2) return; for (const j of e.joueurs) n[j.id] = { voix: 0, calme: 1 };
       for (const s of e.scrutins) for (const x of Object.values(s.votes ?? {})) if (n[x]) { n[x].voix++; n[x].calme = 0; } mettre(n);
@@ -50,6 +54,7 @@ const Titres = (() => {
     dessin: [["trouve", "Œil de lynx", n => `${pl(n, "dessin")} deviné${n > 1 ? "s" : ""}`, 1], ["dessine", "Petit Picasso", n => `${pl(n, "dessin")} compris par les autres`, 1], ["rate", "Buzz d'abord, réfléchit après", n => `${pl(n, "réponse")} à côté`, 2]],
     "dessin-telephone": [["drole", "Artiste du massacre", n => `${n} voix pour ses dessins`, 2], ["blanc", "Page blanche", n => `${pl(n, "page")} rendue${n > 1 ? "s" : ""} vide${n > 1 ? "s" : ""}`, 1]],
     "la-bombe": [["debout", "Nerfs d'acier", () => "Dernière personne debout", 1], ["boum", "Aimant à bombes", n => `A explosé ${n} fois`, 2], ["passe", "Main brûlante", n => `A refilé la bombe ${n} fois`, 3]],
+    "longueur-onde": [["guide", "Antenne du groupe", n => n > 1 ? `Des indices compris ${n} fois` : "Un indice parfaitement compris", 1], ["coeur", "Télépathe", n => `${n} fois en plein cœur`, 1], ["perdu", "Sur une autre fréquence", n => `À l'autre bout du cadran ${n} fois`, 1]],
     undercover: [["voix", "Tête de coupable", n => `${n} voix reçues dans la partie`, 2], ["calme", "Sous les radars", () => "Pas une seule voix de toute la partie", 1]],
     rafale: [["gagne", "Réflexes en or", n => `Premier de ${pl(n, "manche")}`, 1], ["pari", "Bonne boule de cristal", () => "A misé sur le bon finaliste", 1], ["sorti", "Parti chercher à boire", () => "Dehors avant tout le monde", 1]],
     tanks: [["detruit", "Machine de guerre", n => `${n} tank${n > 1 ? "s" : ""} détruit${n > 1 ? "s" : ""}`, 1], ["paix", "Pacifiste en tank", () => "N'a détruit personne", 1]],
@@ -72,7 +77,7 @@ const Titres = (() => {
       if (Array.isArray(gens)) d.gens = gens.map(g => g.id);
       if (Array.isArray(e.gagnants)) d.gagnants = e.gagnants;
       try { REGARDS[jeu]?.(e, outils); } catch (x) { console.warn("titres", x); }
-      const p = e.points; if (p && typeof p === "object" && !Array.isArray(p) && !e.equipe && d.gens.every(g => typeof p[g] === "number")) { const t = JSON.stringify(p); if (t !== JSON.stringify(d.points.at(-1)) && Object.values(p).some(Boolean)) d.points = [...d.points, copie(p)].slice(-60); }
+      const p = e.points ?? (e.mode === "solo" ? e.scores : null); if (p && typeof p === "object" && !Array.isArray(p) && !e.equipe && d.gens.every(g => typeof p[g] === "number")) { const t = JSON.stringify(p); if (t !== JSON.stringify(d.points.at(-1)) && Object.values(p).some(Boolean)) d.points = [...d.points, copie(p)].slice(-60); }
       garder();
     });
   }

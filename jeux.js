@@ -29,6 +29,8 @@ const JEUX = [
     phrase: "Une question, une histoire. Vraie ou inventée ?", joueurs: "3 à 16 joueurs", min: 3, max: 16, seul: true },
   { nom: "Dessin téléphoné", page: "dessin-telephone/", image: "dessin-telephone/logo.svg", photo: "commun/photos/dessin-telephone.jpg", teinte: "#8a3565",
     phrase: "Une phrase, un dessin, et le message se perd en route.", joueurs: "3 à 12 joueurs", min: 3, max: 12 },
+  { nom: "Sur la même longueur d'onde", page: "longueur-onde/", image: "longueur-onde/logo.svg", photo: "commun/photos/longueur-onde.jpg", teinte: "#74205f",
+    phrase: "Un indice, un cadran, et ton équipe qui comprend tout de travers.", joueurs: "2 à 16 joueurs", min: 2, max: 16 },
   { nom: "Le bon ordre", page: "bon-ordre/", image: "bon-ordre/logo.svg", photo: "commun/photos/bon-ordre.jpg", teinte: "#b7603a",
     phrase: "Tout le monde classe, la TV montre qui s'est planté.", joueurs: "2 à 10 joueurs, avec une TV", min: 2, max: 10, tv: true },
   { nom: "Mini-jeux en rafale", page: "rafale/", image: "rafale/logo.svg", photo: "commun/photos/rafale.jpg", teinte: "#b07a08",
