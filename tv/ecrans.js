@@ -10,6 +10,7 @@ var ECRANS = [
   { jeu: "qui-de-nous", ecran: "../qui-de-nous/tv.html", page: "../qui-de-nous/", nom: "Qui de nous ?", logo: "../commun/objets/qui-de-nous.png" },
   { jeu: "bon-ordre", ecran: "../bon-ordre/tv.html", page: "../bon-ordre/", nom: "Le bon ordre", logo: "../commun/objets/bon-ordre.png" },
   { jeu: "dessin", ecran: "../dessin/tv.html", page: "../dessin/", nom: "Dessin en direct", logo: "../commun/objets/dessin.png" },
+  { jeu: "dessin-telephone", ecran: "../dessin-telephone/tv.html", page: "../dessin-telephone/", nom: "Dessin téléphoné", logo: "../commun/objets/dessin-telephone.png" },
   { jeu: "rafale", ecran: "../rafale/tv.html", page: "../rafale/", nom: "Mini-jeux en rafale", logo: "../commun/objets/rafale.png" },
   { jeu: "plus-proche", ecran: "../plus-proche/tv.html", page: "../plus-proche/", nom: "Le plus proche gagne", logo: "../commun/objets/plus-proche.png" },
   { jeu: "tanks", ecran: "../tanks/tv.html", page: "../tanks/", nom: "Bataille de tanks", logo: "../commun/objets/tanks.png" },

@@ -17,7 +17,7 @@ var Sons = (function () {
   "use strict";
   var CLE = "longduzeub.sons", RESERVE = "sons-longduzeub-2", VOLUME = { musique: .34, bruits: .8 }, BORD = .12;
   // Durée de chaque boucle, en secondes. Le fichier déborde un peu des deux côtés : le raccord ne s'entend pas, même si le téléphone ajoute un silence au début du mp3.
-  var BOUCLES = { "menu-lofi": 70.7368, "menu-hiphop": 67.7878, "undercover": 72.8564, "fugitif": 78.5261, "loup-nuit": 66.3997, "loup-jour": 49.9514, "mission-secrete": 48, "qui-de-nous": 66.2727, "braquage": 48, "chasse-photo": 54, "tueur": 51, "petit-bac": 46.3637, "bon-ordre": 48.6588, "rafale": 50, "plus-proche": 59.6114, "tanks": 54, "course": 54.8562, "dessin": 72, "menteur": 61.1549, "la-bombe": 67.7647 };
+  var BOUCLES = { "menu-lofi": 70.7368, "menu-hiphop": 67.7878, "undercover": 72.8564, "fugitif": 78.5261, "loup-nuit": 66.3997, "loup-jour": 49.9514, "mission-secrete": 48, "qui-de-nous": 66.2727, "braquage": 48, "chasse-photo": 54, "tueur": 51, "petit-bac": 46.3637, "bon-ordre": 48.6588, "rafale": 50, "plus-proche": 59.6114, "tanks": 54, "course": 54.8562, "dessin": 72, "menteur": 61.1549, "dessin-telephone": 68.4165, "la-bombe": 67.7647 };
   // La musique du menu, au choix de chaque joueur dans les réglages du son. La première est celle de départ.
   var MENUS = [["lofi", "Lo-fi"], ["hiphop", "Hip-hop"]];
   // Les bruitages de chaque page, chargés d'avance. Un autre se charge la première fois qu'on le demande.
@@ -28,7 +28,7 @@ var Sons = (function () {
     "la-bombe": "tic alerte elan explosion depart applaudir" + FIN,
     "petit-bac": "suspense depart crayon urgent cloche bon faux envoye" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir" + FIN, "rafale": "compte depart bon faux envoye revele applaudir" + FIN,
     "plus-proche": "tic envoye urgent suspense revele piece applaudir" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
-    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "menteur": "papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece" };
+    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "dessin-telephone": "papier crayon envoye urgent revele cloche applaudir" + FIN, "menteur": "papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);
