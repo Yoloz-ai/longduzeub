@@ -139,7 +139,7 @@ const meme = (m, e) => m?.id === e.id && m.tour === e.tour;
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "menteur", titre: "Le menteur", min: MIN, max: MAX, reglages: z => options(z) }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "menteur", titre: "Le menteur", min: MIN, max: MAX, reglages: z => options(z), memoire: () => memo }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; arbitre = null; preparer();
   s.surAction(recevoir);
@@ -173,7 +173,7 @@ function publier(etat) {
 }
 function demarrer() {
   const total = memo.tours * s.joueurs.length, toutes = memo.themes.flatMap(t => QUESTIONS[t]);
-  const questions = Moteur.tirer(toutes, memo.vues, total * (1 + Moteur.CHANGES)), p = Moteur.creer({ gens: s.joueurs, questions, tours: memo.tours, duree: s.local ? 0 : memo.duree, ecrit: !s.local && memo.ecrit });
+  const questions = Moteur.tirer(toutes, [...Salon.dejaVues(s, toutes), ...memo.vues], total * (1 + Moteur.CHANGES)), p = Moteur.creer({ gens: s.joueurs, questions, tours: memo.tours, duree: s.local ? 0 : memo.duree, ecrit: !s.local && memo.ecrit });
   arbitre = p.arbitre; publier(p.etat);
 }
 function vue(ligne) { memo.vues = [...memo.vues.filter(q => q !== ligne), ligne].slice(-1000); garder(); }

@@ -100,7 +100,10 @@ function maison(apres = () => {}) {
 }
 
 /* ---------- Options de l'hôte, dans la salle d'attente ---------- */
-const reserve = () => [...new Set(memo.themes.flatMap(t => t === MAISON ? memo.maison : QUESTIONS[t] ?? []))];
+// Les thèmes trash se taisent quand la soirée est « Tout public ».
+const TRASH = ["Trash", "Coups bas", ADULTE], permis = t => !Salon.toutPublic() || !TRASH.includes(t);
+const actifs = () => { const l = memo.themes.filter(permis); return l.length ? l : THEMES.filter(permis); };
+const reserve = () => [...new Set(actifs().flatMap(t => t === MAISON ? memo.maison : QUESTIONS[t] ?? []))];
 let combienJoueurs = () => MIN;
 function options(zone) {
   const puce = (texte, actif, onclick) => el("button", { type: "button", class: "puce", "aria-pressed": String(actif), onclick }, texte);
@@ -110,13 +113,13 @@ function options(zone) {
   zone.replaceChildren(
     el("h2", {}, "Le rythme"),
     Aides.formules(["Rapide", "Normale", "Longue"].map((nom, i) => { const n = Math.max(MIN, combienJoueurs()), q = combien(i, n); return { nom, detail: `${q} questions, ${Math.max(5, Math.round(q * (30 + n * 2 + (memo.defense ? 35 : 0)) / 300) * 5)} min`, valeurs: { rythme: i } }; }), memo, v => { Object.assign(memo, v); redessiner(); }),
-    el("h2", {}, "Thèmes"),
-    el("div", { class: "puces" }, [...Object.keys(QUESTIONS), MAISON].map(t => puce(t === MAISON ? `${t} (${memo.maison.length})` : t, memo.themes.includes(t), () => {
+    ...Salon.choixAmbiance(redessiner), el("h2", {}, "Thèmes"),
+    el("div", { class: "puces" }, [...Object.keys(QUESTIONS), MAISON].filter(permis).map(t => puce(t === MAISON ? `${t} (${memo.maison.length})` : t, actifs().includes(t), () => {
       if (t === MAISON && !memo.maison.length) return maison(redessiner);
       if (t === ADULTE && !memo.themes.includes(t)) return ouvrir(el("h2", {}, "Réservé aux adultes"), el("p", { class: "doux" }, "Ce thème parle de sexe et de séduction. Active-le seulement si tous les joueurs ont 18 ans ou plus et sont d'accord."),
         bouton("Tout le monde a 18 ans", () => { fenetre.close(); memo.themes.push(ADULTE); redessiner(); }, "fort"), bouton("Annuler", () => fenetre.close()));
       const l = memo.themes.includes(t) ? memo.themes.filter(x => x !== t) : [...memo.themes, t];
-      if (l.length) memo.themes = l; else signaler("Garde au moins un thème."); redessiner();
+      if (l.some(permis)) memo.themes = l; else signaler("Garde au moins un thème."); redessiner();
     }))),
     bouton("Écrire nos questions", () => maison(redessiner), "lien"),
     bascule("defense", "Défends-toi", "Le plus désigné a 15 secondes pour plaider, puis on revote.", "Un seul vote par question."),
@@ -195,7 +198,7 @@ function reglagesSalon(place, s) {
 const surTV = () => !!s?.tele && s.tele.lienTV !== "absente";
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "qui-de-nous", titre: "Qui de nous ?", min: MIN, max: MAX, tv: true, reglages: reglagesSalon }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "qui-de-nous", titre: "Qui de nous ?", min: MIN, max: MAX, tv: true, reglages: reglagesSalon, memoire: () => memo }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; s.tele ??= Tele.lier(s); arbitre = null; preparer();
   s.tele.quand("message", recevoir);
@@ -226,7 +229,7 @@ function secret() {
 const publier = etat => { s.tele?.ecrire(etat, { leger: true }); return s.ecrireTout({ etat, canaux: { arbitre: { membres: [], data: arbitre } } }).catch(rate); }; // la TV d'abord, sans attendre Firestore
 const heure = () => s.local ? Date.now() : s.maintenant();
 function demarrer() {
-  const total = combien(memo.rythme, s.joueurs.length), questions = Moteur.tirer(reserve(), memo.vues, total + Moteur.RESERVE), p = Moteur.creer({ gens: s.joueurs, questions, total, montrer: memo.montrer, defense: memo.defense, devine: memo.devine });
+  const total = combien(memo.rythme, s.joueurs.length), tous = reserve(), questions = Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vues], total + Moteur.RESERVE), total), p = Moteur.creer({ gens: s.joueurs, questions, total, montrer: memo.montrer, defense: memo.defense, devine: memo.devine });
   const jouees = questions.slice(0, total);
   memo.vues = [...memo.vues.filter(q => !jouees.includes(q)), ...jouees].slice(-1000); garder();
   arbitre = p.arbitre; publier(p.etat);
