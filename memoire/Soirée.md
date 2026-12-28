@@ -41,6 +41,15 @@ Voir [[Architecture]].
 - Pas de titres dans Fugitif, Tueur, Mission secrète, Loup-garou, Qui de nous et Braquage : ils ont déjà leur récit de fin.
 - `commun/reactions.js` : six objets 3D (`commun/objets/r-*.png`, dans les trois styles), une réaction toutes les 3 secondes, 40 par partie, pour rester gratuit. Jamais dans le Loup-garou (réagir la nuit dirait qui est réveillé) ni dans les jeux de réflexe, dehors ou en secret. Un nouveau jeu s'ajoute dans `AVEC`.
 
+## Quand ça coupe
+- Page rechargée en pleine partie (l'iPhone le fait seul s'il manque de mémoire) : `salon.js` rentre tout seul dans le salon. Dans le menu, « Rejoindre » devient « Reprendre » pendant trois heures.
+- L'hôte ne répond plus : un bandeau dit qui, et dans combien de temps un autre téléphone prend le relais (une minute, imposée par les règles Firebase).
+- Quelqu'un ferme l'app sans quitter : l'hôte touche la flèche, « Quelqu'un ne répond plus ? », et le retire (`commun/aides.js`). Un jeu doit donc continuer quand un joueur disparaît de `s.joueurs` ; ceux qui ne savent pas encore sont dans `SANS_RETRAIT`.
+- L'écran reste allumé dès la salle d'attente, sauf dans Mission secrète et Tueur. C'est `salon.js` qui s'en occupe pour tous les jeux.
+- `Salon.maintenant()` garde l'écart d'horloge d'un jeu à l'autre.
+- TV pendant un jeu sans écran TV : elle montre le code du salon, pas le sien. Quand rien ne bouge, elle espace ses lectures pour ne pas vider la part gratuite de Firebase.
+- Mesuré à 8 joueurs : une partie de Qui de nous coûte environ 1 200 lectures et 410 écritures, sur 50 000 et 20 000 gratuites par jour.
+
 ## Fin de soirée et envies
 - **Remise des prix** (`Soiree.donnerPrix`) : dès deux jeux joués, l'hôte finit la soirée. Les prix viennent des vrais résultats, tous les téléphones les montrent au même rythme, puis le podium et les confettis.
 - **Soirée surprise** : « Surprends-nous » dans « Enchaîner plusieurs jeux » choisit quatre jeux sans TV, d'envies différentes, en commençant par ceux que le groupe a demandés.

@@ -51,6 +51,15 @@ const Salon = (() => {
     if (neuf) { garderCle(SOIR, m); garderCle(SOIREES, l); }
   }
 
+  // L'écran reste allumé dès la salle d'attente : un iPhone s'éteint en trente secondes, et la partie de l'hôte avec lui.
+  // Pas pendant Mission secrète ni dans une partie longue, où le téléphone reste en poche.
+  let veille = null;
+  async function eveiller() {
+    const s = courante, oui = !!s && !s.fini && !s.longue && !document.hidden && !(s.jeu === "mission-secrete" && s.phase === "jeu");
+    try { if (!oui) { const v = veille; veille = null; await v?.release(); } else if (!veille || veille.released) veille = await navigator.wakeLock?.request("screen") ?? null; } catch {}
+  }
+  document.addEventListener("visibilitychange", eveiller);
+
   class Partie {
     constructor(b, code, longue = "", jeu = "") {
       this.jeuVoulu = jeu;
@@ -91,7 +100,7 @@ const Salon = (() => {
         if (avant.hote !== this.hote) { this._role(); this._dire("hote"); }
         if (avant.phase === "jeu" && this.phase === "attente") { this._maData = {}; this.f.updateDoc(this.sous("joueurs", this.moi), { data: "{}" }).catch(() => {}); }
         if (this.phase === "jeu") Compte.debut(this.longue ? "long." + this.longue : "soiree", this.code + this.jeu + this.partie);
-        if (avant.phase !== this.phase || avant.partie !== this.partie) this._dire("phase", this.phase);
+        if (avant.phase !== this.phase || avant.partie !== this.partie) { this._dire("phase", this.phase); eveiller(); }
         pret();
       }, rate("salon"));
       this._arrets.joueurs = onSnapshot(this.sous("joueurs"), l => {
@@ -104,7 +113,7 @@ const Salon = (() => {
       this._arrets.prive = onSnapshot(this.sous("prives", this.moi), d => { const t = d.data()?.data; if (t !== this._brut.prive) { this._brut.prive = t; this.prive = lireJSON(t, null); this._dire("prive", this.prive); } }, rate("prive"));
       await Promise.race([debut, pause(12000).then(() => { throw Object.assign(new Error(), { code: "unavailable" }); })]);
       this._horloge = setInterval(() => this._veiller(), 5000);
-      if (!this.longue) album().then(A => A.suivre(this)).catch(() => {});
+      eveiller(); if (!this.longue) album().then(A => A.suivre(this)).catch(() => {});
     }
     async _pourquoi() {
       if (this.fini) return; let raison = "perdu";
@@ -182,7 +191,7 @@ const Salon = (() => {
       } catch (e) { console.warn(e); } finally { this._terminer("quitte", true); }
     }
     _terminer(raison, muet) {
-      if (this.fini) return; this.fini = true; if (raison !== "perdu") dedans(null); clearInterval(this._horloge); absent(null); Object.values(this._arrets).forEach(f => f());
+      if (this.fini) return; this.fini = true; if (raison !== "perdu") dedans(null); clearInterval(this._horloge); absent(null); eveiller(); Object.values(this._arrets).forEach(f => f());
       if (this.souvenir.lire().code === this.code && raison !== "perdu" && raison !== "change") this.souvenir.ecrire({});
       if (!muet) this._dire("fin", raison);
     }
@@ -485,5 +494,5 @@ const Salon = (() => {
 .salon-exclure{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
 .salon-options:not(:empty){margin-top:16px}
 .salon-pied{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(4px + var(--bas));background:linear-gradient(transparent,var(--nuit) 22px)}`));
-  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, album, moment, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV };
+  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, album, moment, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV, enCours: () => courante && !courante.fini ? courante : null };
 })();

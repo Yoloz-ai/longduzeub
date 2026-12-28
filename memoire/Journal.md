@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.
 - [[Soirée]] : remise des prix, soirée surprise, filtres par envie, titres gardés dans le Profil, couleurs distinctes. Essayé à trois téléphones simulés.
 - L'habillage des interfaces en laque, verre et marbre a été refusé, ne pas y revenir. Les transitions plaisent.
 - [[Jeux d'extérieur]], deuxième tour : mode Balises et signaux dans Fugitif, jury et paris des fantômes dans Tueur, missions éclair dans Mission secrète, légendes, remake et TV en émission dans Chasse photo, animations dans les quatre. Essayés avec des bots et à 3 ou 4 téléphones simulés, pas sur de vrais iPhone.
