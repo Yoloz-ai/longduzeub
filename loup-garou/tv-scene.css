@@ -121,3 +121,5 @@
 [data-style=matiere] #rideau p{left:17rem;right:17rem;padding:2.400rem 0 3rem}
 #minuteur.presse{background:#c8303f!important}
 @media(prefers-reduced-motion:reduce){#ciel,#ambiance *{animation:none}}
+/* À droite du scrutin, la carte laisse la place à deux lignes de texte. */
+.tete-a-droite{top:-.4rem}.tete-a-droite .defunt{padding-top:1.800rem}.tete-a-droite .role{width:13.400rem;height:17.420rem}
