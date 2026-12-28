@@ -10,12 +10,13 @@ Dossier `dessin-telephone/`, de 3 à 12 joueurs, TV facultative. Chacun a un car
 - Personne ne passe deux fois sur le même carnet, sauf ce cas.
 - Révélation page par page : le propriétaire du carnet, ou l'hôte, tourne les pages.
 - Vote pour le dessin le plus drôle, pas le sien. 1 point par voix. De 1 à 3 manches.
+- Défis, un dessin sur deux, le même pour tous (`e.defi`) : yeux fermés, un seul trait, l'autre main, une seule couleur. Réglage à part.
 - Temps : vite, normal ou libre. Une page qui manque est remplie par l'app, la chaîne continue.
 
 ## Comment c'est fait
 - `trace.js` écrit un dessin en texte court (7 400 signes au plus), assez petit pour un message.
 - Un canal secret par carnet, `c{manche}x{carnet}`, ouvert à tous à partir du vote.
-- `bots.js` : huit scènes que les bots savent dessiner. `phrases.js` : 127 phrases proposées.
+- `bots.js` : huit scènes que les bots savent dessiner. `phrases.js` : 170 phrases proposées.
 - Le dessin préféré de chaque manche va dans l'album de la soirée. Titres de fin : « Artiste du massacre » et « Page blanche ».
 - La feuille vient de `../dessin/toile.js`, partagée avec Dessin en direct : y toucher change les deux jeux.
 

@@ -66,12 +66,12 @@ var EcranOrdre = (function () {
     var e = v.etat, G = camps(e), n = G.length, N = e.noms.length, H = Math.min(130, 570 / N), B = H - 10, ph = B - 16, large = n > 6 ? 600 : 720, debut = 60 + large + 30, pas = Math.min(150, (1550 - debut) / n), i, k, r, c, f, j, x, taille = Math.min(84, pas - 14, B - 6), jeton, bon, p, g;
     debut += (1550 - debut - pas * n) / 2;
     pieces.avance = (e.ensuite || []).map(function (nom) { var m = new Image(); m.src = "images/" + nom + ".jpg"; return m; });
-    entete(e); texte(scene, "gros", 60, 88, large + 20, e.q, tient(e.q, large + 20, 50)); texte(scene, "gris", 60, 152, large, e.sujet, 36); pieces.lignes = [];
+    entete(e); if (tient(e.q, large + 20, 50) >= 32) { texte(scene, "gros", 60, 88, large + 20, e.q, tient(e.q, large + 20, 50)); texte(scene, "gris", 60, 152, large, e.sujet, 36); } else { p = d(scene, "gros", 60, 88, large + 20, 110, e.q, 38); p.style.lineHeight = "46px"; } /* trop longue : deux lignes, sans le sujet */ pieces.lignes = [];
     for (k = 0; k < n; k++) { x = debut + k * pas; j = fiche(G[k].id); tete(scene, j, x + pas / 2 - 36, 96, 72); texte(scene, "c moyen", x + 2, 174, pas - 4, j.pseudo, pas < 100 ? 22 : 27); }
     for (r = 0; r < N; r++) {
       f = d(scene, "", 0, 222 + r * H, 1600, B); pieces.lignes.push(f); i = e.ordre[r];
       c = d(f, "case", 60, 0, large, B); d(c, "quoi", 0, B / 2 - 38, large, 76, "?", 62); p = d(c, "fond e" + i);
-      d(p, "gros c", 0, B / 2 - 32, 90, 64, LETTRES.charAt(i), 54); photo(p, i, 88, 8, ph * 4 / 3, ph); x = 104 + ph * 4 / 3; texte(p, "moyen", x, B / 2 - 42, large - x - 10, e.noms[i], tient(e.noms[i], large - x - 10, large < 700 || N > 5 ? 32 : 38)); texte(p, "", x, B / 2 + 2, large - x - 10, e.valeurs[i], 28);
+      d(p, "gros c", 0, B / 2 - 32, 90, 64, LETTRES.charAt(i), 54); photo(p, i, 88, 8, ph * 4 / 3, ph); x = 104 + ph * 4 / 3; g = Math.min(B * .4, tient(e.noms[i], large - x - 10, large < 700 || N > 5 ? 32 : 38)); texte(p, "moyen", x, B / 2 - g * 1.2, large - x - 10, e.noms[i], g); texte(p, "", x, B / 2 + 1, large - x - 10, e.valeurs[i], Math.min(28, B * .36));
       for (k = 0; k < n; k++) {
         x = debut + k * pas + (pas - taille) / 2; c = e.copies[G[k].id];
         if (!c) { d(f, "gris c", debut + k * pas, B / 2 - 26, pas, 50, "–", 40); continue; }
