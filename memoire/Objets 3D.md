@@ -17,6 +17,7 @@ bash ranger.sh out/verre ../../styles/verre
 
 - Un style complet demande environ 20 minutes de calcul (40 pour le verre), à lancer en plusieurs parties.
 - `studio.py` : les formes de base et les objets des 15 premiers jeux. `personnages.py` : les rôles. `styles.py` : les matières et les lumières des trois styles. `petits.py` : tout le reste, dont La bombe et Le menteur.
+- Les réactions des parties (`r-*.png`) : liste `reactions` de `petits.py`. Des masques de théâtre et des objets, pas des visages ronds : les émojis ne plaisent pas.
 - Nouveau jeu : ajouter son objet dans `petits.py` (`JEUX` et `photos`), le calculer **dans les trois styles**.
 - L'objet d'une photo est dans la moitié haute ; le sol vide en bas laisse la place au texte.
 - Garder les noms et les fonds transparents : `commun/objets/` et `undercover/personnages/` servent aussi de photos de profil et de médailles.
