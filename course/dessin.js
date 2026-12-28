@@ -89,8 +89,18 @@ var Dessin = (function () {
     c.fill();
   }
   // Une voiture vue de dessus, nez à droite, dans un carré de 64. « n » est le numéro de son motif.
+  // L'image 3D (images/auto-<couleur>.png) prend la place du dessin dès qu'elle est chargée.
   function voiture(couleur, echelle, n) {
-    var t = document.createElement("canvas"), c = t.getContext("2d"), g; t.width = t.height = Math.ceil(64 * echelle); c.scale(echelle, echelle); c.translate(32, 32);
+    var t = document.createElement("canvas"), c = t.getContext("2d"), i = image("auto-" + couleur.slice(1)); t.width = t.height = Math.ceil(64 * echelle); c.scale(echelle, echelle); c.translate(32, 32);
+    function poser() {
+      c.clearRect(-32, -32, 64, 64); c.drawImage(i, -32, -32, 64, 64);
+      c.save(); rond(c, -24, -13, 52, 26, 7); c.rect(13, -10.5, -26, 21); c.clip(); c.globalAlpha = .85; motif(c, n || 0); c.restore();
+    }
+    if (i.complete && i.naturalWidth) { poser(); return t; }
+    i.addEventListener("load", poser); peinte(c, couleur, n); return t;
+  }
+  function peinte(c, couleur, n) {
+    var g;
     c.fillStyle = "#17172b"; [[-20, -18], [-20, 10], [10, -18], [10, 10]].forEach(function (r) { rond(c, r[0], r[1], 14, 8, 3); c.fill(); });
     c.fillStyle = teinte(couleur, -.45); rond(c, -29, -13, 7, 26, 3); c.fill();
     g = c.createLinearGradient(0, -14, 0, 14); g.addColorStop(0, teinte(couleur, .45)); g.addColorStop(.35, couleur); g.addColorStop(1, teinte(couleur, -.38));
@@ -100,7 +110,6 @@ var Dessin = (function () {
     c.fillStyle = teinte(couleur, .12); rond(c, -7, -6.5, 12, 13, 4); c.fill();
     c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 2; c.lineCap = "round"; c.beginPath(); c.moveTo(-17, -10.8); c.lineTo(6, -10.8); c.stroke();
     c.fillStyle = "#fff6c9"; [-9, 9].forEach(function (y) { c.beginPath(); c.arc(23.5, y, 2.4, 0, 7); c.fill(); });
-    return t;
   }
   return { IMAGES: IMAGES, NOMS: NOMS, THEMES: THEMES, image: image, pose: pose, charger: charger, fond: fond, tableau: tableau, tremplin: tremplin, voiture: voiture, teinte: teinte, rond: rond };
 })();

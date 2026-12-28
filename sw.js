@@ -2,6 +2,10 @@
 // Une mise à jour est tout ou rien : la nouvelle copie ne sert que lorsqu'elle est complète.
 // Rien à changer ici quand on modifie ou ajoute un jeu : les pages viennent de jeux.js et leurs fichiers sont lus dans le HTML et le CSS.
 const NOM = "longduzeub-", PRET = new URL("pret", registration.scope).href, EN_PLUS = ["partage.js", "commun/soiree.js"];
+// Les styles 3D : « laque » est aux chemins habituels, les autres ont les mêmes images dans styles/<style>/. Les pages demandent toujours le chemin habituel,
+// et seules les images du style choisi (onglet Profil) sont téléchargées et gardées, sous ce chemin.
+const STYLES = ["verre", "matiere"], REGLAGES = "reglages", CHOIX = new URL("style-3d", registration.scope).href;
+const EN_STYLE = /^(commun\/(photos|objets)|undercover\/personnages|loup-garou\/cartes|(fugitif|course|rafale|plus-proche|classement|tanks)\/images)\/[\w-]+\.(png|jpg)$/;
 const OPTIONS = { ignoreSearch: true, ignoreVary: true };
 let courant = null, enCours = null, derniere = 0;
 
@@ -9,6 +13,24 @@ async function copie() {
   if (courant) return courant;
   for (const n of (await caches.keys()).filter(n => n.startsWith(NOM)).sort().reverse()) { const c = await caches.open(n); if (await c.match(PRET)) return courant = c; }
   return null;
+}
+let choix = null;
+const style = () => choix ??= caches.open(REGLAGES).then(c => c.match(CHOIX)).then(r => r ? r.text() : "laque").catch(() => "laque");
+const relatif = u => (u.origin + u.pathname).slice(registration.scope.length);
+async function charger(u, options, demande = u.href) {
+  const s = await style();
+  if (STYLES.includes(s) && EN_STYLE.test(relatif(u))) { const r = await fetch(new URL(`styles/${s}/${relatif(u)}`, registration.scope), options).catch(() => null); if (r?.ok) return r; }
+  return fetch(demande, options);
+}
+async function changer(s) {
+  if (!STYLES.includes(s)) s = "laque"; if (s === await style()) return;
+  const r = await caches.open(REGLAGES); await r.put(CHOIX, new Response(s)); choix = Promise.resolve(s);
+  const c = await copie(), l = c ? (await c.keys()).map(k => new URL(k.url)).filter(u => EN_STYLE.test(relatif(u))) : []; for (const u of l) await c.delete(u.href);
+  return () => regarnir(c, l, s);
+}
+// Après un changement de style, reprend en fond les images qui étaient gardées, pour que les jeux marchent toujours sans réseau.
+async function regarnir(c, l, s) {
+  await Promise.all([1, 2, 3, 4].map(async () => { while (l.length) { const u = l.shift(); if (s !== await style()) return; if (await c.match(u.href)) continue; const r = await charger(u).catch(() => null); if (r?.ok && s === await style()) await c.put(u.href, r).catch(() => {}); } }));
 }
 const gardable = u => u.origin === location.origin && u.href.startsWith(registration.scope) && !/\.mp3$|\/sw\.js$|\/bon-ordre\/images\//.test(u.pathname); // sons et photos en nombre : le réseau suffit
 
@@ -20,13 +42,15 @@ addEventListener("fetch", e => {
   e.respondWith((async () => {
     try {
       const c = await copie(), r = await c?.match(e.request, OPTIONS); if (r) return r;
-      const f = await fetch(e.request);
-      if (c && f.ok && !f.redirected) e.waitUntil(c.put(u.origin + u.pathname, f.clone()).catch(() => {}));
+      const avant = await style(), f = await charger(u, undefined, e.request);
+      if (c && f.ok && !f.redirected && avant === await style()) e.waitUntil(c.put(u.origin + u.pathname, f.clone()).catch(() => {}));
       return f;
     } catch { return fetch(e.request); }
   })());
 });
 addEventListener("message", e => {
+  if (e.data?.style) return e.waitUntil(changer(e.data.style).then(suite => { e.ports[0]?.postMessage("fait"); return suite?.(); }));
+  if (e.data === "style") return e.waitUntil(style().then(s => e.ports[0]?.postMessage(s)));
   if (!e.data?.pages || enCours || Date.now() - derniere < 30000) return;
   enCours = actualiser(e.data.pages).then(neuf => { derniere = Date.now(); if (neuf) e.source?.postMessage("nouveau"); }).catch(() => {}).finally(() => { enCours = null; });
   e.waitUntil(enCours);
@@ -34,12 +58,12 @@ addEventListener("message", e => {
 
 const marque = r => r.headers.get("etag") ?? r.headers.get("last-modified");
 async function actualiser(pages) {
-  const ancien = await copie(), lus = new Map(), base = registration.scope;
+  const debut = await style(), ancien = await copie(), lus = new Map(), base = registration.scope;
   const liens = (texte, motif, d) => [...texte.matchAll(motif)].map(m => new URL(m[1], d)).filter(u => gardable(u) && /\.(js|css|svg|png|jpg|webp|woff2|json)$/.test(u.pathname));
   const file = [...pages, ...EN_PLUS].map(p => new URL(p, base)); if (ancien) file.push(...(await ancien.keys()).map(k => new URL(k.url)).filter(u => u.href !== PRET));
   const vus = new Set();
   async function lire(u, exige) {
-    const r = await fetch(u.href, { cache: "no-cache" });
+    const r = await charger(u, { cache: "no-cache" });
     if (r.status === 404 && !exige) return; // fichier ou jeu retiré depuis : seul le menu est indispensable
     if (!r.ok || r.redirected) throw new Error(u.href);
     lus.set(u.href, r); const type = r.headers.get("content-type") ?? "";
@@ -53,6 +77,7 @@ async function actualiser(pages) {
   let change = !ancien || (await ancien.keys()).length - 1 !== lus.size;
   if (!change) for (const [k, r] of lus) { const v = await ancien.match(k, OPTIONS); if (!v || !marque(r) || marque(v) !== marque(r)) { change = true; break; } }
   if (!change) return false;
+  if (debut !== await style()) throw new Error("style changé pendant la mise à jour");
   const nom = NOM + Date.now(), c = await caches.open(nom);
   // « no-cache » : le navigateur redemande toujours ici, il ne ressort pas un ancien fichier de sa propre mémoire.
   for (const [k, r] of lus) { const h = new Headers(r.headers); h.set("cache-control", "no-cache"); h.delete("content-encoding"); h.delete("content-length"); await c.put(k, new Response(r.body, { status: 200, headers: h })); }

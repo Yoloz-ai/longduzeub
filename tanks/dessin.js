@@ -11,6 +11,18 @@ var Dessin = (function () {
   function couleurCamp(p, c) { return p.mode === "geant" ? c ? GEANT : "#3ddc84" : p.equipes ? CAMPS[c][0] : COULEURS[c % 8]; }
   function nomCamp(p, c) { return p.mode === "geant" ? c ? "Le Géant" : "Votre équipe" : p.equipes ? NOMS_CAMPS[c] : p.tanks[c].pseudo; }
 
+  // Les pièces 3D (images/, calculées avec Blender, voir source/objets-3d/petits.py). Tant qu'une image n'est pas là, ou si elle manque, la pièce est dessinée.
+  var PIECES = {}, neuves = 0;
+  function piece(nom) {
+    var i = PIECES[nom]; if (!i) { i = PIECES[nom] = new Image(); i.onload = function () { neuves++; }; i.src = "images/" + nom + ".png"; }
+    return i.complete && i.naturalWidth ? i : null;
+  }
+  // Pose la pièce au centre (px, py), sur une largeur l ; renvoie faux si elle n'est pas prête.
+  function posee(x, nom, px, py, l) { var i = piece(nom); if (i) x.drawImage(i, px - l / 2, py - l / 2, l, l); return !!i; }
+  function hexa(c) { return c.charAt(0) === "#" ? c.slice(1) : c; }
+  ["acier", "brique1", "brique2", "buisson", "porte", "mine", "triple", "bouclier", "turbo", "rebond", "reparation"].forEach(piece);
+  COULEURS.concat(CAMPS[0], CAMPS[1], [GEANT]).forEach(function (c) { piece("chassis-" + hexa(c)); piece("tourelle-" + hexa(c)); });
+
   function rvb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   // melange("#ff0000", "#000000", 0.3) : 30 % de noir dans le rouge
   function melange(a, b, q) { a = rvb(a); b = rvb(b); return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * q) + "," + Math.round(a[1] + (b[1] - a[1]) * q) + "," + Math.round(a[2] + (b[2] - a[2]) * q) + ")"; }
@@ -35,6 +47,7 @@ var Dessin = (function () {
   // ---- Le tank, dessiné pointé vers la droite, centré en 0, rayon 23
   function caisse(x, coul, pas) {
     var i, s, y;
+    if (posee(x, "chassis-" + hexa(coul), 0, 0, 60)) { x.save(); x.scale(0.84, 0.84); motif(x, coul); x.restore(); x.fillStyle = "rgba(255,255,255,.16)"; for (i = 0; i < 5; i++) { x.fillRect(-22 + i * 9.6 + pas * 4, -23, 3, 9); x.fillRect(-22 + i * 9.6 + pas * 4, 14, 3, 9); } return; }
     for (s = -1; s <= 1; s += 2) {
       y = s < 0 ? -23 : 11; boite(x, -25, y, 50, 12, 5, "#14170d"); x.save(); arrondi(x, -25, y, 50, 12, 5); x.clip(); x.fillStyle = "#454b37";
       for (i = -30 + pas * 4; i < 28; i += 8) x.fillRect(i, y, 3.4, 12); x.restore(); x.fillStyle = "rgba(255,255,255,.14)"; x.fillRect(-22, y + 1.500, 44, 2);
@@ -46,6 +59,7 @@ var Dessin = (function () {
     rond(x, 19, -9, 2.600, "#fff6c9"); rond(x, 19, 9, 2.600, "#fff6c9");
   }
   function tourelle(x, coul) {
+    if (posee(x, "tourelle-" + hexa(coul), 0, 0, 90)) return;
     boite(x, 6, -5, 31, 10, 4, pente(x, 0, -5, 0, 5, melange(coul, "#ffffff", 0.5), melange(coul, "#111702", 0.5)));
     boite(x, 31, -7, 9, 14, 3.500, pente(x, 0, -7, 0, 7, melange(coul, "#ffffff", 0.35), melange(coul, "#111702", 0.6)));
     rond(x, 0, 1.500, 14, "rgba(12,17,2,.4)"); boule(x, 0, 0, 13, melange(coul, "#ffffff", 0.75), melange(coul, "#ffffff", 0.06), melange(coul, "#111702", 0.45));
@@ -57,7 +71,7 @@ var Dessin = (function () {
   var TEINTES = { triple: "#ff8a2b", bouclier: "#3f9bff", turbo: "#ffc93c", rebond: "#b06bff", reparation: "#3ddc84" };
   var NOMS = { triple: "Triple tir", bouclier: "Bouclier", turbo: "Turbo", rebond: "Obus rebondissants", reparation: "Réparation" };
   function bonus(x, type, px, py, r) {
-    var t = TEINTES[type], i; x.save(); x.translate(px, py); x.scale(r / 21, r / 21);
+    var t = TEINTES[type], i; if (posee(x, type, px, py, r * 3)) return; x.save(); x.translate(px, py); x.scale(r / 21, r / 21);
     boule(x, 0, 0, 21, melange(t, "#ffffff", 0.7), t, melange(t, "#111702", 0.45)); x.fillStyle = x.strokeStyle = "#fff"; x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; x.beginPath();
     if (type === "triple") { for (i = -1; i <= 1; i++) { x.moveTo(-7, i * 3); x.lineTo(9, i * 8); } x.stroke(); }
     else if (type === "bouclier") { x.moveTo(0, -11); x.lineTo(9, -7); x.quadraticCurveTo(9, 6, 0, 12); x.quadraticCurveTo(-9, 6, -9, -7); x.closePath(); x.fill(); }
@@ -71,16 +85,17 @@ var Dessin = (function () {
   // ---- Ce qui bouge dans le décor : portes, tapis roulants, mines, drapeaux, bases
   function porte(x, c, l, fermee) {
     var a = c * T, b = l * T, i; boite(x, a + 2, b + 2, T - 4, T - 4, 6, "#171c0a"); x.strokeStyle = "#ffc93c"; x.lineWidth = 3; arrondi(x, a + 3, b + 3, T - 6, T - 6, 6); x.stroke();
-    if (!fermee) return; boite(x, a, b - HAUT, T, T, 8, "#c99a1f"); x.save(); arrondi(x, a + 4, b - HAUT + 4, T - 8, T - 8, 5); x.clip(); x.fillStyle = "#22250f"; for (i = -1; i < 4; i++) { x.beginPath(); x.moveTo(a + i * 24, b + T); x.lineTo(a + i * 24 + 12, b + T); x.lineTo(a + i * 24 + 48, b - HAUT); x.lineTo(a + i * 24 + 36, b - HAUT); x.fill(); } x.restore();
+    if (!fermee || posee(x, "porte", a + 30, b + 30 - HAUT / 2, 72)) return; boite(x, a, b - HAUT, T, T, 8, "#c99a1f"); x.save(); arrondi(x, a + 4, b - HAUT + 4, T - 8, T - 8, 5); x.clip(); x.fillStyle = "#22250f"; for (i = -1; i < 4; i++) { x.beginPath(); x.moveTo(a + i * 24, b + T); x.lineTo(a + i * 24 + 12, b + T); x.lineTo(a + i * 24 + 48, b - HAUT); x.lineTo(a + i * 24 + 36, b - HAUT); x.fill(); } x.restore();
   }
   function tapis(x, c, l, sens, h) {
     var i, d = (h * 85 / 30) % 1; x.save(); x.translate(c * T + 30, l * T + 30); x.rotate(Math.atan2(sens[1], sens[0])); x.beginPath(); x.rect(-30, -30, 60, 60); x.clip(); x.fillStyle = "#3a4152"; x.fillRect(-30, -30, 60, 60); x.fillStyle = "#535c72"; x.fillRect(-30, -30, 60, 5); x.fillRect(-30, 25, 60, 5);
     x.strokeStyle = "rgba(200,225,255,.6)"; x.lineWidth = 6; x.lineCap = x.lineJoin = "round"; for (i = -2; i < 2; i++) { x.beginPath(); x.moveTo((i + d) * 30, -12); x.lineTo((i + d) * 30 + 11, 0); x.lineTo((i + d) * 30, 12); x.stroke(); } x.restore();
   }
-  function mine(x, m, h, coul) { rond(x, m.x, m.y + 3, 15, "rgba(6,9,1,.4)"); boule(x, m.x, m.y, 14, "#8b9180", "#3c4430", "#12160a"); rond(x, m.x, m.y, 6, m.arme > 0 ? "#6b705f" : Math.floor(h * 4) % 2 ? "#ff4d5e" : coul || "#7a1c28"); }
+  function mine(x, m, h, coul) { rond(x, m.x, m.y + 3, 15, "rgba(6,9,1,.4)"); if (!posee(x, "mine", m.x, m.y, 34)) boule(x, m.x, m.y, 14, "#8b9180", "#3c4430", "#12160a"); rond(x, m.x, m.y, 6, m.arme > 0 ? "#6b705f" : Math.floor(h * 4) % 2 ? "#ff4d5e" : coul || "#7a1c28"); }
   function drapeau(x, d, coul, h) { var o = Math.sin(h * 5) * 3; rond(x, d.x, d.y + 4, 9, "rgba(6,9,1,.4)"); x.fillStyle = "#f2f4ec"; x.fillRect(d.x - 2, d.y - 46, 5, 50); x.beginPath(); x.moveTo(d.x + 3, d.y - 46); x.quadraticCurveTo(d.x + 20, d.y - 54 + o, d.x + 38, d.y - 42 + o); x.lineTo(d.x + 38, d.y - 18 + o); x.quadraticCurveTo(d.x + 20, d.y - 30 + o, d.x + 3, d.y - 20); x.closePath(); x.fillStyle = coul; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 2.5; x.stroke(); }
   function base(x, b, coul) {
     var q = b.vie / b.max; rond(x, b.x + 4, b.y + 8, 36, "rgba(6,9,1,.4)"); if (q <= 0) { rond(x, b.x, b.y, 32, "#1b1f10"); return; }
+    if (posee(x, "base-" + hexa(coul), b.x, b.y, 92)) { jauge(x, b.x, b.y - 54, 84, q, coul); return; }
     boule(x, b.x, b.y, 34, melange(coul, "#ffffff", 0.6), coul, melange(coul, "#111702", 0.5)); boule(x, b.x, b.y - 6, 19, "#ffffff", melange(coul, "#ffffff", 0.35), melange(coul, "#111702", 0.3));
     jauge(x, b.x, b.y - 54, 84, q, coul);
   }
@@ -89,6 +104,7 @@ var Dessin = (function () {
   // ---- Le décor
   function bloc(x, c, l, g) {
     var a = c * T, b = l * T, t = g[l][c], h = hasardFixe(c, l), i;
+    if ((t === "#" || t === "x") && posee(x, t === "#" ? "acier" : h > 0.5 ? "brique1" : "brique2", a + 30, b + 30 - HAUT / 2, 72)) return;
     if (t === "#") {
       boite(x, a, b + 4, T, T - 4, 8, "#212613"); boite(x, a, b - HAUT, T, T, 9, pente(x, 0, b - HAUT, 0, b + T - HAUT, "#b4b9a2", "#5c6645"));
       boite(x, a + 5, b - HAUT + 5, T - 10, T - 10, 6, pente(x, a, b, a + T, b + T, "#8d9578", "#646e4d")); x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(a + 9, b - HAUT + 2, T - 18, 2);
@@ -98,7 +114,7 @@ var Dessin = (function () {
       var y = b - HAUT; for (i = 0; i < 3; i++) { var d = i % 2 ? 0 : 1, n = d ? 2 : 3, k, lg = [[27, 27], [14, 26, 12]][d ? 0 : 1], px = a + 3; for (k = 0; k < n; k++) { boite(x, px, y + 3 + i * 18.500, lg[k], 16, 4, pente(x, 0, y + i * 18.500, 0, y + 18 + i * 18.500, h > 0.5 ? "#f08a68" : "#e87f66", "#b8494f")); x.fillStyle = "rgba(255,255,255,.28)"; x.fillRect(px + 4, y + 4.500 + i * 18.500, lg[k] - 8, 1.800); px += lg[k] + 1.500; } }
     }
   }
-  function buisson(x, c, l) { var a = c * T + 30, b = l * T + 30, i, h, pts = [[-15, -12, 19], [15, -13, 19], [-16, 12, 19], [16, 13, 19], [0, 0, 22]]; for (i = 0; i < 5; i++) { h = (hasardFixe(c * 5 + i, l) - 0.5) * 6; boule(x, a + pts[i][0] + h, b + pts[i][1] - h - 4, pts[i][2], "#a7f3a0", "#35b56a", "#0f5f4a"); } }
+  function buisson(x, c, l) { if (posee(x, "buisson", c * T + 30, l * T + 26, 78)) return; var a = c * T + 30, b = l * T + 30, i, h, pts = [[-15, -12, 19], [15, -13, 19], [-16, 12, 19], [16, 13, 19], [0, 0, 22]]; for (i = 0; i < 5; i++) { h = (hasardFixe(c * 5 + i, l) - 0.5) * 6; boule(x, a + pts[i][0] + h, b + pts[i][1] - h - 4, pts[i][2], "#a7f3a0", "#35b56a", "#0f5f4a"); } }
   function sol(x, p) {
     var c, l, g = p.grille, a, b, e; boite(x, OX - 12, OY - 12, M.L + 24, M.H + 24, 22, "#66714f"); boite(x, OX - 12, OY - 8, M.L + 24, M.H + 20, 22, "#31391d"); boite(x, OX - 2, OY - 2, M.L + 4, M.H + 4, 10, "#1e250f");
     x.save(); x.translate(OX, OY);
@@ -120,7 +136,7 @@ var Dessin = (function () {
   }
 
   function creer(canvas) {
-    var x = canvas.getContext("2d"), ech = 1, couche = {}, images = {}, photos = {}, vu = null, grains = [], secousse = 0, horloge = 0, annonces = [], trace = 0, lents = 0, qualite = 1, laveVue = 0, compte = 0, zoom = 0;
+    var x = canvas.getContext("2d"), ech = 1, couche = {}, images = {}, photos = {}, vu = null, grains = [], secousse = 0, horloge = 0, annonces = [], trace = 0, lents = 0, qualite = 1, laveVue = 0, compte = 0, zoom = 0, pieces = 0;
     function taille() {
       var l = window.innerWidth, h = window.innerHeight, w = Math.min(l, h * 16 / 9), dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.style.width = Math.round(w) + "px"; canvas.style.height = Math.round(w * 9 / 16) + "px";
       var e = Math.max(0.4, Math.min(1.2, w * dpr / L) * qualite); if (Math.abs(e - ech) < 0.01 && couche.sol) return; ech = e; canvas.width = Math.round(L * ech); canvas.height = Math.round(H * ech); couche = {}; images = {}; vu = null;
@@ -191,7 +207,7 @@ var Dessin = (function () {
 
     function dessiner(p, fiches, dt) {
       var i, k, o, g, a, q, coul, b; taille(); if (p.grille !== vu || !couche.sol) { preparer(p); while (laveVue < p.lave) lave(couche.sol.x, laveVue++); }
-      horloge += dt;
+      horloge += dt; if (pieces !== neuves) { pieces = neuves; images = {}; murs(p); } // des pièces 3D viennent d'arriver
       // TV lente : on baisse la finesse de l'image plutôt que la fluidité
       if (dt > 0.04 && dt < 0.25) lents++; else lents = Math.max(0, lents - 0.35); if (++compte > 90 && lents > 45 && qualite > 0.5) { qualite -= 0.2; lents = 0; compte = 0; couche.sol = null; taille(); preparer(p); while (laveVue < p.lave) lave(couche.sol.x, laveVue++); }
       x.setTransform(ech, 0, 0, ech, 0, 0); x.fillStyle = "#181b10"; x.fillRect(0, 0, L, H); secousse = Math.max(0, secousse - dt * 32);

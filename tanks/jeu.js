@@ -29,7 +29,7 @@ const image = f => { const c = el("canvas", { width: 360, height: 260 }); f(c.ge
 const tanks = (...l) => image(x => l.forEach(([a, b, taille, couleur, sens]) => Dessin.tank(x, a, b, sens, sens, couleur, taille)));
 const etapes = () => [
   { image: tanks([170, 140, 190, "#3ddc84", -.5]), texte: "Tiens ton téléphone couché : le pouce gauche roule, le pouce droit tire." },
-  { image: tanks([70, 130, 105, "#ffc93c", 0], [180, 130, 120, "#3ddc84", 0], [295, 130, 135, "#4da3ff", 0]), texte: "Choisis un tank léger, moyen ou lourd. Chacun a son pouvoir." },
+  { image: tanks([70, 130, 105, "#ffc93c", 0], [180, 130, 120, "#3ddc84", 0], [295, 130, 135, "#3f9bff", 0]), texte: "Choisis un tank léger, moyen ou lourd. Chacun a son pouvoir." },
   { image: image(x => Object.keys(Dessin.NOMS).slice(0, 4).forEach((n, i) => Dessin.bonus(x, n, 95 + i % 2 * 170, 72 + (i >> 1) * 120, 46))), texte: "Roule sur les bonus pour les prendre." },
   { image: tanks([100, 170, 130, "#ff4d5e", -.9], [270, 90, 130, "#c43bff", 2.3]), texte: "Trois touches et ton tank explose. Tes propres obus te touchent aussi !" }];
 function regles() {

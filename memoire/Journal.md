@@ -1,8 +1,6 @@
 # Journal
 
 ## 2026-12-28
-- [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course, sur la branche `claude/jeux-action`. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
-- [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo, sur la branche `claude/jeux-dehors`.
 - En ligne sur la copie : style studio partout, onze jeux améliorés (action, bluff, extérieur), musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
 - [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
 - [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo.

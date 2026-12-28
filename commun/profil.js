@@ -27,6 +27,26 @@
     for (const [cle, nom, quoi] of [["gros", "Textes plus gros", ""], ["calme", "Moins d'animations", ""]]) { const b = bouton(nom, () => { Compte.changerConfort({ [cle]: !Compte.confort()[cle] }); confort(); }, "pr-choix"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", !!c[cle]); b.append(el("i")); zone.append(b); }
   }
 
+  // Le style des images 3D. C'est sw.js qui sert les images du style choisi : aucun jeu n'a à s'en occuper.
+  const STYLES = [["laque", "Laque et or"], ["verre", "Verre coloré"], ["matiere", "Marbre et bois"]], CLE_STYLE = "longduzeub.style3d";
+  const demander = m => new Promise((oui, non) => { const sw = navigator.serviceWorker?.controller; if (!sw) return non(); const c = new MessageChannel(); c.port1.onmessage = e => oui(e.data); sw.postMessage(m, [c.port2]); setTimeout(non, 4000); });
+  async function styles() {
+    const zone = $("style3d"); let porte; try { porte = await demander("style"); } catch { return; }
+    let voulu = null; try { voulu = localStorage.getItem(CLE_STYLE); } catch {}
+    if (voulu && voulu !== porte && STYLES.some(s => s[0] === voulu)) { await demander({ style: voulu }).catch(() => {}); porte = voulu; }
+    const grille = el("div", "pr-styles"), mot = el("p"); mot.setAttribute("role", "status");
+    for (const [id, nom] of STYLES) {
+      const i = new Image(), b = bouton("", async () => {
+        if (b.getAttribute("aria-pressed") === "true") return; mot.textContent = "Un instant…";
+        try { await demander({ style: id }); } catch { mot.textContent = "Le style n'a pas pu changer. Réessaie."; return; }
+        try { localStorage.setItem(CLE_STYLE, id); } catch {} location.reload();
+      }, "");
+      i.src = `styles/${id}.jpg`; i.alt = ""; i.width = 240; i.height = 300; b.append(i, el("span", "", nom)); b.setAttribute("aria-pressed", id === porte); grille.append(b);
+    }
+    zone.replaceChildren(el("h2", "", "Style des images"), el("p", "", "Il change les objets et les personnages de tous les jeux, sur ce téléphone."), grille, mot);
+  }
+  if ("serviceWorker" in navigator) { styles(); navigator.serviceWorker.addEventListener("controllerchange", styles); }
+
   // Le compte rendu ne contient que la page, l'heure et l'erreur : ni pseudo, ni code.
   function plante() {
     const l = Compte.pannes(), texte = ["Longduzeub, ça a planté", navigator.userAgent, ...l.map(x => `${new Date(x.t).toLocaleString("fr-FR")} | ${x.page} | ${x.e} | ${x.ou}`)].join("\n");
