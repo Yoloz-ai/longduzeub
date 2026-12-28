@@ -2,7 +2,7 @@
 // Un résultat est { score, x } : le plus PETIT score gagne la manche, x sert seulement à l'affichage.
 const Moteur = (() => {
   const I = typeof Infos === "undefined" ? require("./infos.js") : Infos;
-  const INTRO = 6000, BILAN = 7500, GRACE = 2500, RATE = 1e6, ABSENT = 1e9, MAX_VIES = 3;
+  const INTRO = 7500, BILAN = 7500, ADIEU = 2600, GRACE = 2500, RATE = 1e6, ABSENT = 1e9, MAX_VIES = 3;
   const entre = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), un = l => l[entre(0, l.length - 1)];
   const melange = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = entre(0, i); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   const virgule = (n, d) => n.toFixed(d).replace(".", ","), secondes = (ms, d = 2) => virgule(ms / 1000, d) + " s";
@@ -31,25 +31,33 @@ const Moteur = (() => {
     cible: { tirer: () => ({ tours: [1500, 1150, 850].map(t => t + entre(-120, 120)) }), duree: () => 15000, dire: (r, d) => r.x < d.tours.length ? `${r.x} sur ${d.tours.length}` : `${virgule(r.score, 1)} cm d'écart` },
     secouer: { tirer: () => ({ temps: 8000 }), duree: d => d.temps, dire: r => `${r.x} secousse${r.x > 1 ? "s" : ""}` },
     equilibre: { tirer: () => ({ temps: 12000, vent: Array.from({ length: 6 }, () => entre(0, 359)) }), duree: d => d.temps, dire: (r, d) => r.x >= d.temps ? "Tenue jusqu'au bout" : `Tombée à ${secondes(r.x, 1)}` },
+    ballon: { tirer: () => ({ limite: entre(2600, 9000) }), duree: d => d.limite + 900, dire: r => r.score >= RATE ? "Éclaté !" : `${Math.round(I.cm(r.x))} cm` },
+    paires: { tirer: () => ({ cartes: melange([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]), voir: 3500 }), duree: d => d.voir + 26000, dire: r => r.x < 6 ? `${r.x} paire${r.x > 1 ? "s" : ""} sur 6` : secondes(r.score) },
+    tempo: { tirer: () => ({ pas: entre(48, 92) * 10 }), duree: d => d.pas * 9 + 1500, dire: r => r.x < 4 ? `${r.x} coup${r.x > 1 ? "s" : ""} sur 4` : `${r.score} ms d'écart` },
   };
   const NOMS = Object.keys(JEUX);
   const dire = (jeu, r, d) => !r || r.score >= ABSENT ? "Pas de réponse" : JEUX[jeu].dire(r, d);
 
+  // Le générique : la TV présente chaque joueur. Plus court quand on rejoue.
+  function ouvrir(e, maintenant, court = false) { e.phase = "debut"; e.t0 = maintenant; e.suite = maintenant + (court ? 2600 : 3900 + Math.min(9000, e.gens.length * 1100)); return e; }
   // options.surprise : une manche, une seule, peut faire perdre le premier.
-  function creer(joueurs, vies, { surprise = false } = {}) {
-    return { no: 0, surprise, id: Math.random().toString(36).slice(2, 10), phase: "debut", n: 0, sac: [], vides: 0, vies,
+  function creer(joueurs, vies, { surprise = false, sans = [] } = {}) {
+    return { no: 0, surprise, sans, id: Math.random().toString(36).slice(2, 10), phase: "debut", n: 0, sac: [], vides: 0, vies,
       gens: joueurs.map((j, i) => ({ id: j.id, pseudo: j.pseudo, c: i % 12, vies, sorti: 0 })) };
   }
   const vivants = e => e.gens.filter(g => g.vies > 0);
   // bouge : tous les téléphones savent dire quand on les bouge. Sans cela, ces mini-jeux sont laissés de côté.
   function manche(e, maintenant, bouge = false) {
-    e.sac = e.sac.filter(j => bouge || !I.JEUX[j].bouge);
+    // sans : les mini-jeux que l'hôte ne veut pas. S'il n'en reste aucun, on les reprend tous.
+    const va = j => bouge || !I.JEUX[j].bouge, choisis = NOMS.filter(j => va(j) && !e.sans?.includes(j)); e.sac = e.sac.filter(va);
     // Tous les mini-jeux passent avant qu'un seul revienne, et jamais deux fois de suite le même.
-    if (!e.sac.length) { e.sac = melange(NOMS.filter(j => bouge || !I.JEUX[j].bouge)); if (e.sac[0] === e.jeu) e.sac.push(e.sac.shift()); }
+    if (!e.sac.length) { e.sac = melange(choisis.length ? choisis : NOMS.filter(va)); if (e.sac[0] === e.jeu && e.sac.length > 1) e.sac.push(e.sac.shift()); }
     e.jeu = e.sac.shift(); e.no++; return lancer(e, maintenant); }
   // Après une pause en pleine manche, on refait le même mini-jeu avec un nouveau tirage : personne n'a pu réfléchir pendant l'arrêt.
   function lancer(e, maintenant) { e.n++; e.phase = "jeu"; delete e.pause; delete e.inverse; e.d = JEUX[e.jeu].tirer(e.no); e.t0 = maintenant + INTRO; e.fin = e.t0 + JEUX[e.jeu].duree(e.d); delete e.bilan; delete e.suite; return e;
   }
+  // Combien de manches il reste au moins avant le duel : la surprise a la même chance de tomber dans chacune.
+  const resteManches = e => Math.max(1, vivants(e).map(g => g.vies).sort((a, b) => b - a).slice(2).reduce((s, v) => s + v, 0));
   const propre = r => r && Number.isFinite(r.score) ? { score: Math.max(-1e8, Math.min(ABSENT, r.score)), x: Number.isFinite(r.x) ? r.x : 0 } : { score: ABSENT, x: 0 };
   // presents : ids encore dans le salon. Celui qui est parti sort de la partie.
   function conclure(e, resultats, presents, maintenant) {
@@ -57,13 +65,13 @@ const Moteur = (() => {
     const l = e.gens.filter(g => !g.parti && presents.includes(g.id)).map(g => ({ id: g.id, ...propre(resultats[g.id]), fantome: g.vies <= 0 })).sort((a, b) => a.score - b.score);
     const v = l.filter(r => !r.fantome), egal = v.length > 1 && v[0].score === v.at(-1).score;
     // La manche surprise se décide ici : rien dans l'état ne la trahit avant.
-    if (e.surprise && !egal && !e.duel && e.no > 1 && v.length > 2 && v[0].score < RATE && Math.random() < .22) { e.inverse = true; e.surprise = false; }
+    if (e.surprise && !egal && !e.duel && e.no > 1 && v.length > 2 && v[0].score < RATE && Math.random() < 1 / (resteManches(e) + .3)) { e.inverse = true; e.surprise = false; }
     // À plus de huit, les deux derniers perdent une vie : la partie ne traîne pas.
     const seuil = e.inverse ? v[0]?.score : v[v.length > 8 ? v.length - 2 : v.length - 1]?.score, perdant = r => e.inverse ? r.score === seuil : r.score >= seuil && r.score > v[0].score;
     if (!egal && v.length > 1) for (const r of v) if (perdant(r)) { r.perd = true; const g = e.gens.find(g => g.id === r.id); if (--g.vies <= 0) { r.sort = true; g.sorti = e.n; g.place = e.inverse ? 0 : r.score; } }
     e.vides = v.length && v.every(r => r.score >= ABSENT) ? e.vides + 1 : 0;
     for (const r of l) r.dit = r.fantome && r.score >= ABSENT ? "Pas fini" : dire(e.jeu, r, e.d);
-    e.bilan = l; e.egal = egal; e.phase = "bilan"; e.pause = e.vides >= 2; e.suite = maintenant + BILAN + Math.min(8, l.length) * 250; return e;
+    e.bilan = l; e.egal = egal; e.phase = "bilan"; e.pause = e.vides >= 2; e.suite = maintenant + BILAN + Math.min(8, l.length) * 250 + (l.some(r => r.sort) && !finie(e) ? ADIEU : 0); return e;
   }
   // Plus que deux en course : les éliminés parient sur le gagnant du duel.
   const PARI = 11000, versDuel = e => !e.duel && vivants(e).length === 2 && e.gens.some(g => g.vies <= 0 && !g.parti);
@@ -74,7 +82,7 @@ const Moteur = (() => {
   const devant = (e, g) => e.duel.includes(g.id) ? 2 : e.paris?.[g.id] && e.gens.find(x => x.id === e.paris[g.id])?.vies > 0 ? 1 : 0;
   const finie = e => vivants(e).length <= 1;
   function terminer(e) { e.phase = "fin"; e.podium = podium(e); return e; }
-  const estimer = (n, vies) => { const m = Math.max(1, Math.round(((n - 1) - Math.max(0, n - 8) / 2) * vies)); return { manches: m, minutes: Math.max(1, Math.round(m * 27 / 60)) }; };
-  return { JEUX, NOMS, INTRO, BILAN, GRACE, RATE, ABSENT, MAX_VIES, PARI, creer, manche, lancer, versDuel, pari, conclure, podium, terminer, finie, vivants, estimer, dire, secondes, melange };
+  const estimer = (n, vies) => { const m = Math.max(1, Math.round(((n - 1) - Math.max(0, n - 8) / 2) * vies)); return { manches: m, minutes: Math.max(1, Math.round(m * 29 / 60)) }; };
+  return { JEUX, NOMS, INTRO, BILAN, GRACE, RATE, ABSENT, MAX_VIES, PARI, creer, ouvrir, manche, lancer, versDuel, pari, conclure, podium, terminer, finie, vivants, estimer, dire, secondes, melange };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

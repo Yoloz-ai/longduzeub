@@ -69,3 +69,10 @@ button{touch-action:manipulation}
 :has(.volant) .aide-partie>div{grid-template-columns:1fr 1fr;padding:16px 16px 10px;border-radius:32px}:has(.volant) .aide-partie h2,:has(.volant) .aide-partie .lien{grid-column:1/-1}:has(.volant) .aide-partie h2{margin-bottom:2px;font-size:24px}
 :has(>.volant.debout) .aide-partie{position:fixed;inset:auto;left:50%;top:50%;margin:0;width:min(520px,calc(100vh - 32px));transform:translate(-50%,-50%) rotate(90deg)}:has(>.volant.inverse) .aide-partie{transform:translate(-50%,-50%) rotate(-90deg)}:has(>.volant.debout) .aide-partie>div{max-height:calc(100vw - 20px)}
 :has(>.volant.debout) .aide-pause>div{rotate:90deg}:has(>.volant.debout.inverse) .aide-pause>div{rotate:-90deg}
+/* Mouvements : la place qui change, l'objet qui arrive, le dérapage prêt, les scores qui montent */
+.infos b.monte{animation:place-monte .5s cubic-bezier(.2,1.5,.4,1)}.infos b.descend{animation:place-descend .5s ease-out}@keyframes place-monte{from{transform:translateY(26px) scale(1.5);color:#7dff9b}}@keyframes place-descend{from{transform:translateY(-20px);color:#ff8a94}}
+.geste.plein img{animation:objet-entre .55s cubic-bezier(.2,1.5,.4,1)}@keyframes objet-entre{from{transform:translateY(-60px) rotate(-90deg) scale(.4)}}
+.geste.canon{box-shadow:inset 0 0 0 4px #fff}.volant.charge .roue svg{filter:drop-shadow(0 0 14px #fff27a)}.volant.charge .etat{color:#fff27a}
+.scores li{animation:score-monte .45s cubic-bezier(.15,.9,.25,1) both}.scores li:nth-child(2){animation-delay:.07s}.scores li:nth-child(3){animation-delay:.14s}.scores li:nth-child(4){animation-delay:.21s}.scores li:nth-child(n+5){animation-delay:.28s}@keyframes score-monte{from{opacity:0;transform:translateY(24px)}}
+.elus .av{animation:elu .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes elu{from{transform:scale(.2) rotate(-30deg)}}
+@media(prefers-reduced-motion:reduce){.infos b,.geste.plein img,.scores li,.elus .av{animation:none!important}}

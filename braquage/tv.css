@@ -29,3 +29,14 @@ h1{margin:0;font-size:7vh;font-size:7vmin;line-height:1.1;font-weight:700}
 .compteur{-webkit-animation:compteur 8s linear both;animation:compteur 8s linear both}
 @-webkit-keyframes compteur{from{-webkit-transform:scaleX(0)}}
 @keyframes compteur{from{transform:scaleX(0)}}
+
+/* La mise en scène commune (../tele/scene.js) se pose sur #tv, une image 16/9 au-dessus du jeu : 1rem = 1 % de sa largeur. */
+html{font-size:1vw}@media(min-aspect-ratio:16/9){html{font-size:1.7778vh}}
+#tv{position:absolute;left:50%;top:50%;width:100rem;height:56.25rem;margin:-28.125rem 0 0 -50rem;overflow:hidden;pointer-events:none}
+#alerte{z-index:80;-webkit-animation:al-vient .25s ease-out;animation:al-vient .25s ease-out}#alerte p{-webkit-animation:al-frappe .45s cubic-bezier(.2,.9,.3,1) both;animation:al-frappe .45s cubic-bezier(.2,.9,.3,1) both}
+@-webkit-keyframes al-vient{from{opacity:0}}@keyframes al-vient{from{opacity:0}}
+@-webkit-keyframes al-frappe{from{-webkit-transform:translateY(-50%) scale(1.8);opacity:0}}@keyframes al-frappe{from{transform:translateY(-50%) scale(1.8);opacity:0}}
+.monte{-webkit-animation:br-monte .7s cubic-bezier(.15,.9,.25,1) both;animation:br-monte .7s cubic-bezier(.15,.9,.25,1) both}.frappe{-webkit-animation:br-frappe .5s cubic-bezier(.2,.9,.3,1) both;animation:br-frappe .5s cubic-bezier(.2,.9,.3,1) both}
+@-webkit-keyframes br-monte{from{-webkit-transform:translateY(60px);opacity:0}}@keyframes br-monte{from{transform:translateY(60px);opacity:0}}
+@-webkit-keyframes br-frappe{from{-webkit-transform:scale(3);opacity:0}}@keyframes br-frappe{from{transform:scale(3);opacity:0}}
+@media(prefers-reduced-motion:reduce){#alerte,#alerte p,.monte,.frappe{-webkit-animation:none;animation:none}}
