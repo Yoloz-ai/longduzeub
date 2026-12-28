@@ -40,15 +40,8 @@ const Accueil = (() => {
   }
   const liensDe = liens => liens.filter(Boolean).map(l => { const e = faire("button", "", l.texte); e.onclick = () => l.action(); return e; });
 
-  // L'objet du jeu bouge une fois la page posée (commun/anime.js, chargé seulement ici).
-  const ICI = document.currentScript.src;
-  const animer = image => setTimeout(() => {
-    if (typeof Anime !== "undefined") return image.isConnected && Anime.jouer(image);
-    const s = document.createElement("script"); s.src = new URL("anime.js", ICI); s.onload = () => { if (image.isConnected) Anime.jouer(image); }; document.head.append(s);
-  }, 1200);
-
   function studio({ teinte, photo, nom, phrase, detail, boutons = [], liens = [] }) {
-    const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false; animer(image);
+    const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;
     const prise = faire("div", "ac-prise", faire("h2", "", nom), faire("p", "ac-phrase", phrase)); if (detail) prise.append(faire("p", "ac-detail", detail));
     const panneau = faire("div", "ac-panneau", prise, faire("div", "ac-boutons", ...boutonsDe(boutons, e => e)), faire("div", "ac-liens", ...liensDe(liens)));
     const racine = faire("div", "ac ac-studio", faire("div", "ac-photo entre", image), panneau); racine.style.setProperty("--ac", teinte); racine.style.setProperty("--photo", `url("${new URL(photo, location.href).href}")`);

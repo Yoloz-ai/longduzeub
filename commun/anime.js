@@ -1,16 +1,15 @@
-// Les icônes animées : un calque (commun/anime/<jeu>.webp, transparent hors de l'objet) posé sur la photo du jeu, avec le même CSS qu'elle.
+// Une animation par jeu, posée sur sa photo : commun/anime/<jeu>.webp, transparente hors de l'objet, au format de la photo (690 x 1495), avec le même CSS qu'elle.
 //   Anime.jouer(img)     -> anime cette photo de commun/photos/ ; sans effet si le jeu n'a pas d'animation ou si la personne veut du calme
 //   Anime.arreter(img)   -> revient à la photo
 //   Anime.promener(liste, n) -> dans une grille, anime n photos visibles à la fois, au hasard ; renvoie { stop() }
-// Pour ajouter un jeu : calculer son calque (source/objets-3d/animer.py), puis écrire son nom dans PRETS.
-// Les calques sont calculés dans le style d'images de départ : dans un autre style, la photo reste fixe.
+// Pour l'instant aucun jeu n'en a : les icônes sont fixes. Pour en ajouter une, mettre le fichier dans commun/anime/ et le nom du jeu dans PRETS.
 const Anime = (() => {
-  const PRETS = new Set("undercover fugitif mission-secrete qui-de-nous braquage chasse-photo tueur petit-bac bon-ordre dessin rafale plus-proche tanks course la-bombe menteur longueur-onde dessin-telephone tournoi".split(" "));
+  const PRETS = new Set([]);
   const ICI = document.currentScript.src, calques = new WeakMap(), calme = matchMedia("(prefers-reduced-motion:reduce)");
   const css = document.createElement("style"); css.textContent = "img.anime{animation:none!important;opacity:0;transition:opacity .45s}img.anime.vu{opacity:1}"; document.head.append(css);
   const permis = () => {
     if (calme.matches || document.documentElement.classList.contains("calme") || document.body?.classList.contains("calme") || navigator.connection?.saveData) return false;
-    try { return (localStorage.getItem("longduzeub.style3d") || "laque") === "laque"; } catch { return true; }
+    return true;
   };
   const nomDe = img => img?.getAttribute("src")?.match(/commun\/photos\/([\w-]+)\.jpg/)?.[1];
   function jouer(img) {
@@ -24,6 +23,7 @@ const Anime = (() => {
     c.classList.remove("vu"); setTimeout(() => c.remove(), 500);
   }
   function promener(liste, n = 1) {
+    if (!PRETS.size) return { stop() {} };
     let actifs = [], minuteur = 0;
     const visible = i => { const r = i.getBoundingClientRect(); return i.checkVisibility?.({ visibilityProperty: true }) !== false && r.width && r.top > -r.height * .3 && r.top + Math.min(r.height, i.parentElement.clientHeight) < innerHeight * 1.1; };
     const tour = () => {

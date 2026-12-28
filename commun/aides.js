@@ -50,7 +50,7 @@ const Aides = (() => {
 
   // Un téléphone éteint ou parti sans quitter : l'hôte retire la personne, et plus personne ne l'attend. Braquage a déjà le sien ;
   // Undercover, Fugitif et Tueur ne savent pas encore continuer après un départ silencieux.
-  const SANS_RETRAIT = ["braquage", "undercover", "fugitif", "tueur"];
+  const SANS_RETRAIT = ["braquage", "fugitif", "tueur"];
   function retirer(dedans, fermer) {
     const s = typeof Salon !== "undefined" ? Salon.enCours?.() : null; if (!s?.estHote || s.phase !== "jeu" || s.longue || SANS_RETRAIT.includes(s.jeu) || s.joueurs.length < 3) return null;
     return { texte: "Quelqu'un ne répond plus ?", detail: "Le retirer, pour ne plus l'attendre.", garder: true, action() {

@@ -8,6 +8,7 @@ var ECRANS = [
   { jeu: "petit-bac", ecran: "../petit-bac/tv.html", page: "../petit-bac/", nom: "Petit bac express", logo: "../commun/objets/petit-bac.png" },
   { jeu: "undercover", ecran: "../undercover/tv.html", page: "../undercover/", nom: "Undercover", logo: "../commun/objets/undercover.png" },
   { jeu: "qui-de-nous", ecran: "../qui-de-nous/tv.html", page: "../qui-de-nous/", nom: "Qui de nous ?", logo: "../commun/objets/qui-de-nous.png" },
+  { jeu: "menteur", ecran: "../menteur/tv.html", page: "../menteur/", nom: "Le menteur", logo: "../commun/objets/menteur.png" },
   { jeu: "bon-ordre", ecran: "../bon-ordre/tv.html", page: "../bon-ordre/", nom: "Le bon ordre", logo: "../commun/objets/bon-ordre.png" },
   { jeu: "dessin", ecran: "../dessin/tv.html", page: "../dessin/", nom: "Dessin en direct", logo: "../commun/objets/dessin.png" },
   { jeu: "dessin-telephone", ecran: "../dessin-telephone/tv.html", page: "../dessin-telephone/", nom: "Dessin téléphoné", logo: "../commun/objets/dessin-telephone.png" },
