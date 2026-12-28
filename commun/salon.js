@@ -97,6 +97,7 @@ const Salon = (() => {
       this._arrets.prive = onSnapshot(this.sous("prives", this.moi), d => { const t = d.data()?.data; if (t !== this._brut.prive) { this._brut.prive = t; this.prive = lireJSON(t, null); this._dire("prive", this.prive); } }, rate("prive"));
       await Promise.race([debut, pause(12000).then(() => { throw Object.assign(new Error(), { code: "unavailable" }); })]);
       this._horloge = setInterval(() => this._veiller(), 5000);
+      if (!this.longue) album().then(A => A.suivre(this)).catch(() => {});
     }
     async _pourquoi() {
       if (this.fini) return; let raison = "perdu";
@@ -107,7 +108,7 @@ const Salon = (() => {
     _role() {
       const { onSnapshot, query, where, orderBy } = this.f, h = this.estHote;
       for (const k of ["canaux", "positions", "actions"]) { this._arrets[k]?.(); delete this._arrets[k]; }
-      const suivre = (nom, q, lire) => { this._arrets[nom] = onSnapshot(q, l => { const v = Object.fromEntries(l.docs.map(d => [d.id, lire(d)])), t = JSON.stringify(v); if (t !== this._brut[nom]) { this._brut[nom] = t; this[nom] = v; this._dire(nom); } }, e => console.warn("salon", nom, e.code)); };
+      const suivre = (nom, q, lire) => { this._arrets[nom] = onSnapshot(q, l => { const v = Object.fromEntries(l.docs.filter(d => nom !== "canaux" || !this._album(l, d)).map(d => [d.id, lire(d)])), t = JSON.stringify(v); if (t !== this._brut[nom]) { this._brut[nom] = t; this[nom] = v; this._dire(nom); } }, e => console.warn("salon", nom, e.code)); };
       suivre("canaux", h ? this.sous("canaux") : query(this.sous("canaux"), where("membres", "array-contains", this.moi)), d => lireJSON(d.data().data, null));
       if (this._gps) this._suivrePositions(suivre, h);
       this._suivre = suivre;
@@ -116,6 +117,12 @@ const Salon = (() => {
         for (const c of l.docChanges()) if (c.type !== "removed" && !c.doc.metadata.hasPendingWrites && !this._vues.has(c.doc.id)) { this._vues.add(c.doc.id); const v = c.doc.data(); this._traiter({ id: c.doc.id, de: v.de, type: v.type, data: lireJSON(v.data, null), t: v.t?.toMillis() }); }
       }, e => console.warn("salon actions", e.code));
     }
+    // Les photos de l'album (canaux « album-… ») vont à album.js, jamais au jeu.
+    _album(l, d) {
+      if (!d.id.startsWith("album-")) return false;
+      const t = d.data().data; if ((this._photos ??= new Map()).get(d.id) !== t.length) { this._photos.set(d.id, t.length); album().then(A => A.recu(this, d.id.slice(6), lireJSON(t, null))).catch(() => this._photos.delete(d.id)); }
+      return true;
+    }
     _suivrePositions(suivre, h) {
       const { query, where } = this.f;
       suivre("positions", h ? this.sous("positions") : query(this.sous("positions"), where("pour", "array-contains-any", [this.moi, "tous"])), d => lireJSON(d.data().data, {}));
@@ -123,6 +130,7 @@ const Salon = (() => {
     // À appeler pour recevoir les positions (évite des lectures aux jeux qui n'en ont pas besoin).
     suivrePositions() { if (!this._gps) { this._gps = true; if (this._suivre) this._suivrePositions(this._suivre, this.estHote); } }
     _traiter(a) {
+      if (a.type === "album") { album().then(A => A.action(this, a)).catch(e => console.warn("album", e)).finally(() => this.f.deleteDoc(this.sous("actions", a.id)).catch(() => {})); return; }
       (this._attente ??= []).push(a);
       this._file = this._file.then(async () => {
         while (!this._surAction && !this.fini) await pause(150);
@@ -305,7 +313,12 @@ const Salon = (() => {
   }
   // Tout ce qui entoure la soirée (score, suite de jeux, tirage, image à partager) est dans soiree.js, chargé quand on en a besoin.
   const soiree = () => Promise.all([charger("jeux.js"), charger("commun/soiree.js")]).then(() => Soiree);
-  function apresBilan(e) { const s = courante; if (s && !s.fini && !s.longue) soiree().then(S => S.bilan(e, s)).catch(() => {}); }
+  // Les titres de fin (titres.js) et les réactions (reactions.js) accompagnent la partie dès son début.
+  const accompagner = s => { if (s.longue || s.fini) return; charger("commun/titres.js").then(() => { if (!s.fini) Titres.suivre(s); }).catch(() => {}); charger("commun/reactions.js").then(() => { if (!s.fini && s.phase === "jeu") Reactions.ouvrir(s); }).catch(() => {}); };
+  function apresBilan(e) { const s = courante; if (!s || s.fini || s.longue) return; if (typeof Titres !== "undefined") Titres.montrer(e, s); soiree().then(S => S.bilan(e, s)).catch(() => {}); }
+  // L'album de la soirée. Un jeu y note un moment fort avec Salon.moment?.("Léo a tout trouvé"), sur chaque téléphone.
+  const album = () => charger("commun/album.js").then(() => Album);
+  const moment = texte => { const s = courante; if (s && !s.fini && !s.longue) album().then(A => A.noter(s, { texte })).catch(() => {}); };
   const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE };
 
   // Le réseau tombe : on le dit, et on le dit aussi quand il revient. Firebase renvoie tout seul ce qui attendait.
@@ -388,12 +401,13 @@ const Salon = (() => {
     // « Je suis prêt » et « téléphone verrouillé » passent par la fiche du joueur, seulement dans la salle d'attente.
     const maLigne = () => s.joueurs.find(j => j.id === s.moi)?.data ?? {}, pret = el("button", { class: "btn salon-pret", type: "button", onclick: () => s.maFiche({ pret: maLigne().pret ? 0 : 1 }).catch(() => {}) });
     const tirer = el("button", { class: "btn", type: "button", onclick: () => soiree().then(S => S.tirage(s)).catch(() => {}) }, "Tirer au sort");
+    const souvenirs = el("div"); if (!s.essai && !longue) album().then(A => souvenirs.append(A.bouton(s))).catch(() => {});
     const veille = () => { if (!s.essai && !s.fini) s.maFiche({ loin: document.hidden ? 1 : 0 }).catch(() => {}); }; document.addEventListener("visibilitychange", veille); arrets.push(() => document.removeEventListener("visibilitychange", veille));
-    let tirageVu = Math.max(0, ...s.joueurs.map(j => j.data?.tirage?.t ?? 0));
-    const guetterTirage = () => { const j = s.joueurs.filter(j => j.data?.tirage?.t > tirageVu).sort((a, b) => b.data.tirage.t - a.data.tirage.t)[0]; if (!j) return; tirageVu = j.data.tirage.t; soiree().then(S => S.montrerTirage(s, j.data.tirage, j.pseudo)).catch(() => {}); };
+    const dernierTirage = () => Math.max(0, ...s.joueurs.map(j => j.data?.tirage?.t ?? 0)); let tirageVu = s.joueurs.length ? dernierTirage() : -1; // -1 : la liste n'est pas encore arrivée, un ancien tirage ne se remontre pas
+    const guetterTirage = () => { if (tirageVu < 0) { if (s.joueurs.length) tirageVu = dernierTirage(); return; } const j = s.joueurs.filter(j => j.data?.tirage?.t > tirageVu).sort((a, b) => b.data.tirage.t - a.data.tirage.t)[0]; if (!j) return; tirageVu = j.data.tirage.t; soiree().then(S => S.montrerTirage(s, j.data.tirage, j.pseudo)).catch(() => {}); };
     const finir = () => { arrets.forEach(f => f()); };
     e.page.replaceChildren(entete(titre, async () => { finir(); s.quitter(); e.accueil ? e.accueil() : sortir(null); }),
-      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, pret, el("div", { class: "salon-deux" }, changer, tirer), interBoite, options, el("div", { class: "salon-pied" }, etat, lancer));
+      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, pret, el("div", { class: "salon-deux" }, changer, tirer), souvenirs, interBoite, options, el("div", { class: "salon-pied" }, etat, lancer));
     Sons.salon(s); let avant = s.joueurs.length, connus = new Set(s.joueurs.map(j => j.id));
     const gerer = j => { const fermer = feuille(j.pseudo, s.passerHote ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.passerHote(j.id).catch(() => {}); } }, "Donner le rôle d'hôte") : null, el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.exclure(j.id).catch(() => {}); } }, "Retirer de la partie")); };
     if (changer) charger("jeux.js").then(() => dessiner(), () => {});
@@ -414,8 +428,8 @@ const Salon = (() => {
     const depart = () => { if (s.phase !== "jeu") return; Sons.commun("ouvrir"); finir(); sortir(s); };
     arrets.push(s.ecouter("phase", depart), s.ecouter("fin", r => { finir(); e.accueil?.(r === "exclu" ? "L'hôte t'a retiré de la partie." : r === "perdu" ? "Connexion perdue. Tu peux reprendre la partie." : "L'hôte a fermé la partie."); }));
     if (!s._retour) { s._retour = true; // après s.rejouer() : la salle d'attente revient, puis « lancement » relance le jeu
-      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, memoire, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") s._joue = true; }); }
-    if (s.phase === "jeu") s._joue = true;
+      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, memoire, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") { s._joue = true; accompagner(s); } }); }
+    if (s.phase === "jeu" && !s._joue) { s._joue = true; accompagner(s); } // page rouverte en pleine partie
     dessiner(); depart();
   }
 
@@ -451,5 +465,5 @@ const Salon = (() => {
 .salon-exclure{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
 .salon-options:not(:empty){margin-top:16px}
 .salon-pied{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(4px + var(--bas));background:linear-gradient(transparent,var(--nuit) 22px)}`));
-  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV };
+  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, album, moment, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV };
 })();

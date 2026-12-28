@@ -23,10 +23,11 @@ const Soiree = (() => {
   /* ---------- Fin de partie ---------- */
   function bilan(e, s) {
     const zone = el("div", { class: "so-bilan" }); e.append(zone);
+    const album = el("div"); Salon.album().then(A => album.append(A.bouton(s))).catch(() => {});
     const voir = () => {
       const l = rangs(s), d = s.estHote ? suite(s)[0] : null; if (!l.length) return zone.replaceChildren();
       zone.replaceChildren(el("p", {}, "Score de la soirée"), el("ol", {}, ...l.slice(0, 5).map(x => el("li", { class: x.j.moi ? "moi" : "" }, el("i", {}, String(x.r)), Compte.avatar(x.j), el("b", {}, x.j.pseudo), el("span", {}, pl(x.p, "point"))))),
-        d ? bouton("Jeu suivant : " + fiche(d).nom, ev => { ev.currentTarget.disabled = true; suivant(s).catch(() => voir()); }, "fort") : s.estHote ? bouton("Changer de jeu", () => choisirJeu(s)) : null, bouton("Partager le résultat", ev => partager(s, ev.currentTarget)));
+        d ? bouton("Jeu suivant : " + fiche(d).nom, ev => { ev.currentTarget.disabled = true; suivant(s).catch(() => voir()); }, "fort") : s.estHote ? bouton("Changer de jeu", () => choisirJeu(s)) : null, bouton("Partager le résultat", ev => partager(s, ev.currentTarget)), album);
       for (const x of [...zone.childNodes]) if (x.nodeType === 3) x.remove();
     };
     voir(); const stop = [s.ecouter("joueurs", () => { if (!e.isConnected && zone.vu) return stop.forEach(f => f?.()); zone.vu ||= e.isConnected; voir(); }), s.ecouter("hote", voir)];
@@ -70,7 +71,9 @@ const Soiree = (() => {
   }
   function montrerTirage(s, v, par) {
     const l = s.joueurs, elu = l.find(j => j.id === v.id); if (!elu) return; const calme = matchMedia("(prefers-reduced-motion:reduce)").matches || document.documentElement.classList.contains("calme");
-    const tete = el("div", { class: "so-elu" }), nom = el("b", {}), gage = el("p", {}), par_ = el("small", {}, `Tiré par ${par}`); feuille(String(v.q).slice(0, 40), tete, nom, gage, par_);
+    const tete = el("div", { class: "so-elu" }), nom = el("b", {}), gage = el("p", {}), par_ = el("small", {}, `Tiré par ${par}`), preuve = el("div"); feuille(String(v.q).slice(0, 40), tete, nom, gage, par_, preuve);
+    // Le gage entre dans l'album, et n'importe qui peut y ajouter la photo.
+    const g = String(v.g ?? "").slice(0, 120); if (!s.essai && (g || v.q === "Qui paie ?")) Salon.album().then(A => { A.noter(s, { id: "g" + Number(v.t).toString(36), type: "gage", texte: g || "paie la tournée, le sort a parlé", par: elu.pseudo }); if (g) preuve.append(bouton("Photo du gage", () => A.ajouterPhotos(s, `${elu.pseudo} : ${g}`.slice(0, 90)))); }).catch(() => {});
     const mettre = j => { tete.replaceChildren(Compte.avatar(j)); nom.textContent = j.pseudo; }; let k = calme || l.length < 2 ? 14 : 0;
     const tour = () => { if (!tete.isConnected) return; if (k >= 14) { mettre(elu); tete.classList.add("fini"); gage.textContent = String(v.g ?? "").slice(0, 120); Sons.commun("revele"); return; } mettre(l[k % l.length]); Sons.commun("tic"); k++; setTimeout(tour, 60 + k * k * 1.6); }; tour();
   }

@@ -1,6 +1,8 @@
 # Journal
 
 ## 2026-12-28
+- Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.
+- Album de la soirée voir [[Soirée]] : photos, dessins, gages, phrases et moments forts, envoyés au groupe en images. Essayé à trois téléphones simulés, pas sur un vrai iPhone.
 - Trois styles 3D au choix dans le Profil : laque et or (au départ), verre coloré, marbre et bois. Tous les dessins à plat restants sont refaits en 3D. En ligne. Voir [[Style studio]] et [[Objets 3D]].
 - [[Jeux de questions]] : écran TV et défense pour Petit bac, mode équipe pour Le bon ordre, mise et photos pour Le plus proche, défis et dessin à deux pour Dessin. Essayés sur téléphones et TV simulés seulement.
 - En ligne sur la copie : style studio partout, les 15 jeux améliorés, La bombe et Le menteur ajoutés, musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
