@@ -4,6 +4,7 @@ tags: [index]
 # Mémoire de Longduzeub
 
 - [[Style studio]] : le style choisi, ses règles et où il est déjà en place
+- [[Interface]] : boutons, panneaux et TV dans la matière choisie (essai)
 - [[La bombe]] : règles et choix du jeu
 - [[Longueur d'onde]] : règles et choix du jeu
 - [[Objets 3D]] : comment les images des jeux sont faites

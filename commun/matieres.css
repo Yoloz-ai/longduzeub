@@ -1,0 +1,115 @@
+/* L'interface dans la matière choisie : laque et or, verre coloré, marbre et bois. À charger en dernier, après le style.css du jeu et matieres.js.
+   Chaque matière a sa forme, sa lettre et ses bords. Les couleurs viennent du jeu (--teinte, --nuit, --carte) : un jeu ne redéfinit rien ici.
+     .btn.fort = la pièce noble (or, verre clair, marbre) ; .btn = la pièce sombre ; --m-plaque = panneaux ; --m-lettre = police des titres. */
+@font-face{font-family:Gloock;font-display:swap;src:url("polices/gloock.woff2") format("woff2")}
+@font-face{font-family:Marcellus;font-display:swap;src:url("polices/marcellus.woff2") format("woff2")}
+@font-face{font-family:Unbounded;font-weight:600;font-display:swap;src:url("polices/unbounded.woff2") format("woff2")}
+
+/* Laque et or : noir profond teinté, poudre d'or semée, double filet, or brossé gravé */
+[data-style=laque]{
+  --m-lettre:Gloock,Georgia,serif;--m-corps:1;--m-espace:0;--m-graisse:400;
+  --m-r:14px;--m-r2:22px;
+  --m-metal:#d9ab5c;--m-metal2:#f6dc9c;
+  --m-noble:linear-gradient(180deg,#fff6 0,#fff0 46%,#0000 54%,#5a340d59),url("matieres/or.jpg") 0 0/420px;
+  --m-noble-texte:#2a1703;--m-noble-ombre:0 1px 0 #ffeec2aa;
+  --m-noble-bord:inset 0 0 0 1px #ffefc0,inset 0 0 0 4px #b57d2d,inset 0 0 0 5px #7a4d12a6,0 10px 24px #0009,0 1px 0 #7a4d12;
+  --m-sombre:linear-gradient(178deg,#ffffff2e 0,#ffffff0d 44%,#0000 45%,#0000003d),linear-gradient(color-mix(in srgb,var(--teinte) 34%,#08070a),color-mix(in srgb,var(--teinte) 20%,#060508));
+  --m-sombre-bord:inset 0 0 0 1px #d9ab5c8c,inset 0 1px 0 1px #fff3,0 6px 16px #0007;
+  --m-plaque:linear-gradient(100deg,color-mix(in srgb,var(--teinte) 26%,#08070a) 34%,#0000 88%),url("matieres/poudre.png") 40% 0/520px,linear-gradient(168deg,color-mix(in srgb,var(--teinte) 42%,#0a080b),color-mix(in srgb,var(--teinte) 14%,#060507) 62%);
+  --m-plaque-bord:inset 0 0 0 1px #d9ab5c,inset 0 0 0 5px color-mix(in srgb,var(--teinte) 22%,#070608),inset 0 0 0 6px #d9ab5c66,0 24px 60px #000b;
+  --m-creux:#0006;--m-choisi:url("matieres/or.jpg") 0 0/300px;--m-choisi-texte:#2a1703;
+  --m-anneau:0 0 0 2px #0a080a,0 0 0 4px #d9ab5c,0 4px 12px #000a}
+/* Verre coloré : la couleur du jeu passe à travers, arêtes de lumière, reflets */
+[data-style=verre]{
+  --m-lettre:Unbounded,"Host Grotesk",sans-serif;--m-corps:.74;--m-espace:-.035em;--m-graisse:600;
+  --m-r:26px;--m-r2:34px;
+  --m-metal:#fff;--m-metal2:#fff;
+  --m-noble:radial-gradient(120% 90% at 50% 118%,color-mix(in srgb,var(--teinte) 46%,#fff) 0,#fff0 62%),linear-gradient(180deg,#fff,#f1f5ff 48%,#dfe7fb 52%,#f6f9ff);
+  --m-noble-texte:#0c1020;--m-noble-ombre:none;
+  --m-noble-bord:inset 0 1.5px 0 #fff,inset 0 -2px 3px #7084b84d,0 0 0 1px #ffffff73,0 12px 34px color-mix(in srgb,var(--teinte) 60%,#0008);
+  --m-sombre:linear-gradient(180deg,#ffffff42 0,#ffffff14 48%,#ffffff08 52%,#ffffff1f),color-mix(in srgb,var(--teinte) 34%,#0a0f1e6b);
+  --m-sombre-bord:inset 0 1.5px 0 #ffffffa6,inset 0 0 0 1px #ffffff38,inset 0 -10px 18px #ffffff14,0 8px 22px #0005;
+  --m-vif:color-mix(in srgb,var(--teinte) 62%,#4f7dff);--m-plaque:linear-gradient(160deg,#ffffff3d,#fff0 32%),linear-gradient(color-mix(in srgb,var(--m-vif) 34%,#0000),color-mix(in srgb,var(--m-vif) 62%,#0000)),url("matieres/reflets.png") 0 0/560px,color-mix(in srgb,var(--teinte) 46%,#070b1c99);
+  --m-plaque-bord:inset 0 2px 0 #ffffffb3,inset 0 0 0 1px #ffffff45,inset 0 -30px 50px #ffffff12,0 24px 60px #0008;
+  --m-flou:blur(22px) saturate(1.5);
+  --m-creux:#0000003d;--m-choisi:linear-gradient(#fff,#e3eafc);--m-choisi-texte:#0c1020;
+  --m-anneau:0 0 0 2px #ffffffd9,0 0 0 5px #ffffff2e,0 6px 16px #0006}
+/* Marbre et bois : noyer, dalles de marbre biseautées, joncs de laiton, lettres gravées */
+[data-style=matiere]{
+  --m-lettre:Marcellus,Georgia,serif;--m-corps:1.03;--m-espace:-.005em;--m-graisse:400;
+  --m-r:5px;--m-r2:8px;
+  --m-metal:#c99a55;--m-metal2:#ecd091;
+  --m-noble:linear-gradient(180deg,#fff9,#fff0 22% 80%,#6b5a4440),url("matieres/marbre.jpg") 30% 42%/560px;
+  --m-noble-texte:#2b211a;--m-noble-ombre:0 1px 0 #fff;
+  --m-noble-bord:inset 0 0 0 2px #c0914c,inset 0 0 0 3px #7a562699,inset 0 3px 1px 1px #fff,0 3px 0 #a9a092,0 4px 0 #6f675c,0 14px 22px #000a;
+  --m-sombre:linear-gradient(180deg,#ffffff1f,#0000 26% 78%,#0000004d),linear-gradient(#0000001f,#0000001f),url("matieres/noyer.jpg") 0 0/380px;
+  --m-sombre-bord:inset 0 0 0 1px #00000080,inset 0 0 0 3px #c0914c,inset 0 0 0 4px #00000073,0 6px 12px #0009;
+  --m-plaque:linear-gradient(180deg,#0000 40%,#0000008c),linear-gradient(color-mix(in srgb,var(--teinte) 24%,#0003),#0004),url("matieres/noyer.jpg") 0 0/620px;
+  --m-plaque-bord:inset 0 0 0 1px #0009,inset 0 0 0 4px #b98a47,inset 0 1px 0 4px #f1d9a088,inset 0 0 0 5px #0008,inset 0 0 40px #0008,0 24px 50px #000b;
+  --m-creux:#1a0e0799;--m-choisi:linear-gradient(#fff6,#fff0 30%),url("matieres/marbre.jpg") 60% 20%/420px;--m-choisi-texte:#2b211a;
+  --m-anneau:0 0 0 2px #2a1a10,0 0 0 5px #c0914c,0 0 0 6px #0008,0 5px 10px #0009}
+
+/* ---------- Lettres ---------- */
+:is(.texte h2,.ac-prise h2,#entete h1,#tous h2,.feuille h2,header.haut h1,.tour h1,.panneau h2){font-family:var(--m-lettre)!important;font-weight:var(--m-graisse)!important;letter-spacing:var(--m-espace)!important}
+.texte h2{font-size:calc(clamp(38px,11.8vw,52px)*var(--m-corps));line-height:1.04}
+.ac-prise h2{font-size:calc(38px*var(--m-corps))!important}
+#entete h1{font-size:calc(23px*var(--m-corps))}#tous h2,.feuille h2{font-size:calc(32px*var(--m-corps))}
+header.haut h1,.tour h1{font-size:calc(24px*var(--m-corps))}
+[data-style=laque] :is(.texte h2,.ac-prise h2){background:linear-gradient(176deg,#fff4d0 8%,#e9c27a 46%,#b9803a 54%,#f3d695 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-style=matiere] :is(.texte h2,.ac-prise h2){color:#f4ead8;text-shadow:0 -1px 0 #000a,0 1px 0 #fff3}
+
+/* ---------- Boutons ---------- */
+.btn,.ac-studio .ac-btn,.petit,.pastille{border-radius:var(--m-r);background:var(--m-sombre);box-shadow:var(--m-sombre-bord);color:#fff}
+.btn.fort,.ac-studio .ac-btn.fort{background:var(--m-noble);box-shadow:var(--m-noble-bord);color:var(--m-noble-texte);text-shadow:var(--m-noble-ombre)}
+.btn.fort{font-family:var(--m-lettre);font-weight:var(--m-graisse);font-size:calc(20px*var(--m-corps));letter-spacing:var(--m-espace)}
+.ac-studio .ac-btn b{font-family:var(--m-lettre);font-weight:var(--m-graisse);font-size:calc(20px*var(--m-corps));letter-spacing:var(--m-espace)}
+.btn.lien,.ac-studio .ac-liens button{background:none;box-shadow:none}
+[data-style=verre] :is(.btn:not(.fort,.lien),.ac-studio .ac-btn:not(.fort),.pastille){-webkit-backdrop-filter:var(--m-flou);backdrop-filter:var(--m-flou)}
+#jouer{border-radius:var(--m-r);min-height:62px;font-size:calc(23px*var(--m-corps))}
+/* Un éclat traverse la pièce noble quand l'écran arrive, puis quand on appuie. */
+.btn.fort,.ac-studio .ac-btn.fort{position:relative;overflow:hidden}
+.btn.fort::before,.ac-studio .ac-btn.fort::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 38%,#ffffffbf 50%,#fff0 62%);transform:translateX(-110%);animation:m-eclat 1.1s .7s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+.btn.fort:active::before,.ac-studio .ac-btn.fort:active::before{animation:none;transform:none;opacity:.4}
+@keyframes m-eclat{to{transform:translateX(110%)}}
+.btn:active,.ac-studio .ac-btn:active{transform:translateY(2px) scale(.985)}
+
+/* Choix rapides, filtres, compteurs */
+.aide-formules button,.filtres>*,.pr-sons button{border-radius:var(--m-r)!important;background:var(--m-sombre);box-shadow:var(--m-sombre-bord)}
+.compteur button{border-radius:var(--m-r);background:var(--m-sombre);box-shadow:var(--m-sombre-bord)}
+.filtres div button{border-radius:var(--m-r)}
+.aide-formules [aria-pressed=true]{background:var(--m-noble)!important;box-shadow:var(--m-noble-bord)!important;color:var(--m-noble-texte)!important;text-shadow:var(--m-noble-ombre)}
+
+.aide-formules [aria-pressed=true] *{color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor}
+
+/* ---------- Panneaux ---------- */
+.ac-panneau,.feuille>div,.panneau{background:var(--m-plaque);box-shadow:var(--m-plaque-bord);border-radius:var(--m-r2) var(--m-r2) 0 0}
+[data-style=verre] :is(.ac-panneau,.feuille>div,.panneau){-webkit-backdrop-filter:var(--m-flou);backdrop-filter:var(--m-flou)}
+.panneau>header{background:none}
+.ac-prise::before{background:var(--m-metal);opacity:.8}
+.carte,.liste>li,.identite,.catalogue li,.plus,.code,.chiffres div{border-radius:var(--m-r);background:var(--m-sombre);box-shadow:var(--m-sombre-bord)}
+.champ{border-radius:var(--m-r);background:var(--m-creux)!important;box-shadow:inset 0 2px 6px #0009,inset 0 0 0 1px color-mix(in srgb,var(--m-metal) 50%,#0000)}
+.segment{border-radius:var(--m-r);background:var(--m-creux);box-shadow:inset 0 2px 5px #0008}
+.segment button{border-radius:calc(var(--m-r) - 3px)}
+:is(.segment [aria-checked=true],.filtres [aria-pressed=true],.pr-sons [aria-pressed=true]){background:var(--m-choisi);color:var(--m-choisi-texte);box-shadow:0 2px 5px #0007,inset 0 1px 0 #fff9}
+.rond{box-shadow:var(--m-anneau)}
+
+/* ---------- Le menu ---------- */
+.texte{left:16px;right:16px;bottom:calc(116px + max(var(--bas),16px));padding:22px 22px 96px;border-radius:var(--m-r2);background:var(--m-plaque);box-shadow:var(--m-plaque-bord)}
+[data-style=verre] .texte{-webkit-backdrop-filter:var(--m-flou);backdrop-filter:var(--m-flou)}
+.texte p{margin-top:8px}.texte small{margin-top:6px}
+#jouer{width:calc(100% - 64px);margin:0 32px 34px}
+.puce{border-radius:var(--m-r);overflow:visible;background:none}.puce img{border-radius:var(--m-r);height:100%;object-fit:cover;object-position:50% 22%;transform:none}
+.puce[aria-current=true]::after{border-radius:var(--m-r);box-shadow:var(--m-anneau)}
+.tuile{border-radius:var(--m-r2)}.tuile::before{content:"";position:absolute;z-index:1;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m-metal) 75%,#0000),inset 0 0 0 3px #0006;pointer-events:none}
+.tuile b{font-family:var(--m-lettre);font-weight:var(--m-graisse);font-size:calc(20px*var(--m-corps));letter-spacing:var(--m-espace)}
+
+/* ---------- Loup-garou ---------- */
+.jeu.page .tete{border:0;border-radius:var(--m-r);background:var(--m-sombre);box-shadow:var(--m-sombre-bord)}
+[data-style=verre] .jeu.page .tete{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.jeu.page .tete[aria-pressed=true]{background:var(--m-noble);box-shadow:var(--m-noble-bord);color:var(--m-noble-texte)}
+.minuteur{border-radius:var(--m-r);background:var(--m-sombre);box-shadow:var(--m-sombre-bord)}
+.carte3d .face{border-radius:var(--m-r)}.carte3d .avant{border-color:var(--m-metal)}
+.secret.visible{border-radius:var(--m-r)!important;background:var(--m-sombre)!important;box-shadow:var(--m-sombre-bord)}
+.ma-carte{border-radius:var(--m-r);background:var(--m-sombre);box-shadow:var(--m-sombre-bord)}.vignette{border-radius:min(var(--m-r),12px);box-shadow:0 0 0 1.5px var(--m-metal),0 4px 10px #0008}
+.secret.visible{min-height:0;align-self:start}
+@media(prefers-reduced-motion:reduce){.btn.fort::before,.ac-studio .ac-btn.fort::before{display:none}}

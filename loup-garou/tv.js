@@ -2,7 +2,7 @@
 // Il ne reçoit que l'état public (Moteur.publique), le même que tous les téléphones : aucun secret n'arrive ici.
 (function () {
   "use strict";
-  var t = null, coupe = false, vu = "", lu = -1, ligne = -1, ouvert = false, bientotDit = false, moment = "", bruit = null, eclair = -1;
+  var t = null, coupe = false, vu = "", lu = -1, ligne = -1, ouvert = false, bientotDit = false, moment = "", scene = "", gel = 0, bruit = null, eclair = -1;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   var TITRES = { cartes: "Regardez votre carte", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", parole: "Temps de parole", evenement: "Un évènement", vote: "Vote", verdict: "Verdict", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
@@ -47,7 +47,7 @@
     var l = [], k, i, j, qui, s = "", blancs = 0, c = e.data.choix || {}, droite = "";
     for (k in e.data.voix) l.push(k); l.sort(function (a, b) { return e.data.voix[b] - e.data.voix[a]; });
     for (k in c) if (!c[k]) blancs++; if (e.data.blancs !== undefined) blancs = e.data.blancs;
-    for (i = 0; i < l.length && i < 5; i++) { qui = []; for (k in c) if (c[k] === l[i]) qui.push(esc(nom(k))); s += '<div class="ligne">' + rond(l[i]) + "<b>" + esc(nom(l[i])) + "</b><small>" + (qui.join(", ") || (e.data.brume ? "Dans le brouillard" : "Le corbeau")) + "</small><i>" + e.data.voix[l[i]] + "</i></div>"; }
+    for (i = 0; i < l.length && i < 5; i++) { qui = []; for (k in c) if (c[k] === l[i]) qui.push(esc(nom(k))); s += '<div class="ligne">' + rond(l[i]) + "<b>" + esc(nom(l[i])) + "</b><small>" + (qui.join(", ") || (e.data.brume ? "Dans le brouillard" : "Le corbeau")) + "</small><u style=\"width:" + Math.round(100 * e.data.voix[l[i]] / Math.max(1, e.data.voix[l[0]])) + "%\"></u><i>" + e.data.voix[l[i]] + "</i></div>"; }
     if (blancs) s += '<p class="info">' + blancs + (blancs > 1 ? " votes blancs" : " vote blanc") + "</p>";
     if (visible) droite = e.data.gracie ? '<div class="defunt">' + image("idiot") + "<b>" + esc(nom(e.data.id)) + "</b><small>Gracié, mais ne vote plus</small></div>" : deces(E, e.data.morts, "Personne n'est condamné");
     return '<div class="voix' + (visible ? "" : " seule") + '">' + s + "</div>" + (visible ? '<div class="tete-a-droite">' + droite + "</div>" : "");
@@ -80,9 +80,13 @@
   }
   function attente() {
     var l = t.gens || [], s = "", i; for (i = 0; i < l.length; i++) s += '<span class="tete">' + rond(l[i].id, l[i].pseudo) + '<span class="nom">' + esc(l[i].pseudo) + "</span></span>";
-    return '<div class="milieu"><img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Sur ton téléphone, ouvre Loup-garou et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="venus">' + s + "</div></div>";
+    return '<div class="milieu attente"><img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Sur ton téléphone, ouvre Loup-garou et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="venus">' + s + "</div></div>";
   }
-  function changerMoment(m) { if (moment === m) return; moment = m; document.body.className = m; Sons.musique(m === "jour" ? "loup-jour" : "loup-nuit"); }
+  function changerMoment(m) { if (moment === m) return; moment = m; Sons.musique(m === "jour" ? "loup-jour" : "loup-nuit"); }
+  /* La mise en scène (tv-scene.css) : le rideau se ferme, la scène change derrière, il s'ouvre. */
+  var RIDEAUX = { nuit: 1, aube: 1, vote: 1, fin: 1 };
+  function rideau(titre, sous) { var r = $("rideau"), p = r.getElementsByTagName("p")[0]; p.children[1].textContent = titre; p.children[2].textContent = sous; r.className = ""; void r.offsetWidth; r.className = "joue"; gel = +new Date() + 600; setTimeout(function () { if (+new Date() > gel + 2500) r.className = ""; }, 3600); }
+  function poussieres() { var s = "", i; for (i = 0; i < 22; i++) s += '<i style="left:' + (i * 37 % 100) + "%;animation-delay:-" + (i * 53 % 140) / 10 + "s;animation-duration:" + (11 + i * 7 % 8) + 's"></i>'; $("ambiance").insertAdjacentHTML("beforeend", s); }
   function texte(id, x) { var e = $(id); if (e.textContent !== x) e.textContent = x; }
 
   function dessiner() {
@@ -94,12 +98,19 @@
     visible = t.maintenant() >= e.ouvert - 50; morts = e.data && e.data.morts || []; E.masque = [];
     // Tant que la narratrice n'a pas fini, on ne montre pas qui vient de mourir.
     if (!visible && /^(aube|tir|verdict|coup)$/.test(e.nom)) for (i = 0; i < morts.length; i++) E.masque.push(morts[i].id);
-    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, t.gens]); if (cle === vu) return; vu = cle;
+    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, t.gens]); if (cle === vu || +new Date() < gel) return;
+    if (scene !== e.n && RIDEAUX[e.nom] && !E.pause && t.maintenant() < e.ouvert + 1500) { scene = e.n; rideau(e.nom === "fin" ? VICTOIRES[E.vainqueur] : e.nom === "nuit" ? "La nuit tombe" : TITRES[e.nom], e.nom === "nuit" ? "Nuit " + E.tour : e.nom === "aube" ? "Jour " + E.tour : ""); return; }
+    vu = cle; scene = e.n;
     jour = E.jour && e.nom !== "cartes";
     changerMoment(e.nom === "fin" ? (/^(village|amoureux|ange)$/.test(E.vainqueur) ? "jour" : "sang") : NUIT_ROUGE[e.nom] ? "sang" : jour ? "jour" : "nuit");
     texte("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); texte("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
-    $("scene").innerHTML = contenu(E, e, visible);
+    // Les entrées ne rejouent pas quand un détail change (un vote de plus, un joueur prêt).
+    i = e.n + "." + visible; $("scene").className = i === entree ? "" : "entree"; if (titre !== e.n) { titre = e.n; $("titre").className = ""; void $("titre").offsetWidth; $("titre").className = "titre-neuf"; } entree = i;
+    document.body.className = moment + (/^(vote|verdict|debat|parole|capitaine|elu|fin)$/.test(e.nom) ? " plateau" : "") + (e.nom === "fin" ? " fete" : "");
+    $("scene").innerHTML = contenu(E, e, visible); etager();
   }
+  var entree = "", titre = -1;
+  function etager() { var l = $("scene").querySelectorAll(".tete,.ligne"), i; for (i = 0; i < l.length; i++) l[i].style.animationDelay = i * .07 + "s"; }
 
   /* ---------- La voix ---------- */
   // Par le moteur de son commun, qu'un seul appui sur OK réveille pour toute la soirée ; sinon par un lecteur ordinaire.
@@ -159,7 +170,7 @@
     for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
     for (k = 0, x = debut, i = -1; k < e.narr.length; x += (NARRATION.durees[e.narr[k]] + .35) * 1000, k++) if (h >= x) i = k;
     while (ligne < i) { // sur un réseau lent, deux phrases peuvent arriver ensemble : elles se suivent
-      ligne++; k = e.narr[ligne]; texte("recit", NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1")); $("recit").className = ""; void $("recit").offsetWidth; $("recit").className = "entre";
+      ligne++; k = e.narr[ligne]; $("recit").innerHTML = NARRATION.textes[k].length > 105 ? '<span class="long"></span>' : "<span></span>"; $("recit").firstChild.textContent = NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1"); $("recit").className = ""; void $("recit").offsetWidth; $("recit").className = "entre";
       for (x = debut, reste = 0; reste < ligne; reste++) x += (NARRATION.durees[e.narr[reste]] + .35) * 1000;
       if (ici && h - x < 3000) Voix.parler(k);
     }
@@ -177,5 +188,5 @@
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
     lien: function (l) { coupe = l === "coupe"; setTimeout(Voix.dire, 0); } });
   if (!t) return;
-  Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
+  poussieres(); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();
