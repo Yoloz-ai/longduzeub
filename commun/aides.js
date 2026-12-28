@@ -16,6 +16,7 @@ const Aides = (() => {
 
   let bulle = null;
   function astuce(cle, texte) {
+    if (document.querySelector(".salon-voile")) return false; // un retardataire attend son tour : l'astuce sortira quand il jouera
     const c = "longduzeub.astuce." + cle; try { if (localStorage.getItem(c)) return false; localStorage.setItem(c, "1"); } catch { return false; }
     bulle?.remove(); const b = bulle = el("div", "aide-bulle", texte); b.setAttribute("role", "status"); document.body.append(b);
     // Elle passe par-dessus les réglages d'un jeu minuté : le doigt la traverse, et le premier appui la fait partir.
