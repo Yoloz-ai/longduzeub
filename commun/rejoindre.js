@@ -16,6 +16,10 @@ const Rejoindre = (() => {
     for (const [cle, vie] of [["longduzeub.salon", 12], ["longduzeub.salon.tueur", 168]]) try { const v = JSON.parse(localStorage.getItem(cle)), j = JEUX.find(j => j.page && dossier(j) === v?.jeu); if (j && /^[A-Z2-9]{6}$/.test(v.code) && Date.now() - v.t < vie * 3600e3) l.push([j, v.code]); } catch {}
     $("rj-reprises").replaceChildren(...l.map(([j, code]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = `Reprendre ${j.nom}`; b.onclick = () => aller(code); return b; }));
   }
+  // Une partie de moins de trois heures : le bouton du menu dit « Reprendre ».
+  function nommer() { let v = null; try { v = JSON.parse(localStorage.getItem("longduzeub.salon")); } catch {} $("b-rejoindre").textContent = v?.code && Date.now() - v.t < 3 * 3600e3 && JEUX.some(j => j.page && dossier(j) === v.jeu) ? "Reprendre" : "Rejoindre"; }
+  // La partie n'existe plus : on arrête de la proposer.
+  function oublier(code) { try { if (JSON.parse(localStorage.getItem("longduzeub.salon"))?.code === code) localStorage.removeItem("longduzeub.salon"); } catch {} nommer(); }
   function entrer(page, jeu) {
     arreter(); feuille.close(); champ.value = "";
     if (self === top) { if (jeu) Sons.entrer(jeu + "/"); Cadre.ouvrir(page); } else location.href = page;
@@ -28,7 +32,7 @@ const Rejoindre = (() => {
     try {
       const { db, f } = await Compte.connecter(), d = await f.getDoc(f.doc(db, "salons", code)), v = d.exists() && d.data();
       if (v && v.expire.toMillis() > Date.now() && /^[a-z-]{2,30}$/.test(v.jeu)) { mot.textContent = ""; entrer(`${v.jeu}/?code=${code}&suite=1`, v.jeu); }
-      else { mot.textContent = "Aucune partie avec ce code pour l'instant."; const b = $("rj-tv"); b.hidden = false; b.onclick = () => entrer(`tv/t.html?code=${code}`); }
+      else { oublier(code); reprises(); mot.textContent = "Aucune partie avec ce code pour l'instant."; const b = $("rj-tv"); b.hidden = false; b.onclick = () => entrer(`tv/t.html?code=${code}`); }
     } catch (e) { console.warn(e); mot.textContent = e.code === "resource-exhausted" ? "La limite gratuite du jour est atteinte. Le jeu en ligne revient demain matin." : "Pas de connexion. Vérifie ton réseau, puis réessaie."; }
     occupe = false;
   }
@@ -58,6 +62,7 @@ const Rejoindre = (() => {
   $("rj-scan").onclick = scanner; $("rj-fermer").onclick = () => feuille.close(); $("b-rejoindre").onclick = () => ouvrir();
   feuille.addEventListener("close", arreter); feuille.onclick = e => { if (e.target === feuille) feuille.close(); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) arreter(); });
+  nommer(); addEventListener("focus", nommer); addEventListener("popstate", nommer);
   const recu = lireCode(location.search); if (recu) { history.replaceState(null, "", location.pathname + location.hash); ouvrir(); aller(recu); }
   return { ouvrir, aller };
 })();

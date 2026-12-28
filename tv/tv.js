@@ -7,12 +7,16 @@
   function hasard() { var s = "", i, a; try { a = new Uint8Array(6); crypto.getRandomValues(a); } catch (e) { a = []; for (i = 0; i < 6; i++) a.push(Math.floor(Math.random() * 256)); } for (i = 0; i < 6; i++) s += LETTRES.charAt(a[i] % 32); return s; }
   function mot(t) { $("mot").textContent = t; }
   function ecran(jeu) { for (var i = 0; i < ECRANS.length; i++) if (ECRANS[i].jeu === jeu) return ECRANS[i].ecran; return ""; }
+  var SANS_TV = "La TV reprendra toute seule au prochain jeu TV.", suivi = 0;
   var m = /[?&]code=([A-Za-z2-9]{6})/.exec(location.search), code = Acces.memo("mien");
   if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code || "")) { code = hasard(); Acces.memo("mien", code); }
 
-  function montrer() {
-    var s = "", i, q, n, d = "", x, y; for (i = 0; i < 6; i++) s += "<span>" + code.charAt(i) + "</span>"; $("code").innerHTML = s;
-    q = qrcode(0, "M"); q.addData(location.href.replace(/[^\/]*(\?.*)?(#.*)?$/, "") + "t.html?code=" + code); q.make(); n = q.getModuleCount();
+  // Le code de cette TV, ou celui du salon qu'elle suit pendant un jeu sans écran TV : jamais les deux, sinon les retardataires se trompent de partie.
+  var affiche = "";
+  function montrer(salon) {
+    var c = salon || code, s = "", i, q, n, d = "", x, y; if (affiche === c) return; affiche = c; for (i = 0; i < 6; i++) s += "<span>" + c.charAt(i) + "</span>"; $("code").innerHTML = s;
+    $("titre").innerHTML = salon ? "Ça se passe sur les téléphones" : "Prenez vos téléphones"; $("consigne").innerHTML = salon ? "Pour rejoindre la soirée, tapez ce code dans l'app." : "Dans l'app, ouvrez un jeu TV et tapez ce code.";
+    q = qrcode(0, "M"); q.addData(location.href.replace(/[^\/]*(\?.*)?(#.*)?$/, "") + (salon ? "../?code=" : "t.html?code=") + c); q.make(); n = q.getModuleCount();
     for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (q.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z";
     $("carre").innerHTML = '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#131316" d="' + d + '"/></svg>';
   }
@@ -20,7 +24,7 @@
   function essayer(c, fn) {
     Acces.lire(c, function (s, p) {
       if (p && p.ouverte && ecran(p.jeu)) { Acces.memo("code", c); if (!Cadre.ouvrir(ecran(p.jeu) + "?code=" + c, p.jeu, c)) location.replace(ecran(p.jeu) + "?code=" + c); return; }
-      fn(s, p && p.ouverte ? "Ce jeu se joue sur les téléphones. La TV reprendra au prochain jeu TV." : p === null ? (s === 429 ? "La limite gratuite du jour est atteinte. Elle revient demain matin." : s === 403 ? "L'accès est refusé pour le moment." : "Pas de connexion. Vérifie le Wi-Fi de la TV.") : "");
+      fn(s, p && p.ouverte ? SANS_TV : p === null ? (s === 429 ? "La limite gratuite du jour est atteinte. Elle revient demain matin." : s === 403 ? "L'accès est refusé pour le moment." : "Pas de connexion. Vérifie le Wi-Fi de la TV.") : "");
     });
   }
   // Une lecture toutes les 2,5 s, puis de moins en moins, et plus rien au bout d'une heure.
@@ -69,7 +73,10 @@
   if (m) essayer(m[1].toUpperCase(), function (s, t) { suite(m[1].toUpperCase(), s, t); }); else attendre();
   // Le salon joue à un jeu sans écran TV : la TV garde ce code et reprend dès que le salon revient à un jeu TV.
   function suite(c, s, t) {
-    if (t && s === 200) { mot("Ce jeu se joue sur les téléphones. La TV reprendra au prochain jeu TV."); minuterie = setTimeout(function () { essayer(c, function (s2, t2) { suite(c, s2, t2); }); }, 6000); return; }
+    // De moins en moins de lectures : une TV oubliée allumée ne doit pas vider la part gratuite de Firebase.
+    if (t && s === 200) { suivi = suivi || +new Date(); var age = (+new Date() - suivi) / 60000; montrer(c); mot(t); minuterie = setTimeout(function () { essayer(c, function (s2, t2) { suite(c, s2, t2); }); }, age < 15 ? 6000 : age < 120 ? 20000 : 60000); return; }
+    if (suivi && s !== 200) { mot(t); minuterie = setTimeout(function () { essayer(c, function (s2, t2) { suite(c, s2, t2); }); }, 10000); return; } // une coupure ne fait pas oublier le salon
+    suivi = 0; debut = +new Date(); montrer();
     mot(t || "Aucune partie avec le code " + c + "."); minuterie = setTimeout(attendre, 4000);
   }
 })();

@@ -8,9 +8,16 @@ const Salon = (() => {
   const lireJSON = (t, d) => { try { return t ? JSON.parse(t) : d; } catch { return d; } };
   const RACINE = new URL("../", document.currentScript.src).href, params = new URLSearchParams(location.search);
   // On arrive d'un autre jeu avec tout le salon (voir changerJeu) : on entre sans rien demander. L'adresse est nettoyée pour qu'un rechargement reste normal.
+  // La page rechargée en pleine partie (l'iPhone le fait seul quand il manque de mémoire) rentre aussi toute seule dans son salon.
+  const DEDANS = "longduzeub.dedans", dedans = v => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(DEDANS)); if (v) sessionStorage.setItem(DEDANS, JSON.stringify(v)); else sessionStorage.removeItem(DEDANS); } catch {} return null; };
+  const quitte = dedans(); dedans(null);
+  if (quitte && params.get("essai") !== "1" && performance.getEntriesByType("navigation")[0]?.type === "reload" && location.pathname.split("/").at(-2) === quitte.jeu) { params.set("code", quitte.code); params.set("suite", "1"); }
   const enSuite = params.get("suite") === "1"; if (enSuite) { params.delete("suite"); history.replaceState(history.state, "", "?" + params); }
   // L'adresse à taper sur la TV : le lien court pour l'ancienne adresse de l'app, sinon celle où l'app est ouverte.
   const adresseTV = /mrtoad6834/.test(location.host) ? "lgzbgames.github.io/tv" : (RACINE + "tv").replace(/^https?:\/\//, "");
+  // L'écart entre l'horloge du téléphone et celle de Firebase, mesuré en entrant dans un salon. Gardé, car on ne le remesure pas en changeant de jeu.
+  const ECART = "longduzeub.ecart"; let ecart = 0; try { ecart = Number(localStorage.getItem(ECART)) || 0; } catch {}
+  const heure = () => Date.now() + ecart;
   const pause = ms => new Promise(ok => setTimeout(ok, ms));
 
   function phrase(e) {
@@ -51,12 +58,12 @@ const Salon = (() => {
       this.b = b; this.f = b.f; this.code = code; this.moi = b.id;
       this.hote = ""; this.phase = "attente"; this.partie = 0; this.jeu = "";
       this.joueurs = []; this.etat = {}; this.prive = null; this.canaux = {}; this.positions = {};
-      this.fini = false; this._f = {}; this._arrets = {}; this._decalage = 0; this._brut = {}; this._vues = new Set(); this._file = Promise.resolve(); this._battu = 0;
+      this.fini = false; this._f = {}; this._arrets = {}; this._brut = {}; this._vues = new Set(); this._file = Promise.resolve(); this._battu = 0;
       this.ref = this.f.doc(b.db, "salons", code);
     }
     get estHote() { return this.hote === this.moi; }
     sous(...c) { return c.length % 2 ? this.f.collection(this.ref, ...c) : this.f.doc(this.ref, ...c); }
-    maintenant() { return Date.now() + this._decalage; }
+    maintenant() { return heure(); }
 
     // ---- événements
     ecouter(evt, fn) {
@@ -68,7 +75,7 @@ const Salon = (() => {
     _dire(evt, v = this._valeur(evt)) { for (const fn of [...(this._f[evt] ?? [])]) try { fn(v); } catch (e) { console.error(e); } }
 
     async _brancher() {
-      courante = this;
+      courante = this; if (!this.longue) dedans({ code: this.code, jeu: this.jeuVoulu });
       const { onSnapshot, query, where, orderBy } = this.f;
       const rate = nom => e => { console.warn("salon", nom, e.code); if (nom === "salon" || nom === "joueurs") this._pourquoi(); };
       let pret; const debut = new Promise(ok => pret = ok);
@@ -145,6 +152,7 @@ const Salon = (() => {
     _veiller() {
       if (this.fini || document.hidden || !this._battement) return;
       const age = this.maintenant() - this._battement;
+      absent(this.estHote || this.phase !== "jeu" || age < 34000 ? null : this, Math.ceil((66000 - age) / 1000));
       if (this.estHote) { if (age > 22000) this._battre(); }
       else if (age > 65000 && !this._reprise) {
         this._reprise = true;
@@ -158,7 +166,7 @@ const Salon = (() => {
       const base = { pseudo: m.pseudo, photo: m.photo, style: monStyle(this.code) };
       if (deja?.exists()) { this._maData = neuf ? {} : lireJSON(deja.data().data, {}); await this.f.updateDoc(ref, neuf ? { ...base, data: "{}" } : base); }
       else { this._maData = {}; await this.f.setDoc(ref, { ...base, data: "{}", arrive: this.f.serverTimestamp() });
-        const milieu = (t0 + Date.now()) / 2, s = await this.f.getDoc(ref).catch(() => null); const a = s?.data()?.arrive?.toMillis(); if (a) this._decalage = a - milieu; }
+        const milieu = (t0 + Date.now()) / 2, s = await this.f.getDoc(ref).catch(() => null); const a = s?.data()?.arrive?.toMillis(); if (a) { ecart = Math.round(a - milieu); try { localStorage.setItem(ECART, ecart); } catch {} } }
     }
     agir(type, data = null) { return this.f.setDoc(this.f.doc(this.sous("actions")), { de: this.moi, type, data: JSON.stringify(data), t: this.f.serverTimestamp() }); }
     maFiche(data) { this._maData = { ...this._maData, ...data }; return this.f.updateDoc(this.sous("joueurs", this.moi), { data: JSON.stringify(this._maData) }); }
@@ -174,7 +182,7 @@ const Salon = (() => {
       } catch (e) { console.warn(e); } finally { this._terminer("quitte", true); }
     }
     _terminer(raison, muet) {
-      if (this.fini) return; this.fini = true; clearInterval(this._horloge); Object.values(this._arrets).forEach(f => f());
+      if (this.fini) return; this.fini = true; if (raison !== "perdu") dedans(null); clearInterval(this._horloge); absent(null); Object.values(this._arrets).forEach(f => f());
       if (this.souvenir.lire().code === this.code && raison !== "perdu" && raison !== "change") this.souvenir.ecrire({});
       if (!muet) this._dire("fin", raison);
     }
@@ -236,9 +244,9 @@ const Salon = (() => {
     if (vieux.code && vieux.hote) { const p = new Partie(b, vieux.code, cle); p.hote = b.id; await p.fermer().catch(() => {}); }
     for (let k = 0; ; k++) {
       const p = new Partie(b, choisi || code6(), cle, jeu), d = await getDoc(p.ref);
-      if (choisi && d.exists()) { if (d.data().expire.toMillis() > Date.now()) return rejoindre(choisi, jeu, max, longue); await b.f.deleteDoc(p.ref).catch(() => {}); }
+      if (choisi && d.exists()) { if (d.data().expire.toMillis() > heure()) return rejoindre(choisi, jeu, max, longue); await b.f.deleteDoc(p.ref).catch(() => {}); }
       else if (d.exists() && k < 5) continue;
-      const ecrit = setDoc(p.ref, { jeu, hote: b.id, phase: "attente", partie: 0, etat: "{}", battement: serverTimestamp(), expire: Timestamp.fromMillis(Date.now() + (longue ? JOUR : VIE)) });
+      const ecrit = setDoc(p.ref, { jeu, hote: b.id, phase: "attente", partie: 0, etat: "{}", battement: serverTimestamp(), expire: Timestamp.fromMillis(heure() + (longue ? JOUR : VIE)) });
       if (choisi) try { await ecrit; } catch (e) { if (e.code === "permission-denied" && (await getDoc(p.ref)).exists()) return rejoindre(choisi, jeu, max, longue); throw e; }
       await ecrit; await p._entrer(); await p._brancher(); souvenir.ecrire({ code: p.code, jeu, hote: true, t: Date.now() }); return p;
     }
@@ -247,7 +255,7 @@ const Salon = (() => {
     const code = nettoyer(saisie);
     if (!/^[A-Z2-9]{6}$/.test(code)) throw new Error("Le code a 6 caractères, par exemple K7PRZM.");
     const b = await Compte.connecter(), p = new Partie(b, code, longue ? jeu : "", jeu), d = await b.f.getDoc(p.ref);
-    if (!d.exists() || d.data().expire.toMillis() < Date.now()) throw Object.assign(new Error("Aucune partie avec ce code. Vérifie-le avec l'hôte."), { absente: code });
+    if (!d.exists() || d.data().expire.toMillis() < heure()) throw Object.assign(new Error("Aucune partie avec ce code. Vérifie-le avec l'hôte."), { absente: code });
     const v = d.data(); if (v.jeu !== jeu) { p._changerDePage(v.jeu); throw new Error("Ce code est celui d'un autre jeu, on y va."); }
     const deja = (await b.f.getDoc(p.sous("joueurs", b.id))).exists();
     if (v.phase === "jeu" && !deja) throw Object.assign(new Error("La partie a déjà commencé. Garde cet écran ouvert : tu entreras tout seul à la prochaine."), { attend: code });
@@ -322,7 +330,14 @@ const Salon = (() => {
   const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE };
 
   // Le réseau tombe : on le dit, et on le dit aussi quand il revient. Firebase renvoie tout seul ce qui attendait.
-  let bandeau = null;
+  let bandeau = null, silence = null;
+  // L'hôte ne répond plus : la partie est figée une minute au plus, le temps qu'un autre téléphone prenne sa place. On le dit.
+  function absent(s, reste = 0) {
+    if (!s || bandeau) { silence?.remove(); silence = null; return; }
+    if (!silence) document.body.append(silence = el("p", { class: "salon-reseau", role: "status" }));
+    const nom = s.joueurs.find(j => j.id === s.hote)?.pseudo, t = `Le téléphone ${!nom ? "de l'hôte" : /^[aeiouyàâäéèêëîïôöùûüœ]/i.test(nom) ? `d'${nom}` : `de ${nom}`} ne répond plus. Un autre prend le relais ${reste > 0 ? `dans ${Math.ceil(reste / 5) * 5} s` : "maintenant"}.`;
+    if (silence.textContent !== t) silence.textContent = t;
+  }
   function reseau() {
     if (navigator.onLine === false && courante && !courante.fini) { bandeau ??= el("p", { class: "salon-reseau", role: "status" }); bandeau.textContent = "Connexion perdue. La partie reprend dès que le réseau revient."; (document.querySelector("dialog[open]") ?? document.body).append(bandeau); }
     else if (bandeau) { const b = bandeau; bandeau = null; b.textContent = "Connexion revenue."; setTimeout(() => b.remove(), 2000); }
