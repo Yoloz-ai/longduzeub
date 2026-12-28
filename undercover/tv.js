@@ -59,7 +59,7 @@
   function contenu(p, temps) {
     var i, id, s = "", x, d = p.sortis.length ? p.sortis[p.sortis.length - 1].id : "", ecrit = p.options.ecrit, cibles, attendu = "";
     switch (p.phase) {
-      case "distribution": return { titre: "Les mots secrets", bas: "Chacun lit " + (p.options.images ? "sa photo" : "son mot") + " sur son téléphone, sans le montrer", html: visages(ids(p.joueurs), p.vus) };
+      case "distribution": return { titre: p.options.images ? "Les photos secrètes" : "Les mots secrets", bas: "Chacun lit " + (p.options.images ? "sa photo" : "son mot") + " sur son téléphone, sans le montrer", html: visages(ids(p.joueurs), p.vus) };
       case "indices":
         for (i = 0; i < p.ordre.length; i++) if (ecrit && !attendu && !indice(p, p.ordre[i], p.tour)) attendu = p.ordre[i];
         for (i = 0; i < p.ordre.length; i++) { id = p.ordre[i]; x = indice(p, id, p.tour); s += '<div class="place' + (id === attendu ? " tour" : "") + '"><i>' + (i + 1) + "</i>" + rond(id) + "<b>" + esc(nom(id)) + '</b><span class="mot">' + (x ? "« " + esc(x) + " »" : p.mime === id ? "Le Mime, sans parler" : ecrit && id === attendu ? "Réfléchit…" : "") + "</span></div>"; }

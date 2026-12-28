@@ -272,7 +272,7 @@ function voter(e) {
 let pari = null;
 function devinette(e) {
   const n = el("output", {}, "?"), changerPari = d => { pari = Math.min(e.gens.length, Math.max(0, (pari ?? 0) + d)) || null; n.textContent = pari ?? "?"; };
-  return el("div", { class: "devinette" }, el("span", {}, el("b", {}, "Combien de voix pour toi ?"), el("small", {}, "1 point de plus si c'est juste")), el("button", { type: "button", "aria-label": "Une voix de moins", onclick: () => changerPari(-1) }, "−"), n, el("button", { type: "button", "aria-label": "Une voix de plus", onclick: () => changerPari(1) }, "+"));
+  return el("div", { class: "devinette" }, el("span", {}, el("b", {}, "Combien de voix pour toi\u00a0?"), el("small", {}, "1 point de plus si c'est juste")), el("button", { type: "button", "aria-label": "Une voix de moins", onclick: () => changerPari(-1) }, "−"), n, el("button", { type: "button", "aria-label": "Une voix de plus", onclick: () => changerPari(1) }, "+"));
 }
 // Le plus désigné plaide sa cause. L'hôte ouvre le second vote quand le temps est fini, ou avant.
 let tic = 0;

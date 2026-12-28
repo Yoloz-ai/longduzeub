@@ -231,3 +231,6 @@ p.chrono{display:grid;place-items:center;margin:0 auto!important;padding:0 18px}
 .temps-ecoule:after{content:"";position:fixed;z-index:70;inset:0;pointer-events:none;background:#ff5a6e;animation:eclair 1.5s both}
 @keyframes eclair{0%,40%,80%{opacity:0}20%,60%{opacity:.6}100%{opacity:0}}
 .bas>.btn.lien:only-of-type{grid-column:1/-1}
+
+/* La bulle de conseil passe au-dessus du champ et des boutons du bas */
+body>.aide-bulle{bottom:calc(196px + var(--bas))}

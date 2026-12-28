@@ -71,7 +71,7 @@
     return el("div", { class: "option" }, el("span", {}, nom), d);
   }
   // Durée estimée : environ un jour pour deux joueurs et demi.
-  const duree = (n, v) => { const jours = Math.max(2, Math.ceil(n / 2.6)), nuit = { rapide: 45, normal: 75, tranquille: 110 }[v.rythme]; return `Environ ${Math.max(10, Math.round((60 + jours * (nuit + v.debat * .8 + 50)) / 300) * 5)} min`; };
+  const duree = (n, v) => { const jours = Math.max(2, Math.ceil(n / 2.6)), nuit = { rapide: 45, normal: 75, tranquille: 110 }[v.rythme]; return `Environ ${Math.round((60 + jours * (nuit + v.debat * .8 + 50)) / 60)} min`; };
   const formules = n => [["Rapide", { rythme: "rapide", debat: 60 }], ["Normale", { rythme: "normal", debat: n > 8 ? 120 : 180 }], ["Longue", { rythme: "tranquille", debat: n > 8 ? 180 : 300 }]].map(([nom, valeurs]) => ({ nom, detail: duree(n, valeurs), valeurs }));
   // Bloc de réglages. nombre() donne le nombre de joueurs, col = un seul téléphone.
   function blocReglages(nombre, { col, enLigne }) { // enLigne() : le nombre de vrais joueurs, en ligne seulement

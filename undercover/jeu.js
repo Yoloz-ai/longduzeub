@@ -198,7 +198,7 @@ function poserOptions() { zoneOptions.querySelector(".ici")?.remove(); let z = $
 // Des réglages tout faits, avec la durée estimée pour ce nombre de joueurs.
 function formules(racine) {
   const el = racine.querySelector("[data-formules]"); if (!el) return; const n = Number(el.dataset.formules);
-  const duree = (chrono, double) => { const vite = double && n > 8 ? (n - 8) / 2 : 0, tours = Math.max(2, Math.ceil((n - 1) / 2) - vite / 2); return `Environ ${Math.max(5, Math.round((1 + tours * (chrono + n * 9 + 25) / 60) / 5) * 5)} min`; };
+  const duree = (chrono, double) => { const vite = double && n > 8 ? (n - 8) / 2 : 0, tours = Math.max(2, Math.ceil((n - 1) / 2) - vite / 2); return `Environ ${Math.max(3, Math.round(1 + tours * (chrono + n * 9 + 25) / 60))} min`; };
   el.replaceWith(Aides.formules([["Rapide", 60, true], ["Normale", 120, false], ["Longue", 180, false]].map(([nom, chrono, double]) => ({ nom, detail: duree(chrono, double), valeurs: { chrono, double } })), o, v => { Object.assign(o, v); redessiner(); }));
 }
 let detailsOuverts = false;
@@ -374,7 +374,7 @@ function dos(id) {
   try { im = Passe.skin("undercover", enLigne() || id === "moi" ? fiche(id) : undefined)?.image; } catch {}
   return im ? `<img src="${e(im)}" alt="">` : `<img class="objet-dos" src="../commun/photos/undercover.jpg" alt="">`;
 }
-const CONSIGNES = ["Touche la carte pour lire ton mot.", "Touche encore la carte pour la cacher."];
+const CONSIGNES = ["Touche la carte pour la voir.", "Touche encore la carte pour la cacher."];
 const carte = id => `<button type="button" class="secret" data-secret="${e(id)}" aria-label="Carte secrète, toucher pour la retourner"><span class="tourne"><span class="face dos">${dos(id)}</span><span class="face devant"></span></span></button>
 <p class="consigne">${CONSIGNES[0]}</p>`;
 const FICHIERS = Object.fromEntries(Object.values(PHOTOS).flat().flatMap(([a, x, b, y]) => [[a, x], [b, y]]));
@@ -432,7 +432,7 @@ function horsJeu() {
   const peur = etat.bruits?.includes(moiMeme) ? "" : `<h2>Fais peur aux vivants</h2><p class="doux">Un seul bruit par partie${surTV() ? ", il sort de la TV" : ""}.</p><div class="puces">${[["porte", "Une porte"], ["tonnerre", "Le tonnerre"], ["gong", "Un gong"]].map(([b, t]) => `<button type="button" data-a="bruit" data-v="${b}">${t}</button>`).join("")}</div>`;
   return `<section class="horsjeu">${mise}${tout}${peur}</section>`;
 }
-const monMot = () => !enLigne() || etat.secrets[moi()] ? btn("mot", enLigne() ? "Revoir mon mot" : "Revoir un mot", "lien large") : "";
+const monMot = () => !enLigne() || etat.secrets[moi()] ? btn("mot", etat.options.images ? (enLigne() ? "Revoir ma photo" : "Revoir une photo") : enLigne() ? "Revoir mon mot" : "Revoir un mot", "lien large") : "";
 
 // Le même calcul est dans tv.js : le temps de poser les votes, puis de tourner la carte.
 const attenteTV = p => { const s = p.sortis.at(-1), n = (s.cause === "vote" || s.cause === "juge") && p.sortis.at(-2)?.tour !== s.tour ? Object.keys(p.bilan?.votes ?? {}).length : 0; return 1600 + Math.min(4800, n * 600); };
@@ -444,10 +444,10 @@ const ECRANS = {
     if (!present || (enLigne() && etat.vus.includes(id))) {
       const m = etat.joueurs.filter(j => !etat.vus.includes(j.id));
       return plateau(`<h2 class="centre">${present ? "C'est noté" : "Tu regardes cette partie"}</h2><p class="doux centre">On attend ${e(m.map(j => j.pseudo).join(", "))}.</p>
-<div class="rangee">${etat.joueurs.map(j => av(j.id, etat.vus.includes(j.id) ? "" : "gris")).join("")}</div>${monMot()}<div class="bas">${forcer("Commencer sans attendre")}</div>`, neuf, "Les mots secrets");
+<div class="rangee">${etat.joueurs.map(j => av(j.id, etat.vus.includes(j.id) ? "" : "gris")).join("")}</div>${monMot()}<div class="bas">${forcer("Commencer sans attendre")}</div>`, neuf, etat.options.images ? "Les photos secrètes" : "Les mots secrets");
     }
     plateau(`<div class="qui">${enLigne() ? "" : "<p>Passe le téléphone à</p>"}${av(id, "grand")}<h2>${e(pseudo(id))}</h2></div>${carte(id)}
-<div class="bas">${btn("vu", enLigne() ? "J'ai lu mon mot" : "J'ai lu, je cache", "fort large", id, `id="vu" ${lue === etat.numero + id ? "" : "disabled"}`)}</div>`, neuf, enLigne() ? "Ton mot secret" : `Mot ${etat.vus.length + 1} sur ${etat.joueurs.length}`);
+<div class="bas">${btn("vu", enLigne() ? (etat.options.images ? "J'ai vu ma photo" : "J'ai lu mon mot") : "J'ai vu, je cache", "fort large", id, `id="vu" ${lue === etat.numero + id ? "" : "disabled"}`)}</div>`, neuf, enLigne() ? (etat.options.images ? "Ta photo secrète" : "Ton mot secret") : `${etat.options.images ? "Photo" : "Mot"} ${etat.vus.length + 1} sur ${etat.joueurs.length}`);
   },
   // Chaque joueur dans l'ordre de passage : la table se débrouille, l'app ne fait pas défiler les tours.
   indices(neuf) {
