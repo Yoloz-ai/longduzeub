@@ -81,8 +81,10 @@ const Classement = (() => {
     for (const x of l.slice(-10).reverse()) {
       const li = el("li"), pts = {}; for (const g of x.jeux) for (const n of g.g) pts[n] = (pts[n] ?? 0) + 1; const haut = Math.max(0, ...Object.values(pts)), rois = Object.keys(pts).filter(n => pts[n] === haut);
       li.append(el("b", "", new Date(x.t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase())), el("small", "", x.gens.join(", ")));
-      for (const g of x.jeux) li.append(el("small", "", `${g.nom} : ${g.g.length ? g.g.join(", ") : "personne n'a gagné"}`)); if (haut > 1) li.append(el("small", "", `Meilleur de la soirée : ${rois.join(", ")}`)); ul.append(li);
+      for (const g of x.jeux) li.append(el("small", "", `${g.nom} : ${g.g.length ? g.g.join(", ") : "personne n'a gagné"}`)); if (haut > 1) li.append(el("small", "", `Meilleur de la soirée : ${rois.join(", ")}`)); li.dataset.code = x.c; ul.append(li);
     }
+    // « Voir l'album » sous les soirées qui en ont un sur ce téléphone.
+    Album.codes().then(c => { for (const li of ul.children) if (c.has(li.dataset.code)) { const b = el("button", "btn", "Voir l'album"); b.type = "button"; b.onclick = () => Album.ouvrir(li.dataset.code); li.append(b); } }).catch(() => {});
     return s;
   }
 

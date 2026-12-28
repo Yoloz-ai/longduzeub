@@ -41,6 +41,6 @@ const JEUX = [
     phrase: "Tu dessines ici, tout le monde le voit sur la TV.", joueurs: "3 à 10 joueurs, avec une TV", min: 3, max: 10, tv: true },
 ];
 // Les images que les jeux n'affichent qu'en JavaScript : à garder aussi hors ligne (voir sw.js).
-const IMAGES = [...JEUX.filter(j => j.page).map(j => `commun/objets/${j.page.slice(0, -1)}.png`),
+const IMAGES = [...JEUX.filter(j => j.page).map(j => `commun/objets/${j.page.slice(0, -1)}.png`), ..."rire choc bravo coeur tomate crane".split(" ").map(r => `commun/objets/r-${r}.png`),
   ..."civil undercover blanc juge fantome vengeur mime amoureux bouffon".split(" ").map(r => `undercover/personnages/${r}.png`),
   ..."villageois voyante sorciere chasseur garde cupidon fille ancien idiot corbeau renard ours detective trappeur pretre chevalier juge dictateur bouc soeur frere sauvage chien loup noir grand louvoyant louveteau hurleur blanc ange flute assassin pyromane mercenaire".split(" ").map(r => `loup-garou/cartes/${r}.jpg`)];

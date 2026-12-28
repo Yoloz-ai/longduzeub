@@ -76,7 +76,7 @@ const Titres = (() => {
 
   /* ---------- Choisir ---------- */
   function choisir({ s, jeu, d }) {
-    const l = {}; d = { ...d, gens: d.gens.filter(g => s.joueurs.some(j => j.id === g)) }; const libres = () => d.gens.filter(g => !l[g]), donner = (id, titre, detail) => { if (id && !l[id]) l[id] = [titre, detail]; };
+    const l = {}; d = { ...d, gens: d.gens.filter(g => s.joueurs.some(j => j.id === g)) }; const libres = () => d.gens.filter(g => !l[g]), donner = (id, titre, detail, vrai = 1) => { if (id && !l[id]) l[id] = [titre, detail, vrai]; };
     for (const [q, titre, detail, min] of [...(PROPRES[jeu] ?? []), ["reac", "Commentateur officiel", n => `${n} réactions envoyées`, 4]]) { // le premier seul, ou à égalité quelqu'un qui n'a encore rien
       const n = id => d.n[id]?.[q] ?? 0, max = Math.max(0, ...d.gens.map(n)); if (max < min) continue; const tete = d.gens.filter(g => n(g) === max); if (tete.length > 2 && tete.length > d.gens.length / 2) continue;
       const x = tete.filter(g => !l[g]); if (x.length) donner(x[Math.floor(Math.random() * x.length)], titre, detail(max));
@@ -95,7 +95,7 @@ const Titres = (() => {
       for (const f of essais) for (const g of restants) if (!l[g]) { const r = f(g); if (r && !Object.values(l).some(x => x[0] === r[0])) donner(g, ...r); }
     }
     if (d.gagnants?.length === 1) donner(d.gagnants[0], "Patron de la partie", "Rien à ajouter");
-    const r = [...RESTE].sort(() => Math.random() - .5); for (const g of libres()) { const x = r.shift(); if (x) donner(g, ...x); }
+    const r = [...RESTE].sort(() => Math.random() - .5); for (const g of libres()) { const x = r.shift(); if (x) donner(g, ...x, 0); }
     return l;
   }
 
@@ -104,9 +104,9 @@ const Titres = (() => {
     if (!suivi || suivi.s !== s) return; const zone = el("div", { class: "ti-zone" }), mien = suivi, n = [s.jeu, s.partie, mien.d.id].join("-"); let fait = false; e.append(zone);
     const voir = () => {
       const f = s.joueurs.map(j => j.data?.titres).find(t => t?.n === n && t.l && typeof t.l === "object"); if (!f || fait) return; fait = true;
-      const l = s.joueurs.filter(j => Array.isArray(f.l[j.id])).map(j => ({ j, t: String(f.l[j.id][0]).slice(0, 60), d: String(f.l[j.id][1] ?? "").slice(0, 90) })); if (!l.length) return;
+      const l = s.joueurs.filter(j => Array.isArray(f.l[j.id])).map(j => ({ j, t: String(f.l[j.id][0]).slice(0, 60), d: String(f.l[j.id][1] ?? "").slice(0, 90), vrai: f.l[j.id][2] })); if (!l.length) return;
       l.sort((a, b) => (b.j.moi ? 1 : 0) - (a.j.moi ? 1 : 0)); zone.replaceChildren(el("p", {}, "Les titres"), el("ul", {}, ...l.map((x, i) => el("li", { class: x.j.moi ? "moi" : "", style: `animation-delay:${i * 90}ms` }, Compte.avatar(x.j), el("div", {}, el("b", {}, x.t), el("small", {}, `${x.j.moi ? "Toi" : x.j.pseudo}. ${x.d}`))))));
-      for (const x of l) Salon.moment?.(`${x.j.pseudo}, ${x.t}`);
+      for (const x of l) if (x.vrai) Salon.moment?.(`${x.j.pseudo}, ${x.t}`);
     };
     const stop = s.ecouter("joueurs", () => { if (fait) return stop?.(); voir(); });
     // L'hôte laisse passer le dernier état avant de choisir.
