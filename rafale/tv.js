@@ -13,7 +13,7 @@
   t = TeleTV.ouvrir({ jeu: "rafale",
     etat: function (e) { ecran.etat(e); if (!e || !e.gens) salle(); },
     gens: function () { var v = JSON.stringify(gens()); if (v !== vues) { vues = v; ecran.photos(); } salle(); },
-    message: function (m) { if (m.type === "p") ecran.direct(m.de, m.data); }
+    message: function (m) { if (m.type === "p") ecran.direct(m.de, m.data); else if (m.type === "pari" && m.data) ecran.pari(m.de, m.data.sur); }
   });
   if (t) salle();
 })();

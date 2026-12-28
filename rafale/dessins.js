@@ -30,17 +30,26 @@ var Dessins = (function () {
   function fantome() { return '<path d="M17 90V48Q17 11 50 11T83 48V90L72 80 61 90 50 80 39 90 28 80Z" ' + f("n") + '/><ellipse cx="38" cy="45" rx="5.500" ry="8" fill="#2a2a48"/><ellipse cx="62" cy="45" rx="5.500" ry="8" fill="#2a2a48"/><ellipse cx="50" cy="63" rx="6" ry="5" fill="#2a2a48"/>'; }
   function cadran(x, y, r, a) { return '<rect x="' + (x - 7) + '" y="' + (y - r - 11) + '" width="14" height="13" rx="4" ' + f("r") + '/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" ' + f("t") + '/><circle cx="' + x + '" cy="' + y + '" r="' + r * .76 + '" fill="#f6f8ff"/><path d="M' + x + " " + y + "l" + r * .5 * Math.sin(a) + " " + -r * .5 * Math.cos(a) + '" stroke="#e8344f" stroke-width="6" stroke-linecap="round"/><circle cx="' + x + '" cy="' + y + '" r="5" fill="#23203a"/>'; }
   function a(x, y, e, s) { return '<g transform="translate(' + x + " " + y + ") scale(" + e + ')">' + s + "</g>"; }
-  var tuile = function (x, y, t, n) { return '<rect x="' + x + '" y="' + y + '" width="40" height="40" rx="11" ' + f(t) + '/><text x="' + (x + 20) + '" y="' + (y + 30) + '" font-size="29" font-weight="800" text-anchor="middle" fill="#fff" font-family="Outfit,Arial,sans-serif">' + n + "</text>"; };
+  var tuile = function (x, y, t, n) { return '<rect x="' + x + '" y="' + y + '" width="40" height="40" rx="11" ' + f(t) + '/><text x="' + (x + 20) + '" y="' + (y + 30) + '" font-size="29" font-weight="800" text-anchor="middle" fill="#fff" font-family="Host Grotesk,Arial,sans-serif">' + n + "</text>"; };
   var ICONES = {
     feu: function () { return '<rect x="28" y="4" width="44" height="92" rx="19" ' + f("g") + '/><circle cx="50" cy="23" r="12" fill="#5a2036"/><circle cx="50" cy="50" r="12" fill="#5c4520"/><circle cx="50" cy="77" r="19" fill="#2fff9c" fill-opacity=".28"/><circle cx="50" cy="77" r="13" ' + f("v") + "/>" + reflet("M42 74Q44 69 49 68", 3) + reflet("M35 28V20Q35 12 43 11", 3, .5); },
     martele: function () { return '<rect x="8" y="62" width="84" height="32" rx="14" ' + f("g") + '/><path d="M20 58a30 12 0 0 1 60 0v9a30 12 0 0 1-60 0Z" fill="#8a1038"/><ellipse cx="50" cy="57" rx="30" ry="12" ' + f("r") + '/><g stroke="#ffd45e" stroke-width="6" stroke-linecap="round"><path d="M50 8V34M22 14 33 37M78 14 67 37"/></g>' + reflet("M31 55Q38 49 50 49", 3.5); },
     suite: function () { return a(3, 3, .45, forme(0)) + a(52, 3, .45, forme(1)) + a(3, 52, .45, forme(2)) + a(52, 52, .45, forme(3)); },
     troupeau: function () { return a(38, 2, .6, bete(2)) + a(0, 16, .58, bete(0)) + a(40, 46, .54, bete(1)); },
     chrono: function () { return cadran(50, 55, 38, .9); },
-    couleurs: function () { return '<rect x="5" y="20" width="90" height="60" rx="18" ' + f("n") + '/><text x="50" y="61" font-size="30" font-weight="800" text-anchor="middle" fill="#2374e8" font-family="Outfit,Arial,sans-serif">VERT</text>'; },
+    couleurs: function () { return '<rect x="5" y="20" width="90" height="60" rx="18" ' + f("n") + '/><text x="50" y="61" font-size="30" font-weight="800" text-anchor="middle" fill="#2374e8" font-family="Host Grotesk,Arial,sans-serif">VERT</text>'; },
     intrus: function () { var s = "", i; for (i = 0; i < 9; i++) s += a(2 + i % 3 * 33, 2 + Math.floor(i / 3) * 33, .3, i === 5 ? forme(3) : forme(0, "b")); return s; },
     ordre: function () { return tuile(6, 6, "b", 1) + tuile(54, 6, "m", 3) + tuile(6, 54, "o", 4) + tuile(54, 54, "v", 2); },
     vide: function () { return '<path d="M0 74H66L60 100H0Z" ' + f("o") + "/>" + a(4, 4, .78, voiture("#ff4f62")) + '<g stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"><path d="M84 80v12M93 72v14"/></g>'; } };
+  // Une flèche dans un disque : s = 0 droite, 1 bas, 2 gauche, 3 haut ; barree = il faut aller à l'opposé.
+  function fleche(s, barree) { return '<circle cx="50" cy="50" r="46" ' + f(barree ? "r" : "b") + '/><path transform="rotate(' + s * 90 + ' 50 50)" d="M22 42H52V24L82 50 52 76V58H22Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' + (barree ? '<path d="M18 82 82 18" stroke="#2b0512" stroke-width="13" stroke-linecap="round"/>' : ""); }
+  ICONES.taupe = function () { return '<rect x="4" y="4" width="92" height="92" rx="22" ' + f("v") + "/>" + a(14, 12, .72, bete(0)); };
+  ICONES.calcul = function () { return tuile(6, 6, "b", "7") + tuile(54, 6, "o", "+") + tuile(6, 54, "m", "5") + tuile(54, 54, "v", "="); };
+  ICONES.fleches = function () { return fleche(0); };
+  ICONES.cible = function () { return '<circle cx="50" cy="50" r="46" ' + f("r") + '/><circle cx="50" cy="50" r="33" fill="#fff"/><circle cx="50" cy="50" r="20" ' + f("r") + '/><rect x="46" y="2" width="8" height="96" rx="4" fill="#23203a"/>'; };
+  var tel = function (t) { return '<rect x="30" y="8" width="40" height="84" rx="10" ' + f("g") + '/><rect x="35" y="16" width="30" height="66" rx="4" ' + f(t) + "/>"; };
+  ICONES.secouer = function () { return '<g transform="rotate(14 50 50)">' + tel("j") + '</g><path d="M14 30Q4 50 14 72M86 26Q98 48 88 70" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'; };
+  ICONES.equilibre = function () { return '<circle cx="50" cy="50" r="46" ' + f("t") + '/><circle cx="50" cy="50" r="18" fill="none" stroke="#fff" stroke-width="4"/><circle cx="58" cy="44" r="14" ' + f("o") + "/>"; };
   function icone(jeu) { return svg(ICONES[jeu]()); }
   // Une case de la grille de l'intrus : i = numéro de la case, g = la grille tirée.
   function caseIntrus(g, i) {
@@ -48,6 +57,6 @@ var Dessins = (function () {
     if (g.genre === "tourne") return forme(2, ton).replace("<path", '<g transform="rotate(' + (x ? 180 : 0) + ' 50 54)"><path') + "</g>";
     return x && g.genre === "taille" ? a(14, 14, .72, s) : s;
   }
-  return { defs: defs, svg: svg, forme: forme, bete: bete, voiture: voiture, coeur: coeur, fantome: fantome, icone: icone, caseIntrus: caseIntrus, TONS: TONS4, ENCRES: ENCRES, MOTS: MOTS };
+  return { defs: defs, svg: svg, forme: forme, bete: bete, voiture: voiture, coeur: coeur, fantome: fantome, icone: icone, fleche: fleche, caseIntrus: caseIntrus, TONS: TONS4, ENCRES: ENCRES, MOTS: MOTS };
 })();
 if (typeof module !== "undefined") module.exports = Dessins;

@@ -1,7 +1,7 @@
 // Garde l'app sur le téléphone : chaque page s'ouvre depuis la copie locale, et le menu fait venir les nouveautés.
 // Une mise à jour est tout ou rien : la nouvelle copie ne sert que lorsqu'elle est complète.
 // Rien à changer ici quand on modifie ou ajoute un jeu : les pages viennent de jeux.js et leurs fichiers sont lus dans le HTML et le CSS.
-const NOM = "longduzeub-", PRET = new URL("pret", registration.scope).href, EN_PLUS = ["partage.js"];
+const NOM = "longduzeub-", PRET = new URL("pret", registration.scope).href, EN_PLUS = ["partage.js", "commun/soiree.js"];
 const OPTIONS = { ignoreSearch: true, ignoreVary: true };
 let courant = null, enCours = null, derniere = 0;
 
