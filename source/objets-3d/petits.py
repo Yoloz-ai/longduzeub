@@ -1,4 +1,4 @@
-# Les petits objets des jeux, sans fond : python petits.py LISTE taille qualité [noms]   (LISTE : fugitif, course, autos, tanks, themes, rafale, passe, contours, fonds, jeux, potions)
+# Les petits objets des jeux, sans fond : python petits.py LISTE taille qualité [noms]   (LISTE : fugitif, course, autos, tanks, themes, rafale, passe, contours, fonds, jeux, potions, reactions)
 #   -> out/<style>/petits/<liste>/<nom>.png ; le style se choisit comme dans styles.py (STYLE=verre). Puis ranger.sh met tout à sa place.
 import sys
 ARGS=sys.argv[:]
@@ -284,7 +284,38 @@ for n in list(TANKS)+list(AUTOS):
 def potion(c):   # une fiole ronde, bouchon de liège et collier d'or ; sans couleur : vide
     v=mat(c or '#aab4c8',.1,0,.8,.25);sph(.82,(0,0,-.42),v);cyl(.3,.75,(0,0,.52),v,bev=.03);tor(.31,.055,(0,0,.3),ORR());tor(.34,.06,(0,0,.88),ORR());cyl(.25,.36,(0,0,1.06),mat('#9a6a3c',.7),bev=.05);etoile(.3,(0,-.8,-.42),ORR(),.12) if c else 0;fin(4,0,8)
 POTIONS={'potion-vie':lambda:potion('#35c46b'),'potion-mort':lambda:potion('#d1304a'),'potion-vide':lambda:potion(None)}
-LISTES=dict(potions=POTIONS,tanks=TANKS,autos=AUTOS,fonds=FONDSP,fugitif=FUGITIF,course=COURSE,themes=THEMES,rafale=RAFALE,jeux=JEUX,passe=PASSE,contours=CONTOURS)
+# Les réactions à envoyer pendant une partie : lisibles à 56 px, donc peu de détails et des traits épais
+OMB=lambda:base_mat('#0e0f14',.35,0,0)   # noir plein, aussi dans le style verre
+def masque(m,ruban):   # un masque de théâtre : bord doré, yeux et bouche découpés, rubans
+    p=[(.001,.98),(.6,1.0),(.9,.88),(1.0,.5),(.95,-.1),(.74,-.7),(.38,-1.1),(.001,-1.2)]
+    lathe(p,(0,0,0),m,mod=lambda x,y,z:(x,min(y,.12)*.42,z),sub=2)
+    b=[(x*1.0,.02,z) for x,z in p[1:-1]];tube([(0,.02,.98)]+b+[(0,.02,-1.2)]+[(-x,y,z) for x,y,z in b[::-1]]+[(0,.02,.98)],.06,ORR())
+    for s in(1,-1):tube([(s*.98,.05,.45),(s*1.22,.1,.25),(s*1.14,.1,-.2),(s*1.38,.1,-.6)],.075,ruban)
+def plat(pts,m,x=0,z=0,y=-.37,d=.16,b=.03):ext([(x+a,z+c) for a,c in pts],d,(0,y,0),m,b)
+def bouche(l,h,n=24):return [(l*cos(pi*k/n),-h*sin(pi*k/n)) for k in range(n+1)]   # demi-lune, plate en haut
+def croissant(l,h,e,n=16):return [(l*cos(pi*k/n),h*sin(pi*k/n)) for k in range(n+1)]+[(-(l-e*.4)*cos(pi*k/n),(h-e)*sin(pi*k/n)) for k in range(1,n)]
+def rire():
+    masque(IVO(),L(R_));[(plat(croissant(.3,.34,.2),OMB(),s*.44,.2),tube([(s*.16,-.43,.66),(s*.44,-.43,.76),(s*.72,-.32,.62)],.05,ORR())) for s in(1,-1)]
+    plat([(.7*cos(pi*k/20),.2*cos(pi*k/20)**2-.7*sin(pi*k/20)) for k in range(21)]+[(-.7+1.4*k/12,.2*(-1+k/6)**2) for k in range(1,12)],OMB(),0,-.36);fin(4,-18,-8)
+def choc():
+    masque(L('#2f6fd0'),ORR())
+    for s in(1,-1):plat(ovale(.22,.27),OMB(),s*.42,.26);tube([(s*.18,-.43,.72),(s*.44,-.42,.84),(s*.7,-.32,.66)],.055,ORR())
+    plat(ovale(.27,.38),OMB(),0,-.52);tube([(.3*cos(2*pi*k/24),-.44,-.52+.41*sin(2*pi*k/24)) for k in range(25)],.045,ORR());fin(4,16,7)
+def tomate():
+    m=L(R_);flaque=L('#e2452f',.15)
+    lathe([(.001,.55),(.3,.6),(.72,.5),(1.0,.12),(1.02,-.25),(.8,-.55),(.001,-.62)],(0,0,.05),m,mod=lambda x,y,z:(x*(1+.05*cos(5*math.atan2(y,x))),y*(1+.05*cos(5*math.atan2(y,x))),z-.1*x),sub=2)
+    [sph(r,(x,y,-.6),flaque,(1,1,.3)) for x,y,r in((0,-.3,1.0),(-.95,-.35,.42),(.95,-.25,.5),(.45,-.95,.42),(-.45,-.95,.36))];[sph(r,(x,-.6,z),flaque) for x,z,r in((1.35,.1,.13),(-1.32,.2,.15),(-1.12,.62,.09))]
+    v=L('#2f9a45')
+    for k in range(5):a=2*pi*k/5+.3;tube([(0,0,.68),(.3*cos(a),.3*sin(a),.74),(.62*cos(a),.62*sin(a),.6)],.085,v)
+    tube([(0,0,.62),(.03,0,.85),(.14,0,1.0)],.08,v);group((0,R(-10),0))
+def crane():
+    m=IVO();sph(1.0,(0,.05,.3),m,(1,.85,.92));box((1.05,.8,.75),(0,-.12,-.6),m,.2)
+    sph(.33,(-.4,-.68,.2),OMB(),(1,.5,1.1));sph(.25,(.42,-.7,.18),OMB(),(1,.5,1))
+    [sph(.09,(s*.07,-.83,-.14),OMB(),(.8,.6,1.4)) for s in(1,-1)]
+    box((.8,.12,.3),(0,-.5,-.62),OMB(),.05);[box((.17,.12,.17),(x,-.55,-.54),IVO(),.035) for x in(-.27,-.07)];box((.17,.12,.17),(.27,-.55,-.54),ORR(),.035);sph(.2,(.1,-.62,-.86),L(R_),(.85,.55,1.35));fin(4,-16,-9)
+def coeurr():k=1.12;ext([(k*sin(t)**3,k*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/16) for t in[2*pi*i/72 for i in range(72)] if abs(t-pi)>.5],.62,(0,0,0),L('#e02a3c'),.07);group((R(4),0,R(-20)))   # pointe arrondie
+REACTIONS={'r-rire':rire,'r-choc':choc,'r-bravo':lambda:(coupe(),fin(6,-14,0,1.08)),'r-coeur':coeurr,'r-tomate':tomate,'r-crane':crane}
+LISTES=dict(reactions=REACTIONS,potions=POTIONS,tanks=TANKS,autos=AUTOS,fonds=FONDSP,fugitif=FUGITIF,course=COURSE,themes=THEMES,rafale=RAFALE,jeux=JEUX,passe=PASSE,contours=CONTOURS)
 def rendre(liste,nom,t,sp):
     O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=12 if ST_=='verre' else 6;S.cycles.transmission_bounces=10;S.cycles.caustics_refractive=False;S.cycles.caustics_reflective=False;S.cycles.sample_clamp_indirect=6
     S.render.resolution_x=t;S.render.resolution_y=t//3 if liste=='fonds' else t;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.view_settings.exposure=-.15;S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
