@@ -16,6 +16,7 @@ Dossier `dessin-telephone/`, de 3 à 12 joueurs, TV facultative. Chacun a un car
 - `trace.js` écrit un dessin en texte court (7 400 signes au plus), assez petit pour un message.
 - Un canal secret par carnet, `c{manche}x{carnet}`, ouvert à tous à partir du vote.
 - `bots.js` : huit scènes que les bots savent dessiner. `phrases.js` : 127 phrases proposées.
+- Le dessin préféré de chaque manche va dans l'album de la soirée. Titres de fin : « Artiste du massacre » et « Page blanche ».
 - La feuille vient de `../dessin/toile.js`, partagée avec Dessin en direct : y toucher change les deux jeux.
 
 ## À savoir

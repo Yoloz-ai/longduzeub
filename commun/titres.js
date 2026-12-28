@@ -25,6 +25,10 @@ const Titres = (() => {
       for (const g of e.groupes ?? []) for (const id of g.auteurs ?? []) { if (g.coeurs) plus(id, "aime", g.coeurs); if (!g.ok) plus(id, "refuse"); }
     },
     dessin(e, { une, plus }) { if (e.rate && une(`r${e.tour}-${e.rate.n}`)) plus(e.rate.id, "rate"); if (e.phase === "resultat" && e.trouve && une("t" + e.tour)) { plus(e.trouve, "trouve"); plus(e.dessinateur, "dessine"); } },
+    "dessin-telephone"(e, { une, plus }) {
+      if (e.phase === "montre") (e.pages ?? []).forEach((p, k) => { if (p.vide && une(`v${e.manche}-${e.carnet}-${k}`)) plus(p.de, "blanc"); });
+      if ((e.phase === "resultat" || e.phase === "fin") && une("m" + e.manche)) for (const [id, n] of Object.entries(e.gains ?? {})) if (n) plus(id, "drole", n);
+    },
     "la-bombe"(e, { une, plus }) { if (e.passe && une("p" + e.n)) plus(e.passe.de, "passe"); if (e.phase === "boum" && une("b" + e.manche)) plus(e.porteur, "boum"); if (e.phase === "fin" && une("fin")) { const r = e.gens.filter(g => !(e.sortis ?? []).some(x => (x.id ?? x) === g.id)); if (r.length === 1) plus(r[0].id, "debout"); } },
     undercover(e, { mettre }) {
       const n = {}; if ((e.scrutins ?? []).length < 2) return; for (const j of e.joueurs) n[j.id] = { voix: 0, calme: 1 };
@@ -44,6 +48,7 @@ const Titres = (() => {
     "bon-ordre": [["parfait", "Cerveau bien rangé", n => `${n} ordre${n > 1 ? "s" : ""} sans faute`, 1], ["plante", "Tout à l'envers", n => `${pl(n, "plantage")} de compétition`, 1]],
     "petit-bac": [["vite", "Stylo de feu", n => n > 1 ? `Premier à finir ${n} fois` : "Premier à finir une manche", 1], ["aime", "Chouchou du groupe", n => `${n} cœur${n > 1 ? "s" : ""} pour ses réponses`, 1], ["refuse", "Avocat sans cause", n => `${pl(n, "réponse")} refusée${n > 1 ? "s" : ""}`, 2]],
     dessin: [["trouve", "Œil de lynx", n => `${pl(n, "dessin")} deviné${n > 1 ? "s" : ""}`, 1], ["dessine", "Petit Picasso", n => `${pl(n, "dessin")} compris par les autres`, 1], ["rate", "Buzz d'abord, réfléchit après", n => `${pl(n, "réponse")} à côté`, 2]],
+    "dessin-telephone": [["drole", "Artiste du massacre", n => `${n} voix pour ses dessins`, 2], ["blanc", "Page blanche", n => `${pl(n, "page")} rendue${n > 1 ? "s" : ""} vide${n > 1 ? "s" : ""}`, 1]],
     "la-bombe": [["debout", "Nerfs d'acier", () => "Dernière personne debout", 1], ["boum", "Aimant à bombes", n => `A explosé ${n} fois`, 2], ["passe", "Main brûlante", n => `A refilé la bombe ${n} fois`, 3]],
     undercover: [["voix", "Tête de coupable", n => `${n} voix reçues dans la partie`, 2], ["calme", "Sous les radars", () => "Pas une seule voix de toute la partie", 1]],
     rafale: [["gagne", "Réflexes en or", n => `Premier de ${pl(n, "manche")}`, 1], ["pari", "Bonne boule de cristal", () => "A misé sur le bon finaliste", 1], ["sorti", "Parti chercher à boire", () => "Dehors avant tout le monde", 1]],

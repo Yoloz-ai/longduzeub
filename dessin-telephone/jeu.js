@@ -287,6 +287,7 @@ function resultat(e, nouveau) {
     if (nouveau) Sons.fin(e.id, joue(e) ? g.includes(s.moi) : undefined);
     if (memo.comptee !== e.id && joue(e)) { memo.comptee = e.id; garder(); Compte.terminer(JEU, g.includes(s.moi), { points: e.points[s.moi] }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
   } else if (nouveau) Sons.commun("applaudir", { volume: .5 });
+  if (nouveau) verserAlbum(e).catch(x => console.warn(x));
   const rang = [...e.gens].sort((a, b) => e.points[b.id] - e.points[a.id]), noms = l => liste(l.map(id => id === s.moi ? "toi" : fiche(id).pseudo));
   const phrase = !m.length ? "Personne n'a voté" : m.length > 1 ? `Dessins préférés, à égalité : ${noms(auteurs)}` : auteurs[0] === s.moi ? "Ton dessin est le préféré" : `Le dessin préféré est ${deNom(noms(auteurs))}`;
   zoneBas = el("div", { class: "bas" });
@@ -295,6 +296,14 @@ function resultat(e, nouveau) {
     el("ol", { class: "liste final" }, rang.map(j => el("li", { class: g.includes(j.id) ? "gagnant" : "" }, avatar(j.id), el("b", {}, fiche(j.id).pseudo), e.gains[j.id] && !fin ? el("small", {}, "+" + e.gains[j.id]) : null, el("strong", {}, pl(e.points[j.id], "point"))))),
     fin && carnets(e), fin && bilan, zoneBas);
   pied();
+}
+// L'auteur d'un dessin préféré le met dans l'album de la soirée, qui le donne aux autres.
+async function verserAlbum(e) {
+  const p = s, l = e.meilleurs.filter(d => d.de === p.moi && d.v); if (p.essai || !l.length) return; const A = await Salon.album();
+  for (const d of l) {
+    const c = el("canvas"), t = Toile.creer(c), f = el("canvas", { width: 900, height: 750 }), g = f.getContext("2d"); t.taille(900, 750); t.remplacer(Trace.decoder(d.v)); g.fillStyle = "#fff"; g.fillRect(0, 0, 900, 750); g.drawImage(c, 0, 0);
+    const b = await new Promise(ok => f.toBlob(ok, "image/jpeg", .7)); if (b) await A.ajouter(p, { id: `t${e.manche}-${d.cle}-${e.id}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 48), type: "dessin", texte: d.phrase, par: fiche(d.de).pseudo, image: b });
+  }
 }
 // Tous les carnets de la partie, à relire et à garder en image.
 function carnets(e) {
