@@ -35,3 +35,8 @@ Voir [[Architecture]].
 - `Salon.ouvrir({ memoire })` : dans la salle d'attente, chaque téléphone partage les empreintes de ses 300 dernières questions jouées et ses idées écrites à la main (`vu` et `boite` dans sa fiche). Le jeu s'en sert avec `Salon.dejaVues`, `Salon.glisser` ou `Salon.boite`.
 - L'hôte peut refuser les idées des autres. Au plus une question sur quatre vient d'eux.
 - « Tout public » (`Salon.choixAmbiance`) cache Trash, Coups bas et Osé dans Qui de nous ?, Petit bac et La bombe. Le choix reste sur le téléphone de l'hôte. « Osé 18+ » demande toujours sa confirmation.
+
+## Titres de fin et réactions
+- `commun/titres.js` lit les états publics du jeu pendant la partie, l'hôte choisit un titre par joueur et l'écrit dans sa fiche (`titres`), tous les téléphones montrent les mêmes. Un jeu avec `gens` et `points` n'a rien à faire. Pour des titres à lui : `REGARDS` et `PROPRES`.
+- Pas de titres dans Fugitif, Tueur, Mission secrète, Loup-garou, Qui de nous et Braquage : ils ont déjà leur récit de fin.
+- `commun/reactions.js` : six objets 3D (`commun/objets/r-*.png`, dans les trois styles), une réaction toutes les 3 secondes, 40 par partie, pour rester gratuit. Jamais dans le Loup-garou (réagir la nuit dirait qui est réveillé) ni dans les jeux de réflexe, dehors ou en secret. Un nouveau jeu s'ajoute dans `AVEC`.
