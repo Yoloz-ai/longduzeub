@@ -54,7 +54,7 @@ h2{margin:0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em
 @media(max-height:700px){.theme{font-size:26px}.theme.long{font-size:22px}.av.geant{width:100px;height:100px}.av.geant .rond{font-size:44px}.cibles{grid-auto-rows:minmax(72px,1fr)}#scene{gap:10px}}
 @media(prefers-reduced-motion:reduce){.bombe,.porteur.neuf .bombe,.eclate.anime .eclats i,.eclate.anime .av{animation:none!important;transition:none!important}}
 /* Beaucoup de joueurs : la bombe rapetisse pour que toutes les cases tiennent sans défiler */
-#scene{isolation:isolate}.eclats{z-index:-1}
+#scene:has(.eclats){isolation:isolate}.eclats{z-index:-1}
 .bombe:has(~.serrees){width:min(40vw,17dvh)}.cibles.serrees{grid-auto-rows:minmax(64px,1fr);gap:6px}.cibles.serrees button{gap:3px;padding:4px;font-size:15px;border-radius:20px}.cibles.serrees .av{width:36px;height:36px}.cibles.serrees .av .rond{font-size:16px}
 @media(max-height:700px){.bombe:has(~.serrees){width:11dvh}.cibles.serrees{grid-auto-rows:minmax(54px,1fr)}.cibles.serrees .av{width:28px;height:28px}}
 /* TV, réglages, vos thèmes, jokers */

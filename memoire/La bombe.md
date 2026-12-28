@@ -15,5 +15,6 @@ Dossier `la-bombe/`, un téléphone chacun, 3 à 16 joueurs dans la même pièce
 - Les éliminés peuvent souffler sur la mèche : 3 secondes de moins, une fois par manche.
 - Pause, « Nos thèmes », nombre de réponses à la fin.
 - Écran TV facultatif : les joueurs en cercle, la bombe vole de l'un à l'autre, la lumière rougit avec le temps écoulé (jamais avec le temps restant). Les places sont à égale distance le long de l'ovale (`ovale`), et la bombe se pose vers l'extérieur pour ne pas cacher la phrase du milieu ; vérifié de 3 à 16 joueurs.
+- `isolation` sur `#scene` seulement pendant l'explosion (`:has(.eclats)`) : à l'accueil, elle faisait passer la photo par-dessus la flèche de retour.
 
 Voir [[Jeux de questions]], [[Style studio]], [[Soirée]].
