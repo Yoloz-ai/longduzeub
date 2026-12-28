@@ -31,3 +31,4 @@
 - Nouveau jeu [[Dessin téléphoné]] (dossier `dessin-telephone/`), ajouté au menu, avec sa musique et ses images dans les trois styles.
 - Loup-garou : vraie tête de loup sculptée dans les trois styles (menu, cartes des loups, renard, chien, passe), forme de TlVl8 en CC BY 4.0, lien « Crédits » sur l'accueil du jeu. Voir [[Objets 3D]].
 - Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].
+- Undercover, Qui de nous ? et Le menteur : déroulé de jeu télé sur la TV (Le menteur a maintenant son écran), mode « Deux vérités, un mensonge », pari « Je suis sûr », questions proposées en pleine partie, nombre d'infiltrés secret. Voir [[Jeux de bluff]].
