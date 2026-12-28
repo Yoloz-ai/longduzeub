@@ -2,7 +2,9 @@
 // Les objets sont des images 3D (images/, calculées avec Blender, voir source/objets-3d/petits.py), posées dans un SVG de 100 sur 100.
 var Dessins = (function () {
   "use strict";
-  function img(nom, x, y, l) { return '<image xlink:href="' + (nom.indexOf("/") < 0 ? "images/" + nom : nom) + '.png" x="' + (x || 0) + '" y="' + (y || 0) + '" width="' + (l || 100) + '" height="' + (l || 100) + '"/>'; }
+  // Un autre jeu peut se servir de ces dessins : il pose avant IMAGES_RAFALE = "../rafale/images/" (voir tournoi/).
+  var DOSSIER = typeof IMAGES_RAFALE === "string" ? IMAGES_RAFALE : "images/";
+  function img(nom, x, y, l) { return '<image xlink:href="' + (nom.indexOf("/") < 0 ? DOSSIER + nom : nom) + '.png" x="' + (x || 0) + '" y="' + (y || 0) + '" width="' + (l || 100) + '" height="' + (l || 100) + '"/>'; }
   function svg(contenu, plus) { return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100" aria-hidden="true" ' + (plus || "") + ">" + contenu + "</svg>"; }
 
   // Les quatre couleurs ont chacune leur forme : on peut jouer sans bien distinguer les couleurs.

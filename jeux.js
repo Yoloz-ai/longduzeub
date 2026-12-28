@@ -29,6 +29,8 @@ const JEUX = [
     phrase: "Une question, une histoire. Vraie ou inventée ?", joueurs: "3 à 16 joueurs", min: 3, max: 16, seul: true },
   { nom: "Le bon ordre", page: "bon-ordre/", image: "bon-ordre/logo.svg", photo: "commun/photos/bon-ordre.jpg", teinte: "#b7603a",
     phrase: "Tout le monde classe, la TV montre qui s'est planté.", joueurs: "2 à 10 joueurs, avec une TV", min: 2, max: 10, tv: true },
+  { nom: "Tournoi", page: "tournoi/", image: "commun/objets/tournoi.png", photo: "commun/photos/tournoi.jpg", teinte: "#2138a8",
+    phrase: "Des duels, un tableau, une finale. Une seule coupe.", joueurs: "3 à 16 joueurs, TV conseillée", min: 3, max: 16 },
   { nom: "Mini-jeux en rafale", page: "rafale/", image: "rafale/logo.svg", photo: "commun/photos/rafale.jpg", teinte: "#b07a08",
     phrase: "Des défis de quelques secondes. Le dernier est éliminé !", joueurs: "2 à 12 joueurs, avec une TV", min: 2, max: 12, tv: true },
   { nom: "Le plus proche gagne", page: "plus-proche/", image: "plus-proche/logo.svg", photo: "commun/photos/plus-proche.jpg", teinte: "#8f2236",

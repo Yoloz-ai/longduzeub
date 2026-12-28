@@ -221,7 +221,9 @@ def menteur():
     m=L('#4a2470');V=lathe([(.001,1.15),(.35,1.1),(.68,.85),(.82,.4),(.76,-.15),(.55,-.7),(.28,-1.05),(.001,-1.15)],(0,0,0),m,mod=lambda x,y,z:(x,min(y,.05)*.75,z),sub=2)
     for s in(1,-1):sph(.2,(s*.33,-.45,.25),NOI(),(1.25,.5,.65));tube([(s*.33+.29*cos(t),-.53+.09*abs(cos(t))*1.2,.25+.17*sin(t)) for t in[2*pi*k/16 for k in range(17)]],.032,ORR());tube([(s*.1,-.6,.55),(s*.36,-.55,.68),(s*.62,-.36,.55)],.03,ORR());tube([(s*.72,.02,.3),(s*1.05,.3,.15),(s*1.2,.35,-.4),(s*1.0,.3,-.95)],.06,NOI())
     cyl(.2,2.0,(0,-1.45,-.02),ORR(),(R(86),0,0),.01,r2=.025);tor(.21,.035,(0,-.52,.0),ORR(),FX);tube([(-.24,-.5,-.52),(0,-.57,-.58),(.24,-.5,-.52)],.035,ORR());group((R(4),0,R(-40)),(0,0,0),1.05)
-JEUX=dict(bombe=bombe,menteur=menteur)
+def tournoi():   # la coupe du vainqueur, sur un socle laqué bleu
+    coupe();cyl(.62,.34,(0,0,-1.02),L('#2446c8'),bev=.05);tor(.61,.03,(0,0,-.86),ORR());cyl(.76,.16,(0,0,-1.25),NOI(),bev=.05);tor(.67,.045,(0,0,.86),L('#2446c8'))
+JEUX=dict(tournoi=lambda:(tournoi(),fin(4,-10)),bombe=bombe,menteur=menteur)
 def haut(fn,dz=-1.35):fn();group((0,0,0),(0,0,dz))
 def griffes():
     for k in(-1,0,1):tube([(k*.5+.25,-.02,1.0),(k*.5,-.1,0),(k*.5-.3,-.02,-1.0)],.1,ORR())
@@ -301,8 +303,8 @@ def rendre(liste,nom,t,sp):
         area((-1.5,5,6),4,2,460,'#fff6ea');area((-5,2,3.5),4,1,240,'#fff0dc');area((5,-2,3.5),4,1,200,'#cfdcff');area((0,-5,3),4,1.5,220,'#fff6ea')
     S.render.filepath=A.W+'out/%s/petits/%s/%s.png'%(ST_,liste,nom);bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
-    if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur
-        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'))
+    if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur tournoi
+        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))
         for n in ARGS[5:]:Q.rendre('photos',n,*map(int,ARGS[2:5]))
         sys.exit()
     for n in ARGS[4:] or LISTES[ARGS[1]]:
