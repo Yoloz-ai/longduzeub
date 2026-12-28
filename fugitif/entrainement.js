@@ -42,6 +42,11 @@ function salonEntrainement() {
     }
     const chute = chutes.find(m => t > m.annonce && t < m.t && M.distance(m, r.pos) < m.r + 6);
     if (chute && Math.random() < .8) { const d = Math.max(1, M.distance(chute, r.pos)), k = (chute.r + 15) / d; return { lat: chute.lat + (r.pos.lat - chute.lat) * k, lng: chute.lng + (r.pos.lng - chute.lng) * k }; }
+    if (e.reglages.mode === "balises" && sit.phase === "chasse") {
+      const l = M.balises(e).filter(b => !sit.balises[b.id]).sort((a, b) => M.distance(a, r.pos) - M.distance(b, r.pos));
+      if (j.camp === "f" && l.length && Math.random() < .75) return M.dansCercle(l[Math.random() < .7 ? 0 : Math.floor(Math.random() * l.length)], 5, Math.random);
+      if (j.camp === "c" && l.length && Math.random() < .4) return M.dansCercle(l[Math.floor(Math.random() * l.length)], 25, Math.random);
+    }
     const vues = M.cibles(e, sit, j.id, t).map(id => s.positions[id]).filter(Boolean);
     if (sit.phase === "chasse" && vues.length && Math.random() < .7) return M.dansCercle(vues[Math.floor(Math.random() * vues.length)], 30, Math.random);
     const c = z.suivante ?? z; return M.dansCercle(c, c.r * .8, Math.random);
@@ -59,8 +64,13 @@ function salonEntrainement() {
       if (j.id === moi || !j.actif) continue;
       const r = robots[j.id] ??= { pos: M.dansCercle(bases?.[j.camp] ?? e.reglages.zone, bases ? 15 : e.reglages.zone.r * .5, Math.random), but: null, pv: 100 };
       if (j.camp === "c" && !chasse && !bases) continue;
+      // Près d'une balise, un robot fugitif attend qu'elle soit activée.
+      if (mode === "balises" && chasse && j.camp === "f") {
+        const b = M.balises(e).find(b => !sit.balises[b.id] && M.distance(b, r.pos) < 12);
+        if (b) { r.but = r.pos; if (r.balise?.id !== b.id) r.balise = { id: b.id, t }; else if (t - r.balise.t > M.TEMPS_BALISE) { emettre(j.id, "balise", { id: b.id }); r.balise = null; r.but = null; } } else r.balise = null;
+      }
       const danger = chutes.some(m => t > m.annonce && t < m.t && r.but && M.distance(m, r.but) < m.r);
-      if (!r.but || M.distance(r.pos, r.but) < 6 || danger || (!bases && M.distance(r.but, z) > z.r * .92) || (bases && (j.renvoye || sit.porte[j.camp === "c" ? "f" : "c"] === j.id) && M.distance(r.but, bases[j.camp]) > 10)) r.but = choisir(e, sit, j, r, z, t, bases);
+      if (!r.but || !r.balise && M.distance(r.pos, r.but) < 6 || danger || (!bases && M.distance(r.but, z) > z.r * .92) || (bases && (j.renvoye || sit.porte[j.camp === "c" ? "f" : "c"] === j.id) && M.distance(r.but, bases[j.camp]) > 10)) r.but = choisir(e, sit, j, r, z, t, bases);
       const d = M.distance(r.pos, r.but), v = j.gele || mode === "sardines" && j.camp === "f" && chasse ? 0 : j.camp === "c" || bases ? 2.6 : 1.9, f = Math.min(1, v / Math.max(d, .01));
       r.pos = { lat: r.pos.lat + (r.but.lat - r.pos.lat) * f, lng: r.pos.lng + (r.but.lng - r.pos.lng) * f };
       if (e.reglages.interdits?.length && M.interdit(e.reglages, r.but)) r.but = M.lieu(e.reglages, z, z.r * .8, Math.random);
@@ -68,6 +78,7 @@ function salonEntrainement() {
       const envoi = q => { s.positions[j.id] = { ...r.pos, p: 8, t, q }; dire("positions"); };
       const m = envoye[j.id] ??= { n: 0, vus: new Set(), t: 0 };
       if (!chasse) continue;
+      if (j.camp === s.camp && M.AVEC_SIGNAUX.includes(mode) && t - (r.signal ?? t - 30000) > 60000 && Math.random() < .03) { r.signal = t; emettre(j.id, "signal", { m: Math.floor(Math.random() * 3), lat: +r.pos.lat.toFixed(5), lng: +r.pos.lng.toFixed(5) }); }
       for (const c of chutes) if (t >= c.t && t - c.t < 5000 && !m.vus.has(c.id)) { m.vus.add(c.id); if (M.distance(c, r.pos) < c.r && (r.pv -= 50) <= 0) { emettre(j.id, "rendu", { cause: "meteore" }); break; } }
       if (bases) {
         const autre = j.camp === "c" ? "f" : "c", pres = b => M.distance(r.pos, b) < 25;

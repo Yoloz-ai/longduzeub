@@ -48,7 +48,7 @@ const Titres = (() => {
       if (e.phase === "fin" && e.devins && une("fin")) for (const id of e.devins.ids) plus(id, "devin", e.devins.max);
     },
     tanks(e, { mettre }) { const m = e.memo; if (!m?.fin) return; mettre(Object.fromEntries(m.tanks.filter(t => !t.robot).map(t => [t.id, { detruit: t.detruits, paix: t.detruits ? 0 : 1 }]))); },
-    "chasse-photo"(e, { une, plus }) { if (!Array.isArray(e.resultats) || !une("d" + e.numero)) return; for (const r of e.resultats) for (const id of r.avec ?? [r.de]) { if (r.gagne) plus(id, "photo"); if (!r.voix) plus(id, "seul"); } }
+    "chasse-photo"(e, { une, plus }) { if (e.phase !== "resultat" || !e.resultats?.length || !une("d" + e.numero)) return; for (const r of e.resultats) for (const id of r.avec ?? [r.de]) { if (r.gagne) plus(id, "photo"); if (!r.voix) plus(id, "seul"); } }
   };
   // [ce qu'on a compté, le titre, l'explication, combien il en faut]. Seul celui qui en a le plus reçoit le titre.
   const PROPRES = {
@@ -122,6 +122,7 @@ const Titres = (() => {
       const f = s.joueurs.map(j => j.data?.titres).find(t => t?.n === n && t.l && typeof t.l === "object"); if (!f || fait) return; fait = true;
       const l = s.joueurs.filter(j => Array.isArray(f.l[j.id])).map(j => ({ j, t: String(f.l[j.id][0]).slice(0, 60), d: String(f.l[j.id][1] ?? "").slice(0, 90), vrai: f.l[j.id][2] })); if (!l.length) return;
       l.sort((a, b) => (b.j.moi ? 1 : 0) - (a.j.moi ? 1 : 0)); zone.replaceChildren(el("p", {}, "Les titres"), el("ul", {}, ...l.map((x, i) => el("li", { class: x.j.moi ? "moi" : "", style: `animation-delay:${i * 90}ms` }, Compte.avatar(x.j), el("div", {}, el("b", {}, x.t), el("small", {}, `${x.j.moi ? "Toi" : x.j.pseudo}. ${x.d}`))))));
+      const mon = l.find(x => x.j.moi && x.vrai); if (mon && !s.essai) try { const c = JSON.parse(localStorage.getItem("longduzeub.mestitres")) ?? {}, a = c[mon.t] ?? {}; if (a.c !== n + s.code) { c[mon.t] = { n: (a.n ?? 0) + 1, d: mon.d, j: s.jeu, t: Date.now(), c: n + s.code }; localStorage.setItem("longduzeub.mestitres", JSON.stringify(c)); } } catch {} // collection du Profil
       for (const x of l) if (x.vrai) Salon.moment?.(`${x.j.pseudo}, ${x.t}`);
     };
     const stop = s.ecouter("joueurs", () => { if (fait) return stop?.(); voir(); });

@@ -40,7 +40,7 @@
   function lesCartes(roles = Object.keys(ROLES)) {
     const compte = {}; roles.forEach(r => compte[r] = (compte[r] ?? 0) + 1);
     const partie = roles.length !== Object.keys(ROLES).length || roles.some((r, i) => compte[r] > 1);
-    feuille(partie ? "Les rôles de la partie" : "Les cartes", el("ul", { class: "catalogue" }, parCamp(Object.keys(ROLES).filter(r => compte[r]), r => el("li", {}, vignette(r), el("div", {}, el("b", {}, ROLES[r].nom + (compte[r] > 1 ? ` ×${compte[r]}` : "")), el("small", { class: "camp-" + ROLES[r].camp }, CAMPS[ROLES[r].camp]), el("p", {}, ROLES[r].texte))))));
+    feuille(partie ? "Les rôles de la partie" : "Les cartes", el("ul", { class: "catalogue" }, parCamp(Object.keys(ROLES).filter(r => compte[r]), r => el("li", {}, vignette(r), el("div", {}, el("b", {}, ROLES[r].nom + (compte[r] > 1 ? ` ×${compte[r]}` : "")), el("small", { class: "camp-" + ROLES[r].camp }, CAMPS[ROLES[r].camp]), el("p", {}, ROLES[r].texte, !partie && DES[r] ? ` Dès ${DES[r]} joueurs.` : ""))))));
   }
   function regles() {
     feuille("Comment jouer", el("div", { class: "texte" },
@@ -59,16 +59,18 @@
   const lireReglages = () => ({ ...BASE, ...memo.lire("reglages", {}) });
   function rolesPour(r, n, col) {
     if (r.auto) return (r.auto === "decouverte" ? decouverte : composer)(n, col);
-    let l = r.roles.filter(x => ROLES[x] && !(col && SANS_TELEPHONE.includes(x)));
-    if (!l.some(x => ROLES[x].camp === "loups")) l.unshift("loup");
-    while (l.length > n) { const i = l.lastIndexOf("villageois"), j = i >= 0 ? i : l.findLastIndex((x, k) => ROLES[x].camp !== "loups" || k), lot = ROLES[l[j]].lot; if (lot) { const x = l[j]; l = l.filter(y => y !== x); } else l.splice(j, 1); }
-    while (l.length < n) l.push("villageois");
-    return l;
+    return ajuster(r.roles, n, col);
   }
   function segment(nom, valeurs, actuel, change) {
     const d = el("div", { class: "segment", role: "radiogroup", "aria-label": nom });
     valeurs.forEach(([v, t]) => d.append(el("button", { type: "button", role: "radio", "aria-checked": String(v === actuel), onclick: e => { d.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); change(v); } }, t)));
     return el("div", { class: "option" }, el("span", {}, nom), d);
+  }
+  // Ce que le jeu retire d'une liste faite à la main quand le nombre de joueurs a changé.
+  function ecartes(r, n, col) {
+    const trop = [...new Set(r.roles)].filter(x => ROLES[x] && !possible(x, n)).map(x => ROLES[x].nom);
+    if (trop.length) return `Pas assez de joueurs pour : ${trop.join(", ")}. Le jeu ${trop.length > 1 ? "les" : "le"} remplace.`;
+    return r.roles.filter(x => ROLES[x] && estDeLaMeute(x)).length > loupsMax(n) ? `Trop de loups pour ${pl(n, "joueur")} : le jeu en garde ${loupsMax(n)}.` : "";
   }
   // Durée estimée : environ un jour pour deux joueurs et demi.
   const duree = (n, v) => { const jours = Math.max(2, Math.ceil(n / 2.6)), nuit = { rapide: 45, normal: 75, tranquille: 110 }[v.rythme]; return `Environ ${Math.round((60 + jours * (nuit + v.debat * .8 + 50)) / 60)} min`; };
@@ -84,7 +86,7 @@
       genre.replaceChildren(...[["decouverte", "Découverte"], [true, "Conseillés"], [false, "Au choix"]].map(([v, t]) => el("button", { type: "button", role: "radio", "aria-checked": String(r.auto === v), onclick: () => { if (v === false) return choisirRoles(r, nombre, col, () => { garder(); dessiner(); }); r.auto = v; garder(); dessiner(); } }, t)));
       if (enLigne) robotsLigne.replaceChildren(el("div", {}, el("b", {}, "Bots pour compléter"), el("small", { class: "note" }, enLigne() < MIN ? `Il faut être ${MIN} : ils prennent les places vides.` : "Ils jouent et votent, sans parler.")), el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Moins de bots", disabled: nbBots(r, enLigne()) <= Math.max(0, MIN - enLigne()), onclick: () => { r.bots = nbBots(r, enLigne()) - 1; garder(); dessiner(); } }, "−"), el("b", {}, String(nbBots(r, enLigne()))), el("button", { type: "button", "aria-label": "Plus de bots", disabled: n >= MAX, onclick: () => { r.bots = nbBots(r, enLigne()) + 1; garder(); dessiner(); } }, "+")));
       const ouvert = plus.open; plus.replaceChildren(el("summary", {}, "Options"), ...choix()); plus.open = ouvert;
-      note.textContent = r.auto === "decouverte" ? "Cinq rôles simples, pour une première partie" : r.auto ? `Conseillé pour ${Math.max(n, MIN)} joueurs` : r.roles.length === n ? "Rôles choisis par toi" : `Tu as choisi ${pl(r.roles.length, "rôle")} pour ${pl(n, "joueur")} : le jeu ajuste avec des villageois.`;
+      note.textContent = r.auto === "decouverte" ? "Cinq rôles simples, pour une première partie" : r.auto ? `Conseillé pour ${Math.max(n, MIN)} joueurs` : ecartes(r, Math.max(n, MIN), col) || (r.roles.length === n ? "Rôles choisis par toi" : `Tu as choisi ${pl(r.roles.length, "rôle")} pour ${pl(n, "joueur")} : le jeu ajuste avec des villageois.`);
     };
     const choix = () => [
       segment("Temps pour jouer", [["rapide", "Court"], ["normal", "Normal"], ["tranquille", "Long"], ["libre", "Libre"]], r.rythme, v => { r.rythme = v; garder(); dessiner(); }),
@@ -104,12 +106,14 @@
     if (r.auto) { r.roles = rolesPour(r, Math.max(nombre(), MIN), col); r.auto = false; }
     const total = el("p", { class: "note" }), force = el("p", { class: "note equilibre", role: "status" }), liste = el("ul", { class: "catalogue compteurs" });
     const dessiner = () => {
+      const N = Math.max(nombre(), MIN), meute = r.roles.filter(x => ROLES[x] && estDeLaMeute(x)).length;
       total.textContent = `${pl(r.roles.length, "rôle")} pour ${pl(nombre(), "joueur")}`;
-      const b = equilibre(rolesPour({ ...r, auto: false }, Math.max(nombre(), MIN), col)); force.replaceChildren(el("b", {}, b.texte), b.conseil ? " " + b.conseil : ""); force.dataset.camp = b.avantage;
+      const b = equilibre(rolesPour({ ...r, auto: false }, N, col)), alerte = ecartes(r, N, col); force.replaceChildren(el("b", {}, alerte || b.texte), !alerte && b.conseil ? " " + b.conseil : ""); force.dataset.camp = alerte ? "loups" : b.avantage;
       liste.replaceChildren(...parCamp(Object.keys(ROLES).filter(k => !(col && SANS_TELEPHONE.includes(k))), k => {
-        const n = r.roles.filter(x => x === k).length, lot = ROLES[k].lot, change = d => { if (lot) r.roles = d > 0 ? [...r.roles, ...Array(lot).fill(k)] : r.roles.filter(x => x !== k); else if (d > 0) r.roles.push(k); else r.roles.splice(r.roles.lastIndexOf(k), 1); r.auto = false; dessiner(); fini(); };
-        return el("li", { class: n ? "" : "absent" }, vignette(k), el("div", {}, el("b", {}, ROLES[k].nom), el("p", {}, ROLES[k].court)),
-          el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Enlever " + ROLES[k].nom, disabled: !n, onclick: () => change(-1) }, "−"), el("b", {}, String(n)), el("button", { type: "button", "aria-label": "Ajouter " + ROLES[k].nom, disabled: (ROLES[k].unique || lot) && n > 0, onclick: () => change(1) }, "+")));
+        const n = r.roles.filter(x => x === k).length, lot = ROLES[k].lot, ok = possible(k, N), plein = estDeLaMeute(k) && meute >= loupsMax(N);
+        const change = d => { if (lot) r.roles = d > 0 ? [...r.roles, ...Array(lot).fill(k)] : r.roles.filter(x => x !== k); else if (d > 0) r.roles.push(k); else r.roles.splice(r.roles.lastIndexOf(k), 1); r.auto = false; dessiner(); fini(); };
+        return el("li", { class: ok ? n ? "" : "absent" : "impossible" }, vignette(k), el("div", {}, el("b", {}, ROLES[k].nom), el("p", {}, ok ? ROLES[k].court : `Dès ${DES[k]} joueurs`)),
+          (ok || n > 0) && el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Enlever " + ROLES[k].nom, disabled: !n, onclick: () => change(-1) }, "−"), el("b", {}, String(n)), el("button", { type: "button", "aria-label": "Ajouter " + ROLES[k].nom, disabled: !ok || plein || (ROLES[k].unique || lot) && n > 0, onclick: () => change(1) }, "+")));
       }));
     };
     dessiner();
@@ -198,7 +202,7 @@
     };
     const voir = () => { if (partie === p) afficher(p); };
     p.arrets.push(s.ecouter("etat", voir), s.ecouter("prive", voir), s.ecouter("canaux", () => { arbitrer(); voir(); }), s.ecouter("hote", arbitrer),
-      s.ecouter("joueurs", () => { if (s.joueurs.some(j => j.id === s.moi)) for (const id of p.arbitre?.G.ordre ?? []) if (!p.arbitre.G.bots?.includes(id) && !s.joueurs.some(j => j.id === id)) p.arbitre.commande("partir", id); voir(); }),
+      s.ecouter("joueurs", () => { if (s.joueurs.some(j => j.id === s.moi)) p.arbitre?.presents(s.joueurs.map(j => j.id)); voir(); }),
       s.ecouter("fin", r => { if (partie !== p) return; arreter(); ecran(entete(JEU, accueil), el("p", { class: "attente" }, r === "exclu" ? "L'hôte t'a retiré de la partie." : r === "perdu" ? "La connexion est perdue. Reviens par « Un téléphone chacun » pour reprendre." : "La partie est fermée."), bouton("Retour", accueil, "fort")); }));
     arbitrer();
     p.h = setInterval(() => battre(p), 150);
@@ -249,6 +253,7 @@
       if (parle(p) && !fini) Narrateur.dire(k);
     }
     if (!p.ouvert && t >= e.ouvert) { p.ouvert = true; if (parle(p) && e.data?.morts?.length && t < e.ouvert + 1500) Sons.jouer("gong", { force: true }); afficher(p, true); }
+    if (!p.s.estHote && e.fin && e.nom !== "fin" && p.retard !== e.n && t > Math.max(e.fin, e.ouvert) + 8000) { p.retard = e.n; p.recit.textContent = "Le téléphone de l'hôte ne répond plus. Garde cet écran allumé : un autre téléphone prend le relais dans une minute."; }
     const reste = e.fin && t >= e.ouvert ? Math.max(0, Math.ceil((e.fin - t) / 1000)) : null, montre = reste !== null && (e.acteurs || p.demande) && !["fin"].includes(e.nom);
     if (p.minuteur) { p.minuteur.hidden = !montre; if (montre) { const x = reste > 59 ? `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}` : String(reste); if (p.minuteur.textContent !== x) { p.minuteur.textContent = x; p.minuteur.classList.toggle("presse", reste <= 10); } } }
     if (montre && reste === 0 && p.eclair !== e.n) { p.eclair = e.n; if (["debat", "parole", "vote"].includes(e.nom)) { document.body.classList.add("temps-ecoule"); setTimeout(() => document.body.classList.remove("temps-ecoule"), 1600); } }
@@ -272,7 +277,7 @@
     // Le bruit d'un fantôme sort de la TV si elle parle, sinon du téléphone de l'hôte (de tous, à distance).
     const br = E.id + "." + (E.bruit?.n ?? 0); if (p.bruit !== undefined && p.bruit !== br && E.bruit) { if (parle(p)) Sons.jouer(E.bruit.nom, { force: true }); if (e.nom === "fin" || !m0(p)?.vivant || E.options.lieu === "distance") alerter("Un fantôme rôde dans le village…"); } p.bruit = br;
     const m = moiDans(p); dessinerHaut(p); dessinerBas(p, m, prive);
-    const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, s.estHote, p.col && p.passage, prive?.mort]);
+    const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, E.noms, s.estHote, p.col && p.passage, prive?.mort]);
     if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY; p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; scrollTo(0, y); }
     dessinerFil(p, canal);
     if (e.nom === "fin") cloturer(p);

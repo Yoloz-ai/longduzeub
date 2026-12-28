@@ -9,7 +9,7 @@ var TeleTV = (function () {
     function partir() { location.replace("../tv/" + (o._autre ? "?code=" + code : "")); }
     if (!code || !Acces.pret) { partir(); return null; }
     var ses = Math.random().toString(36).slice(2, 8), casier = Paire.casier(code), n = 0, neuf = Paire.tri(), hote = null, paires = {}, photos = {}, essais = 0, prochain = 0, boite = [], derniere = 0, bientot = 0, depose = false, refus = false;
-    var dernier = "", v = 0, rates = 0, minuterie = 0, debut = 0, tPhase = 0, fini = false, T = { code: code, gens: [], lent: true, lien: "secours", phase: "attente", etat: {} };
+    var dernier = "", v = 0, rates = 0, minuterie = 0, bouge = +new Date(), debut = 0, tPhase = 0, fini = false, T = { code: code, gens: [], lent: true, lien: "secours", phase: "attente", etat: {} };
     function dire(nom, a, b) { if (o[nom]) try { o[nom](a, b); } catch (e) { if (window.console) console.error(e); } }
     T.maintenant = function () { return +new Date() + (hote && hote.ecart !== null ? hote.ecart : Acces.ecart); };
 
@@ -41,7 +41,7 @@ var TeleTV = (function () {
 
     /* ---------- Recevoir ---------- */
     function arriver(m, de) {
-      if (!m || !m.y || !neuf(m.i)) return; if (de) m.f = de; var i, l;
+      if (!m || !m.y || !neuf(m.i)) return; bouge = +new Date(); if (de) m.f = de; var i, l;
       if (m.y === "_etat") return recevoirEtat(m.v);
       if (m.y === "_phase") { tPhase = +new Date(); if (m.v !== T.phase) { T.phase = m.v; if (m.v === "attente") { v = 0; T.etat = {}; } dire("etat", T.etat, T.phase); } return; }
       if (m.y === "_gens") { T.gens = m.v; habiller(); return; }
@@ -90,7 +90,9 @@ var TeleTV = (function () {
     }
 
     /* ---------- Suivi de la partie ---------- */
-    function planifier() { clearTimeout(minuterie); if (!fini) minuterie = setTimeout(tour, rates ? Math.min(15000, 2000 * rates) : T.lien === "direct" ? 10000 : T.phase === "jeu" ? 1200 : 2000); }
+    function planifier() { clearTimeout(minuterie); if (!fini) minuterie = setTimeout(tour, rates ? Math.min(15000, 2000 * rates) : rythme()); }
+    // Une lecture à chaque tour. Quand rien ne bouge depuis longtemps, la TV espace ses lectures : oubliée allumée une nuit, elle viderait la part gratuite de Firebase.
+    function rythme() { var calme = (+new Date() - bouge) / 60000, base = T.lien === "direct" ? 10000 : T.phase === "jeu" ? 1200 : 2000; return calme < 10 ? base : Math.max(base, calme < 45 ? 5000 : 30000); }
     function tour() {
       var parti = +new Date();
       Acces.lire(code, function (s, p) {
@@ -102,7 +104,7 @@ var TeleTV = (function () {
         else {
           if (rates >= 3) dire("lien", T.lien); rates = 0; if (!debut) debut = T.maintenant();
           if (tPhase >= parti) p.phase = T.phase; // l'hôte a parlé pendant la lecture : lui est à jour
-          if (p.phase !== T.phase || p.etat !== dernier) { var change = p.phase !== T.phase; T.phase = p.phase; dernier = p.etat; try { e = JSON.parse(p.etat) || {}; } catch (x) { e = {}; } if (p.phase === "attente") v = 0; if (e.v && e.v >= v || !e.v && p.phase === "attente") { v = e.v || 0; T.etat = e; change = true; } if (change) dire("etat", T.etat, T.phase); }
+          if (p.phase !== T.phase || p.etat !== dernier) { var change = p.phase !== T.phase; bouge = +new Date(); T.phase = p.phase; dernier = p.etat; try { e = JSON.parse(p.etat) || {}; } catch (x) { e = {}; } if (p.phase === "attente") v = 0; if (e.v && e.v >= v || !e.v && p.phase === "attente") { v = e.v || 0; T.etat = e; change = true; } if (change) dire("etat", T.etat, T.phase); }
           if (T.lien !== "direct") { demander(); if (!refus && depose) lireBoite(); if (!depose && !bientot && !refus && !Paire.possible()) deposer(); }
         }
         planifier();

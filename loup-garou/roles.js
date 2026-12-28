@@ -75,6 +75,14 @@ const CAMPS = { village: "Village", loups: "Loups", seul: "Solitaire" };
 // Rôles impossibles quand tout le monde partage un seul téléphone (il faudrait informer quelqu'un en secret).
 const SANS_TELEPHONE = ["noir", "flute", "sauvage", "juge"];
 
+// À partir de combien de joueurs un rôle a du sens. Les absents de la liste vont dès 4.
+const DES = { garde: 5, idiot: 5, pretre: 5, bouc: 5, cupidon: 6, fille: 6, ancien: 6, corbeau: 6, detective: 6, trappeur: 6, chevalier: 6, juge: 6, dictateur: 6, louvoyant: 6, hurleur: 6, renard: 7, ours: 7, sauvage: 7, chien: 7, ange: 7, flute: 7, mercenaire: 7,
+  soeur: 8, noir: 8, louveteau: 8, assassin: 8, pyromane: 8, grand: 9, blanc: 9, frere: 11 };
+const possible = (r, n) => n >= (DES[r] ?? 4);
+// Au-delà, les loups gagnent presque sans jouer. Le loup blanc chasse avec eux : il compte.
+const estDeLaMeute = r => ROLES[r].camp === "loups" || r === "blanc";
+const loupsMax = n => n <= 5 ? 1 : nombreDeLoups(n) + 1;
+
 const nombreDeLoups = n => n <= 5 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : n <= 16 ? 4 : 5;
 // Composition conseillée pour n joueurs.
 function composer(n, unSeulTelephone) {
@@ -93,6 +101,15 @@ function decouverte(n) {
   while (r.length < n) r.push("villageois");
   return r;
 }
+// Rend une liste choisie à la main jouable à n joueurs : sans les rôles qui demandent plus de monde, sans meute trop grande, et complète.
+function ajuster(roles, n, unSeulTelephone) {
+  let l = roles.filter(x => ROLES[x] && possible(x, n) && !(unSeulTelephone && SANS_TELEPHONE.includes(x)));
+  if (!l.some(x => ROLES[x].camp === "loups")) l.unshift("loup");
+  while (l.filter(estDeLaMeute).length > loupsMax(n)) { const i = l.lastIndexOf("loup"); l.splice(i >= 0 && l.filter(x => ROLES[x].camp === "loups").length > 1 ? i : l.findLastIndex(estDeLaMeute), 1); }
+  while (l.length > n) { const i = l.lastIndexOf("villageois"), j = i >= 0 ? i : l.findLastIndex(x => ROLES[x].camp !== "loups"), x = l[j]; if (ROLES[x].lot) l = l.filter(y => y !== x); else l.splice(j, 1); }
+  while (l.length < n) l.push("villageois");
+  return l;
+}
 // Le poids de chaque rôle dans la partie : positif s'il aide le village, négatif s'il lui nuit.
 const POIDS = { villageois: 1, voyante: 5, sorciere: 4, chasseur: 3, cupidon: -2, garde: 3, fille: 2, renard: 3, corbeau: 2, ancien: 1, ours: 3, idiot: 2, detective: 3, trappeur: 3, chevalier: 2, pretre: 3, juge: 2, bouc: 0, dictateur: 2, soeur: 2, frere: 2, sauvage: -1, chien: -2,
   loup: -6, noir: -7, grand: -7, louvoyant: -7, louveteau: -7, hurleur: -7, blanc: -3, ange: 0, flute: -3, assassin: -4, pyromane: -4, mercenaire: -1 };
@@ -107,17 +124,17 @@ function surprise(n, unSeulTelephone) {
 }
 function tirerSurprise(n, unSeulTelephone) {
   const melange = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const possibles = camp => melange(Object.keys(ROLES).filter(k => ROLES[k].camp === camp && ROLES[k].unique && !(unSeulTelephone && SANS_TELEPHONE.includes(k))));
+  const possibles = camp => melange(Object.keys(ROLES).filter(k => ROLES[k].camp === camp && ROLES[k].unique && possible(k, n) && !(unSeulTelephone && SANS_TELEPHONE.includes(k))));
   const r = ["loup", ...possibles("loups")].slice(0, nombreDeLoups(n));
   if (n >= 7) r.push(possibles("seul")[0]);
-  r.push(melange(["voyante", "detective", "renard"])[0]);
+  r.push(melange(["voyante", "detective", "renard"].filter(k => possible(k, n)))[0]);
   const reste = possibles("village").filter(x => !r.includes(x));
   while (r.length < n) {
     const place = n - r.length, h = Math.random();
-    if (h < .1 && place >= 2 && n >= 8 && !r.includes("soeur")) r.push("soeur", "soeur");
-    else if (h < .16 && place >= 3 && n >= 11 && !r.includes("frere")) r.push("frere", "frere", "frere");
+    if (h < .1 && place >= 2 && possible("soeur", n) && !r.includes("soeur")) r.push("soeur", "soeur");
+    else if (h < .16 && place >= 3 && possible("frere", n) && !r.includes("frere")) r.push("frere", "frere", "frere");
     else r.push(h > .82 || !reste.length ? "villageois" : reste.pop());
   }
   return r;
 }
-if (typeof module !== "undefined") module.exports = { ROLES, CAMPS, SANS_TELEPHONE, composer, surprise, decouverte, equilibre, POIDS };
+if (typeof module !== "undefined") module.exports = { ROLES, CAMPS, SANS_TELEPHONE, composer, surprise, decouverte, equilibre, POIDS, DES, possible, ajuster, loupsMax, estDeLaMeute };
