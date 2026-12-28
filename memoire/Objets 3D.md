@@ -27,3 +27,8 @@ bash ranger.sh out/verre ../../styles/verre
 `commun/photos`, `commun/objets`, `undercover/personnages`, `loup-garou/cartes`, et `images/` dans `fugitif`, `course`, `rafale`, `plus-proche`, `tanks` et `classement`. Mêmes chemins dans `styles/verre/` et `styles/matiere/`.
 
 Le choix du style est expliqué dans [[Style studio]].
+
+## Icônes animées
+- `source/objets-3d/animer.py` rend la vraie scène de chaque jeu avec un geste à elle, 17 images, puis `python animer.py ranger` fait un calque webp animé (80 à 340 Ko), transparent hors de l'objet, à copier dans `commun/anime/<jeu>.webp`.
+- `commun/anime.js` pose ce calque sur la photo : le jeu affiché dans le menu, une case au hasard dans la grille (deux sur PC), la case sous la souris, et l'accueil du jeu. Rien ne bouge avec « Moins d'animations », le réglage du téléphone ou l'économie de données.
+- Calculé seulement dans le style de départ. Le Loup-garou n'en a pas encore : son icône change.

@@ -64,7 +64,7 @@ var EcranOnde = (function () {
     texte(scene, "c gris", 0, 840, 1600, "Changez d'équipe sur vos téléphones", 34);
   }
   function indice() {
-    var e = v.etat; haut(e); cadran(e); tourner(null); tete(scene, fiche(e.guide), 420, 96, 96); mots(scene, "gros gauche", 540, 84, 640, 112, pseudo(e.guide) + " cherche un indice", 2, 58); classe(scene, "cherche", true);
+    var e = v.etat; haut(e); cadran(e); tourner(null); tete(scene, fiche(e.guide), e.mode === "ensemble" ? 540 : 420, 96, 96); mots(scene, "gros gauche", e.mode === "ensemble" ? 610 : 540, 84, 640, 112, pseudo(e.guide) + " cherche un indice", 2, 58); classe(scene, "cherche", true);
   }
   function vise() { var e = v.etat; haut(e); indiceHaut(e); cadran(e); pieces.pied = texte(scene, "c moyen gris", 0, 0, 10, "", 30); pieces.pied.style.display = "none"; }
   function pari() {
