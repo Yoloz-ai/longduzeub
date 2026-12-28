@@ -97,7 +97,7 @@ const Tournoi = (() => {
     return loin.sort((x, y) => y.v - x.v || y.t - x.t || y.s - x.s).map((x, i, l) => ({ c: x.c, place: 1 + l.findIndex(y => y.v === x.v && y.t === x.t) }));
   }
   function devins(e) { const max = Math.max(0, ...Object.values(e.pronos)); return max ? { max, ids: Object.keys(e.pronos).filter(id => e.pronos[id] === max) } : null; }
-  function terminer(e) { e.phase = "fin"; e.n++; e.podium = classement(e); e.devins = devins(e); delete e.bilan; delete e.pause; return e; }
+  function terminer(e) { e.phase = "fin"; e.n++; e.podium = classement(e); e.gagnants = membres(e, e.podium[0].c).map(g => g.id); e.devins = devins(e); delete e.bilan; delete e.pause; return e; }
 
   function estimer(n, equipes, format) { const c = equipes || n, duree = b => 15 + 26 * (b === 1 ? 1.05 : b * 1.7 - .9), but = f => butDe(format, f, Math.ceil(Math.log2(c))); return { matchs: c - 1, minutes: Math.max(1, Math.round((9 + (c - 2) * duree(but(false)) + duree(but(true)) + 15) / 60)) }; }
   return { TIRAGE, AFFICHE, ATTENTE, POINT, VAINQUEUR, MIN, MAX, FORMATS, EQUIPES, maxEquipes, repartir, tableau, creer, affiche, manche, lancer, conclure, gagner, forfait, continuer, classement, estimer, estFinale, nomTour, suivant, rang, aVenir, membres, joueursDuMatch, dansMatch, teinte };

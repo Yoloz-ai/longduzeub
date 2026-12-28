@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Nouveau jeu [[Tournoi]] : tableau à élimination ou équipes avec les mini-jeux de la rafale, paris des autres, finale sur la TV. Essayé sur téléphones et TV simulés seulement.
 - Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.
 - Album de la soirée voir [[Soirée]] : photos, dessins, gages, phrases et moments forts, envoyés au groupe en images. Essayé à trois téléphones simulés, pas sur un vrai iPhone.
 - Trois styles 3D au choix dans le Profil : laque et or (au départ), verre coloré, marbre et bois. Tous les dessins à plat restants sont refaits en 3D. En ligne. Voir [[Style studio]] et [[Objets 3D]].

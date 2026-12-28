@@ -178,7 +178,7 @@ function vainqueur(e) {
 }
 function fin(e) {
   const g = moi(), c = e.podium[0].c, gagne = g?.camp === c, place = e.podium.find(p => p.c === g?.camp)?.place; Sons.fin(e.id, g ? gagne : undefined);
-  if (g && memo.comptee !== e.id) { memo.comptee = e.id; garder(); Compte.terminer(JEU, gagne, { place }); bilanFin = typeof Passe !== "undefined" ? Passe.bilan() : null; }
+  if (g && memo.comptee !== e.id) { memo.comptee = e.id; garder(); Compte.terminer(JEU, gagne, { place }); if (!s.essai) Salon.moment?.(`${nomCamp(e, c)} ${e.equipes ? "remportent" : "remporte"} le tournoi`); bilanFin = typeof Passe !== "undefined" ? Passe.bilan() : null; }
   const d = e.devins, noms = d?.ids.map(id => e.gens.find(g => g.id === id)?.pseudo).filter(Boolean) ?? [];
   montrer(gagne ? e.equipes ? "Vous gagnez !" : "Tu gagnes !" : `${nomCamp(e, c)} ${e.equipes ? "gagnent" : "gagne"} !`, el("img", { class: "coupe", src: OBJET, alt: "" }),
     el("ol", { class: "palmares" }, e.podium.map(p => el("li", { class: p.c === g?.camp ? "moi" : "" }, el("b", {}, String(p.place)), visages(e, p.c), el("b", {}, nomCamp(e, p.c))))),
