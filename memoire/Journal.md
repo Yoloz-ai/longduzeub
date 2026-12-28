@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.
 - Nouveau jeu [[Tournoi]] : tableau à élimination ou équipes avec les mini-jeux de la rafale, paris des autres, finale sur la TV. Essayé sur téléphones et TV simulés seulement.
 - Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.
 - Album de la soirée voir [[Soirée]] : photos, dessins, gages, phrases et moments forts, envoyés au groupe en images. Essayé à trois téléphones simulés, pas sur un vrai iPhone.

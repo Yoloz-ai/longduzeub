@@ -17,8 +17,10 @@ const Aides = (() => {
   let bulle = null;
   function astuce(cle, texte) {
     const c = "longduzeub.astuce." + cle; try { if (localStorage.getItem(c)) return false; localStorage.setItem(c, "1"); } catch { return false; }
-    bulle?.remove(); const b = bulle = el("button", "aide-bulle", texte); b.setAttribute("role", "status"); b.onclick = () => b.remove(); document.body.append(b);
-    setTimeout(() => b.remove(), 4000 + texte.length * 60); return true;
+    bulle?.remove(); const b = bulle = el("div", "aide-bulle", texte); b.setAttribute("role", "status"); document.body.append(b);
+    // Elle passe par-dessus les réglages d'un jeu minuté : le doigt la traverse, et le premier appui la fait partir.
+    const partir = () => { b.remove(); document.removeEventListener("pointerdown", partir, true); };
+    setTimeout(() => { if (b.isConnected) document.addEventListener("pointerdown", partir, true); }, 700); setTimeout(partir, 4000 + texte.length * 60); return true;
   }
 
   function regles(etapes) {
@@ -46,18 +48,31 @@ const Aides = (() => {
   }
   function boutonPause(action) { const b = el("button", "aide-bouton-pause"); b.setAttribute("aria-label", "Mettre en pause"); b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.600"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.600"/></svg>'; b.onclick = action; return b; }
 
+  // Un téléphone éteint ou parti sans quitter : l'hôte retire la personne, et plus personne ne l'attend. Braquage a déjà le sien ;
+  // Undercover, Fugitif et Tueur ne savent pas encore continuer après un départ silencieux.
+  const SANS_RETRAIT = ["braquage", "undercover", "fugitif", "tueur"];
+  function retirer(dedans, fermer) {
+    const s = typeof Salon !== "undefined" ? Salon.enCours?.() : null; if (!s?.estHote || s.phase !== "jeu" || s.longue || SANS_RETRAIT.includes(s.jeu) || s.joueurs.length < 3) return null;
+    return { texte: "Quelqu'un ne répond plus ?", detail: "Le retirer, pour ne plus l'attendre.", garder: true, action() {
+      const l = s.joueurs.filter(j => !j.moi).map(j => { const nom = el("b", "", j.pseudo), b = el("button", "", nom); let sur = false;
+        b.onclick = () => { if (!sur) { sur = true; nom.textContent = `Confirmer : retirer ${j.pseudo}`; return; } fermer(); s.exclure(j.id).catch(() => {}); }; return b; });
+      const f = el("button", "btn lien", "Continuer à jouer"); f.onclick = fermer; dedans.replaceChildren(el("h2", "", "Qui ne répond plus ?"), ...l, f);
+    } };
+  }
+
   function partie(choix) {
     const d = el("dialog", "aide-partie"), fermer = () => { d.close(); }, dedans = el("div", "", el("h2", "", "La partie"));
-    for (const c of choix.filter(Boolean)) {
+    const liste = choix.filter(Boolean), r = retirer(dedans, fermer); if (r) liste.splice(-1, 0, r); // juste avant « Quitter »
+    for (const c of liste) {
       const nom = el("b", "", c.texte), b = el("button", "", nom, c.detail ? el("small", "", c.detail) : null); let pret = !c.sur;
-      b.onclick = () => { if (!pret) { pret = true; nom.textContent = "Confirmer : " + c.texte.toLowerCase(); return; } fermer(); c.action(); }; dedans.append(b);
+      b.onclick = () => { if (!pret) { pret = true; nom.textContent = "Confirmer : " + c.texte.toLowerCase(); return; } if (!c.garder) fermer(); c.action(); }; dedans.append(b);
     }
     const f = el("button", "btn lien", "Continuer à jouer"); f.onclick = fermer; dedans.append(f); d.append(dedans);
     d.setAttribute("aria-label", "La partie"); d.onclick = e => { if (e.target === d) fermer(); }; d.addEventListener("close", () => d.remove()); document.body.append(d); d.showModal(); return fermer;
   }
 
   document.head.append(el("style", "", `
-.aide-bulle{position:fixed;z-index:80;left:50%;bottom:calc(148px + var(--bas));translate:-50%;width:max-content;max-width:min(88vw,440px);padding:14px 20px;border:0;border-radius:24px;background:#fff;color:#111;font:500 16px/1.35 inherit;font-family:inherit;text-align:center;box-shadow:0 10px 40px #0008;cursor:pointer;animation:aide-monte .4s cubic-bezier(.22,1,.36,1)}
+.aide-bulle{position:fixed;z-index:80;left:50%;bottom:calc(148px + var(--bas));translate:-50%;width:max-content;max-width:min(88vw,440px);padding:14px 20px;border:0;border-radius:24px;background:#fff;color:#111;font:500 16px/1.35 inherit;font-family:inherit;text-align:center;box-shadow:0 10px 40px #0008;pointer-events:none;animation:aide-monte .4s cubic-bezier(.22,1,.36,1)}
 @keyframes aide-monte{from{opacity:0;transform:translateY(24px)}}
 .aide-regles{display:grid;justify-items:center;align-content:start;gap:12px;width:100%;min-height:250px;padding:14px 12px;border:0;border-radius:24px;background:#ffffff12;color:#fff;font-family:inherit;cursor:pointer;overflow:hidden}
 .aide-image{display:grid;place-items:center;height:140px}.aide-image img{max-width:200px;max-height:140px;object-fit:contain}.aide-regles p{margin:0;min-height:2.7em;max-width:22em;font-size:18px;line-height:1.35;text-align:center;color:#fff}
