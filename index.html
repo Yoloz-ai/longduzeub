@@ -113,6 +113,13 @@ nav a:focus-visible{outline-offset:-3px}
 #dehors,#secours-non{display:grid;gap:14px}#profil #secours-mot{margin-top:12px;color:#fff;text-align:center}#secours-mot:empty{display:none}#effacer{margin-top:8px}
 .code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--carte)}
 .code small{color:var(--doux);font-size:15px}.code b{display:block;font-size:20px;letter-spacing:.06em;-webkit-user-select:all;user-select:all}.code .btn{width:auto;min-height:44px;font-size:16px;background:var(--actif)}
+#son,#plante{margin-top:10px}
+.pr-couleurs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0 24px}.pr-couleurs button{aspect-ratio:1;padding:0;border:0;border-radius:50%;cursor:pointer}.pr-couleurs [aria-pressed=true]{box-shadow:0 0 0 3px #0f0f12,0 0 0 6px #fff}
+.pr-sons{display:flex;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}.pr-sons::-webkit-scrollbar{display:none}.pr-sons button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:var(--carte);color:#fff;font:500 16px/1 inherit;font-family:inherit;cursor:pointer}.pr-sons [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+#moi-plus h2+p{margin-top:-8px}
+.pr-dessins{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pr-dessins button{position:relative;width:100%;aspect-ratio:1;padding:12%;border:0;border-radius:24px;cursor:pointer}.pr-dessins img{display:block;width:100%;height:100%;object-fit:contain}.pr-dessins .ferme{background:#2c2c34!important}.pr-dessins .ferme img{filter:grayscale(1);opacity:.35}.pr-dessins small{position:absolute;inset:auto 0 8px;color:#fff;font-size:14px;font-weight:600;text-align:center}
+.pr-choix{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;margin-top:8px;padding:8px 16px;border:0;border-radius:20px;background:var(--carte);color:#fff;font:500 17px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}.pr-choix i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#0f0f12}.pr-choix i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.pr-choix[aria-checked=true] i{background:#fff}.pr-choix[aria-checked=true] i::after{background:#1f1f25;transform:translateX(20px)}
+.pr-panne{height:180px;padding:14px 16px;font-size:14px}.pr-neuf{list-style:none;margin:0 4px;padding:0;display:grid;gap:16px}.pr-neuf b{display:block;font-size:18px;font-weight:600}.pr-neuf span{color:var(--doux)}
 #plus:empty{display:none}#installer{margin-top:20px!important;text-align:center}
 @media(max-width:350px){.identite .btn,#profil form .btn{font-size:15px;padding:8px}}
 @media(prefers-reduced-motion:reduce){.puce,.tuile,#tous,#tous.vu{transition:none}.tuile.tire,.feuille[open]>div{animation:none}}
@@ -127,8 +134,8 @@ nav a:focus-visible{outline-offset:-3px}
 <div id="pages" tabindex="0" aria-label="Les jeux, à faire glisser"></div>
 <div id="socle"><a class="btn fort" id="jouer">Jouer</a><div id="puces"></div></div>
 <section id="tous" aria-label="Tous les jeux"><header><h2>Tous les jeux</h2><button class="icone" id="f-tous" type="button" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="hasard" type="button">Au hasard</button></div>
-<ul id="liste"></ul><p id="aucun" hidden>Aucun jeu pour ce nombre de joueurs. Change le nombre ou enlève « Sans TV ».</p></section>
+<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="un-seul" type="button" aria-pressed="false">Un seul téléphone</button><button id="hasard" type="button">Au hasard</button></div>
+<ul id="liste"></ul><p id="aucun" hidden>Aucun jeu pour ce nombre de joueurs. Change le nombre ou enlève un filtre.</p></section>
 </main>
 <dialog class="feuille" id="rejoindre" aria-label="Rejoindre une partie"><div>
 <h2>Rejoindre</h2><p>Le jeu s'ouvre tout seul.</p>
@@ -146,11 +153,13 @@ nav a:focus-visible{outline-offset:-3px}
 <label class="btn fort">Prendre une photo<input id="camera" type="file" accept="image/*" capture="user"></label>
 <label class="btn">Choisir une image<input id="galerie" type="file" accept="image/*"></label>
 </div>
+<button class="btn" id="dessins" type="button">Choisir un dessin</button>
 <button class="btn lien" id="sans" type="button">Retirer la photo</button>
 <label class="titre" for="pseudo">Ton pseudo</label>
 <form id="fpseudo"><input class="champ" id="pseudo" maxlength="16" autocomplete="nickname" enterkeyhint="done" required><button class="btn fort">Enregistrer</button></form>
 <p id="mot" role="status"></p>
 </div>
+<section id="moi-plus"></section>
 <section id="plus"></section>
 <section>
 <h2>Mes statistiques</h2>
@@ -183,7 +192,9 @@ nav a:focus-visible{outline-offset:-3px}
 <div class="code"><span><small>Code de secours</small><b id="lesecours"></b></span><button class="btn" id="secours-copier" type="button">Copier</button></div></div>
 <p id="secours-mot" role="status"></p>
 </section>
+<section id="confort"></section>
 <button class="btn" id="son" type="button">Musique et bruitages</button>
+<button class="btn" id="plante" type="button">Ça a planté</button>
 <button class="btn lien" id="effacer" type="button">Effacer toutes mes données</button>
 <p id="installer" hidden>Pour garder ton compte, installe d'abord l'app : bouton Partager, puis « Sur l'écran d'accueil ».</p>
 </main>
@@ -227,21 +238,22 @@ function lancer(e,j){
   Sons.entrer(j.page);if(self===top){e.preventDefault();Cadre.ouvrir(j.page)}
 }
 JEUX.forEach((j,i)=>{
-  pages.append(teindre(faire('article','jeu',image(j,i>1),faire('div','texte',faire('h2','',j.nom),faire('p','',j.phrase||''),faire('small','',j.page?j.joueurs||'':'À venir'))),j));
+  pages.append(teindre(faire('article','jeu',image(j,i>1),faire('div','texte',faire('h2','',j.nom),faire('p','',j.phrase||''),faire('small','',j.page?(j.joueurs||'')+(j.seul?', même sans réseau':''):'À venir'))),j));
   const p=teindre(faire('button','puce',image(j)),j);p.setAttribute('aria-label',j.nom);p.onclick=()=>aller(i);puces.append(p);
   const t=teindre(faire(j.page?'a':'button','tuile',image(j),faire('b','',j.nom,faire('small','',j.page?`${j.min} à ${j.max}${j.tv?', avec TV':''}`:'À venir'))),j);if(j.page)t.href=j.page;
   t.onclick=e=>{if(large.matches)return lancer(e,j);if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();aller(i,false);voirTous(false)};
   $('liste').append(faire('li','',t));
 });
 // Filtres : combien on est, avec ou sans TV. « Au hasard » tire parmi ce qui reste affiché.
-let combien=0,sansTV=false;
+let combien=0,sansTV=false,seul=false;
 function filtrer(){
-  $('n-joueurs').textContent=combien?`On est ${combien}`:'On est…';$('n-moins').disabled=!combien;$('n-plus').disabled=combien>29;$('sans-tv').setAttribute('aria-pressed',sansTV);
-  const l=[...$('liste').children];JEUX.forEach((j,i)=>{l[i].hidden=!!combien&&(combien<j.min||combien>j.max)||sansTV&&!!j.tv});
+  $('n-joueurs').textContent=combien?`On est ${combien}`:'On est…';$('n-moins').disabled=!combien;$('n-plus').disabled=combien>29;$('sans-tv').setAttribute('aria-pressed',sansTV);$('un-seul').setAttribute('aria-pressed',seul);
+  const l=[...$('liste').children];JEUX.forEach((j,i)=>{l[i].hidden=!!combien&&(combien<j.min||combien>j.max)||sansTV&&!!j.tv||seul&&!j.seul});
   const reste=l.filter(x=>!x.hidden).length;$('aucun').hidden=!!reste;$('hasard').disabled=!reste;
 }
 $('n-moins').onclick=()=>{combien=combien<2?0:combien-1;filtrer()};$('n-plus').onclick=()=>{combien=combien?combien+1:4;filtrer()};
 $('sans-tv').onclick=()=>{sansTV=!sansTV;filtrer()};
+$('un-seul').onclick=()=>{seul=!seul;filtrer()};
 $('hasard').onclick=async()=>{
   const l=[...$('liste').children].filter(x=>!x.hidden&&x.firstChild.href);if(!l.length)return;$('hasard').disabled=true;let x;
   for(let k=calme.matches?5:0;k<6;k++){x=l[Math.floor(Math.random()*l.length)];const t=x.firstChild;x.scrollIntoView({block:'center',behavior:calme.matches?'auto':'smooth'});t.classList.remove('tire');void t.offsetWidth;t.classList.add('tire');Sons.jouer('clic');await new Promise(f=>setTimeout(f,230+k*70))}
@@ -309,7 +321,7 @@ async function faire(action,bravo){
   catch(e){dessiner();dire(e.code||!/[.]$/.test(e.message)?"Gardé sur ce téléphone, mais pas envoyé au groupe. Vérifie ta connexion.":e.message)}
   amis();
 }
-for(const id of ['camera','galerie'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)faire(async()=>Compte.modifier({photo:await Compte.reduire(f)}),'Photo enregistrée.')};
+for(const id of ['camera','galerie'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)faire(async()=>{const photo=await Compte.reduire(f);Compte.changerStyle({dessin:''});return Compte.modifier({photo})},'Photo enregistrée.')};
 $('sans').onclick=()=>faire(()=>Compte.modifier({photo:''}),'Photo retirée.');
 $('fpseudo').onsubmit=e=>{e.preventDefault();const p=$('pseudo').value.trim();if(p)faire(()=>Compte.modifier({pseudo:p}),'Pseudo enregistré.')};
 const avecPseudo=f=>async()=>{if(!Compte.moi().pseudo)throw new Error("Enregistre d'abord ton pseudo.");try{await f()}catch(e){throw e.code?new Error("Pas de connexion au groupe. Réessaie dans un instant."):e}};
@@ -353,6 +365,7 @@ Onglets.ajouter({id:'profil',nom:'Profil',el:$('profil'),icone:'<svg viewBox="0 
 </script>
 <script src="classement/passe.js"></script>
 <script src="classement/classement.js"></script>
+<script src="commun/profil.js"></script>
 <script src="commun/cadre.js"></script>
 <script>Onglets.ouvrir()</script>
 <script src="commun/rejoindre.js"></script>

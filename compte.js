@@ -3,8 +3,11 @@
 //   await Compte.joueurs()            -> tous les joueurs du groupe, toi compris
 //   Compte.terminer("Mon jeu", true)  -> compte une partie (true = gagnée) pour ce téléphone
 //   Compte.avatar(joueur)             -> élément rond avec la photo, ou l'initiale, et le contour gagné
+//   Compte.couleur(joueur)            -> la couleur du joueur, choisie dans son profil ou tirée de son pseudo
+//   Compte.debut(cle, numéro)              -> le salon dit quand la partie commence : l'expérience tient compte de la durée
+//   Compte.pannes()                   -> les dernières erreurs, pour le bouton « Ça a planté » du profil
 //   Compte.changerStyle({...}) / Compte.changerPasse({...}) / Compte.apresPartie(fn)
-// Les statistiques sont rangées par nom de jeu ; les clés qui commencent par "_" sont réservées (_style, _passe).
+// Les statistiques sont rangées par nom de jeu ; les clés qui commencent par "_" sont réservées (_style, _passe, _mois, _semaine, _face).
 const Compte = (() => {
   const CLE = "longduzeub.compte";
   const vide = () => ({ pseudo: "", photo: "", stats: {}, groupe: "", secours: "" });
@@ -46,11 +49,30 @@ const Compte = (() => {
 
   function modifier(champs) { Object.assign(memoire, champs); garder(); return synchroniser(); }
 
+  // Quand la partie a commencé, gardé pour survivre à un rechargement. Une partie longue (Tueur) a sa propre clé.
+  const DEBUT = "longduzeub.debut", lireDebuts = () => { try { return JSON.parse(localStorage.getItem(DEBUT)) ?? {}; } catch { return {}; } };
+  function debut(cle, n) { const d = lireDebuts(); if (d[cle]?.n === n) return; for (const k in d) if (!(Date.now() - d[k].t < 8 * 864e5)) delete d[k]; d[cle] = { n, t: Date.now() }; try { localStorage.setItem(DEBUT, JSON.stringify(d)); } catch {} }
+  // La minuterie repart à chaque fin : une revanche compte sa propre durée.
+  function minutes(cle) { const d = lireDebuts(), t = d[cle]?.t; if (!t) return 0; d[cle].t = Date.now(); try { localStorage.setItem(DEBUT, JSON.stringify(d)); } catch {} return (Date.now() - t) / 6e4; }
+  // Au-delà de dix minutes, une partie rapporte plus : 4 points par minute, 240 au plus.
+  const enPlus = m => Math.round(Math.min(240, Math.max(0, m - 10) * 4));
+  const jourLocal = () => { const d = new Date(); return Math.floor((Date.now() - d.getTimezoneOffset() * 6e4) / 864e5); };
+  const semaine = () => Math.floor((jourLocal() + 3) / 7), mois = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+  // Le compte du mois et de la semaine : { n: numéro, j: { jeu: [parties, victoires] } }, remis à zéro quand le numéro change.
+  function periode(cle, n, jeu, gagne) { const v = memoire.stats[cle], a = v?.n === n ? v : { n, j: {} }, [p, w] = a.j[jeu] ?? [0, 0]; return { ...a, j: { ...a.j, [jeu]: [p + 1, w + (gagne ? 1 : 0)] } }; }
+  // Face-à-face : qui a gagné quand l'autre a perdu. Envoyé avec la partie suivante, pour ne pas écrire deux fois.
+  function face(id, pseudo, jeu, gagne) {
+    const f = { ...memoire.stats._face }, x = f[id] ?? { n: pseudo, j: {} }, [v, d] = x.j[jeu] ?? [0, 0]; delete f[id];
+    f[id] = { n: pseudo, j: { ...x.j, [jeu]: gagne ? [v + 1, d] : [v, d + 1] } }; for (const k of Object.keys(f).slice(0, -40)) delete f[k];
+    memoire.stats = { ...memoire.stats, _face: f }; garder();
+  }
+
   const suites = [], essai = () => typeof Essai !== "undefined" && Essai.actif; // une partie avec des bots ne compte pas
   function terminer(jeu, gagne, details = {}) {
     if (essai()) return Promise.resolve();
     const s = memoire.stats[jeu] ?? { p: 0, v: 0 };
-    memoire.stats = { ...memoire.stats, [jeu]: { ...s, p: s.p + 1, v: s.v + (gagne ? 1 : 0) } };
+    const plus = enPlus(minutes(details.duree ?? "soiree"));
+    memoire.stats = { ...memoire.stats, [jeu]: { ...s, p: s.p + 1, v: s.v + (gagne ? 1 : 0), ...(s.x || plus ? { x: (s.x || 0) + plus } : {}) }, _mois: periode("_mois", mois(), jeu, gagne), _semaine: periode("_semaine", semaine(), jeu, gagne) };
     garder();
     for (const f of suites) try { f({ jeu, gagne: !!gagne, details }); } catch (e) { console.error(e); }
     return synchroniser().catch(() => {});
@@ -112,13 +134,17 @@ const Compte = (() => {
     return { p, v, taux: p ? Math.round(100 * v / p) : null };
   }
 
+  // Une couleur par joueur, la même partout. Assez foncées pour une initiale blanche.
+  const COULEURS = ["#b3263c", "#b4511b", "#8a6700", "#3f7a22", "#0f7660", "#12708f", "#2f5bc4", "#6a45c9", "#a2349f", "#b02f6b", "#6b5544", "#50606e"];
+  function couleur(j) { const c = j?.style?.couleur ?? j?.stats?._style?.couleur; if (COULEURS.includes(c)) return c; let h = 0; for (const l of j?.pseudo ?? "") h = (h * 31 + l.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; }
+
   function avatar(j) {
     const s = document.createElement("span"); s.className = "rond";
     const contour = j.style?.contour ?? j.stats?._style?.contour;
     if (/^[a-z0-9-]{1,30}$/.test(contour ?? "")) s.classList.add("contour-" + contour);
     if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(j.photo ?? "")) {
       const i = new Image(); i.alt = ""; i.src = j.photo; s.append(i);
-    } else if (j.pseudo) s.append([...j.pseudo][0].toUpperCase());
+    } else if (j.pseudo) { s.append([...j.pseudo][0].toUpperCase()); s.style.background = couleur(j); }
     else s.innerHTML = '<svg viewBox="0 0 24 24" width="58%" height="58%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5Z"/></svg>';
     return s;
   }
@@ -137,5 +163,20 @@ const Compte = (() => {
     finally { URL.revokeObjectURL(url); }
   }
 
-  return { moi, joueurs, terminer, apresPartie: f => suites.push(f), changerStyle, changerPasse, parJeu, connecter, avatar, total, modifier, synchroniser, reduire, creer, rejoindre, quitter, partage, creerSecours, retrouver, toutEffacer, secours: () => memoire.secours, groupe: () => memoire.groupe };
+  // Confort de lecture, choisi dans le profil : textes plus gros, moins d'animations.
+  const CONFORT = "longduzeub.confort", confort = () => { try { return JSON.parse(localStorage.getItem(CONFORT)) ?? {}; } catch { return {}; } };
+  function appliquer() { const c = confort(), h = document.documentElement; h.classList.toggle("gros-texte", !!c.gros); h.classList.toggle("calme", !!c.calme); }
+  function changerConfort(champs) { try { localStorage.setItem(CONFORT, JSON.stringify({ ...confort(), ...champs })); } catch {} appliquer(); }
+  appliquer(); addEventListener("storage", e => { if (e.key === CONFORT) appliquer(); });
+
+  // Journal des pannes : les vingt dernières erreurs, gardées sur ce téléphone seulement.
+  const PANNES = "longduzeub.pannes", pannes = () => { try { return JSON.parse(localStorage.getItem(PANNES)) ?? []; } catch { return []; } };
+  function noter(texte, ou = "") {
+    const l = pannes(), x = { t: Date.now(), page: location.pathname.split("/").slice(-2).join("/"), e: String(texte).slice(0, 300), ou: String(ou).split("/").slice(-2).join("/").slice(0, 80) };
+    if (l.at(-1)?.e === x.e && x.t - l.at(-1).t < 60000) return; try { localStorage.setItem(PANNES, JSON.stringify([...l, x].slice(-20))); } catch {}
+  }
+  addEventListener("error", e => { if (e.message) noter(e.message, `${e.filename}:${e.lineno}`); });
+  addEventListener("unhandledrejection", e => noter(e.reason?.message ?? e.reason, e.reason?.stack?.split("\n")[1] ?? ""));
+
+  return { resteSemaine: () => 7 - (jourLocal() + 3) % 7, COULEURS, couleur, debut, face, semaine, mois, confort, changerConfort, pannes, noter, moi, joueurs, terminer, apresPartie: f => suites.push(f), changerStyle, changerPasse, parJeu, connecter, avatar, total, modifier, synchroniser, reduire, creer, rejoindre, quitter, partage, creerSecours, retrouver, toutEffacer, secours: () => memoire.secours, groupe: () => memoire.groupe };
 })();
