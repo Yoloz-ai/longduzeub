@@ -187,7 +187,9 @@ async function eveil() { try { if (s && !document.hidden) veille = await navigat
 document.addEventListener("visibilitychange", eveil);
 document.getElementById("retour").onclick = ev => {
   if (!s) { if (retour) { ev.preventDefault(); retour(); } return; } ev.preventDefault();
-  ouvrir(el("h2", {}, "Quitter la partie ?"), el("p", { class: "doux" }, s.local ? E().phase === "fin" ? "Le classement ne sera plus affiché." : "Elle reste sur ce téléphone, vous pourrez la reprendre." : "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie."), bouton("Rester", () => fenetre.close(), "fort"), bouton("Quitter", () => { const p = s; s = null; p.quitter(); quitterEcran(); }));
+  Aides.partie([{ texte: "Les règles", action: regles },
+    s.estHote && !s.local && E()?.phase && { texte: "Terminer la partie", detail: "Tout le monde revient dans la salle d'attente.", action: () => s.rejouer().catch(rate), sur: true },
+    { texte: "Quitter", detail: s.local ? E().phase === "fin" ? "Le classement ne sera plus affiché." : "Elle reste sur ce téléphone, vous pourrez la reprendre." : "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", sur: !s.local, action: () => { const p = s; s = null; p.quitter(); quitterEcran(); } }]);
 };
 
 /* ---- Côté hôte */
