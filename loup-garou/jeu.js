@@ -127,7 +127,7 @@
     moment("nuit"); arreter(); Sons.musique("loup-nuit");
     ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#1c2647", photo: "../commun/photos/loup-garou.jpg", nom: "Loup-garou", phrase: "Le village s'endort. Les loups, non.", detail: `De ${HUMAINS} à ${MAX} joueurs`,
       boutons: [{ icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: enLigne, fort: true }, { icone: "seul", texte: "Un seul téléphone", detail: "Posé au milieu de la table", action: unSeul }, { icone: "robot", texte: "Essayer avec des bots", detail: "Seul, rien n'est compté", action: robots }],
-      liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les cartes", action: () => lesCartes() }] }));
+      liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les cartes", action: () => lesCartes() }, { texte: "Crédits", action: () => { location.href = "credits.html"; } }] }));
   }
 
   async function enLigne() {

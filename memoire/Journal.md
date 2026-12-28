@@ -25,3 +25,4 @@
 - Undercover : bots pour compléter, mode photos (33 paires), paris et bruits des éliminés, pause, thèmes de soirée, écran TV. Qui de nous ? : défends-toi puis second vote, pari sur ses propres voix, portraits de fin, écran TV. Loup-garou : bots pour compléter (dès 2 joueurs), rôle des morts, évènements, temps de parole, récit de fin, équilibre annoncé, partie Découverte, 26 nouvelles phrases. Testé sur téléphones et TV simulés seulement.
 - Nouveau jeu [[La bombe]], dans le menu.
 - Nouveau jeu [[Dessin téléphoné]] (dossier `dessin-telephone/`), ajouté au menu, avec sa musique et ses images dans les trois styles.
+- Loup-garou : vraie tête de loup sculptée dans les trois styles (menu, cartes des loups, renard, chien, passe), forme de TlVl8 en CC BY 4.0, lien « Crédits » sur l'accueil du jeu. Voir [[Objets 3D]].

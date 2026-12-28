@@ -77,10 +77,15 @@ def cheveux(c,long=0,x=0,y=0,k=1):   # une calotte derrière la tête, le devant
 P.cheveux=cheveux
 def chasseur():corps('#6b4326');tete();cheveux('#4a2a16');P.bord('#3f5a34',1.8,.64);A.tor(.385,.035,(0,0,1.85),mat('#d9a55a',.2,1));A.tube([(.3,-.1,1.92),(.45,-.05,2.2),(.6,.05,2.36)],.04,mat('#c23b32',.3));i=len(O);A.cyl(.04,1.2,(0,0,1.3),A.ST(),bev=.01);A.box((.11,.09,.85),(0,0,.42),mat('#7a4524',.35),.04);A.tor(.05,.018,(0,0,.86),A.BR());A.group((0,R(6),0),(.66,-.35,.0),1,O[i:])
 P.corps=corps;P.chasseur=chasseur;P.tete=tete;P.arc=lambda*a,**k:None
-def aretes():
+def aretes():   # un filet d'or sur les arêtes marquées seulement
+    import bmesh
     for o in [o for o in bpy.data.objects if o.type=='MESH' and o.data.name.startswith('w')]:
-        q=bpy.data.objects.new('ar',o.data.copy());bpy.context.collection.objects.link(q);q.parent=o.parent;q.matrix_local=o.matrix_local;q.data.materials.clear();q.data.materials.append(mat('#d9a55a',.2,1))
-        w=q.modifiers.new('w','WIREFRAME');w.thickness=.024;w.offset=0;w.use_even_offset=True
+        b=bmesh.new();b.from_mesh(o.data);k=bpy.data.curves.new('ar','CURVE');k.dimensions='3D';k.bevel_depth=.011;k.bevel_resolution=3;k.use_fill_caps=True
+        for e in b.edges:
+            if len(e.link_faces)==2 and e.calc_face_angle()>R(17):
+                l=k.splines.new('POLY');l.points.add(1)
+                for p,v in zip(l.points,e.verts):p.co=(*v.co,1)
+        b.free();q=bpy.data.objects.new('ar',k);bpy.context.collection.objects.link(q);q.parent=o.parent;q.matrix_local=o.matrix_local;k.materials.append(mat('#d9a55a',.2,1))
 def halo(m,c):   # le fond s'éclaire doucement derrière l'objet et s'assombrit vers les bords
     t,b=noeuds(m);g=t.nodes.new('ShaderNodeNewGeometry');d=t.nodes.new('ShaderNodeVectorMath');d.operation='DISTANCE';d.inputs[1].default_value=(0,6.6,2.4);r_=t.nodes.new('ShaderNodeMapRange');r_.interpolation_type='SMOOTHSTEP';r_.inputs[1].default_value=.2;r_.inputs[2].default_value=5.2;r_.inputs[3].default_value=1;r_.inputs[4].default_value=0
     t.links.new(g.outputs['Position'],d.inputs[0]);t.links.new(d.outputs['Value'],r_.inputs[0]);x=t.nodes.new('ShaderNodeMath');x.operation='MULTIPLY';x.inputs[1].default_value=dict(laque=1.1,verre=.75,matiere=.55)[ST_];t.links.new(r_.outputs[0],x.inputs[0]);t.links.new(x.outputs[0],b.inputs['Emission Strength']);b.inputs['Emission Color'].default_value=lin(ton(c,1,1.15))
@@ -95,6 +100,10 @@ def rendre(jeu,nom,w,h,sp):
     S.render.resolution_x=w;S.render.resolution_y=h;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast' if ST_=='laque' else 'AgX - Medium High Contrast';S.view_settings.exposure=.2
     wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;f=wd.node_tree.nodes['Background'].inputs;f[0].default_value=lin('#cfd9ee');f[1].default_value=dict(laque=.09 if bg else .16,verre=.35 if bg else .7,matiere=.16 if bg else .25)[ST_]
     fn();o=None
+    if ST_=='verre':   # verre dépoli dans la masse : trop de facettes pour un verre clair, le loup devenait noir
+        for q in [q for q in bpy.data.objects if q.type=='MESH' and q.data.name.startswith('w')]:
+            i=noeuds(q.data.materials[0])[1].inputs;i['Transmission Weight'].default_value=min(i['Transmission Weight'].default_value,.6)
+            if nom=='noir':i['Base Color'].default_value=lin('#3b3e55')
     if ST_!='verre':aretes()
     if bg:
         n=16;Q=[(-14,0)]+[(3.6+3*sin(pi/2*k/n),3-3*cos(pi/2*k/n)) for k in range(n+1)]+[(6.6,14)];me=bpy.data.meshes.new('f');me.from_pydata([(x,y,z) for y,z in Q for x in(-14,14)],[],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(Q)-1)]);o=bpy.data.objects.new('f',me);S.collection.objects.link(o)
