@@ -149,6 +149,7 @@ dialog[open]{animation:monte .22s ease-out}
 dialog::backdrop{background:#0009}
 @keyframes monte{from{transform:translateY(50%)}}
 dialog h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;font-size:22px;font-weight:700}
+.passe-ouverture h2{justify-content:center}
 dialog h2 button{width:44px;height:44px;border:0;border-radius:50%;background:var(--bouton);font-size:20px}
 dialog p{margin:8px 0;color:var(--doux)}
 .liste-p{display:grid;gap:8px}
