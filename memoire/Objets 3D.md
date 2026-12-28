@@ -23,10 +23,34 @@ bash ranger.sh out/verre ../../styles/verre
 - L'objet d'une photo est dans la moitié haute ; le sol vide en bas laisse la place au texte.
 - Garder les noms et les fonds transparents : `commun/objets/` et `undercover/personnages/` servent aussi de photos de profil et de médailles.
 
+## Le tour de l'objet, à la souris
+Un film d'une seconde par jeu, `commun/tours/<jeu>.webm`, même cadrage que la photo. `index.html` le pose sur la photo pendant le tour.
+
+```bash
+python tour.py undercover            # 64 images (60 par seconde), 160 s par jeu ; sans nom : les 15 jeux, 40 min
+bash film.sh /chemin/commun/tours undercover
+```
+
+Cinq jeux n'en ont pas encore : La bombe, Le menteur, Dessin téléphoné, Longueur d'onde, Tournoi. Quand un film est ajouté, retirer le jeu de `SANS_TOUR` dans `index.html`.
+
+Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début du tour.
+
+## Les scènes d'accueil
+À l'ouverture d'un jeu, l'objet joue une petite scène de jouet, passe au ralenti et **se fige en pleine action**. `Accueil.creer({ film: { src, bruits } })` dans `commun/accueil.js`. La première image est la photo du jeu.
+
+```bash
+python tank_tire.py 540 12            # le centre net (téléphone)
+python tank_tire.py 300 10 large      # tout l'écran d'un ordinateur, en petit
+python scene.py out/tank-tire out/tank-large ../../commun/photos/tanks.jpg ../../commun/scenes/tank
+# les autres jeux : python scenes.py JEU 540 12, puis python scenes.py JEU 300 10 large (dossiers out/scene-JEU et out/large-JEU)
+```
+
+Liste et état des scènes : [[Scènes d'accueil]].
+
 ## Où vont les images
 `commun/photos`, `commun/objets`, `undercover/personnages`, `loup-garou/cartes`, et `images/` dans `fugitif`, `course`, `rafale`, `plus-proche`, `tanks` et `classement`. Mêmes chemins dans `styles/verre/` et `styles/matiere/`.
 
 Le choix du style est expliqué dans [[Style studio]].
 
 ## Icônes animées
-- Refusé : des animations d'icônes fabriquées par Claude. Des animations déjà faites seront fournies ; d'ici là les icônes sont fixes. `commun/anime.js` est prêt à poser une animation par jeu.
+- Refusé : des animations d'icônes fabriquées par Claude. Des animations déjà faites seront fournies ; d'ici là les icônes sont fixes. Le tour de l'objet à la souris (plus haut) vient d'une autre branche : à garder ou non, le propriétaire décide. `commun/anime.js` est prêt à poser une animation par jeu.
