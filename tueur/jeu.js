@@ -223,17 +223,17 @@ const liste = () => `<ul class="gens">${gens().map(j => `<li class="${j.mort ? "
 
 // La partie dure toute la soirée : pas de musique pendant, et un bruit seulement pour ce que tout le monde apprend.
 // La même nouvelle s'affiche en grand : on la voit même sans le son.
-function annoncer(t, id) {
+function annoncer(t, id, genre = "") {
   if (!t || document.hidden) return; document.querySelector(".annonce")?.remove();
-  const d = document.createElement("div"); d.className = "annonce"; d.setAttribute("role", "status"); d.innerHTML = `<div>${id ? av(id, "geant") : ""}<b>${e(t[0])}</b><p>${e(t[1])}</p></div>`;
-  photos(d); d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 4000);
+  const d = document.createElement("div"); d.className = "annonce " + genre; d.setAttribute("role", "status"); d.innerHTML = `<div>${id ? av(id, "geant") : ""}<b>${e(t[0])}</b><p>${e(t[1])}</p></div>`;
+  photos(d); d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 4400);
 }
 let entendu = null;
 function sonner() {
   Sons.musique(etat.phase === "jeu" ? null : "tueur"); const n = etat.id + etat.journal.length;
   if (entendu?.startsWith(etat.id) && entendu !== n && etat.journal.length) {
     const l = etat.journal.at(-1); Sons.commun(l.type === "prime" ? "nouvelle" : "gong");
-    annoncer(l.type === "finale" ? ["Finale à trois", "Le temps devient court."] : l.type === "prime" ? [l.a === salon.moi ? "Ta tête est mise à prix" : `Une prime sur ${joueur(l.a)?.pseudo ?? "?"}`, "Deux victimes d'un coup pour qui l'élimine."] : l.type === "parti" ? null : [`${joueur(l.b)?.pseudo ?? "?"}, c'est fini`, l.texte], l.b ?? l.a);
+    annoncer(l.type === "finale" ? ["Finale à trois", "Le temps devient court."] : l.type === "prime" ? [l.a === salon.moi ? "Ta tête est mise à prix" : `Une prime sur ${joueur(l.a)?.pseudo ?? "?"}`, "Deux victimes d'un coup pour qui l'élimine."] : l.type === "parti" ? null : [`${joueur(l.b)?.pseudo ?? "?"}, c'est fini`, l.texte], l.b ?? l.a, l.b != null ? "mort" : l.type === "prime" ? "prime" : "");
   }
   entendu = n;
 }
@@ -274,7 +274,7 @@ function final() {
       memo.comptee = etat.id; garder();
       try { Compte.terminer(JEU, etat.gagnants.includes(salon.moi), { victimes: joueur(salon.moi).tues, duree: "long.tueur" }); bilan = Passe.bilan(); } catch (x) { console.warn(x); }
     }
-    fermer(); scrollTo(0, 0);
+    fermer(); scrollTo(0, 0); scene.classList.add("premiere"); setTimeout(() => scene.classList.remove("premiere"), 1800);
   }
   const g = etat.gagnants, noms = g.map(pseudo), seul = etat.joueurs.filter(j => !j.mort).length === 1;
   const titre = !g.length ? "Personne ne gagne" : noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)} gagnent` : `${noms[0]} gagne`;
@@ -286,7 +286,12 @@ ${etat.paris?.length ? `<h2>Les paris des fantômes</h2><ul class="gens">${etat.
 ${etat.journal.length ? `<h2>Le film de la partie</h2>${film(etat.journal)}` : ""}
 <div class="bas">${salon.estHote ? btn("rejouer", "Rejouer", "fort") : "<p>L'hôte peut relancer une partie.</p>"}</div>`, "Résultat");
   if (bilan) $("#bilan").append(bilan);
+  // Le journal arrive en tournant, comme dans les vieux films, la première fois qu'on descend jusqu'à lui.
+  const une = $(".gazette"); if (une && gazetteDe !== etat.id && "IntersectionObserver" in window) {
+    une.classList.add("cachee"); const o = new IntersectionObserver(l => { if (!l.some(x => x.isIntersecting)) return; o.disconnect(); gazetteDe = etat?.id; une.classList.replace("cachee", "arrive"); }, { threshold: .15 }); o.observe(une);
+  }
 }
+let gazetteDe = null;
 
 /* ---------- Boutons ---------- */
 const alterner = (l, v) => l.includes(v) ? l.filter(x => x !== v) : [...l, v];

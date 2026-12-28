@@ -229,10 +229,10 @@ const ANNONCES = {
   eclair: () => ["Mission éclair", etat.eclair?.texte ?? ""], vite: l => [`${joueur(l.a)?.pseudo ?? "?"} gagne la mission éclair`, "3 points de plus.", l.a],
   ensemble: l => ["Mission commune réussie", `${joueur(l.a)?.pseudo ?? "?"} était le traître.`, l.a], sabotage: l => ["Mission commune ratée", `${joueur(l.a)?.pseudo ?? "?"} était le traître.`, l.a],
 };
-function annoncer(t) {
+function annoncer(t, genre = "") {
   if (!t || document.hidden) return; document.querySelector(".annonce")?.remove();
-  const d = document.createElement("div"); d.className = "annonce"; d.setAttribute("role", "status"); d.innerHTML = `<div>${t[2] ? av(t[2], "geant") : '<img src="../commun/objets/mission-secrete.png" alt="">'}<b>${e(t[0])}</b><p>${e(t[1])}</p></div>`;
-  photos(d); d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 4000);
+  const d = document.createElement("div"); d.className = "annonce " + genre; d.setAttribute("role", "status"); d.innerHTML = `<div>${t[2] ? av(t[2], "geant") : '<img src="../commun/objets/mission-secrete.png" alt="">'}<b>${e(t[0])}</b><p>${e(t[1])}</p></div>`;
+  photos(d); d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 4400);
 }
 const signe = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "";
 const points = n => String(n).replace("-", "−");
@@ -241,7 +241,7 @@ let entendu = null;
 function sonner() {
   // Le journal public ne garde que les 12 dernières lignes : on compare la dernière, pas le nombre.
   const l = etat.journal.at(-1), n = etat.id + (l ? [l.t, l.type, l.a, l.b].join() : ""); Sons.musique(etat.phase === "jeu" ? null : "mission-secrete");
-  if (entendu?.startsWith(etat.id) && entendu !== n && l) { Sons.commun(["reussie", "duo", "ensemble", "vite"].includes(l.type) ? "bon" : "nouvelle"); annoncer(ANNONCES[l.type]?.(l)); } entendu = n;
+  if (entendu?.startsWith(etat.id) && entendu !== n && l) { Sons.commun(["reussie", "duo", "ensemble", "vite"].includes(l.type) ? "bon" : "nouvelle"); annoncer(ANNONCES[l.type]?.(l), l.type === "eclair" ? "foudre" : ["reussie", "duo", "ensemble", "vite"].includes(l.type) ? "tampon" : ""); } entendu = n;
 }
 function dessiner() {
   if (!etat || !salon) return;
@@ -304,7 +304,7 @@ function final() {
       memo.comptee = etat.id; garder();
       try { Compte.terminer(JEU, etat.gagnants.includes(salon.moi), { points: joueur(salon.moi).pts }); bilan = Passe.bilan(); } catch (x) { console.warn(x); }
     }
-    fermer(); scrollTo(0, 0);
+    fermer(); scrollTo(0, 0); scene.classList.add("premiere"); setTimeout(() => scene.classList.remove("premiere"), 2600);
   }
   const g = etat.gagnants, ordre = [...etat.joueurs].sort((a, b) => a.parti - b.parti || b.pts - a.pts);
   const noms = g.map(pseudo), titre = !g.length ? "Personne ne gagne" : noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)} gagnent` : `${noms[0]} gagne`;
