@@ -26,7 +26,7 @@ const Petits = (() => {
 
   const JEUX = {
     taupe(z, c) {
-      const l = c.d.cases, r = serie(c, l.length), mot = el("p", { class: "ordre" }), tete = image(Dessins.bete(0), "cochon"), grille = el("div", { class: "nombres" }, l.length && Array.from({ length: 16 }, (_, i) => toucher(el("button", { type: "button", "aria-label": `Case ${i + 1}` }), (t, ev) => { if (c.fini) return; if (i !== l[r.k]) return rate(ev.currentTarget); if (r.juste(t)) poser(); })));
+      const l = c.d.cases, r = serie(c, l.length), mot = el("p", { class: "ordre" }), tete = image(Dessins.bete(0), "cochon"), grille = el("div", { class: "nombres" }, l.length && Array.from({ length: 16 }, (_, i) => toucher(el("button", { type: "button", "aria-label": `Case ${i + 1}` }), (t, ev) => { if (c.fini) return; if (i !== l[r.k]) { r.faute(); mot.textContent = "Raté, +1 seconde"; return rate(ev.currentTarget); } if (r.juste(t)) poser(); })));
       const poser = () => { mot.textContent = `Encore ${l.length - r.k}`; grille.children[l[r.k]].append(tete); }; poser(); z.append(mot, grille); return () => {};
     },
     calcul(z, c) {
@@ -114,9 +114,29 @@ const Petits = (() => {
       return t => { const n = Math.min(c.d.grilles.length - 1, Math.max(0, Math.floor(t / c.d.pas))); if (n !== k && !c.fini) { k = n; touche = false; mot.textContent = `Grille ${k + 1} sur ${c.d.grilles.length} : où est l'intrus ?`; grille.querySelectorAll("button").forEach(b => b.className = ""); } };
     },
     ordre(z, c) {
-      let k = 1; const mot = el("p", { class: "ordre" }, "Touche le 1");
-      const grille = el("div", { class: "nombres" }, c.d.cases.map((n, i) => toucher(el("button", { type: "button", "data-n": n }, String(n)), (t, ev) => { if (c.fini || n < k) return; if (n !== k) return rate(ev.currentTarget); ev.currentTarget.className = "ok"; k++; c.direct({ p: (k - 1) / 16 }); if (k > 16) c.finir({ score: Math.round(t - c.debut), x: 16 }); else mot.textContent = `Touche le ${k}`; })));
-      z.append(mot, grille); c.auPlusTard = () => ({ score: (17 - k) * 1e5, x: k - 1 }); return () => {};
+      let k = 1, puni = 0; const mot = el("p", { class: "ordre" }, "Touche le 1");
+      const grille = el("div", { class: "nombres" }, c.d.cases.map((n, i) => toucher(el("button", { type: "button", "data-n": n }, String(n)), (t, ev) => { if (c.fini || n < k) return; if (n !== k) { puni += 1000; mot.textContent = `Raté, +1 seconde. Touche le ${k}`; return rate(ev.currentTarget); } ev.currentTarget.className = "ok"; k++; c.direct({ p: (k - 1) / 16 }); if (k > 16) c.finir({ score: Math.round(t - c.debut) + puni, x: 16 }); else mot.textContent = `Touche le ${k}`; })));
+      z.append(mot, grille); c.auPlusTard = () => ({ score: (17 - k) * 1e5 + puni, x: k - 1 }); return () => {};
+    },
+    ballon(z, c) {
+      const ton = Dessins.ballon((c.teinte ? Infos.TEINTES.indexOf(c.teinte) : 0)), boule = image(ton, "gonfle"), aire = el("div", { class: "aire" }, boule), mot = el("p", { class: "ordre" }, "Il peut éclater à tout moment…");
+      const stop = toucher(el("button", { type: "button", class: "plaque champignon" }, el("span", {}, "Stop")), t => { const x = t - c.debut; if (c.fini || x < 300 || x >= c.d.limite) return; mot.textContent = `${Math.round(Infos.cm(x))} cm, bien joué !`; c.finir({ score: Math.round(c.d.limite - x), x: Math.round(x) }); });
+      z.append(mot, aire, stop); return t => { if (c.fini) return; if (t >= c.d.limite) { boule.classList.add("eclate"); mot.textContent = "Boum ! Trop tard"; if (navigator.vibrate) navigator.vibrate(120); return c.finir({ score: Moteur.RATE, x: 0 }); } const e = Infos.cm(t) / Infos.cm(9000); boule.style.transform = `scale(${e}) rotate(${Math.sin(t / 90) * t / 2200}deg)`; };
+    },
+    paires(z, c) {
+      const l = c.d.cartes, r = serie(c, 6), mot = el("p", { class: "ordre" }, "Retiens où sont les paires"); let ouverte = -1, bloque = 0;
+      const cartes = l.map((n, i) => toucher(el("button", { type: "button", class: "carte vue", "aria-label": `Carte ${i + 1}` }, el("i"), image(Dessins.figure(n))), (t, ev) => {
+        const b = cartes[i]; if (c.fini || t - c.debut < c.d.voir || bloque || b.classList.contains("vue")) return; b.classList.add("vue"); if (ouverte < 0) { ouverte = i; return; }
+        const autre = cartes[ouverte]; if (l[ouverte] === n) { ouverte = -1; b.classList.add("ok"); autre.classList.add("ok"); if (r.juste(t)) mot.textContent = `Encore ${6 - r.k}`; return; }
+        r.faute(); rate(b); mot.textContent = "Raté, +1 seconde"; ouverte = -1; bloque = setTimeout(() => { bloque = 0; b.classList.remove("vue"); autre.classList.remove("vue"); }, 550); }));
+      let caches = false; z.append(mot, el("div", { class: "paires" }, cartes));
+      return t => { if (!caches && t >= c.d.voir) { caches = true; cartes.forEach(b => b.classList.remove("vue")); mot.textContent = "À toi ! Retrouve les paires"; } };
+    },
+    tempo(z, c) {
+      const p = c.d.pas, mot = el("p", { class: "ordre" }, "Suis le rythme"), points = el("div", { class: "points" }, Array.from({ length: 8 }, () => el("i"))), nombre = el("b", {}, ""), aide = el("span", {}, "Regarde"), gros = el("button", { type: "button", class: "plaque champignon" }, nombre, aide); let k = 0, somme = 0, bat = -1;
+      toucher(gros, t => { const x = t - c.debut; if (c.fini || x < p * 3.5) return; const e = Math.abs(x - p * (4 + k)); somme += e; points.children[4 + k].className = e < p * .15 ? "ok" : "non"; gros.classList.toggle("bas2"); if (++k === 4) { mot.textContent = "Bien !"; c.finir({ score: Math.round(somme / 4), x: 4 }); } });
+      z.append(mot, points, gros); c.auPlusTard = () => ({ score: (4 - k) * 1e5 + Math.round(somme), x: k });
+      return t => { const n = Math.floor(t / p); if (n === bat || t < 0 || c.fini) return; bat = n; if (n < 4) { nombre.textContent = n + 1; points.children[n].className = "ok"; gros.classList.remove("bat"); void gros.offsetWidth; gros.classList.add("bat"); } else if (!k) { nombre.textContent = "?"; aide.textContent = "Tape !"; mot.textContent = "À toi, continue !"; } };
     },
     vide(z, c) {
       const auto = image(Dessins.voiture(c.teinte ?? "#ff5d6c"), "auto"), route = el("div", { class: "route" }, auto), mot = el("p", { class: "ordre" }, "Freine juste avant le ravin");
@@ -132,7 +152,7 @@ const Petits = (() => {
     c.finir = r => { if (c.fini) return; c.fini = true; zone.classList.add("fini"); c.direct({ f: 1 }); o.finir(r); };
     zone.className = "petit"; zone.replaceChildren(); const suivre = JEUX[o.jeu](zone, c);
     // Le temps qui reste, sauf quand il trahirait la réponse. Rouge et clignotant les trois dernières secondes.
-    const barre = ["feu", "chrono", "vide"].includes(o.jeu) ? null : el("div", { class: "reste" }, el("i")); if (barre) zone.append(barre);
+    const barre = ["feu", "chrono", "vide", "ballon", "tempo"].includes(o.jeu) ? null : el("div", { class: "reste" }, el("i")); if (barre) zone.append(barre);
     const boucle = () => { if (!vif || !zone.isConnected) return; const t = performance.now() - o.debut; suivre(t); if (barre) { barre.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - t / fin))})`; barre.classList.toggle("vite", fin - t < 3000 && !c.fini); } if (!c.fini && t >= fin) c.finir(c.auPlusTard?.() ?? { score: Moteur.ABSENT, x: 0 }); requestAnimationFrame(boucle); };
     boucle(); return () => { vif = false; Mouvement.surSecousse = null; };
   }

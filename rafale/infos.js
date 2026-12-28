@@ -18,11 +18,16 @@ var Infos = {
     fleches: { nom: "Dans quel sens\u00a0?", consigne: "Glisse ton doigt dans le sens de la flèche. Si elle est barrée, glisse à l'opposé !", court: "Glisse dans le sens de la flèche", course: true },
     cible: { nom: "Plein centre", consigne: "Un trait va et vient. Arrête-le le plus près possible du milieu, trois fois.", court: "Arrête le trait au milieu", course: true },
     secouer: { nom: "Secoue !", consigne: "Tiens bien ton téléphone et secoue-le le plus fort possible pendant 8 secondes.", court: "Secoue ton téléphone", course: true, bouge: true },
-    equilibre: { nom: "La bille", consigne: "Pose ton téléphone à plat dans ta main. Garde la bille au milieu en l'inclinant.", court: "Garde la bille au milieu", course: true, bouge: true }
+    equilibre: { nom: "La bille", consigne: "Pose ton téléphone à plat dans ta main. Garde la bille au milieu en l'inclinant.", court: "Garde la bille au milieu", course: true, bouge: true },
+    ballon: { nom: "Le ballon", consigne: "Ton ballon gonfle tout seul. Arrête-le le plus gros possible, avant qu'il éclate !", court: "Arrête le ballon avant qu'il éclate" },
+    paires: { nom: "Les paires", consigne: "Regarde bien les cartes, elles se retournent vite. Retrouve ensuite les six paires.", court: "Retrouve les six paires", course: true },
+    tempo: { nom: "Garde le rythme", consigne: "Le rond bat quatre fois, puis s'arrête. Tape les quatre battements suivants, au même rythme.", court: "Tape les quatre battements suivants" }
   },
   // Temps pendant lequel la TV montre ce qu'il faut retenir ou compter.
   vue: function (jeu, d) { return jeu === "suite" ? d.suite.length * d.pas + 500 : jeu === "troupeau" ? d.voir : 0; },
   // Où en est la voiture : 0 au départ, 1 au bord du ravin.
-  ou: function (d, t) { return Math.pow(Math.max(0, t) / d.temps, d.force); }
+  ou: function (d, t) { return Math.pow(Math.max(0, t) / d.temps, d.force); },
+  // Taille du ballon, en centimètres.
+  cm: function (t) { return 12 + Math.max(0, t) / 125; }
 };
 if (typeof module !== "undefined") module.exports = Infos;

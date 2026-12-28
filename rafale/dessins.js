@@ -16,6 +16,11 @@ var Dessins = (function () {
   // Vue de côté, tournée vers la droite, posée en bas de l'image. La couleur est une des douze teintes d'infos.js.
   function voiture(couleur) { return img("voiture-" + couleur.slice(1).toLowerCase(), 0, 13); }
   function coeur(plein) { return plein ? img("coeur") : '<g opacity=".18">' + img("coeur") + "</g>"; }
+  // Les six figures des paires : les quatre formes, un cochon et un mouton.
+  function figure(i) { return i < 4 ? forme(i) : bete(i === 4 ? 0 : 2); }
+  // Un ballon : une boule de la couleur la plus proche de celle du joueur, un nœud et sa ficelle.
+  var BALLONS = ["r", "b", "v", "j", "p", "j", "b", "r", "v", "p", "j", "b"];
+  function ballon(i) { return '<path d="M50 88Q42 104 54 116T48 138" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M50 80 42 94H58Z" fill="' + { r: "#c01f35", b: "#1b5fc0", v: "#12804f", j: "#c98a10", p: "#7636c4" }[BALLONS[i % 12]] + '"/>' + img("rond-" + BALLONS[i % 12], 2, -8, 96); }
   function fantome() { return img("fantome"); }
   function a(x, y, e, s) { return '<g transform="translate(' + x + " " + y + ") scale(" + e + ')">' + s + "</g>"; }
   var tuile = function (x, y, t, n) { return img("carre-" + t, x - 3, y - 3, 46) + '<text x="' + (x + 19) + '" y="' + (y + 30) + '" font-size="27" font-weight="800" text-anchor="middle" fill="#fff" font-family="Host Grotesk,Arial,sans-serif">' + n + "</text>"; };
@@ -34,7 +39,10 @@ var Dessins = (function () {
     fleches: function () { return fleche(0); },
     cible: function () { return img("../commun/objets/plus-proche"); },
     secouer: function () { return img("../fugitif/images/poche", 10, 10, 80) + '<path d="M12 30Q2 50 12 72M88 28Q98 50 88 72" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'; },
-    equilibre: function () { return '<circle cx="50" cy="50" r="46" fill="#1b2036"/><circle cx="50" cy="50" r="44" fill="none" stroke="#d9a55a" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="4"/>' + img("rond-j", 46, 26, 32); }
+    equilibre: function () { return '<circle cx="50" cy="50" r="46" fill="#1b2036"/><circle cx="50" cy="50" r="44" fill="none" stroke="#d9a55a" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="4"/>' + img("rond-j", 46, 26, 32); },
+    ballon: function () { return a(10, 2, .78, ballon(0)); },
+    paires: function () { return '<rect x="4" y="16" width="42" height="68" rx="6" fill="#fff"/><rect x="54" y="16" width="42" height="68" rx="6" fill="#fff"/>' + a(8, 33, .34, forme(3)) + a(58, 33, .34, forme(3)); },
+    tempo: function () { return '<circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/><circle cx="50" cy="50" r="37" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>' + img("rond-r", 22, 22, 56); }
   };
   // Une flèche sur une boule : s = 0 droite, 1 bas, 2 gauche, 3 haut ; barree = il faut aller à l'opposé.
   function fleche(s, barree) { return img(barree ? "rond-r" : "rond-b") + '<path transform="rotate(' + s * 90 + ' 50 50)" d="M22 42H52V24L82 50 52 76V58H22Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' + (barree ? '<path d="M18 82 82 18" stroke="#2b0512" stroke-width="13" stroke-linecap="round"/>' : ""); }
@@ -45,6 +53,6 @@ var Dessins = (function () {
     if (g.genre === "tourne") return forme(2, ton).replace("<image", '<g transform="rotate(' + (x ? 180 : 0) + ' 50 50)"><image') + "</g>";
     return x && g.genre === "taille" ? a(14, 14, .72, s) : s;
   }
-  return { svg: svg, forme: forme, bete: bete, voiture: voiture, coeur: coeur, fantome: fantome, icone: icone, fleche: fleche, caseIntrus: caseIntrus, TONS: TONS4, ENCRES: ENCRES, MOTS: MOTS };
+  return { svg: svg, forme: forme, bete: bete, voiture: voiture, coeur: coeur, fantome: fantome, icone: icone, fleche: fleche, figure: figure, ballon: ballon, caseIntrus: caseIntrus, TONS: TONS4, ENCRES: ENCRES, MOTS: MOTS };
 })();
 if (typeof module !== "undefined") module.exports = Dessins;

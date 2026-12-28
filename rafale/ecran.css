@@ -66,6 +66,43 @@
 .re-jeton b{font-size:31px;line-height:36px}.re-sec.vite{background:#ff3d55!important;-webkit-animation:re-vite .4s infinite alternate;animation:re-vite .4s infinite alternate}
 @-webkit-keyframes re-vite{to{opacity:.35}}@keyframes re-vite{to{opacity:.35}}
 .re-pause{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(21,15,6,.88);font-size:46px}.re-pause b{display:block;margin-top:290px;font-size:190px;line-height:220px;font-weight:800}
-.re-surprise{position:absolute;left:0;right:0;top:-24px;font-size:46px;line-height:52px;font-weight:800;color:#ffc93c}
+.re-surprise{position:absolute;left:0;right:0;top:-12px;font-size:46px;line-height:52px;font-weight:800;color:#ffc93c}
 .re-duel{position:absolute;top:30px;width:520px;-webkit-animation:re-pop .5s both;animation:re-pop .5s both}.re-duel b{display:block;margin-top:14px;font-size:72px;line-height:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.re-duel span:last-child{display:block;font-size:44px;line-height:60px;color:#ffc93c}
 .re-contre{position:absolute;left:650px;width:300px;top:100px;font-size:64px;color:#d5cabb}
+/* Tirage au sort du mini-jeu : les images filent, puis la bonne se pose. Une autre animation à chaque image, pour qu'elle reparte. */
+.re-logo.file0,.re-logo.file1{left:605px;-webkit-animation:re-file .16s linear both;animation:re-file .16s linear both}.re-logo.file1{-webkit-animation-name:re-file2;animation-name:re-file2}
+@-webkit-keyframes re-file{0%{-webkit-transform:translateY(-190px);opacity:.2}60%,100%{-webkit-transform:none;opacity:1}}@keyframes re-file{0%{transform:translateY(-190px);opacity:.2}60%,100%{transform:none;opacity:1}}
+@-webkit-keyframes re-file2{0%{-webkit-transform:translateY(-190px);opacity:.2}60%,100%{-webkit-transform:none;opacity:1}}@keyframes re-file2{0%{transform:translateY(-190px);opacity:.2}60%,100%{transform:none;opacity:1}}
+.re-logo.pris{-webkit-animation:re-pris .5s cubic-bezier(.2,.9,.3,1) both;animation:re-pris .5s cubic-bezier(.2,.9,.3,1) both}
+@-webkit-keyframes re-pris{0%{-webkit-transform:translateX(425px) scale(1.25)}100%{-webkit-transform:none}}@keyframes re-pris{0%{transform:translateX(425px) scale(1.25)}100%{transform:none}}
+.re-annonce h2{-webkit-animation:re-entre .45s .1s both;animation:re-entre .45s .1s both}.re-annonce p{-webkit-animation:re-entre .45s .25s both;animation:re-entre .45s .25s both}
+@-webkit-keyframes re-entre{0%{-webkit-transform:translateX(120px);opacity:0}100%{-webkit-transform:none;opacity:1}}@keyframes re-entre{0%{transform:translateX(120px);opacity:0}100%{transform:none;opacity:1}}
+/* Bilan : lignes nettes, le perdant tremble, son cœur se brise */
+.re-rang{border-radius:4px;-webkit-animation-name:re-entre;animation-name:re-entre}
+.re-rang.perd{-webkit-animation:re-entre .4s both,re-tremble .5s;animation:re-entre .4s both,re-tremble .5s}
+@-webkit-keyframes re-tremble{0%,100%{margin-left:0}20%,60%{margin-left:-14px}40%,80%{margin-left:14px}}@keyframes re-tremble{0%,100%{margin-left:0}20%,60%{margin-left:-14px}40%,80%{margin-left:14px}}
+.re-vies i.casse{-webkit-animation:re-casse .9s 2.2s both;animation:re-casse .9s 2.2s both}
+@-webkit-keyframes re-casse{0%{-webkit-transform:none;opacity:1}30%{-webkit-transform:scale(1.9);opacity:1}100%{-webkit-transform:translateY(46px) rotate(50deg) scale(.5);opacity:.18}}@keyframes re-casse{0%{transform:none;opacity:1}30%{transform:scale(1.9);opacity:1}100%{transform:translateY(46px) rotate(50deg) scale(.5);opacity:.18}}
+.re-adieu{position:absolute;z-index:3;left:-60px;right:-60px;top:60px;height:400px;background:#b01c40;color:#fff;-webkit-animation:re-bande .45s cubic-bezier(.2,.9,.3,1) both;animation:re-bande .45s cubic-bezier(.2,.9,.3,1) both}
+@-webkit-keyframes re-bande{0%{-webkit-transform:translateX(-1800px) skewX(-8deg)}100%{-webkit-transform:skewX(-8deg)}}@keyframes re-bande{0%{transform:translateX(-1800px) skewX(-8deg)}100%{transform:skewX(-8deg)}}
+.re-adieu>div{-webkit-transform:skewX(8deg);transform:skewX(8deg);padding-top:24px}.re-adieu-un{position:relative;display:inline-block;width:480px}.re-adieu-un .re-rond{color:#fff}.re-adieu-un b{display:block;margin-top:14px;font-size:76px;line-height:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.re-adieu p{margin:8px 0 0;font-size:44px;font-weight:600}.re-esprit{position:absolute;left:290px;top:-10px;width:130px;height:130px;-webkit-animation:re-flotte 1.4s ease-in-out infinite alternate;animation:re-flotte 1.4s ease-in-out infinite alternate}
+@-webkit-keyframes re-flotte{100%{-webkit-transform:translateY(-22px) rotate(8deg)}}@keyframes re-flotte{100%{transform:translateY(-22px) rotate(8deg)}}
+/* Duel */
+.re-duel i{position:absolute;left:0;right:0;top:-20px;bottom:-20px;opacity:.28;-webkit-transform:skewX(-8deg);transform:skewX(-8deg)}.re-duel .re-rond,.re-duel b,.re-duel span:last-child{position:relative}
+.re-contre{font-weight:800;color:#fff;-webkit-animation:re-coup .6s .3s both;animation:re-coup .6s .3s both}
+.re-piste,.re-piste .fil{border-radius:4px}.re-piste .fin{border-radius:0}
+/* Le ballon et le rythme */
+.re-ballon{position:absolute;top:0;height:560px}.re-ballon>div{position:absolute;left:50%;bottom:150px;width:270px;height:270px;margin-left:-135px;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;-webkit-transform:scale(.14);transform:scale(.14)}
+.re-ballon span{position:absolute;left:0;right:0;bottom:56px;font-size:36px;font-weight:800;color:#ffc93c;white-space:nowrap}.re-ballon b{position:absolute;left:4px;right:4px;bottom:8px;font-size:32px;line-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.re-ballon.eclate>div{-webkit-animation:re-boum .35s both;animation:re-boum .35s both}
+@-webkit-keyframes re-boum{0%{opacity:1}40%{-webkit-transform:scale(1.5);opacity:.9}100%{-webkit-transform:scale(1.9);opacity:0}}@keyframes re-boum{0%{opacity:1}40%{transform:scale(1.5);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.re-battement{position:absolute;left:50%;top:20px;width:420px;height:420px;margin-left:-210px;line-height:420px}.re-battement i{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;background:#c22242}.re-battement b{position:relative;font-size:190px;font-weight:800}
+.re-battement.bat0 i{-webkit-animation:re-bat .42s both;animation:re-bat .42s both}.re-battement.bat1 i{-webkit-animation:re-bat2 .42s both;animation:re-bat2 .42s both}.re-battement.seul i{opacity:.35}
+@-webkit-keyframes re-bat{0%{-webkit-transform:scale(1.16)}100%{-webkit-transform:scale(.9)}}@keyframes re-bat{0%{transform:scale(1.16)}100%{transform:scale(.9)}}
+@-webkit-keyframes re-bat2{0%{-webkit-transform:scale(1.16)}100%{-webkit-transform:scale(.9)}}@keyframes re-bat2{0%{transform:scale(1.16)}100%{transform:scale(.9)}}
+/* La fin */
+.re-podium{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;background:#150f06;background:radial-gradient(circle at 50% 45%,#4e3300 0,#271801 55%,#150f06 100%);text-align:center}
+.re-podium h1{margin:0;padding-top:3rem;font-size:5.4rem;line-height:6.4rem;font-weight:800;white-space:nowrap;-webkit-animation:re-pop .6s 3.1s both;animation:re-pop .6s 3.1s both}
+.re-podium p{position:absolute;left:4rem;right:4rem;top:9.4rem;margin:0;font-size:2.2rem;font-weight:600;color:#d5cabb;white-space:pre-wrap;-webkit-animation:re-pop .5s 3.8s both;animation:re-pop .5s 3.8s both}
+.re-podium>div{position:absolute;left:0;right:0;bottom:0}

@@ -30,6 +30,8 @@ function regles() {
     "Tiens ton téléphone à l'horizontale et incline-le comme un volant. Ta voiture accélère toute seule.",
     "Roule sur les cadeaux pour avoir un objet, puis touche-le pour l'utiliser.",
     "Pendant la course, des folies touchent tout le monde : vaches, verglas, voitures géantes.",
+    "Garde le frein en tournant : ta voiture dérape et fait des étincelles. Lâche-le quand elles sont jaunes pour repartir d'un coup.",
+    "Au départ, touche le bouton de droite pile au « Partez ! ». Trop tôt, le moteur cale.",
     "Un sentier de terre raccourcit le tour, mais on y roule moins vite. En l'air, rien ne peut te toucher.",
     "La voiture transparente refait le meilleur tour du circuit : bats-la pour prendre le record.",
     "Le but : gagner la coupe. Le premier d'une course prend 10 points, le deuxième 8, puis 6, 5, 4, 3, 2 et 1.",
@@ -102,6 +104,7 @@ function garderTour(e) {
 /* ---- Côté hôte */
 function nouvelle() {
   const c = Object.keys(Moteur.CIRCUITS); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+  const vus = E()?.courses ?? []; c.sort((a, b) => vus.includes(a) - vus.includes(b)); // une revanche change de circuits
   L.ecrire({ id: Math.random().toString(36).slice(2, 10), phase: "course", manche: 0, courses: c.slice(0, memo.courses), elan: memo.elan, mini: Math.max(memo.mini, s.essai ? 4 : 0), aide: memo.aide, folies: memo.folies, points: {}, gains: {}, records, noms: Object.fromEntries(s.joueurs.map((j, i) => [j.id, { p: j.pseudo, c: i % 8 }])) });
 }
 // Le meilleur tour de chaque circuit, point par point, reste sur le téléphone de l'hôte. La TV en fait un fantôme.
@@ -126,10 +129,10 @@ const suivante = () => { const e = E(); if (s?.estHote && e?.phase === "entre") 
 /* ---- Messages de la TV */
 function message(m) {
   if (m.de !== "tv" || !s) return;
-  if (m.type === "toi") { toi = m.data; Aides.pause({ oui: !!toi.pause, hote: s.estHote, reprendre: () => pauser(false) }); direFantome(); suivre(); if (toi?.etape === "pret" && pret === toi.cle) L.envoyer("tv", "pret", { cle: pret }); }
+  if (m.type === "toi") { toi = m.data; if (toi.etape === "course" && toi.tour > 1) Aides.astuce?.("course.derapage", "Tourne en gardant le frein, puis lâche-le : tu repars d'un coup."); Aides.pause({ oui: !!toi.pause, hote: s.estHote, reprendre: () => pauser(false) }); direFantome(); suivre(); if (toi?.etape === "pret" && pret === toi.cle) L.envoyer("tv", "pret", { cle: pret }); }
   if (m.type === "resultat") resultat(m.data);
   if (m.type === "chrono") volant?.chrono(m.data);
-  if (m.type === "choc") { volant?.choc(m.data); Sons.jouer({ touche: "glisse", foudre: "tonnerre", tournis: "ressort", caisse: "bonus", accel: "elan" }[m.data], { volume: .5 }); }
+  if (m.type === "choc") { volant?.choc(m.data); Sons.jouer({ touche: "glisse", foudre: "tonnerre", tournis: "ressort", caisse: "bonus", accel: "elan", derape: "elan", etincelle: "touche", canon: "glisse" }[m.data], { volume: .5 }); }
 }
 
 /* ---------- Ce qu'on affiche ---------- */
@@ -148,7 +151,7 @@ function suivre() {
   if (e.arrivee && e.phase === "entre") garderTour(e);
   if (e.phase === "entre") return changer(`entre:${e.manche}:${s.estHote}`, entre);
   if (e.arrivee) garderTour(e);
-  if (e.phase === "fin" && finVue !== e.id) return changer("arrivee:" + e.id, () => { compter(e); arrivee(e); suiteAuto = setInterval(() => { finVue = e.id; suivre(); }, 8500); }); // la TV montre d'abord les temps
+  if (e.phase === "fin" && finVue !== e.id) return changer("arrivee:" + e.id, () => { compter(e); arrivee(e); suiteAuto = setInterval(() => { finVue = e.id; suivre(); }, L.lienTV === "absente" ? 3000 : 13500); }); // la TV montre d'abord les temps
   if (e.phase === "fin") return changer(`fin:${s.estHote}`, fin);
 }
 function changer(c, dessin) { if (cle === c) return; if (c !== "volant") { volant?.fermer(); volant = null; } clearInterval(suiteAuto); cle = c; dessin(); }
@@ -209,24 +212,24 @@ const inclinaison = {
 /* ---- Le volant */
 const ROUE = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="82" fill="none" stroke="#0f0f20" stroke-width="30"/><circle cx="100" cy="100" r="82" fill="none" stroke="#fff" stroke-width="20"/><path d="M22 100H178M100 100V178" stroke="#fff" stroke-width="20"/><circle cx="100" cy="100" r="31" fill="var(--c)" stroke="#fff" stroke-width="9"/><path d="M88 18H112" stroke="var(--c)" stroke-width="20"/></svg>';
 const FLECHE = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? "M15 4 7 12l8 8" : "M9 4l8 8-8 8"}"/></svg>`;
-const EFFETS = { tourne: "Tu pars en vrille !", tournis: "Volant inversé !", mini: "Tu as rétréci !", bouclier: "Bouclier actif" };
+const EFFETS = { tourne: "Tu pars en vrille !", tournis: "Volant inversé !", mini: "Tu as rétréci !", charge: "Lâche le frein !", bouclier: "Bouclier actif" };
 function creerVolant() {
-  const doigts = { gauche: false, droite: false, frein: false }; let info = null, dernier = 0, avant = null, doux = 0, tourVu = "", minuteur = 0, enCours = true, dessine = "";
+  const doigts = { gauche: false, droite: false, frein: false }; let info = null, dernier = 0, avant = null, doux = 0, tourVu = "", minuteur = 0, enCours = true, dessine = "", placeVue = 0;
   const geste = (classe, ...c) => el("button", { type: "button", class: "geste " + classe }, ...c);
   const tenir = (b, nomDoigt) => { const mettre = v => ev => { ev.preventDefault(); doigts[nomDoigt] = v; b.classList.toggle("appuye", v); if (v) try { b.setPointerCapture(ev.pointerId); } catch {} }; b.onpointerdown = mettre(true); b.onpointerup = b.onpointercancel = b.onlostpointercapture = mettre(false); return b; };
   const place = el("b"), tour = el("span"), roue = svg(ROUE, "roue"), etat = el("div", { class: "etat", role: "status" }), gauche = el("div", { class: "pouce" }), droite = el("div", { class: "pouce" });
   const mode = el("button", { type: "button", onclick: async () => { const v = memo.mode === "incliner" ? "fleches" : "incliner"; if (v === "incliner" && !await inclinaison.demander()) { etat.textContent = "Inclinaison refusée"; return; } memo.mode = v; garder(); disposer(); } });
   const objet = geste("objet"), racine = el("div", { class: "volant" }, gauche, el("div", { class: "milieu" }, el("div", { class: "infos" }, place, tour), roue, etat, el("div", { class: "reglages" }, mode, el("button", { type: "button", onclick: feuille }, "La partie"))), droite);
-  objet.onpointerdown = ev => { ev.preventDefault(); objet.classList.add("appuye"); if (info?.objet && info.etape === "course") { L.envoyer("tv", "objet"); navigator.vibrate?.(30); } }; objet.onpointerup = objet.onpointercancel = objet.onpointerleave = () => objet.classList.remove("appuye");
+  objet.onpointerdown = ev => { ev.preventDefault(); objet.classList.add("appuye"); if (info?.etape === "compte") { L.envoyer("tv", "canon"); navigator.vibrate?.(30); } else if (info?.objet && info.etape === "course") { L.envoyer("tv", "objet"); navigator.vibrate?.(30); } }; objet.onpointerup = objet.onpointercancel = objet.onpointerleave = () => objet.classList.remove("appuye");
   const bloquer = ev => ev.preventDefault(); racine.addEventListener("touchmove", bloquer, { passive: false }); racine.addEventListener("contextmenu", bloquer);
   function disposer() {
     const f = memo.mode === "fleches", frein = tenir(geste("", el("span", {}, "Frein")), "frein"); doigts.gauche = doigts.droite = doigts.frein = false; mode.textContent = f ? "Incliner" : "Flèches";
-    if (!f) frein.append(el("small", {}, "Pour les virages serrés"));
+    if (!f) frein.append(el("small", {}, "Tiens-le en tournant pour déraper"));
     gauche.className = "pouce" + (f ? " fleches" : ""); droite.className = "pouce" + (f ? " petit" : "");
     if (f) { const g = tenir(geste("", svg(FLECHE(-1))), "gauche"), d = tenir(geste("", svg(FLECHE(1))), "droite"); g.setAttribute("aria-label", "Tourner à gauche"); d.setAttribute("aria-label", "Tourner à droite"); gauche.replaceChildren(g, d); droite.replaceChildren(objet, frein); }
     else { gauche.replaceChildren(frein); droite.replaceChildren(objet); }
   }
-  const clavier = ev => { const v = ev.type === "keydown", k = { ArrowLeft: "gauche", ArrowRight: "droite", ArrowDown: "frein" }[ev.key]; if (k) { doigts[k] = v; ev.preventDefault(); } else if (v && !ev.repeat && ev.key === " " && info?.objet) { L.envoyer("tv", "objet"); ev.preventDefault(); } };
+  const clavier = ev => { const v = ev.type === "keydown", k = { ArrowLeft: "gauche", ArrowRight: "droite", ArrowDown: "frein" }[ev.key]; if (k) { doigts[k] = v; ev.preventDefault(); } else if (v && !ev.repeat && ev.key === " " && (info?.objet || info?.etape === "compte")) { L.envoyer("tv", info.etape === "compte" ? "canon" : "objet"); ev.preventDefault(); } };
   addEventListener("keydown", clavier); addEventListener("keyup", clavier);
   function boucle(h) {
     if (!enCours) return; requestAnimationFrame(boucle);
@@ -244,13 +247,16 @@ function creerVolant() {
     montrer(t) {
       info = t; racine.style.setProperty("--c", Moteur.COULEURS[t.c]);
       place.textContent = t.fini || t.place ? ieme(t.fini || t.place) : ""; tour.textContent = `Tour ${t.tour}/${t.tours}`;
-      etat.textContent = t.fini ? "Arrivé ! Regarde la TV" : t.etape === "pret" ? "Prêt. On attend les autres" : t.etape === "compte" ? "Regarde la TV !" : L.lent ? "Liaison lente : ta voiture roule seule, joue tes objets" : EFFETS[t.effet] ?? (tourVu || t.ecart || "");
-      if (dessine !== String(t.objet)) { dessine = String(t.objet); const o = Moteur.OBJETS[t.objet]; objet.classList.toggle("plein", !!o); objet.replaceChildren(...(o ? [el("img", { src: `images/${t.objet}.png`, alt: "" }), el("span", {}, o.nom), el("small", {}, o.aide)] : [el("span", {}, "Pas d'objet"), el("small", {}, "Roule sur un cadeau")])); }
+      etat.textContent = t.fini ? "Arrivé ! Regarde la TV" : t.etape === "pret" ? "Prêt. On attend les autres" : t.etape === "compte" ? "Regarde le compte à rebours" : L.lent ? "Liaison lente : ta voiture roule seule, joue tes objets" : EFFETS[t.effet] ?? (tourVu || t.ecart || "");
+      racine.classList.toggle("charge", t.effet === "charge");
+      if (placeVue && t.place && t.place !== placeVue) { place.classList.remove("monte", "descend"); void place.offsetWidth; place.classList.add(t.place < placeVue ? "monte" : "descend"); } placeVue = t.place ?? placeVue;
+      const dit = t.etape === "compte" ? "canon" : String(t.objet);
+      if (dessine !== dit) { dessine = dit; const o = dit === "canon" ? null : Moteur.OBJETS[t.objet]; objet.classList.toggle("plein", !!o); objet.classList.toggle("canon", dit === "canon"); if (dit === "canon") return objet.replaceChildren(el("span", {}, "Départ canon"), el("small", {}, "Touche pile au « Partez ! »")); objet.replaceChildren(...(o ? [el("img", { src: `images/${t.objet}.png`, alt: "" }), el("span", {}, o.nom), el("small", {}, o.aide)] : [el("span", {}, "Pas d'objet"), el("small", {}, "Roule sur un cadeau")])); }
     },
     chrono(x) { tourVu = `${x.r ? "Record ! " : ""}Tour en ${Moteur.duree(x.t)} s`; clearTimeout(minuteur); minuteur = setTimeout(() => { tourVu = ""; }, 3000); if (info) this.montrer(info); },
     choc(type) {
-      navigator.vibrate?.(type === "touche" ? [120, 60, 160] : type === "caisse" || type === "accel" ? 25 : 140);
-      if (type === "accel") return; racine.style.setProperty("--flash", type === "caisse" ? "#fff" : type === "tournis" ? "#5fd0ff" : "#ff3d4f"); racine.classList.remove("eclair"); void racine.offsetWidth; racine.classList.add("eclair");
+      navigator.vibrate?.(type === "touche" ? [120, 60, 160] : ["caisse", "accel", "derape", "etincelle"].includes(type) ? 25 : 140);
+      if (type === "accel" || type === "derape" || type === "etincelle") return; racine.style.setProperty("--flash", type === "caisse" ? "#ffffff70" : type === "tournis" ? "#5fd0ff" : "#ff3d4f"); racine.classList.remove("eclair"); void racine.offsetWidth; racine.classList.add("eclair");
     },
     fermer() { enCours = false; removeEventListener("keydown", clavier); removeEventListener("keyup", clavier); racine.remove(); poser(false); },
   };
@@ -277,7 +283,7 @@ function fin() {
   const e = E(), g = e.gagnants ?? []; Sons.fin(e.id, g.includes(s.moi));
   compter(e);
   montrer("Podium", el("div", { class: "elus" }, g.map(id => avatar(id, "geant"))), el("h2", { class: "centre" }, (g[0] === s.moi ? "Tu gagnes" : `${nom(g[0] ?? "")} gagne`) + (e.courses.length > 1 ? " la coupe !" : " !")), tableau(e), bilan,
-    el("div", { class: "bas" }, s.estHote ? bouton("Rejouer", async ev => { ev.target.disabled = true; try { await s.rejouer(); } catch (x) { console.warn(x); ev.target.disabled = false; } }, "fort") : el("p", {}, "L'hôte peut relancer une partie.")));
+    el("div", { class: "bas" }, ...(s.estHote ? [bouton("Revanche", ev => { ev.target.disabled = true; nouvelle(); }, "fort"), bouton("Changer les options", async ev => { ev.target.disabled = true; try { await s.rejouer(); } catch (x) { console.warn(x); ev.target.disabled = false; } }, "lien")] : [el("p", {}, "L'hôte peut lancer une revanche.")])));
 }
 
 accueil();

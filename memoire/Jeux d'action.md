@@ -26,3 +26,11 @@ Braquage, Mini-jeux en rafale, Bataille de tanks et Course de fous. Voir aussi [
 
 ## Course
 - Sept circuits, dont trois avec raccourci et tremplins. Fantôme du record, photo d'arrivée, essai du volant de 10 secondes.
+
+## Déroulé de jeu télé (deuxième tour, 2026-12-28)
+Les quatre TV utilisent `tele/scene.js` : générique, présentation des joueurs, rideau entre les écrans, classement qui glisse, podium et prix de fin. Sur le téléphone, le résultat attend celui de la TV (Rafale, Tanks, Course).
+- **Rafale** : trois mini-jeux de plus (ballon, paires, tempo), choix des mini-jeux par l'hôte, records personnels, roulette avant la surprise.
+- **Tanks** : bonus « obus guidés », annonces (premier tank, doublé, triplé, vengeance), prix (précision, tanks détruits, tirs contre soi). Choix du tank en 6 s.
+- **Course** : dérapage (frein et volant, on lâche quand c'est jaune), départ canon (toucher pile au « Partez ! », trop tôt le moteur cale), annonce du nouveau meneur, revanche directe sur d'autres circuits.
+- **Braquage** : imprévus réglables (contre la montre, chuchoter, relais), une étape sur deux environ, jamais la première, la dernière ni un raccourci. Prix de fin.
+- La TV du Braquage a sa propre page : flèches pour le clavier du code, Échap ou Retour pour quitter.

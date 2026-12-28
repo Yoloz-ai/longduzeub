@@ -6,5 +6,25 @@
 #mot{margin:.8rem 0 1.4rem;font-size:2.6rem;color:#d0d3c9}
 #code{font-size:5rem;line-height:1.1;font-weight:800;letter-spacing:.18em;margin-right:-.18em;color:#c9d3b5}
 #gens{margin-top:2rem}
-#gens span{display:inline-block;margin:0 .7rem 1rem;padding:.7rem 2rem;border-radius:3rem;background:#323a1d;font-size:2.5rem;font-weight:600}
+#gens span{display:inline-block;margin:0 .7rem 1rem;padding:.7rem 2rem;border-radius:.4rem;background:#323a1d;font-size:2.5rem;font-weight:600}
 #coupe{position:absolute;left:25rem;top:2rem;width:50rem;padding:1.2rem;border-radius:2rem;background:#a01c38;font-weight:600;text-align:center}
+/* Les beaux coups : une bande penchée, en haut de l'arène */
+#exploit{position:absolute;left:0;top:8rem;padding:1rem 4rem 1rem 6rem;background:#fff;color:#14180a;white-space:nowrap;-webkit-animation:ex-passe 2.1s both;animation:ex-passe 2.1s both}
+#exploit i{position:absolute;left:0;top:0;bottom:0;width:4rem}#exploit b{font-size:4.4rem;line-height:1;font-weight:800}#exploit span{margin-left:1.6rem;font-size:2.6rem;font-weight:600}
+@-webkit-keyframes ex-passe{0%{-webkit-transform:translateX(-105%) skewX(-8deg)}14%,80%{-webkit-transform:translateX(-1rem) skewX(-8deg)}100%{-webkit-transform:translateX(-105%) skewX(-8deg)}}@keyframes ex-passe{0%{transform:translateX(-105%) skewX(-8deg)}14%,80%{transform:translateX(-1rem) skewX(-8deg)}100%{transform:translateX(-105%) skewX(-8deg)}}
+/* Le classement après une manche */
+#bilan,#podium{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(13,17,4,.86);text-align:center}
+#bilan h1,#podium h1{margin:0;padding-top:4rem;font-size:5.6rem;line-height:6.6rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+#bilan-lignes{width:72rem;margin:2.4rem auto 0}
+.sc-ligne{position:relative;height:7rem;margin-bottom:.9rem;line-height:7rem;background:#262d16;text-align:left;font-size:3rem;font-weight:700;white-space:nowrap}
+.sc-ligne .plein{position:absolute;left:0;top:0;bottom:0;opacity:.42}.sc-ligne .rang{position:relative;display:inline-block;width:6rem;text-align:center;font-weight:800}
+.sc-ligne .tete{position:relative;display:inline-block;vertical-align:middle;width:5rem;height:5rem;margin-right:1rem;border:.35rem solid;border-radius:50%;background-size:cover;background-position:center;color:#14180a;font-size:2.4rem;line-height:4.3rem;text-align:center}
+.sc-ligne .nom{position:relative}.sc-ligne .points{position:absolute;right:2.4rem;font-size:4rem;font-weight:800}
+.serre .sc-ligne{height:4.2rem;margin-bottom:.5rem;line-height:4.2rem;font-size:2.3rem}.serre .sc-ligne .tete{width:3.4rem;height:3.4rem;border-width:.25rem;font-size:1.6rem;line-height:2.9rem}.serre .sc-ligne .points{font-size:2.8rem}
+#bilan-regle{position:absolute;left:0;right:0;bottom:2.4rem;margin:0;font-size:2.2rem;color:#d6d9ce}
+/* La fin : le podium, et les prix à droite */
+#podium{background:#12160a}#podium h1{padding-top:2.6rem;opacity:0}#podium.fini h1{opacity:1;-webkit-animation:sc-frappe .5s both;animation:sc-frappe .5s both}
+#podium-scene{position:absolute;left:11rem;bottom:0;width:78rem}.avec #podium-scene{left:-2rem;-webkit-transform:scale(.88);transform:scale(.88);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+#prix{position:absolute;right:4rem;top:15rem;width:25rem;text-align:left;opacity:0;-webkit-transition:opacity .6s .5s;transition:opacity .6s .5s}.fini #prix{opacity:1}
+#prix div{margin-bottom:1.6rem;padding:1.1rem 1.6rem 1.2rem;border-left:.6rem solid #c9d94a;background:#262d16}#prix small,#prix b,#prix span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prix small{font-size:1.8rem;color:#c9d94a;font-weight:600}#prix b{font-size:2.8rem;line-height:3.3rem}#prix span{font-size:1.6rem;line-height:2rem;color:#d6d9ce;white-space:normal}
+@media(prefers-reduced-motion:reduce){#exploit{-webkit-animation:none;animation:none}}

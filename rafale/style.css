@@ -71,3 +71,23 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webk
 .encre{display:flex;align-items:center;justify-content:center;gap:14px}.indice{width:.8em}.indice svg{display:block;width:100%}
 /* Le pari sur le duel */
 .paris{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.paris button{display:grid;justify-items:center;align-content:center;gap:12px;min-height:190px;padding:14px 8px;border:0;border-radius:28px;background:var(--carte);font-size:20px;font-weight:600;overflow-wrap:anywhere;cursor:pointer}.paris button>:first-child{width:92px;height:92px;font-size:40px}.paris [aria-pressed=true]{background:#fff;color:#111}
+/* Générique et tirage au sort */
+.entree{animation:entree .6s cubic-bezier(.2,.9,.3,1.3) both}.entree>*{width:9rem!important;height:9rem!important;font-size:4rem!important}
+@keyframes entree{0%{transform:scale(.3) rotate(-25deg);opacity:0}}
+.tirage{height:8.5rem;overflow:hidden}.tirage .vignette{display:block;width:8rem;height:8rem;margin:0 auto .5rem;animation:defile .7s linear infinite}
+@keyframes defile{0%{transform:translateY(-25.5rem)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.entree,.tirage .vignette{animation:none}}
+/* Les mini-jeux du deuxième tour */
+.aire{position:relative;flex:1;width:100%;min-height:190px;display:grid;place-items:end center}.gonfle{display:block;width:min(60vw,30vh);transform:scale(.14);transform-origin:50% 90%}.gonfle svg{display:block;width:100%;overflow:visible}.gonfle.eclate{animation:boum .3s both}@keyframes boum{to{scale:1.6;opacity:0}}
+.aire~.champignon{width:min(56%,24vh)}
+.paires{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:min(100%,48vh)}
+.carte{position:relative;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;perspective:500px}.carte i,.carte span{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .28s}
+.carte i{background:var(--actif);border:3px solid #ffffff2e}.carte span{padding:14%;background:#fff;transform:rotateY(180deg)}.carte span svg{display:block;width:100%}.carte.vue i{transform:rotateY(180deg)}.carte.vue span{transform:none}.carte.ok{opacity:.35;transition:opacity .4s .3s}
+.champignon.bat{animation:bat .4s}@keyframes bat{0%{scale:1.09}100%{scale:1}}
+.trier [aria-pressed=false]{opacity:.38}.choix small{font-weight:600;color:#ffc93c}
+/* Résultats qui vivent */
+.neuf{padding:8px 18px;background:#ffc93c;color:#1a1000;font-weight:700;animation:claque .5s .25s both}@keyframes claque{0%{transform:scale(2) rotate(-6deg);opacity:0}60%{transform:scale(.95)}}
+.place{animation:claque .45s both}.choc{animation:secoue .4s .3s}
+.vies .casse{animation:casse .9s .5s both}@keyframes casse{30%{transform:scale(1.7)}to{transform:translateY(26px) rotate(50deg) scale(.5);opacity:.15}}
+.palmares li{animation:monte .4s both}.palmares li:nth-child(2){animation-delay:.08s}.palmares li:nth-child(3){animation-delay:.16s}.palmares li:nth-child(n+4){animation-delay:.24s}@keyframes monte{from{transform:translateY(24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.neuf,.place,.choc,.vies .casse,.palmares li,.champignon.bat,.gonfle.eclate{animation:none}.carte i,.carte span{transition:none}}
