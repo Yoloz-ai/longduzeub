@@ -206,6 +206,7 @@ nav a:focus-visible{outline-offset:-3px}
 </main>
 <nav id="barre" aria-label="Onglets"></nav>
 <script src="jeux.js"></script>
+<script src="commun/anime.js"></script>
 <script src="commun/sons.js"></script>
 <script src="reglages.js"></script>
 <script src="compte.js"></script>
@@ -270,14 +271,14 @@ $('hasard').onclick=async()=>{
   $('hasard').disabled=false;Sons.jouer('niveau');if(!large.matches){aller([...$('liste').children].indexOf(x),false);voirTous(false)}
 };
 filtrer();
-let ici=-1,prevu=0,depart=0;try{depart=Math.min(JEUX.length-1,+sessionStorage.menu||0)}catch{} // en revenant d'un jeu, on retrouve son écran
+let ici=-1,vie=0,ronde=null,prevu=0,depart=0;try{depart=Math.min(JEUX.length-1,+sessionStorage.menu||0)}catch{} // en revenant d'un jeu, on retrouve son écran
 const vues=[...pages.children],points=[...puces.children];
 function suivre(){
   prevu=0;const w=pages.clientWidth;if(!w)return;const x=pages.scrollLeft/w,n=Math.max(0,Math.min(JEUX.length-1,Math.round(x)));
   vues.forEach((v,i)=>{const d=x-i;if(Math.abs(d)>1.2)return;
-    v.firstChild.style.transform=calme.matches||!d?'':`translate3d(${d*w*.42}px,0,0) scale(${1+Math.abs(d)*.08})`;
+    v.firstChild.style.transform=calme.matches||!d?'':`translate3d(${d*w*.42}px,0,0) scale(${1+Math.abs(d)*.08})`;const c=Anime.calque(v.firstChild);if(c)c.style.transform=v.firstChild.style.transform;
     v.lastChild.style.transform=calme.matches||!d?'':`translate3d(${-d*w*.22}px,0,0)`});
-  if(n===ici)return;ici=n;const j=JEUX[n];try{sessionStorage.menu=n}catch{}
+  if(n===ici)return;if(vues[ici])Anime.arreter(vues[ici].firstChild);ici=n;clearTimeout(vie);vie=setTimeout(vivre,500);const j=JEUX[n];try{sessionStorage.menu=n}catch{}
   points.forEach((p,i)=>p.setAttribute('aria-current',i===n));
   if(j.page)jouer.href=j.page;else jouer.removeAttribute('href');jouer.textContent=j.page?'Jouer':'À venir';if(j.teinte)couleur.content=j.teinte;
   puces.scrollTo({left:points[n].offsetLeft-puces.clientWidth/2+26,behavior:calme.matches?'auto':'smooth'});
@@ -285,7 +286,18 @@ function suivre(){
 pages.addEventListener('scroll',()=>{prevu||=requestAnimationFrame(suivre)},{passive:true});
 new ResizeObserver(()=>{if(pages.clientWidth){pages.scrollLeft=(ici<0?depart:ici)*pages.clientWidth;suivre()}}).observe(pages);
 function aller(i,doux=true){pages.scrollTo({left:i*pages.clientWidth,behavior:doux&&!calme.matches&&Math.abs(i-ici)<3?'smooth':'instant'})}
-function voirTous(v){tous.classList.toggle('vu',v)}
+function voirTous(v){tous.classList.toggle('vu',v);vivre()}
+// Les icônes animées : le jeu affiché sur téléphone, quelques cases au hasard dans la grille, et celle sous la souris.
+function vivre(){
+  const grille=large.matches||tous.classList.contains('vu'),dehors=document.body.dataset.onglet!=='menu'||document.body.classList.contains('en-cadre')||document.hidden;
+  ronde?.stop();ronde=null;const v=vues[ici]?.firstChild;
+  if(dehors||grille){if(v)Anime.arreter(v)}else if(v)Anime.jouer(v);
+  if(!dehors&&grille)ronde=Anime.promener(()=>[...$('liste').querySelectorAll('li:not([hidden]) img:not(.anime)')],large.matches?2:1);
+}
+$('liste').addEventListener('pointerover',e=>{const i=e.pointerType==='mouse'&&e.target.closest('.tuile')?.querySelector('img:not(.anime)');if(i)Anime.jouer(i)});
+$('liste').addEventListener('pointerout',e=>{const t=e.pointerType==='mouse'&&e.target.closest('.tuile');if(t&&!t.contains(e.relatedTarget))Anime.arreter(t.querySelector('img:not(.anime)'))});
+new MutationObserver(vivre).observe(document.body,{attributes:true,attributeFilter:['data-onglet','class']});
+document.addEventListener('visibilitychange',vivre);large.addEventListener('change',vivre);
 jouer.onclick=e=>lancer(e,JEUX[ici]);
 $('b-tous').onclick=()=>voirTous(true);$('f-tous').onclick=()=>voirTous(false);
 $('b-profil').onclick=()=>{location.hash='profil'};
