@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-29
+- Retardataires : entrée à la manche suivante dans sept jeux, voir [[Soirée]]. Essayé à quatre téléphones simulés et une TV simulée.
+
 ## 2026-12-28
 - TV du tournoi en jeu télé, deuxième tour des jeux d'action, de questions et de bluff réunis. Icônes animées essayées puis retirées ([[Objets 3D]]).
 - Essai avec des bots sur PC et tablette couchée (`commun/essai.html`) : la TV simulée ne cache plus le téléphone, ils sont côte à côte. Vérifié en 1280 × 720, 1024 × 768 et 768 × 1024.

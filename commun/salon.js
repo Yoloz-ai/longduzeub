@@ -191,7 +191,7 @@ const Salon = (() => {
       } catch (e) { console.warn(e); } finally { this._terminer("quitte", true); }
     }
     _terminer(raison, muet) {
-      if (this.fini) return; this.fini = true; if (raison !== "perdu") dedans(null); clearInterval(this._horloge); absent(null); eveiller(); Object.values(this._arrets).forEach(f => f());
+      if (this.fini) return; this.fini = true; if (raison !== "perdu") dedans(null); clearInterval(this._horloge); absent(null); finPatience(); eveiller(); Object.values(this._arrets).forEach(f => f());
       if (this.souvenir.lire().code === this.code && raison !== "perdu" && raison !== "change") this.souvenir.ecrire({});
       if (!muet) this._dire("fin", raison);
     }
@@ -260,18 +260,44 @@ const Salon = (() => {
       await ecrit; await p._entrer(); await p._brancher(); souvenir.ecrire({ code: p.code, jeu, hote: true, t: Date.now() }); return p;
     }
   }
-  async function rejoindre(saisie, jeu, max = 60, longue = false) {
+  async function rejoindre(saisie, jeu, max = 60, longue = false, tard = false) {
     const code = nettoyer(saisie);
     if (!/^[A-Z2-9]{6}$/.test(code)) throw new Error("Le code a 6 caractères, par exemple K7PRZM.");
     const b = await Compte.connecter(), p = new Partie(b, code, longue ? jeu : "", jeu), d = await b.f.getDoc(p.ref);
     if (!d.exists() || d.data().expire.toMillis() < heure()) throw Object.assign(new Error("Aucune partie avec ce code. Vérifie-le avec l'hôte."), { absente: code });
     const v = d.data(); if (v.jeu !== jeu) { p._changerDePage(v.jeu); throw new Error("Ce code est celui d'un autre jeu, on y va."); }
     const deja = (await b.f.getDoc(p.sous("joueurs", b.id))).exists();
-    if (v.phase === "jeu" && !deja) throw Object.assign(new Error("La partie a déjà commencé. Garde cet écran ouvert : tu entreras tout seul à la prochaine."), { attend: code });
+    if (v.phase === "jeu" && !deja && !tard) throw Object.assign(new Error("La partie a déjà commencé. Garde cet écran ouvert : tu entreras tout seul à la prochaine."), { attend: code });
     await p._entrer(v.phase === "attente");
     if (!deja && (await b.f.getDocs(p.sous("joueurs"))).size > max) { await b.f.deleteDoc(p.sous("joueurs", b.id)); throw new Error(`Ce salon est complet (${max} joueurs).`); }
     await p._brancher(); p.souvenir.ecrire({ code, jeu, hote: v.hote === b.id, t: Date.now() }); return p;
   }
+
+  // ---- Entrer en pleine partie. Un jeu à manches l'accepte avec Salon.ouvrir({ …, tard: true }), si son état a « id », « phase » et « gens »
+  // (sinon tard: état => [identifiants de ceux qui jouent]). Le retardataire attend derrière un écran, puis l'hôte l'ajoute au début de la manche suivante :
+  //   Salon.accueillir(s, e, e.points)   juste avant de préparer la manche. Il part avec autant de points que le dernier. Rend les nouveaux.
+  // À ne pas mettre dans un jeu à rôles secrets, à éliminations ou à tours de rôle fixés au départ.
+  function accueillir(s, e, points = null) {
+    if (s.local || s.essai) return [];
+    const neufs = s.joueurs.filter(j => !e.gens.some(g => g.id === j.id)); if (!neufs.length) return neufs;
+    const la = e.gens.filter(g => s.joueurs.some(j => j.id === g.id)), bas = points && Math.min(...(la.length ? la : e.gens).map(g => points[g.id] ?? 0));
+    for (const { id, pseudo } of neufs) { e.gens.push({ id, pseudo }); if (points) points[id] = bas; }
+    return neufs;
+  }
+  let patience = null;
+  function patienter(s, titre, tard) {
+    const ids = typeof tard === "function" ? tard : e => e.gens?.map(g => g.id) ?? []; let avant = null;
+    const voir = () => {
+      const e = s.etat, l = s.phase === "jeu" && !s.fini && e?.id ? ids(e) : [], dehors = l.length > 0 && !l.includes(s.moi) && e.phase !== "fin" && !s.estHote;
+      if (dehors && !patience) { const v = patience = voile(); v.page.replaceChildren(entete(titre, () => document.getElementById("retour")?.click()), el("h2", { style: "text-align:center;margin-top:12vh" }, "La partie est en cours"), el("p", { class: "salon-mot", role: "status" }, "Tu entres tout seul à la prochaine manche, avec autant de points que le dernier. Si c'est la dernière, tu joueras la partie suivante.")); }
+      else if (!dehors && patience) finPatience();
+      if (avant?.id === e?.id && l.length) { const n = l.filter(x => !avant.l.includes(x) && x !== s.moi).map(x => s.joueurs.find(j => j.id === x)?.pseudo).filter(Boolean); if (n.length) annoncer(`${n.join(" et ")} ${n.length > 1 ? "entrent" : "entre"} dans la partie.`); }
+      avant = l.length ? { id: e.id, l } : null;
+    };
+    for (const x of ["etat", "hote", "phase"]) s.ecouter(x, voir);
+  }
+  function finPatience() { patience?.fermer(); patience = null; }
+  function annoncer(texte) { const p = el("p", { class: "salon-reseau", role: "status" }, texte); document.body.append(p); setTimeout(() => p.remove(), 3500); }
 
   // Arrivé en retard : prévient quand la partie en cours est finie, ou quand le salon passe à un autre jeu. Rend de quoi arrêter.
   function guetter(code, jeu, fn) {
@@ -359,18 +385,18 @@ const Salon = (() => {
 
   const nomJeu = d => typeof JEUX === "undefined" ? d : JEUX.find(j => j.page && dossier(j) === d)?.nom ?? d;
 
-  function ouvrir({ jeu, titre, min = 2, max = 20, reglages, longue = false, tv = false, memoire }) {
+  function ouvrir({ jeu, titre, min = 2, max = 20, reglages, longue = false, tv = false, tard = false, memoire }) {
     return new Promise(ok => {
       const e = voile(); let fini = false, guet = null, auto = enSuite && !!params.get("code") && !!Compte.moi().pseudo;
       const sortir = v => { guet?.(); if (!fini) { fini = true; e.fermer(); ok(v); } };
-      const entrer = s => { guet?.(); if (fini) return s.quitter(); salle(e, s, { titre, min, max, reglages, longue, memoire, sortir }); };
+      const entrer = s => { guet?.(); if (fini) return s.quitter(); if (tard && !s.essai) patienter(s, titre, tard); salle(e, s, { titre, min, max, reglages, longue, memoire, sortir }); };
       if (typeof Essai !== "undefined" && Essai.actif) return entrer(Essai.creer({ jeu, min, max })); // seul avec des bots, sans connexion
       async function accueil(message = "") {
         const mot = el("p", { class: "salon-mot", role: "status" }, message), boutons = [], ouvrirTV = el("div", { class: "salon-bloc" });
         const essayer = f => async ev => { ev?.preventDefault(); if (!Compte.moi().pseudo) { const p = pseudo.value.trim(); if (!p) { mot.textContent = "Choisis d'abord ton pseudo."; pseudo.focus(); return; } Compte.modifier({ pseudo: p }).catch(() => {}); }
           boutons.forEach(b => b.disabled = true); mot.textContent = "Connexion…"; ouvrirTV.replaceChildren(); guet?.();
           try { entrer(await f()); } catch (x) { console.warn(x); if (fini) return; mot.textContent = phrase(x); boutons.forEach(b => b.disabled = false);
-            if (x.attend) guet = guetter(x.attend, jeu, () => { if (!fini && e.v.isConnected) essayer(() => rejoindre(x.attend, jeu, max, longue))(); });
+            if (x.attend) guet = guetter(x.attend, jeu, () => { if (!fini && e.v.isConnected) essayer(() => rejoindre(x.attend, jeu, max, longue, !!tard))(); });
             // Avec `tv`, la TV affiche un code avant que la partie existe : le premier qui le tape ouvre la partie.
             if (tv && x.absente) { mot.textContent = "Personne n'a encore ouvert cette partie. Si ce code est affiché sur la TV, ouvre-la."; ouvrirTV.replaceChildren(el("button", { class: "btn fort", type: "button", onclick: essayer(() => creer(jeu, longue, x.absente, max)) }, "Ouvrir la partie de la TV")); } } };
         const pseudo = el("input", { class: "champ", id: "salon-pseudo", maxlength: 16, autocomplete: "nickname", enterkeyhint: "done" });
@@ -378,11 +404,11 @@ const Salon = (() => {
         code.value = (new URLSearchParams(location.search).get("code") ?? "").slice(0, 6).toUpperCase();
         guet?.(); const bc = el("button", { class: "btn fort", type: "button", onclick: essayer(() => creer(jeu, longue)) }, "Créer une partie"), br = el("button", { class: "btn" }, "Rejoindre"); boutons.push(bc, br);
         const v = souvenirDe(longue ? jeu : "").lire(); let reprise = null;
-        if (v.code && v.jeu === jeu && Date.now() - v.t < (longue ? 7 * JOUR : VIE)) { reprise = el("button", { class: "btn fort", type: "button", onclick: essayer(() => rejoindre(v.code, jeu, max, longue)) }, `Reprendre la partie ${v.code}`); boutons.push(reprise); bc.classList.remove("fort"); }
+        if (v.code && v.jeu === jeu && Date.now() - v.t < (longue ? 7 * JOUR : VIE)) { reprise = el("button", { class: "btn fort", type: "button", onclick: essayer(() => rejoindre(v.code, jeu, max, longue, !!tard)) }, `Reprendre la partie ${v.code}`); boutons.push(reprise); bc.classList.remove("fort"); }
         e.page.replaceChildren(entete(titre, () => { sortir(null); }),
           Compte.moi().pseudo ? "" : el("div", { class: "salon-bloc" }, el("label", { for: "salon-pseudo" }, "Ton pseudo"), pseudo),
-          el("div", { class: "salon-bloc" }, reprise, bc, el("p", { class: "salon-ou" }, tv ? "ou entre le code de la TV ou d'un ami" : "ou entre le code de l'hôte"), el("form", { class: "salon-rejoindre", onsubmit: essayer(() => rejoindre(code.value, jeu, max, longue)) }, code, br)), mot, ouvrirTV);
-        if (auto) { auto = false; essayer(() => rejoindre(params.get("code"), jeu, max, longue))(); }
+          el("div", { class: "salon-bloc" }, reprise, bc, el("p", { class: "salon-ou" }, tv ? "ou entre le code de la TV ou d'un ami" : "ou entre le code de l'hôte"), el("form", { class: "salon-rejoindre", onsubmit: essayer(() => rejoindre(code.value, jeu, max, longue, !!tard)) }, code, br)), mot, ouvrirTV);
+        if (auto) { auto = false; essayer(() => rejoindre(params.get("code"), jeu, max, longue, !!tard))(); }
       }
       if (!Compte.partage) { e.page.replaceChildren(entete(titre, () => sortir(null)), el("p", { class: "salon-mot" }, "Le jeu en ligne n'est pas activé.")); return; }
       e.accueil = accueil; accueil();
@@ -494,5 +520,5 @@ const Salon = (() => {
 .salon-exclure{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
 .salon-options:not(:empty){margin-top:16px}
 .salon-pied{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(4px + var(--bas));background:linear-gradient(transparent,var(--nuit) 22px)}`));
-  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, album, moment, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV, enCours: () => courante && !courante.fini ? courante : null };
+  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, album, moment, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, accueillir, boutonsInviter, choisirJeu, enSuite, adresseTV, enCours: () => courante && !courante.fini ? courante : null };
 })();

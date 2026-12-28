@@ -6,7 +6,7 @@ Un seul salon sert toute la soirée : l'hôte change de jeu, les téléphones et
 - Le nom donné à `Salon.ouvrir` doit donc être celui du dossier. Tueur reste à part (`soiree: false` dans `jeux.js`), car sa partie dure des jours.
 - Un jeu doit s'ouvrir tout seul avec `?code=` dans l'adresse.
 - Le lien d'invitation passe par le menu (`?code=`), qui cherche le jeu en cours : `commun/rejoindre.js`.
-- Un retardataire attend et entre à la partie suivante (`Salon.guetter`).
+- Un retardataire entre à la manche suivante dans Petit bac, Le bon ordre, Le plus proche, Qui de nous, Chasse photo, Dessin téléphoné et Course (`tard` et `Salon.accueillir` dans `salon.js`), avec autant de points que le dernier. Quelqu'un qui a quitté peut aussi y revenir. Ailleurs (rôles secrets, éliminations, tours fixés au départ), il attend la partie suivante (`Salon.guetter`).
 - Compte : le code de secours est une copie du compte rangée comme un groupe d'une seule personne. Le code du groupe marche aussi, en choisissant qui on est.
 - iPhone en silencieux : `navigator.audioSession` dans `commun/sons.js`, sauf dans les jeux où un bruit trahirait quelqu'un. À essayer sur un vrai iPhone.
 
