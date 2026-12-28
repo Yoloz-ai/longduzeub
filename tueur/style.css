@@ -57,6 +57,12 @@ small{font-size:14px;color:var(--doux)}
 .film{display:grid;gap:14px}
 .film li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
 .film b{font-weight:600}.film small{display:block}
+.paire{display:flex;flex:none}.paire .av+.av{margin-left:-8px}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuiles button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border:0;border-radius:18px;background:var(--carte);color:#fff;text-align:left;cursor:pointer}
+.tuiles b{font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.maison{display:grid;gap:8px}.maison li{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 16px;border-radius:16px;background:var(--carte)}.maison b{flex:1;font-weight:400}
+.maison button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);cursor:pointer}
 /* Fenêtre du bas */
 #fenetre{width:min(520px,100vw);max-width:none;max-height:88vh;max-height:88dvh;margin:auto auto 0;padding:0;border:0;border-radius:26px 26px 0 0;background:var(--nuit);color:#fff;overflow-y:auto;overscroll-behavior:contain}
 #fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
@@ -69,6 +75,7 @@ small{font-size:14px;color:var(--doux)}
 .bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
 .bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 .bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.bascule svg{flex:none}
 .options-salon .aide-formules{margin-top:10px}
 /* Une nouvelle en grand */
 .annonce{position:fixed;z-index:65;inset:0;display:grid;place-items:center;padding:24px;background:#8a2424;color:#fff;text-align:center;animation:annonce .35s cubic-bezier(.22,1,.36,1)}
