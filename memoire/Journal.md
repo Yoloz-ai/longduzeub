@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Trois styles 3D au choix dans le Profil : laque et or (au départ), verre coloré, marbre et bois. Tous les dessins à plat restants sont refaits en 3D. Branche `laque-et-or`, pas encore en ligne. Voir [[Style studio]] et [[Objets 3D]].
 - En ligne sur la copie : style studio partout, onze jeux améliorés (action, bluff, extérieur), musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
 - [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
 - [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo.
