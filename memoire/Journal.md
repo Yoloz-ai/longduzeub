@@ -26,3 +26,4 @@
 - Nouveau jeu [[La bombe]], dans le menu.
 - Nouveau jeu [[Dessin téléphoné]] (dossier `dessin-telephone/`), ajouté au menu, avec sa musique et ses images dans les trois styles.
 - Loup-garou : vraie tête de loup sculptée dans les trois styles (menu, cartes des loups, renard, chien, passe), forme de TlVl8 en CC BY 4.0, lien « Crédits » sur l'accueil du jeu. Voir [[Objets 3D]].
+- Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].
