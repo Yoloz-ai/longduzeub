@@ -316,8 +316,8 @@ function revele(e, a) {
   montrer(moment(e), score(e, anime ? {} : r.gains), el("div", { class: "meneur petit" }, avatar(e.guide), parole(e)), c.bloc, suite,
     el("div", { class: "bas" }, peut ? bouton(suivant, envoyer("suite"), "fort") : el("p", { class: "doux" }, `${nom(e.guide)} ou l'hôte passe au tour suivant.`)));
   if (!anime) { if (a) Sons.commun("revele"); return c.reveler(r.cible, true); }
-  Sons.commun("revele"); setTimeout(() => { if (s && E()?.n === e.n) c.reveler(r.cible); }, 350);
-  setTimeout(() => { if (!s || E()?.n !== e.n || !suite.isConnected) return; suite.classList.remove("tard"); scene.querySelector(".score")?.replaceWith(score(e, r.gains)); if (solo && e.guide !== s.moi || !solo) (solo ? Sons.jouer : Sons.commun)(pts === 4 ? "applaudir" : pts ? "piece" : "faux"); }, 1650);
+  Sons.commun("revele"); const D = L.lienTV === "absente" ? 350 : 2100; /* la TV fait durer le suspense : les téléphones l'attendent, voir ecran.js */ setTimeout(() => { if (s && E()?.n === e.n) c.reveler(r.cible); }, D);
+  setTimeout(() => { if (!s || E()?.n !== e.n || !suite.isConnected) return; suite.classList.remove("tard"); scene.querySelector(".score")?.replaceWith(score(e, r.gains)); if (solo && e.guide !== s.moi || !solo) (solo ? Sons.jouer : Sons.commun)(pts === 4 ? "applaudir" : pts ? "piece" : "faux"); }, D + 1300);
 }
 
 // À la fin : l'indice le mieux compris et le plus raté, avec leur cadran.

@@ -130,25 +130,19 @@ Un secret crié dans un mégaphone
 Une grenouille qui passe le permis
 Un mouton chez le tatoueur
 Une baleine dans un bocal
-Un hérisson qui gonfle des ballons
 Un paresseux qui court un marathon
 Un aigle qui a le vertige
-Une araignée qui tricote un pull
 Un caméléon dans un magasin de peinture
 Un crocodile qui se brosse les dents
 Une fourmi qui porte un réfrigérateur
 Un serpent qui fait un nœud de cravate
 Un perroquet qui répond au téléphone
-Un sapin de Noël en maillot de bain
 Une pomme de terre qui prend un bain de soleil
-Un fromage poursuivi par des souris
 Une banane qui met son pyjama
 Un œuf qui fait du parachute
 Un hamburger qui fait un régime
 Une carotte qui a peur d'un lapin
 Un glaçon amoureux d'un radiateur
-Une chaussette qui cherche sa jumelle
-Un frigo qui a froid
 Une horloge en retard
 Une voiture qui mange une station-service
 Un avion qui bat des ailes
@@ -175,6 +169,5 @@ Deux escargots qui font la course
 Trois cochons dans une décapotable
 Un duel de brosses à dents
 Une dispute entre le sel et le poivre
-Un concert de casseroles
 Un match de tennis sous l'eau
 `.trim().split("\n");
