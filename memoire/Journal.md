@@ -4,6 +4,7 @@
 - En ligne sur la copie : style studio partout, onze jeux améliorés (action, bluff, extérieur), musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
 - [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
 - [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo.
+- Nouveau jeu « Le menteur » (dossier `menteur/`, branche `claude/le-menteur`) : une question, une histoire vraie ou inventée, un vote. 130 questions, chacune avec une idée de bluff qui sert aussi de réponse aux bots. À ajouter dans `jeux.js` et `commun/sons.js`.
 
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
