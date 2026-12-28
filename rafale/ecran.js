@@ -1,5 +1,6 @@
 // L'image de la TV. Elle se dessine avec l'état de la partie, l'heure commune et les nouvelles rapides des téléphones.
 //   var e = Ecran.creer(element, { heure: function () {}, photo: function (id) { return "data:…" ou "" } });
+//   sur la TV, en plus : volet(etat, temps, fn) cache l'écran puis appelle fn() pour changer de vue.
 //   e.etat(etat) ; e.direct(id, { n, p, f, x }) ; e.taille() ; e.arreter()
 // n = manche, p = avancée de 0 à 1 (ou nombre de coups), f = a fini, x = endroit où la voiture s'est arrêtée.
 // Vieux JavaScript (ES5) pour les TV anciennes. Tout texte venant d'un joueur passe par propre().
@@ -7,7 +8,7 @@ var Ecran = (function () {
   "use strict";
   function propre(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function creer(cadre, o) {
-    var J = Infos.JEUX, D = Dessins, e = null, vue = "", directs = {}, vivant = true, refs = {}, paris = {};
+    var J = Infos.JEUX, D = Dessins, e = null, vue = "", directs = {}, vivant = true, refs = {}, paris = {}, cache = "", NOMS = [], cle; for (cle in J) NOMS.push(cle);
     cadre.className += " re-cadre";
     var re = document.createElement("div"); re.className = "re"; cadre.appendChild(re);
     re.innerHTML = '<div class="re-haut"><span class="g"></span><span class="m"></span><span class="d"></span></div><div class="re-centre"></div><div class="re-bas"></div><div class="re-sec" style="display:none"></div><div class="re-pause" style="display:none"><b>Pause</b>L\'hôte reprend sur son téléphone</div>';
@@ -22,28 +23,37 @@ var Ecran = (function () {
     /* ---- Les joueurs, en bas */
     function jetons() {
       var n = e.gens.length, l = Math.min(200, 1500 / n), s = "", i, k, g, v; refs.jetons = {};
-      for (i = 0; i < n; i++) { g = e.gens[i]; v = ""; for (k = 0; k < e.vies; k++) v += "<i>" + D.svg(D.coeur(k < g.vies)) + "</i>";
+      for (i = 0; i < n; i++) { g = e.gens[i]; v = ""; for (k = 0; k < e.vies; k++) v += "<i" + (k === g.vies && perdu(g.id) ? ' class="casse"' : "") + ">" + D.svg(D.coeur(k < g.vies || k === g.vies && perdu(g.id))) + "</i>";
         s += '<span class="re-jeton' + (g.vies > 0 ? "" : " mort") + '" style="width:' + l + 'px">' + rond(g) + (g.vies > 0 ? "" : '<span class="re-spectre">' + D.svg(D.fantome()) + "</span>") + '<span class="re-ok">' + D.svg('<path d="M15 55 40 80 86 24" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>') + "</span><b>" + propre(g.pseudo) + '</b><span class="re-vies">' + v + "</span></span>"; }
       bas.innerHTML = s; for (i = 0; i < n; i++) refs.jetons[e.gens[i].id] = bas.childNodes[i];
     }
+    function perdu(id) { var l = e.phase === "bilan" && e.bilan || [], i; for (i = 0; i < l.length; i++) if (l[i].id === id) return !!l[i].perd; return false; }
     function vivants() { var i, n = 0; for (i = 0; i < e.gens.length; i++) if (e.gens[i].vies > 0) n++; return n; }
     function actifs() { var l = [], i; for (i = 0; i < e.gens.length; i++) if (!e.gens[i].parti) l.push(e.gens[i]); return l; }
     function entete(g, m, d) { pose(haut.childNodes[0], "texte", g); pose(haut.childNodes[1], "texte", m); pose(haut.childNodes[2], "texte", d); }
 
     /* ---- Une manche : un écran fixe, puis de petits changements à chaque image */
     function annonce() {
-      var j = J[e.jeu]; centre.innerHTML = '<div class="re-logo">' + D.icone(e.jeu) + '</div><div class="re-annonce"><h2>' + propre(j.nom) + "</h2><p>" + propre(j.consigne) + "</p></div>";
+      var j = J[e.jeu]; centre.innerHTML = '<div class="re-logo"></div><div class="re-annonce"><h2>' + propre(j.nom) + "</h2><p>" + propre(j.consigne) + "</p></div>";
+    }
+    // Le tirage au sort : les mini-jeux défilent, de moins en moins vite, puis le bon s'arrête.
+    var TIRAGE = -5400;
+    function tirage(t) {
+      var reste = Math.max(0, TIRAGE - t) / 1000, k = Math.floor(Math.sqrt(reste) * 9), jeu = k ? NOMS[(e.n * 5 + k * 7) % NOMS.length] : e.jeu; if (refs.tir === k) return; refs.tir = k;
+      centre.childNodes[0].innerHTML = D.icone(jeu); pose(centre.childNodes[0], "classe", "re-logo" + (k ? " file" + k % 2 : " pris")); pose(centre.childNodes[1], "display", k ? "none" : "block"); if (!k && o.pris) o.pris();
     }
     function mot(t) { return '<div class="re-mot">' + (t || "") + "</div>"; }
-    var MONTER = {
+    var passe = "", MONTER = {
       feu: function () { return '<div class="re-feu"></div>' + mot("Touche ton téléphone quand c'est vert"); },
       suite: function (d) { var s = "", i; for (i = 0; i < 4; i++) s += '<div class="re-pad" style="left:' + (170 + i * 330) + 'px">' + D.svg(D.forme(i)) + "</div>"; return s + mot("Retiens bien la suite…"); },
       troupeau: function (d) { var s = "", i, b; for (i = 0; i < d.betes.length; i++) { b = d.betes[i]; s += '<div class="re-bete" style="left:' + (100 + b.c % 10 * 142 + b.dx) + "px;top:" + (64 + Math.floor(b.c / 10) * 108 + b.dy) + 'px">' + D.svg(D.bete(b.k)) + "</div>"; } return '<div class="re-mot" style="top:-6px">Combien de ' + Infos.BETES[d.cible] + " ?</div><div>" + s + "</div>"; },
       chrono: function (d) { return '<div class="re-chiffres">0,0</div>' + mot("Arrête-toi à " + d.cible / 1000 + " secondes"); },
       intrus: function () { return '<div class="re-grille"></div><div class="re-mot" style="left:1130px;right:40px;top:200px"></div>'; },
-      vide: function () { var l = actifs(), h = Math.min(120, 540 / l.length), v = Math.min(118, h * 1.12), s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-voie" style="top:' + (i * h + 4) + "px;height:" + (h - 10) + 'px"><span class="nom" style="font-size:' + Math.min(30, h * .5) + 'px;line-height:' + (h - 14) + 'px;top:0">' + propre(l[i].pseudo) + '</span><div class="auto" style="width:' + v + "px;height:" + v + "px;margin-bottom:" + -v * .13 + 'px">' + D.svg(D.voiture(teinte(l[i]))) + '</div><span class="dit"></span></div>'; refs.larg = v; return s; }
+      vide: function () { var l = actifs(), h = Math.min(120, 540 / l.length), v = Math.min(118, h * 1.12), s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-voie" style="top:' + (i * h + 4) + "px;height:" + (h - 10) + 'px"><span class="nom" style="font-size:' + Math.min(30, h * .5) + 'px;line-height:' + (h - 14) + 'px;top:0">' + propre(l[i].pseudo) + '</span><div class="auto" style="width:' + v + "px;height:" + v + "px;margin-bottom:" + -v * .13 + 'px">' + D.svg(D.voiture(teinte(l[i]))) + '</div><span class="dit"></span></div>'; refs.larg = v; return s; },
+      ballon: function () { var l = actifs(), n = l.length, L = Math.min(300, 1480 / n), s = "", i; for (i = 0; i < n; i++) s += '<div class="re-ballon" style="left:' + (800 + (i - n / 2) * L) + "px;width:" + L + 'px"><div>' + D.svg(D.ballon(l[i].c)) + "</div><span></span><b>" + propre(l[i].pseudo) + "</b></div>"; refs.larg = L; return s; },
+      tempo: function () { return '<div class="re-battement"><i></i><b></b></div>' + mot("Suivez le rythme"); }
     };
-    function pistes() { var l = actifs(), h = Math.min(100, 540 / l.length), r = h - 12, s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-piste" style="top:' + (i * h + (540 - h * l.length) / 2) + "px;height:" + r + 'px"><span class="fil" style="background:' + teinte(l[i]) + '"></span><span class="fin"></span><span class="val" style="right:' + (r + 26) + 'px;line-height:' + r + "px;font-size:" + Math.min(44, r * .7) + 'px"></span>' + rond(l[i], "width:" + r + "px;height:" + r + "px;line-height:" + (r - 12) + "px;font-size:" + r * .5 + "px") + "</div>"; refs.r = r; return s; }
+    function pistes() { var l = actifs(), h = Math.min(150, 540 / l.length), r = h - 14, s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-piste" style="top:' + (i * h + (540 - h * l.length) / 2) + "px;height:" + r + 'px"><span class="fil" style="background:' + teinte(l[i]) + '"></span><span class="fin"></span><span class="val" style="right:' + (r + 26) + 'px;line-height:' + r + "px;font-size:" + Math.min(44, r * .7) + 'px"></span>' + rond(l[i], "width:" + r + "px;height:" + r + "px;line-height:" + (r - 12) + "px;font-size:" + r * .5 + "px") + "</div>"; refs.r = r; return s; }
     var SUIVRE = {
       feu: function (d, t) { var c = "", i, m = "ATTENDS"; if (t >= d.vert) { c = " vert"; m = "VERT !"; } else for (i = 0; i < d.leurres.length; i++) if (t >= d.leurres[i].t && t < d.leurres[i].t + 700) { c = " " + d.leurres[i].c; m = "PAS ENCORE"; } pose(centre.firstChild, "classe", "re-feu" + c); pose(centre.firstChild, "texte", m); centre.firstChild.style.fontSize = m.length > 8 ? "60px" : ""; },
       suite: function (d, t) { var k = Math.floor(t / d.pas), a = k < d.suite.length && t % d.pas < d.pas * .68 && t >= 0 ? d.suite[k] : -1, i; for (i = 0; i < 4; i++) pose(centre.childNodes[i], "classe", "re-pad" + (i === a ? " allume" : "")); pose(centre.childNodes[4], "texte", t < Infos.vue("suite", d) ? "Retiens bien la suite…" : "À vous ! Refaites la suite de " + d.suite.length + " couleurs"); },
@@ -52,6 +62,11 @@ var Ecran = (function () {
       intrus: function (d, t) { var k = Math.max(0, Math.min(2, Math.floor(t / d.pas))), i, s = ""; if (refs.k === k) return; refs.k = k; for (i = 0; i < 4; i++) s += '<em style="left:-74px;top:' + i * 144 + 'px">' + (i + 1) + "</em>"; for (i = 0; i < 16; i++) s += '<span style="left:' + i % 4 * 144 + "px;top:" + Math.floor(i / 4) * 144 + 'px">' + D.svg(D.caseIntrus(d.grilles[k], i)) + "</span>"; centre.childNodes[0].innerHTML = s; centre.childNodes[1].innerHTML = "Grille " + (k + 1) + "<br>sur 3"; },
       vide: function (d, t) { var l = actifs(), i, v, x, w = 1280 - refs.larg, q; for (i = 0; i < l.length; i++) { v = centre.childNodes[i]; q = directs[l[i].id]; x = q && q.x != null ? q.x : Infos.ou(d, t); if (x <= 1) { bouge(v.childNodes[1], "translateX(" + (x * w).toFixed(1) + "px)"); if (q && q.x != null) pose(v.childNodes[2], "texte", ((1 - x) * 100).toFixed(1).replace(".", ",") + " m"); } else { q = Math.min(1, (t - d.temps) / 500); if (q < 0) q = 1; bouge(v.childNodes[1], "translate(" + (w + refs.larg * (.75 + q * .5)) + "px," + q * q * 160 + "px) rotate(" + q * 100 + "deg)"); pose(v.childNodes[1], "opacity", q >= 1 ? "0" : "1"); if (q >= 1) pose(v.childNodes[2], "texte", "Tombé !"); } } }
     };
+    SUIVRE.ballon = function (d, t) {
+      var l = actifs(), i, q, v, x, e; for (i = 0; i < l.length; i++) { v = centre.childNodes[i]; q = directs[l[i].id]; x = q && q.quand != null ? q.quand : t; if (x >= d.limite) { pose(v, "classe", "re-ballon eclate"); pose(v.childNodes[1], "texte", "Éclaté !"); continue; }
+        e = Infos.cm(x) / Infos.cm(9000); bouge(v.firstChild, "scale(" + e.toFixed(3) + ") rotate(" + (q && q.quand != null ? 0 : Math.sin(t / 90 + i) * t / 2200).toFixed(1) + "deg)"); if (q && q.quand != null) pose(v.childNodes[1], "texte", Math.round(Infos.cm(x)) + " cm"); }
+    };
+    SUIVRE.tempo = function (d, t) { var n = Math.floor(t / d.pas); if (refs.bat === n) return; refs.bat = n; pose(centre.firstChild, "classe", "re-battement " + (n < 4 ? "bat" + n % 2 : "seul")); pose(centre.firstChild.lastChild, "texte", n < 4 ? n + 1 : "?"); pose(centre.childNodes[1], "texte", n < 4 ? "Suivez le rythme" : "À vous ! Tapez les quatre battements suivants"); };
     function course(t) {
       var l = actifs(), i, q, p, v, max = 40, m = e.jeu === "martele" || e.jeu === "secouer";
       if (m) for (i = 0; i < l.length; i++) { q = directs[l[i].id]; if (q && q.p * 1.3 > max) max = q.p * 1.3; }
@@ -64,6 +79,8 @@ var Ecran = (function () {
       for (i = 0; i < n; i++) { r = l[i]; g = gens(r.id); x = col === 2 ? 70 + Math.floor(i / parCol) * 740 : 310; y = i % parCol * h + (e.inverse ? 34 : 0); if (r.perd) (r.sort ? sortis : perdus).push(propre(g.pseudo));
         s += '<div class="re-rang' + (r.perd ? " perd" : "") + (r.fantome ? " mort" : "") + '" style="left:' + x + "px;top:" + y + "px;width:" + L + "px;-webkit-animation-delay:" + (i * t + .2) + "s;animation-delay:" + (i * t + .2) + 's"><span class="n">' + (i + 1) + "</span>" + rond(g) + '<span class="p">' + propre(g.pseudo) + (r.fantome ? " (fantôme)" : "") + '</span><span class="s">' + propre(r.dit) + "</span></div>"; }
       function et(a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " et " + a[a.length - 1] : a[0]; }
+      for (i = 0, y = ""; i < n && vivants() > 1; i++) if (l[i].sort) { g = gens(l[i].id); y += '<div class="re-adieu-un">' + rond(g, "width:190px;height:190px;font-size:96px;line-height:178px") + '<span class="re-esprit">' + D.svg(D.fantome()) + "</span><b>" + propre(g.pseudo) + "</b></div>"; }
+      if (y) { x = (n * t + 2.2).toFixed(2); s += '<div class="re-adieu" style="-webkit-animation-delay:' + x + "s;animation-delay:" + x + 's"><div>' + y + "<p>" + (sortis.length > 1 ? "Plus de vie : deux fantômes de plus" : "Plus de vie : place au fantôme") + "</p></div></div>"; }
       if (e.inverse) s = '<div class="re-surprise">Surprise ! C\'est le premier qui perd</div>' + s;
       x = e.egal ? "Égalité, personne ne perd" : sortis.length ? et(sortis) + (sortis.length > 1 ? " sont éliminés !" : " est éliminé !") + (perdus.length ? " " + et(perdus) + (perdus.length > 1 ? " perdent" : " perd") + " une vie." : "") : perdus.length ? et(perdus) + (perdus.length > 1 ? " perdent" : " perd") + " une vie" : "";
       // « est éliminé » suppose un genre : on écrit donc « quitte la course ».
@@ -79,7 +96,7 @@ var Ecran = (function () {
 
     /* ---- Le duel : les deux derniers face à face, les autres parient */
     function pari() {
-      var a = gens(e.duel[0]), b = gens(e.duel[1]), s = "", i, g, X = [430, 1170]; for (i = 0; i < 2; i++) { g = i ? b : a; s += '<div class="re-duel" style="left:' + (X[i] - 260) + 'px">' + rond(g, "width:220px;height:220px;font-size:110px;line-height:208px") + "<b>" + propre(g.pseudo) + '</b><span></span></div>'; }
+      var a = gens(e.duel[0]), b = gens(e.duel[1]), s = "", i, g, X = [430, 1170]; for (i = 0; i < 2; i++) { g = i ? b : a; s += '<div class="re-duel" style="left:' + (X[i] - 260) + 'px"><i style="background:' + teinte(g) + '"></i>' + rond(g, "width:220px;height:220px;font-size:110px;line-height:208px") + "<b>" + propre(g.pseudo) + '</b><span></span></div>'; }
       centre.innerHTML = s + '<div class="re-contre">contre</div><div class="re-mot" style="top:486px">Les éliminés parient sur leur téléphone</div>'; refs.duel = [centre.childNodes[0], centre.childNodes[1]];
     }
     function compterParis() { var n = [0, 0], k, i; for (k in paris) for (i = 0; i < 2; i++) if (paris[k] === e.duel[i]) n[i]++; for (i = 0; i < 2; i++) pose(refs.duel[i].lastChild, "texte", n[i] ? n[i] + (n[i] > 1 ? " paris" : " pari") : ""); }
@@ -93,6 +110,8 @@ var Ecran = (function () {
     function dessiner() {
       if (!e) return; pose(voile, "display", e.pause ? "block" : "none"); if (e.pause && e.phase !== "bilan") return; var t = o.heure() - (e.t0 || 0), d = e.d, j = J[e.jeu], v, k, i, id, q;
       v = e.id + e.n + e.phase; if (e.phase === "jeu") v += t < -3000 ? "a" : t < 0 ? "r" + Math.ceil(-t / 1000) : "j";
+      if (cache) return; // un volet passe : on garde l'image d'avant
+      if (v !== vue && o.volet && vue && !(e.phase === "jeu" && t >= -3000) && passe !== v) { cache = v; o.volet(e, t, function () { passe = cache; cache = ""; dessiner(); }); return; }
       if (v !== vue) {
         if (o.phase) o.phase(e, t); vue = v; refs = {}; jetons(); pose(sec, "display", e.phase === "jeu" && t >= 0 ? "block" : "none");
         k = vivants(); 
@@ -105,14 +124,15 @@ var Ecran = (function () {
           else centre.innerHTML = j.course ? pistes() : MONTER[e.jeu](d);
         }
       }
-      if (e.phase === "jeu" && t >= 0) { if (j.course) course(t); else SUIVRE[e.jeu](d, t); bouge(sec, "scaleX(" + Math.max(0, 1 - t / (e.fin - e.t0)).toFixed(3) + ")"); pose(sec, "classe", "re-sec" + (e.fin - e.t0 - t < 3000 && e.jeu !== "feu" && e.jeu !== "chrono" ? " vite" : "")); for (id in refs.jetons) { q = directs[id]; i = refs.jetons[id]; pose(i, "classe", i.className.replace(" re-fait", "") + (q && q.f ? " re-fait" : "")); } }
+      if (e.phase === "jeu" && t < -3000) tirage(t);
+      if (e.phase === "jeu" && t >= 0) { if (j.course) course(t); else SUIVRE[e.jeu](d, t); bouge(sec, "scaleX(" + Math.max(0, 1 - t / (e.fin - e.t0)).toFixed(3) + ")"); pose(sec, "classe", "re-sec" + (e.fin - e.t0 - t < 3000 && e.jeu !== "feu" && e.jeu !== "chrono" && e.jeu !== "ballon" ? " vite" : "")); for (id in refs.jetons) { q = directs[id]; i = refs.jetons[id]; pose(i, "classe", i.className.replace(" re-fait", "") + (q && q.f ? " re-fait" : "")); } }
       if (e.phase === "pari") compterParis();
     }
     function boucle() { if (!vivant) return; dessiner(); (window.requestAnimationFrame || function (f) { setTimeout(f, 40); })(boucle); }
     window.addEventListener("resize", taille); taille(); boucle();
     return {
       etat: function (n) { if (!n || !n.gens) { e = null; vue = ""; return; } if (!e || e.phase !== "pari" && n.phase === "pari") paris = {}; if (!e || e.n !== n.n || e.id !== n.id) directs = {}; else if (e.pause && !n.pause) vue = ""; e = n; },
-      direct: function (id, q) { var a; if (!e || !q || q.n !== e.n || e.phase !== "jeu") return; a = directs[id] || (directs[id] = {}); if (typeof q.p === "number") a.p = q.p; if (typeof q.x === "number") a.x = q.x; if (q.f) a.f = 1; },
+      direct: function (id, q) { var a; if (!e || !q || q.n !== e.n || e.phase !== "jeu") return; a = directs[id] || (directs[id] = {}); if (typeof q.p === "number") a.p = q.p; if (typeof q.x === "number") a.x = q.x; if (q.f && !a.f) { a.f = 1; a.quand = o.heure() - e.t0; } },
       pari: function (id, sur) { paris[id] = sur; }, salle: salle, photos: function () { if (e) jetons(); }, taille: taille, dessiner: dessiner, arreter: function () { vivant = false; window.removeEventListener("resize", taille); }
     };
   }

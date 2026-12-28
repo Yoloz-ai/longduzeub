@@ -19,6 +19,9 @@ const botRafale = b => {
     cible: d => ({ score: Math.round(entre(20, 130)) / 10, x: 3, t: Math.round(entre(4500, 8500)), p: k => Math.floor(k * 3) / 3 }),
     secouer: d => { const n = Math.round(entre(24, 46) * (1 + force)); return { score: -n, x: n, t: d.temps, p: k => Math.round(n * k) }; },
     equilibre: d => { const t = Math.random() < .5 ? d.temps : Math.round(entre(4000, 11500)); return { score: t >= d.temps ? Math.round(entre(200, 500)) : 1e5 - t, x: t, t: Math.min(t, d.temps - 50), p: k => k * t / d.temps }; },
+    ballon: d => { const t = Math.round(entre(1800, 6500)); return t >= d.limite ? { score: Moteur.RATE, x: 0, t: d.limite } : { score: d.limite - t, x: t, t }; },
+    paires: d => { const t = Math.round(d.voir + entre(9000, 21000) * (1 - force)); return { score: t, x: 6, t, p: k => Math.floor(k * 6) / 6 }; },
+    tempo: d => ({ score: Math.round(entre(25, 160)), x: 4, t: d.pas * 7.2 }),
   };
   return JOUER;
 };
