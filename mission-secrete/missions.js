@@ -107,7 +107,37 @@ const MISSIONS = {
 2|mtdv|Place « à l'époque de Napoléon » dans une conversation sans que personne ne réagisse.
 2|mtdv|Place « mon avocat m'a interdit d'en parler » et garde ton sérieux.
 3|mtdv|Place « j'ai failli devenir jongleur » et fais-toi poser une question dessus par {c}.
-3|mtdv|Place « ça me rappelle mon stage chez les pompiers » et tiens l'histoire une minute.`.split("\n"),
+3|mtdv|Place « ça me rappelle mon stage chez les pompiers » et tiens l'histoire une minute.
+1|mtdv|Fais dire « exactement » à {c}.
+1|mtdv|Fais parler {c} de son lit ou de son sommeil.
+1|mtdv|Pose trois questions de suite à {c} sans qu'une affirmation se glisse entre elles.
+1|mtdv|Fais dire un prénom qui commence par M à {c}.
+1|mtd|Fais regarder sous la table ou sous une chaise à {c}.
+1|mtd|Fais bouger {c} d'au moins trois pas.|Sans dire pourquoi.
+1|mtd|Marche derrière {c} pendant dix secondes sans que personne ne réagisse.
+1|mt|Fais lire une étiquette à {c}.
+1|mtdv|Fais citer trois villes à {c} en moins d'une minute.
+1|mtdv|Appelle {c} par un autre prénom et fais-toi corriger.
+2|mtdv|Fais défendre par {c} une opinion ridicule pendant trente secondes.
+2|mtdv|Fais dire « tu as raison » à {c}.
+2|mtdv|Invente un mot et fais-le utiliser par {c}.
+2|mtdv|Fais chercher à {c} une réponse sur son téléphone.
+2|mtdv|Fais parler {c} avec un accent, même deux mots.
+2|mtdv|Lance une fausse info et fais-la répéter par une autre personne.
+2|mtd|Fais porter à {c} quelque chose qui t'appartient pendant deux minutes.
+2|mtd|Fais faire le même geste que toi à {c}, trois fois.
+2|mtd|Glisse un petit objet près {d} et fais-lui demander à qui il est.
+2|mt|Fais goûter à {c} quelque chose qui vient de ton assiette ou de ton verre.|Demande d'abord ses allergies.
+2|mtd|Fais prendre une photo de groupe par {c}.
+2|mtdv|Fais avouer à {c} une série ou une chanson honteuse.
+3|mtdv|Fais dire « c'est toi le chef » à {c}.
+3|mtdv|Fais jouer {c} à un jeu que tu viens d'inventer, avec au moins deux règles.
+3|mtdv|Fais promettre à {c} une chose précise pour demain.
+3|mtdv|Convaincs {c} que vous avez déjà eu cette conversation.
+3|mtd|Fais faire un petit salut ou une révérence à {c}.
+3|mtd|Fais raconter à {c} une histoire debout, devant au moins trois personnes.
+3|mtdv|Fais applaudir {c} par tout le groupe sans donner la vraie raison.
+3|mtd|Fais échanger leurs places à deux autres personnes, dont {c}.`.split("\n"),
 
   // Histoires : trois étapes avec le même joueur visé, de plus en plus risquées (1, 2 puis 3 points). Ligne : "titre|étape 1|étape 2|étape 3".
   histoires: `Le faux complot|Demande à voix basse à {c} si tout va bien « après ce qui s'est passé ».|Fais dire à {c} « Quoi, qu'est-ce qui s'est passé ? » ou une phrase du même genre.|Fais chuchoter {c} avec toi à l'écart, au moins trente secondes, devant les autres.
@@ -122,6 +152,36 @@ Le garde du corps|Reste à moins de deux mètres {d} pendant cinq minutes.|Goût
 Le chef|Fais choisir quelque chose à {c} pour tout le groupe.|Fais donner un ordre à {c}, et obéis.|Fais faire un petit discours d'au moins trois phrases à {c}.
 Le menteur|Raconte un petit mensonge à {c}, sans gravité.|Fais répéter ce mensonge par {c} à quelqu'un d'autre.|Fais jurer à {c} que c'est vrai.
 Le voyage|Fais dire à {c} le nom d'un pays.|Fais dire à {c} un mot dans une langue étrangère.|Fais mimer à {c} un avion, un bateau ou un train.`.split("\n"),
+
+  // Mission éclair : tout le monde la voit en même temps, le premier qui la réussit gagne. Ligne : "lieux|texte".
+  eclairs: `mtdv|Fais chanter quelqu'un, au moins une phrase.
+mtdv|Fais dire « d'accord » trois fois à la même personne.
+mtdv|Fais raconter une blague à quelqu'un, jusqu'à la chute.
+mtdv|Fais imiter un animal à quelqu'un.
+mtdv|Fais dire un mot en espagnol à quelqu'un.
+mtdv|Obtiens une vraie anecdote honteuse, avec un lieu et une date.
+mtdv|Fais rire quelqu'un sans dire un seul mot.
+mtdv|Fais deviner un film à quelqu'un sans donner le titre ni un nom.
+mtdv|Trouve quelqu'un qui a le même plat préféré que toi.
+mtdv|Fais dire « bravo » à quelqu'un.
+mtdv|Fais compter quelqu'un à l'envers à partir de dix.
+mtdv|Trouve quelqu'un né le même mois que toi, ou le mois d'après.
+mtd|Fais mettre les deux mains sur la tête à quelqu'un.
+mtd|Rassemble trois personnes sur le même selfie.
+mtd|Échange un vêtement ou un accessoire avec quelqu'un.
+mtd|Fais faire un tour complet sur place à quelqu'un.
+mtd|Gagne un pierre-feuille-ciseaux en trois manches.
+mtd|Fais danser quelqu'un pendant cinq secondes.
+mtd|Fais-toi signer la main ou un papier par deux personnes.
+mtd|Fais lever deux personnes en même temps.
+mt|Fais trinquer quatre verres ensemble.
+mt|Empile cinq objets et fais applaudir ta tour.
+mt|Rapporte un objet bleu, un rouge et un jaune.
+m|Trouve un objet plus vieux que toi et fais-le valider.
+d|Rapporte trois feuilles ou trois cailloux de tailles différentes.
+d|Fais courir quelqu'un sur dix mètres, loin des voitures.
+v|Montre à la caméra l'objet le plus bizarre de ta pièce et obtiens un « wow ».
+v|Fais changer de décor ou de place à quelqu'un.`.split("\n"),
 
   // Mission commune : tout le groupe doit la réussir, et un traître essaie de la faire rater. Ligne : "lieux|texte".
   communes: `mtd|Prenez une photo où tout le monde a les bras en l'air, sans que personne ne compte à voix haute.
@@ -157,6 +217,7 @@ v|Montrez tous à la caméra un objet de la même couleur, en moins d'une minute
   // Une étape d'histoire a 0 point ici : elle ne sort jamais seule, ses points viennent de sa place.
   MISSIONS.recits = MISSIONS.histoires.map((l, h) => { const [titre, ...etapes] = l.split("|"); etapes.forEach((texte, n) => { table[`h${h}.${n}`] = { genre: "histoire", pts: 0, lieux: "", texte, aide: "", cible: true }; }); return { titre, n: etapes.length }; });
   MISSIONS.ensemble = MISSIONS.communes.map(l => { const [lieux, texte] = l.split("|"); return { lieux, texte }; });
+  MISSIONS.vite = MISSIONS.eclairs.map(l => { const [lieux, texte] = l.split("|"); return { lieux, texte }; });
   MISSIONS.table = table;
 }
 if (typeof module !== "undefined") module.exports = MISSIONS;

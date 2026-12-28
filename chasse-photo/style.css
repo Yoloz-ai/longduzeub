@@ -91,7 +91,30 @@ h2.sous{margin-top:8px!important;font-size:18px}
 #fenetre form{display:grid;gap:10px}
 .maison li{padding-right:4px;background:var(--carte)}.maison span{flex:1;overflow-wrap:anywhere}.maison button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
 #fenetre .champ,#fenetre .btn:not(.fort){background:var(--carte)}
-@media(prefers-reduced-motion:reduce){.tete.anime .photo{animation:none}.cadran u,.declencheur,.bascule i::before{transition:none}}
+.mot{display:block;padding:8px 10px 0;font-size:14px;line-height:1.25;color:var(--clair);overflow-wrap:anywhere}.mur .vue+.mot{padding-bottom:10px}
+.vue{position:relative;display:block}
+input.mot{padding:0 16px;color:#fff;font-size:16px;text-align:center}.bas:has(input.mot){gap:10px}
+.modele{display:flex;align-items:center;gap:14px;padding:10px;border-radius:20px;background:var(--carte)}.modele .photo{flex:none;width:84px;border-radius:14px}.modele p{margin:0;color:var(--doux)}.modele b{display:block;color:#fff;font-weight:600}
+/* Mouvements : la mise au point du défi, l'éclair, le tirage qui se révèle, les photos qu'on étale, le tampon */
+.defi:not(.petit) h2{animation:nette .7s ease-out both}
+@keyframes nette{from{opacity:0;filter:blur(12px);transform:scale(1.06)}}
+.eclat{position:fixed;z-index:80;inset:0;background:#fff;pointer-events:none;animation:eclat .6s ease-out both}
+@keyframes eclat{from{opacity:.95}to{opacity:0}}
+.tirage.neuf img{animation:tirage 1.3s ease-out both}
+@keyframes tirage{from{filter:brightness(2.6) saturate(0) blur(3px)}55%{filter:brightness(1.4) saturate(.4)}}
+.tampon.rendu{animation:tampon .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes tampon{from{opacity:0;transform:scale(1.9) rotate(-8deg)}}
+.mur>.photo{animation:etaler .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(min(var(--i,0),10)*60ms)}
+@keyframes etaler{from{opacity:0;transform:translateY(46px) rotate(5deg)}}
+.scores li{animation:ligne .4s ease-out both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes ligne{from{opacity:0;transform:translateX(-18px)}}
+.elus .av{animation:surgir .6s cubic-bezier(.3,1.5,.5,1) both}
+.devoile .appareil{width:min(48vw,200px);animation:viser 1.6s ease-in-out infinite alternate}
+@keyframes viser{from{transform:rotate(-6deg)}to{transform:rotate(6deg) scale(1.06)}}
+.confettis{position:fixed;z-index:70;inset:0;overflow:hidden;pointer-events:none}
+.confettis i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;background:var(--c);animation:tomber var(--v) var(--d) ease-in both}
+@keyframes tomber{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.7}}
+@media(prefers-reduced-motion:reduce){.defi h2,.tirage.neuf img,.tampon.rendu,.mur>.photo,.scores li,.elus .av,.devoile .appareil,.eclat{animation:none!important}.eclat{display:none}.tete.anime .photo{animation:none}.cadran u,.declencheur,.bascule i::before{transition:none}}
 
 /* La bulle de conseil passe au-dessus de « Prendre la photo » */
 body>.aide-bulle{bottom:calc(230px + var(--bas))}

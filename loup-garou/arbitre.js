@@ -15,7 +15,7 @@ const Robot = {
     let c = d.cibles.filter(x => x !== p.amoureux);
     if (loup && ["vote", "chasseur", "hurleur", "louvoyant"].includes(d.etape)) c = c.filter(x => !meute.includes(x));
     if (["loups", "colere"].includes(d.etape)) { const deja = Object.values(loups?.choix ?? {}); if (deja.length) c = [h(deja)]; }
-    if (!loup && ["vote", "chasseur"].includes(d.etape)) { const vus = p.infos.filter(i => i.type === "vision" && (ROLES[i.role].camp === "loups" || i.role === "blanc") && vivant(i.ids[0])).map(i => i.ids[0]); if (vus.length) c = [vus[0]]; }
+    if (!loup && ["vote", "chasseur"].includes(d.etape)) { const vus = p.infos.filter(i => i.type === "vision" && (ROLES[i.role].camp === "loups" || i.role === "blanc") && vivant(i.ids[0])).map(i => i.ids[0]), louches = c.filter(x => meute.includes(x)); if (vus.length) c = [vus[0]]; else if (louches.length && Math.random() < .3) c = louches; } // un peu de flair, sinon les loups gagnent toujours
     if (["pretre", "dictateur"].includes(d.etape) && Math.random() < .75) return { n, id: null };
     if (d.min === 0 && (d.etape === "corbeau" || !c.length) && Math.random() < .3) return { n, id: null };
     return { n, id: h(c.length ? c : d.cibles) ?? null };
@@ -40,6 +40,16 @@ class Arbitre {
     G.id = Math.random().toString(36).slice(2, 10);
     G.fils = { village: [], loups: [], morts: [] };
     return new Arbitre(s, G);
+  }
+  // Quelqu'un quitte la partie : un bot prend sa carte, et la lui rend s'il revient. La table garde ainsi ses rôles.
+  presents(ids) {
+    const G = this.G; if (this.fini || G.etape.nom === "fin") return; let change = false; G.bots ??= [];
+    for (const id of G.ordre) {
+      const la = ids.includes(id), remplace = G.remplaces?.[id];
+      if (!la && !G.bots.includes(id)) { (G.remplaces ??= {})[id] = G.noms[id]; G.bots.push(id); G.noms[id] += " (bot)"; change = true; }
+      else if (la && remplace) { G.noms[id] = remplace; delete G.remplaces[id]; G.bots = G.bots.filter(x => x !== id); this.vu = {}; change = true; }
+    }
+    if (change) this.publier();
   }
   arreter() { clearInterval(this.h); this.fini = true; }
   recevoir({ de, type, data }) {

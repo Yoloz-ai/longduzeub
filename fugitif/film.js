@@ -23,6 +23,8 @@ const Film = (() => {
     const faits = Object.values(situation.joueurs).flatMap(j => [
       j.sorti && { t: j.sorti.t - e.debut, texte: j.sorti.cause === "abandon" ? `${nom(j.id)} : parti` : j.sorti.par ? `${nom(j.id)} : attrapé par ${nom(j.sorti.par) === "Toi" ? "toi" : nom(j.sorti.par)}` : `${nom(j.id)} : éliminé` },
       j.rejoint && { t: j.rejoint - e.debut, texte: `${nom(j.id)} : cachette trouvée` }]).filter(Boolean);
+    for (const [id, b] of Object.entries(situation.balises ?? {})) faits.push({ t: b.t - e.debut, texte: `${nom(b.par)} : balise ${+id + 1} activée` });
+    for (const b of M.balises(e)) L.circle(b, { radius: M.RAYON_BALISE, color: "#ffc42e", weight: 2, fillOpacity: .2, interactive: false }).addTo(groupe);
     faits.push({ t: M.chasseA(e) - e.debut, texte: regle.solo || regle.moitie ? "C'est parti" : "La chasse commence" }); faits.sort((a, b) => a.t - b.t);
     carte.fitBounds(tout, { animate: false });
     f = { e, fin, gens, faits, zone, couleur, t: 0, joue: true, avant: 0 }; dessiner(); lire(true);

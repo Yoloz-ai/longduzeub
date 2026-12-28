@@ -94,7 +94,7 @@
     visible = t.maintenant() >= e.ouvert - 50; morts = e.data && e.data.morts || []; E.masque = [];
     // Tant que la narratrice n'a pas fini, on ne montre pas qui vient de mourir.
     if (!visible && /^(aube|tir|verdict|coup)$/.test(e.nom)) for (i = 0; i < morts.length; i++) E.masque.push(morts[i].id);
-    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, t.gens]); if (cle === vu) return; vu = cle;
+    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, E.noms, t.gens]); if (cle === vu) return; vu = cle;
     jour = E.jour && e.nom !== "cartes";
     changerMoment(e.nom === "fin" ? (/^(village|amoureux|ange)$/.test(E.vainqueur) ? "jour" : "sang") : NUIT_ROUGE[e.nom] ? "sang" : jour ? "jour" : "nuit");
     texte("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); texte("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
@@ -148,9 +148,21 @@
   })();
   var gestes = ["keydown", "click", "touchend"], g; for (g = 0; g < gestes.length; g++) document.addEventListener(gestes[g], Voix.reveiller, true);
 
+  /* ---------- L'hôte ne répond plus ---------- */
+  // L'arbitre est sur le téléphone de l'hôte : s'il s'éteint, l'étape ne finit jamais. La TV le dit au lieu de rester figée ; tele/tv.js revient à l'accueil au bout de 5 minutes.
+  var change = +new Date(), perdue = 0, enPanne = false;
+  function surveiller(E, e, h) {
+    var ici = +new Date(), retard = !E.pause && e.nom !== "fin" && (e.fin ? h - Math.max(e.fin, e.ouvert) > 6000 : perdue && ici - Math.max(perdue, change) > 45000), i, l = t.gens || [], qui = "";
+    if (retard !== enPanne) {
+      enPanne = !!retard; for (i = 0; i < l.length; i++) if (l[i].hote) qui = l[i].pseudo;
+      if (enPanne) $("panne").innerHTML = "<b>" + (qui ? "Le téléphone " + (/^[aeiouyàâéèêëîïôù]/i.test(qui) ? "d'" : "de ") + esc(qui) : "Le téléphone de l'hôte") + " ne répond plus</b><p>Rallume-le et rouvre la partie : elle reprend où elle en était. Si un autre joueur a la partie à l'écran, il prend le relais dans une minute.</p>";
+      $("panne").style.display = enPanne ? "block" : "none";
+    }
+  }
+
   /* ---------- Le temps : phrases, minuteur, révélations ---------- */
   function battre() {
-    if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return;
+    if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
     if (lu !== e.n) {
       lu = e.n; ligne = -1; ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
@@ -173,9 +185,9 @@
   }
 
   t = TeleTV.ouvrir({ jeu: "loup-garou",
-    etat: function () { setTimeout(dessiner, 0); }, gens: function () { setTimeout(dessiner, 0); },
+    etat: function () { change = +new Date(); setTimeout(dessiner, 0); if (t && t.phase !== "jeu" && enPanne) { enPanne = false; $("panne").style.display = "none"; } }, gens: function () { setTimeout(dessiner, 0); },
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
-    lien: function (l) { coupe = l === "coupe"; setTimeout(Voix.dire, 0); } });
+    lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
   Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();
