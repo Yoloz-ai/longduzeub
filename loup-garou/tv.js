@@ -149,23 +149,20 @@
   var gestes = ["keydown", "click", "touchend"], g; for (g = 0; g < gestes.length; g++) document.addEventListener(gestes[g], Voix.reveiller, true);
 
   /* ---------- L'hôte ne répond plus ---------- */
-  // L'arbitre est sur le téléphone de l'hôte : s'il s'éteint, l'étape ne finit jamais. La TV le dit au lieu de rester figée, puis revient à son accueil.
-  var arrive = +new Date(), change = arrive, perdue = 0, enPanne = false;
+  // L'arbitre est sur le téléphone de l'hôte : s'il s'éteint, l'étape ne finit jamais. La TV le dit au lieu de rester figée ; tele/tv.js revient à l'accueil au bout de 5 minutes.
+  var change = +new Date(), perdue = 0, enPanne = false;
   function surveiller(E, e, h) {
     var ici = +new Date(), retard = !E.pause && e.nom !== "fin" && (e.fin ? h - Math.max(e.fin, e.ouvert) > 6000 : perdue && ici - Math.max(perdue, change) > 45000), i, l = t.gens || [], qui = "";
-    if (retard && !enPanne) arrive = ici; // l'heure où l'attente commence
     if (retard !== enPanne) {
       enPanne = !!retard; for (i = 0; i < l.length; i++) if (l[i].hote) qui = l[i].pseudo;
-      if (enPanne) $("panne").innerHTML = "<b>" + (qui ? "Le téléphone de " + esc(qui) : "Le téléphone de l'hôte") + " ne répond plus</b><p>Rallume-le et rouvre la partie : elle reprend où elle en était. Si un autre joueur a la partie à l'écran, il prend le relais dans une minute.</p>";
+      if (enPanne) $("panne").innerHTML = "<b>" + (qui ? "Le téléphone " + (/^[aeiouyàâéèêëîïôù]/i.test(qui) ? "d'" : "de ") + esc(qui) : "Le téléphone de l'hôte") + " ne répond plus</b><p>Rallume-le et rouvre la partie : elle reprend où elle en était. Si un autre joueur a la partie à l'écran, il prend le relais dans une minute.</p>";
       $("panne").style.display = enPanne ? "block" : "none";
     }
-    if (enPanne && ici - arrive > 300000) { t.fermer(); t = null; location.replace("../tv/"); return true; }
-    return false;
   }
 
   /* ---------- Le temps : phrases, minuteur, révélations ---------- */
   function battre() {
-    if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; if (surveiller(E, e, t.maintenant())) return;
+    if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
     if (lu !== e.n) {
       lu = e.n; ligne = -1; ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
