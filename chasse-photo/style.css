@@ -92,3 +92,6 @@ h2.sous{margin-top:8px!important;font-size:18px}
 .maison li{padding-right:4px;background:var(--carte)}.maison span{flex:1;overflow-wrap:anywhere}.maison button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
 #fenetre .champ,#fenetre .btn:not(.fort){background:var(--carte)}
 @media(prefers-reduced-motion:reduce){.tete.anime .photo{animation:none}.cadran u,.declencheur,.bascule i::before{transition:none}}
+
+/* La bulle de conseil passe au-dessus de « Prendre la photo » */
+body>.aide-bulle{bottom:calc(230px + var(--bas))}

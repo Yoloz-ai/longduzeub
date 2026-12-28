@@ -26,5 +26,5 @@ Choisis par la personne qui a demandé l'app, qui trouvait les premiers objets p
 ## Avancement
 - [x] Menu, profil, classement, passe, les jeux, l'écran TV, les personnages : en ligne sur la copie, premier style studio
 - [x] Derniers dessins à plat refaits en 3D : Fugitif, Rafale, Le plus proche, Tanks, Course, récompenses du passe (branche `laque-et-or`)
-- [ ] Mise en ligne des trois styles, après accord sur les captures
+- [x] Mise en ligne des trois styles (28 décembre)
 - Les objets du Braquage restent de vraies photos : c'est voulu.

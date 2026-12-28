@@ -1,7 +1,7 @@
 # Journal
 
 ## 2026-12-28
-- Trois styles 3D au choix dans le Profil : laque et or (au départ), verre coloré, marbre et bois. Tous les dessins à plat restants sont refaits en 3D. Branche `laque-et-or`, pas encore en ligne. Voir [[Style studio]] et [[Objets 3D]].
+- Trois styles 3D au choix dans le Profil : laque et or (au départ), verre coloré, marbre et bois. Tous les dessins à plat restants sont refaits en 3D. En ligne. Voir [[Style studio]] et [[Objets 3D]].
 - [[Jeux de questions]] : écran TV et défense pour Petit bac, mode équipe pour Le bon ordre, mise et photos pour Le plus proche, défis et dessin à deux pour Dessin. Essayés sur téléphones et TV simulés seulement.
 - En ligne sur la copie : style studio partout, les 15 jeux améliorés, La bombe et Le menteur ajoutés, musique du menu au choix (Lo-fi ou Hip-hop) dans Profil.
 - [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
@@ -14,7 +14,7 @@
 - Skills `agent-browser` et `webapp-testing` ajoutées au dépôt.
 - [[Style studio]] appliqué au menu et à Undercover, puis fusionné dans `main`.
 - Mémoire créée : ces notes, et Graphify pour la carte du code.
-- [[Style studio]] appliqué aux 14 autres jeux et aux écrans TV, sur la branche `style-studio-jeux`. En attente d'un accord avant la mise en ligne.
+- [[Style studio]] appliqué aux 14 autres jeux et aux écrans TV. En ligne depuis le 28 décembre.
 - Personnages du Loup-garou (35) et d'Undercover (9) refaits en figurines 3D, village du Loup-garou aussi. Les anciens dessins SVG sont dans l'historique git. Règles des jeux inchangées. Voir [[Objets 3D]].
 
 ## 2026-12-28
