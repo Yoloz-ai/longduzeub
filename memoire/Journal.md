@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-29
+- Retardataires : entrée à la manche suivante dans sept jeux, voir [[Soirée]]. Essayé à quatre téléphones simulés et une TV simulée.
+
 ## 2026-12-28
 - Essai avec des bots sur PC et tablette couchée (`commun/essai.html`) : la TV simulée ne cache plus le téléphone, ils sont côte à côte. Vérifié en 1280 × 720, 1024 × 768 et 768 × 1024.
 - Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.
@@ -35,3 +38,4 @@
 - Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].
 - Braquage, Rafale, Tanks et Course : déroulé de jeu télé sur la TV, animations sur les téléphones, trois mini-jeux, obus guidés, dérapages, imprévus. Testé sur téléphones et TV simulés seulement. Voir [[Jeux d'action]].
 - Écrans TV pour [[La bombe]] et [[Longueur d'onde]], plateau de jeu télé (`tele/plateau.js`) dans les sept jeux de questions et de dessin, défis dans [[Dessin téléphoné]]. Voir [[Jeux de questions]].
+- Undercover, Qui de nous ? et Le menteur : déroulé de jeu télé sur la TV (Le menteur a maintenant son écran), mode « Deux vérités, un mensonge », pari « Je suis sûr », questions proposées en pleine partie, nombre d'infiltrés secret. Voir [[Jeux de bluff]].

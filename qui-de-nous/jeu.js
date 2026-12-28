@@ -241,7 +241,17 @@ async function changer(agir) {
   const a = secret(); if (!a) return; const e = structuredClone(E()); if (agir(e, a) !== false) return publier(e);
 }
 async function recevoir({ de, type, data }) {
+  if (type === "proposer") return changer((e, a) => Moteur.proposer(e, a, de, propre(String(data?.q ?? ""))));
   if (type === "vote") return changer((e, a) => { if (!Moteur.voter(e, a, de, data ?? {})) return false; if (!s.local && Moteur.complet(e, s.joueurs.map(j => j.id))) Moteur.reveler(e, a, heure()); });
+}
+// Pendant la partie, chacun peut glisser une question du moment : « qui de nous a encore oublié sa carte ? »
+const peutProposer = e => !s.local && e.numero < e.total && e.gens.some(j => j.id === s.moi) && !e.proposees?.includes(s.moi);
+function boutonProposer(e) { return peutProposer(e) && bouton("Proposer une question", proposer, "lien"); }
+function proposer() {
+  const champ = el("input", { class: "champ", id: "proposee", maxlength: Moteur.LONGUEUR, autocomplete: "off", placeholder: "a encore oublié sa carte", enterkeyhint: "send" });
+  ouvrir(el("h2", {}, "Ta question"), el("form", { onsubmit(ev) { ev.preventDefault(); const q = propre(champ.value); if (!q) return champ.focus(); fenetre.close(); s.agir("proposer", { q }).then(() => signaler("Ta question arrive au prochain tour.")).catch(rate); } }, el("label", { for: "proposee" }, "Qui de nous…"), champ, el("button", { class: "btn fort" }, "Envoyer")),
+    el("p", { class: "doux" }, "Elle passe juste après celle-ci, avec ton nom."), bouton("Annuler", () => fenetre.close()));
+  champ.focus();
 }
 function verifier() { if (s?.estHote && E()?.phase === "vote" && s.joueurs.some(j => j.moi) && Moteur.complet(E(), s.joueurs.map(j => j.id))) changer((e, a) => Moteur.complet(e, s.joueurs.map(j => j.id)) ? Moteur.reveler(e, a, heure()) : false); }
 
@@ -253,11 +263,11 @@ function suivre() {
   const c = [e.id, e.tour, e.phase].join(), direct = cle === [e.id, e.tour, "vote"].join();
   if (s.local) { s.moi = null; if (e.phase === "vote") { cle = c; if (fenetre.open) fenetre.close(); if (!e.faits.length) Sons.jouer("papier"); return passer(e); } }
   if (c === cle) { if (e.phase === "vote") pied(); return; }
-  cle = c; if (fenetre.open) fenetre.close(); if (e.phase === "vote") Sons.commun("papier");
+  cle = c; if (fenetre.open && !(fenetre.querySelector("#proposee") && e.phase !== "fin" && peutProposer(e))) fenetre.close(); if (e.phase === "vote") Sons.commun("papier");
   if (e.phase === "vote") { voter(e); if (!e.accuse) Aides.astuce("quidenous.vote", "Vote pour celui que tu vois gagner, pas forcément pour ta victime préférée : les points vont à ceux qui votent comme la majorité."); }
   else if (e.phase === "defense") defense(e, direct); else if (e.phase === "resultat") direct && !calme.matches ? suspense(e, c) : resultat(e); else fin(e);
 }
-const question = (e, petite) => el("div", { class: "question" + (petite ? " petite" : "") + (e.question.length > 50 ? " longue" : "") }, el("span", {}, "Qui de nous"), el("h2", {}, e.question + " ?"));
+const question = (e, petite) => el("div", { class: "question" + (petite ? " petite" : "") + (e.question.length > 50 ? " longue" : "") }, el("span", {}, e.auteur ? `Question de ${nom(e.auteur)} : qui de nous` : "Qui de nous"), el("h2", {}, e.question + " ?"));
 const colonnes = n => n > 9 ? 4 : n === 4 ? 2 : 3;
 const entete = e => `Question ${e.numero} sur ${e.total}`;
 const rappel = e => e.accuse && el("p", { class: "centre doux" }, `Second vote, après ${e.accuse === s.moi ? "ta défense" : `la défense de ${fiche(e.accuse).pseudo}`}. Seul celui-là compte.`);
@@ -302,6 +312,7 @@ function pied() {
   zoneBas.replaceChildren(...[
     vote ? el("p", { role: "status" }, attendus.length ? attendus.length > 3 ? `A voté ! Il manque ${attendus.length} votes.` : `A voté ! On attend ${liste(attendus.map(j => j.pseudo))}.` : s.joueurs.length ? "Tout le monde a voté !" : "A voté !")
       : bouton(choix ? choix === s.moi ? "Voter pour moi" : `Voter pour ${fiche(choix).pseudo}` : "Choisis quelqu'un", envoyer, "fort", { disabled: !choix }),
+    vote && boutonProposer(e),
     s.estHote && !s.local && (e.passable || e.faits.length) && el("div", { class: "duo" },
       e.passable && bouton("Passer la question", () => changer((x, a) => x.tour === e.tour && x.phase === "vote" ? Moteur.suivante(x, a, true) : false), "lien"),
       e.faits.length > 0 && bouton("Révéler sans attendre", () => changer((x, a) => x.tour === e.tour && x.phase === "vote" ? Moteur.reveler(x, a, heure()) : false), "lien"))].filter(Boolean));
@@ -350,7 +361,7 @@ function resultat(e, anime) {
 }
 function piedResultat(e) {
   zoneBas.replaceChildren(s.estHote ? bouton(e.numero < e.total ? "Question suivante" : "Voir le classement", ev => { ev.currentTarget.disabled = true; changer((x, a) => x.tour === e.tour && x.phase === "resultat" ? (x.numero < x.total && Salon.accueillir(s, x, a.points), Moteur.suivante(x, a)) : false); }, "fort")
-    : el("p", {}, `${fiche(s.hote).pseudo} lance la suite.`));
+    : el("p", {}, `${fiche(s.hote).pseudo} lance la suite.`), ...[boutonProposer(e)].filter(Boolean));
 }
 
 function fin(e) {
