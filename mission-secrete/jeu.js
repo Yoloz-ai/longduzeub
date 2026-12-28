@@ -7,14 +7,14 @@ const pl = (n, m) => `${n} ${m}${Math.abs(n) > 1 ? "s" : ""}`;
 const scene = $("#scene"), fenetre = $("#fenetre");
 const DUREES = [[60, "1 h"], [120, "2 h"], [180, "3 h"], [0, "Sans limite"]];
 const FORMULES = [
-  { nom: "Rapide", detail: "1 h, trois missions", valeurs: { duree: 60, histoires: false, complices: false, commune: false } },
-  { nom: "Normale", detail: "2 h, avec tout", valeurs: { duree: 120, histoires: true, complices: true, commune: true } },
-  { nom: "Longue", detail: "3 h, avec tout", valeurs: { duree: 180, histoires: true, complices: true, commune: true } },
+  { nom: "Rapide", detail: "1 h, trois missions", valeurs: { duree: 60, histoires: false, complices: false, commune: false, eclair: true } },
+  { nom: "Normale", detail: "2 h, avec tout", valeurs: { duree: 120, histoires: true, complices: true, commune: true, eclair: true } },
+  { nom: "Longue", detail: "3 h, avec tout", valeurs: { duree: 180, histoires: true, complices: true, commune: true, eclair: true } },
 ];
-const OPTIONS = [["histoires", "Histoires", "Une mission en trois étapes, de plus en plus osées."], ["complices", "Complices", "À deux : l'un sait quoi faire, l'autre sait à qui."], ["commune", "Mission commune", "Tout le groupe la fait, un traître la sabote. Dès 4 joueurs."]];
+const OPTIONS = [["eclair", "Missions éclair", "De temps en temps, un défi pour tous. La première personne à le réussir gagne 3 points."], ["histoires", "Histoires", "Une mission en trois étapes, de plus en plus osées."], ["complices", "Complices", "À deux : l'un sait quoi faire, l'autre sait à qui."], ["commune", "Mission commune", "Tout le groupe la fait, un traître la sabote. Dès 4 joueurs."]];
 
 /* ---------- Ce que le téléphone retient ---------- */
-const CLE = "longduzeub.mission-secrete", memo = { duree: 120, lieux: ["m", "t"], histoires: true, complices: true, commune: true, maison: [], comptee: "" };
+const CLE = "longduzeub.mission-secrete", memo = { duree: 120, lieux: ["m", "t"], histoires: true, complices: true, commune: true, eclair: true, maison: [], vues: [], comptee: "" };
 try { Object.assign(memo, JSON.parse(localStorage.getItem(CLE))); } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
@@ -57,6 +57,7 @@ function regles() {
 <h2>Les histoires</h2><p class="doux">Trois étapes avec la même personne, pour 1, 2 puis 3 points. L'étape suivante arrive quand la précédente est confirmée.</p>
 <h2>Les complices</h2><p class="doux">Vous êtes deux sur la même mission. L'un sait quoi faire, l'autre sait à qui : parlez-vous sans vous faire remarquer. 3 points chacun.</p>
 <h2>La mission commune</h2><p class="doux">Tout le groupe a 15 minutes pour la réussir, puis vote. Réussie, elle rapporte 2 points à chacun, sauf au traître. Trouver le traître rapporte 1 point. S'il la fait rater sans être démasqué, il en gagne 3.</p>
+<h2>Les missions éclair</h2><p class="doux">Tout le monde reçoit le même défi en même temps, pour 10 minutes. La première personne qui le réussit, avec un témoin, gagne 3 points.</p>
 <h2>Être honnête</h2><p class="doux">Toutes les missions sont montrées à la fin, donc un mensonge se verra.</p>
 <h2>Bon à savoir</h2><p class="doux">L'app ne peut pas sonner quand elle est fermée. Préviens à voix haute, et ouvre-la de temps en temps. Tu peux changer ${Moteur.CHANGEMENTS} missions par partie.</p>
 <div class="bas">${btn("fermer", "Compris", "fort")}</div>`);
@@ -126,7 +127,10 @@ function prendreMain() {
   if (!s.etat?.id) { G = Moteur.creer(s.joueurs, { ...memo, maison: reunies(s) }, s.maintenant()); ecrit = {}; return publier(); }
   const a = s.canaux?.arbitre; if (a?.id === s.etat.id) { G = a; ecrit = {}; departs(); }
 }
+// Les missions sorties sur ce téléphone passent après les autres à la prochaine partie.
+function retenir() { const l = G.sorties.filter(k => k[0] !== "p"); memo.vues = [...memo.vues.filter(k => !l.includes(k)), ...l].slice(-250); garder(); }
 function publier() {
+  if (G.phase === "fin") retenir();
   const canaux = { arbitre: { membres: [], data: G } };
   for (const j of G.joueurs) { const data = Moteur.privee(G, j.id), t = JSON.stringify(data); if (ecrit[j.id] !== t) { ecrit[j.id] = t; canaux["j-" + j.id] = { membres: [j.id], data }; } }
   return salon.ecrireTout({ etat: Moteur.publique(G), canaux }).catch(x => { console.warn(x); G = null; prendreMain(); });
@@ -135,8 +139,8 @@ const pause = ms => new Promise(ok => setTimeout(ok, ms));
 async function arbitrer(a) {
   for (let k = 0; k < 60 && salon && !G; k++) { prendreMain(); if (!G) await pause(200); }
   if (!G || !salon?.estHote) return;
-  const deHote = { arreter: () => Moteur.arreter(G), conclure: t => Moteur.conclure(G, t), pauser: t => Moteur.pauser(G, t), reprendre: t => Moteur.reprendre(G, t), commune: t => Moteur.lancerCommune(G, t), "commune-vote": t => Moteur.voterCommune(G, t) }[a.type];
-  if (deHote) { if (a.de === salon.hote && deHote(salon.maintenant())) publier(); return; }
+  const deHote = { arreter: t => Moteur.arreter(G, t), eclair: t => Moteur.lancerEclair(G, t), conclure: t => Moteur.conclure(G, t), pauser: t => Moteur.pauser(G, t), reprendre: t => Moteur.reprendre(G, t), commune: t => Moteur.lancerCommune(G, t), "commune-vote": t => Moteur.voterCommune(G, t) }[a.type];
+  if (deHote && !(a.type === "eclair" && a.data?.k)) { if (a.de === salon.hote && deHote(salon.maintenant())) publier(); return; }
   // Après une relève, une action déjà traitée peut revenir : son numéro est gardé avec l'état.
   if (a.id && G.vues?.includes(a.id)) return;
   if (a.id) G.vues = [...(G.vues ?? []).slice(-59), a.id];
@@ -157,13 +161,13 @@ function envoyer(k, type, data) {
 /* ---------- La partie ---------- */
 function battre() {
   if (!salon || !etat || etat.phase === "fin") return;
-  if (etat.phase !== "jeu") { if (G && salon.estHote && Moteur.veiller(G, salon.maintenant())) publier(); return; }
+  if (etat.phase !== "jeu") { const v = $("#temps-verdict"); if (v && etat.limite) v.textContent = duree(etat.limite - salon.maintenant()); if (G && salon.estHote && Moteur.veiller(G, salon.maintenant())) publier(); return; }
   if (etat.pause) return;
-  const z = $("#temps"), t = salon.maintenant(), c = $("#temps-commun");
+  const z = $("#temps"), t = salon.maintenant(), c = $("#temps-commun"), x = $("#temps-eclair"); if (x && etat.eclair) x.textContent = duree(etat.eclair.fin - t);
   if (c && etat.commune?.fin) c.textContent = duree(etat.commune.fin - t);
   if (G && salon.estHote && Moteur.veiller(G, t)) publier();
   if (z) z.textContent = etat.fin ? duree(etat.fin - t) : duree(t - etat.debut);
-  if (etat.fin && t >= etat.fin && G && salon.estHote && Moteur.arreter(G)) publier();
+  if (etat.fin && t >= etat.fin && G && salon.estHote && Moteur.arreter(G, t)) publier();
 }
 function duree(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}`; }
 
@@ -179,6 +183,11 @@ function complices() {
   const d = secret.duo; if (!d) return ""; const attend = envoyees.has(d.k);
   return `<h2>Ton complice</h2>` + (ouverte !== d.k ? `<button type="button" class="pli" data-a="deplier" data-v="${d.k}" ${attend ? "disabled" : ""}><img src="../commun/objets/mission-secrete.png" alt=""><span><b>Mission à deux, ${pl(d.pts, "point")}</b><small>${attend ? "Envoi en cours, une minute au plus" : "Touche pour lire en secret"}</small></span></button>`
     : `<div class="lue ${vientDOuvrir ? "neuve" : ""}"><button type="button" class="papier" data-a="deplier" data-v="${d.k}" aria-label="Refermer la mission"><small>Avec ${pseudo(d.complice)}, ${pl(d.pts, "point")} chacun</small><b>${d.quoi ? e(d.quoi) : `La cible est ${pseudo(d.qui)}.`}</b><span>${d.quoi ? `Seul ton complice, ${pseudo(d.complice)}, sait qui est la cible.` : `Seul ton complice, ${pseudo(d.complice)}, sait quoi faire.`} Parlez-vous sans vous faire remarquer.</span><i>Touche pour refermer</i></button>${btn("duo", "C'est fait", "fort", d.k, secret.accuse.length ? "disabled" : "")}</div>`);
+}
+// La mission éclair : la même pour tout le monde, au premier qui la réussit.
+function eclair() {
+  const x = etat.eclair; if (x?.etat !== "cours" || etat.phase !== "jeu" || !joueur(salon.moi) || joueur(salon.moi).parti) return "";
+  return `<section class="alerte-carte eclair"><div class="tete"><h2>Mission éclair, 3 points</h2><b id="temps-eclair"></b></div><p class="grand">${e(x.texte)}</p>${secret.eclair || envoyees.has("eclair") ? `<p class="doux">Envoyé. Ton témoin doit confirmer, vite !</p>` : btn("vite", "Je l'ai fait", "fort")}</section>`;
 }
 /* La mission commune : le rôle reste caché derrière un toucher, pour tout le monde pareil. */
 let role = false, avis = { k: 0, ok: null, qui: "" };
@@ -201,6 +210,7 @@ function alertes() {
     + secret.aConfirmer.map(f => envoyees.has(f.k) ? "" : `<section class="alerte-carte"><div class="tete">${av(f.de)}<h2>${f.avec ? `${pseudo(f.de)} et ${pseudo(f.avec)} avaient une mission` : `${pseudo(f.de)} avait une mission`}</h2></div><p>${e(f.texte)}</p><p class="doux">Est-ce que c'est vraiment arrivé ?</p><div class="duo">${btn("oui", "Oui, bien joué", "fort", f.k)}${btn("non", "Non", "", f.k)}</div></section>`).join("");
 }
 const SUIVI = { mission: { attente: p => `En attente de ${p}`, oui: p => `Confirmée par ${p}`, non: p => `Refusée par ${p}` }, accusation: { attente: p => `${p} doit répondre`, juste: p => `Mission de ${p} démasquée`, faux: () => "Raté", nulle: () => "Annulée" } };
+SUIVI.mission.nulle = () => "Trop tard, un autre joueur a été plus rapide";
 function suivi() {
   const l = secret.envois.slice(0, 6); if (!l.length) return "";
   const pts = x => x.etat === "oui" || x.etat === "juste" ? `+${x.pts}` : x.etat === "faux" ? "−1" : "";
@@ -210,11 +220,13 @@ const JOURNAL = {
   reussie: l => `<b>${pseudo(l.a)}</b> a réussi une mission`, grillee: l => `<b>${pseudo(l.a)}</b> a démasqué <b>${pseudo(l.b)}</b>`,
   rate: l => `<b>${pseudo(l.a)}</b> a accusé <b>${pseudo(l.b)}</b> à tort`, parti: l => `<b>${pseudo(l.a)}</b> a quitté la partie`,
   duo: l => `<b>${pseudo(l.a)}</b> et <b>${pseudo(l.b)}</b> ont réussi une mission à deux`, commune: () => "Une mission commune a commencé",
+  eclair: () => "Une mission éclair est tombée", vite: l => `<b>${pseudo(l.a)}</b> a gagné la mission éclair`,
   ensemble: () => "Le groupe a réussi la mission commune", sabotage: l => `La mission commune a raté, <b>${pseudo(l.a)}</b> était le traître`,
 };
 // Les grandes nouvelles s'affichent en grand : on les voit même sans le son.
 const ANNONCES = {
   grillee: l => [`${joueur(l.a)?.pseudo ?? "?"} a démasqué ${joueur(l.b)?.pseudo ?? "?"}`, "La mission est perdue.", l.b], commune: () => ["Mission commune", "Tout le groupe joue, et il y a un traître."],
+  eclair: () => ["Mission éclair", etat.eclair?.texte ?? ""], vite: l => [`${joueur(l.a)?.pseudo ?? "?"} gagne la mission éclair`, "3 points de plus.", l.a],
   ensemble: l => ["Mission commune réussie", `${joueur(l.a)?.pseudo ?? "?"} était le traître.`, l.a], sabotage: l => ["Mission commune ratée", `${joueur(l.a)?.pseudo ?? "?"} était le traître.`, l.a],
 };
 function annoncer(t) {
@@ -229,7 +241,7 @@ let entendu = null;
 function sonner() {
   // Le journal public ne garde que les 12 dernières lignes : on compare la dernière, pas le nombre.
   const l = etat.journal.at(-1), n = etat.id + (l ? [l.t, l.type, l.a, l.b].join() : ""); Sons.musique(etat.phase === "jeu" ? null : "mission-secrete");
-  if (entendu?.startsWith(etat.id) && entendu !== n && l) { Sons.commun(["reussie", "duo", "ensemble"].includes(l.type) ? "bon" : "nouvelle"); annoncer(ANNONCES[l.type]?.(l)); } entendu = n;
+  if (entendu?.startsWith(etat.id) && entendu !== n && l) { Sons.commun(["reussie", "duo", "ensemble", "vite"].includes(l.type) ? "bon" : "nouvelle"); annoncer(ANNONCES[l.type]?.(l)); } entendu = n;
 }
 function dessiner() {
   if (!etat || !salon) return;
@@ -240,8 +252,9 @@ function dessiner() {
   const jeu = etat.phase === "jeu", ordre = [...etat.joueurs].filter(j => !j.parti).sort((a, b) => b.pts - a.pts), moi = joueur(salon.moi);
   const deplie = $(".suivi")?.open;
   montrer(`${jeu ? `<div class="bandeau"><div><small>${etat.fin ? "Temps restant" : "Temps passé"}</small><b id="temps"></b></div><div><small>Mes points</small><b>${points(moi?.pts ?? 0)}</b></div></div>`
-    : `<div class="alerte-carte"><h2>C'est fini !</h2><p>Touche « C'est fait » pour ce que tu as réussi avant la fin, et réponds aux autres.</p>${etat.attend.length ? `<p class="doux">On attend encore :</p><div class="rangee">${etat.attend.map(i => av(i)).join("")}</div>` : ""}</div>`}
+    : `<div class="alerte-carte"><h2>C'est fini !</h2><p>Touche « C'est fait » pour ce que tu as réussi avant la fin, et réponds aux autres.</p>${etat.limite ? `<p class="doux">Le classement arrive tout seul dans <b id="temps-verdict"></b>.</p>` : ""}${etat.attend.length ? `<p class="doux">On attend encore :</p><div class="rangee">${etat.attend.map(i => av(i)).join("")}</div>` : ""}</div>`}
 ${alertes()}
+${eclair()}
 ${commune()}
 ${secret.main.length ? `<h2>Tes missions</h2><ul class="missions">${secret.main.map(mission).join("")}</ul>` : ""}
 ${complices()}
@@ -278,8 +291,12 @@ function faite(k) {
     : `<h2>Qui peut confirmer ?</h2><p>${e(m.texte)}</p><p class="doux">Choisis le joueur concerné, ou quelqu'un qui a tout vu.</p>${tuiles(autres())}<div class="bas">${btn("faite-oui", "Envoyer", "fort", k, "disabled")}${btn("fermer", "Pas encore", "lien")}</div>`);
 }
 
+function temoinEclair() {
+  choix = ""; ouvrir(`<h2>Qui peut confirmer ?</h2><p>${e(etat.eclair.texte)}</p>${tuiles(autres())}<div class="bas">${btn("vite-oui", "Envoyer", "fort", etat.eclair.k, "disabled")}${btn("fermer", "Pas encore", "lien")}</div>`);
+}
+
 /* ---------- Classement ---------- */
-const SORTS = { reussie: "Réussie", refusee: "Refusée", grillee: "Démasquée", main: "Pas faite" };
+const SORTS = { tard: "Trop tard", reussie: "Réussie", refusee: "Refusée", grillee: "Démasquée", main: "Pas faite" };
 function final() {
   if (bilanDe !== etat.id) {
     bilanDe = etat.id; bilan = null; Sons.musique("mission-secrete"); Sons.fin(etat.id, joueur(salon.moi) ? etat.gagnants.includes(salon.moi) : undefined);
@@ -293,6 +310,7 @@ function final() {
   const noms = g.map(pseudo), titre = !g.length ? "Personne ne gagne" : noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)} gagnent` : `${noms[0]} gagne`;
   const ouvertes = new Set([...scene.querySelectorAll("details[open]")].map(d => d.dataset.j));
   montrer(`<div class="vainqueurs">${g.map(i => av(i, "geant")).join("") || '<img src="../commun/objets/mission-secrete.png" alt="">'}</div><h2 class="gagne">${titre}</h2><div id="bilan"></div>
+${etat.titres ? `<h2>Les titres</h2><ul class="titres">${ordre.filter(j => etat.titres[j.id]).map((j, i) => `<li style="--i:${i}">${av(j.id)}<div><b>${e(etat.titres[j.id][0])}</b><small>${nom(j.id)}. ${e(etat.titres[j.id][1])}</small></div></li>`).join("")}</ul>` : ""}
 <h2>Toutes les missions</h2><p class="doux">Touche un joueur pour voir ce qu'il cachait.</p>
 ${ordre.map(j => `<details class="dossier" data-j="${e(j.id)}" ${ouvertes.has(j.id) ? "open" : ""}><summary>${av(j.id)}<div><b>${nom(j.id)}</b><small>${j.parti ? "A quitté la partie" : `${pl(j.reussies, "mission")} réussie${j.reussies > 1 ? "s" : ""}`}</small></div><strong>${points(j.pts)}</strong></summary>
 <ul>${(etat.bilan[j.id] ?? []).map(m => `<li class="${m.sort}"><b>${e(m.texte)}</b><small>${SORTS[m.sort]}${m.sort === "reussie" ? `, +${m.pts}` : m.qui ? ` par ${pseudo(m.qui)}` : ""}</small></li>`).join("")}</ul></details>`).join("")}
@@ -305,7 +323,8 @@ ${etat.accus.length ? `<h2>Accusations ratées</h2><ul class="journal">${etat.ac
 const alterner = (l, v) => l.includes(v) ? l.filter(x => x !== v) : [...l, v];
 const lireBrouillon = () => { if ($("#m-texte")) { brouillon.texte = $("#m-texte").value.trim(); brouillon.sur = $("#m-sur").value.trim(); } };
 const BOUTONS = {
-  enligne, regles, fermer, accuser, juger, faite,
+  enligne, regles, fermer, accuser, juger, faite, vite: temoinEclair,
+  "vite-oui"(v) { const t = choix; fermer(); envoyer("eclair", "eclair", { k: +v, joueur: t }); signaler(`Dis vite à ${joueur(t)?.pseudo ?? ""} de confirmer !`); },
   duree(v) { memo.duree = +v; garder(); reglages(zone); },
   lieu(v) { const l = alterner(memo.lieux, v); if (l.length) memo.lieux = l; garder(); reglages(zone); },
   deplier(v) { ouverte = ouverte === +v ? 0 : +v; vientDOuvrir = true; Sons.jouer("papier"); dessiner(); vientDOuvrir = false; },
@@ -338,6 +357,7 @@ $("#retour").addEventListener("click", ev => {
   Aides.partie([{ texte: "Les règles", action: regles },
     hote && { texte: "Mettre en pause", detail: "Le chrono s'arrête pour tout le monde.", action: () => agir("pauser") },
     hote && libre && etat.joueurs.filter(j => !j.parti).length > 3 && { texte: "Lancer une mission commune", detail: "Un défi pour tout le groupe, avec un traître.", action: () => agir("commune") },
+    hote && libre && etat.eclair?.etat !== "cours" && { texte: "Lancer une mission éclair", detail: "Un défi pour tous, au plus rapide.", action: () => agir("eclair") },
     { texte: "Revenir au menu", detail: enJeu ? "La partie continue. Tu la reprends avec «\u00a0Jouer\u00a0»." : "", action: BOUTONS.menu },
     hote && { texte: "Terminer la partie", detail: "Plus de nouvelle mission. Il reste le temps de valider les dernières.", action: BOUTONS["stop-oui"], sur: true },
     { texte: enJeu ? "Abandonner la partie" : "Quitter le salon", detail: enJeu ? "Tes missions sont perdues." : "", action: BOUTONS.quitter, sur: enJeu }]);
