@@ -3,16 +3,16 @@
 const Classement = (() => {
   const { el } = Passe;
   const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
-  const metaux = { or: ["#fff3b0", "#ffc42e", "#b86e00", "#7a4600"], argent: ["#fff", "#c3cae0", "#737b9c", "#3f4663"], bronze: ["#ffd9b8", "#e08a4c", "#8f4415", "#5c2808"], eteint: ["#4a4a68", "#3a3a56", "#30304a", "#6d6d8c"] };
+  const metaux = { or: ["#fff1c9", "#dfb566", "#8a5a16", "#4e300a"], argent: ["#ffffff", "#c9ccd4", "#70747f", "#3a3d45"], bronze: ["#f6d3b8", "#bf7a4a", "#6b3517", "#3b1c0a"], eteint: ["#3f3f47", "#34343c", "#2a2a31", "#6a6a74"] };
   let numero = 0;
   function medaille(metal, dessin) {
     const [a, b, c, d] = metaux[metal], id = "med" + ++numero, off = metal === "eteint";
     return `<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
-<path d="M14 0H30L38 28H24Z" fill="${off ? "#34344f" : "#c8414f"}"/><path d="M50 0H34L26 28H40Z" fill="${off ? "#3d3d5a" : "#a3246f"}"/>
+<path d="M14 0H30L38 28H24Z" fill="${off ? "#2c2c33" : "#5b1024"}"/><path d="M50 0H34L26 28H40Z" fill="${off ? "#33333b" : "#7d1c3a"}"/>
 <circle cx="32" cy="48" r="26" fill="url(#${id})"/><circle cx="32" cy="48" r="20.5" fill="none" stroke="${d}" stroke-opacity=".5" stroke-width="2"/>
 <g transform="translate(32 48)" fill="${d}">${dessin}</g>${off ? "" : '<path d="M12 40Q16 28 28 25" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>'}</svg>`;
   }
-  const chiffre = n => `<text y="9" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="26">${n}</text>`;
+  const chiffre = n => `<text y="9" text-anchor="middle" font-family="Host Grotesk,sans-serif" font-weight="700" font-size="26">${n}</text>`;
   const D = {
     de: '<path fill-rule="evenodd" d="M-8-11H8A3 3 0 0 1 11-8V8A3 3 0 0 1 8 11H-8A3 3 0 0 1-11 8V-8A3 3 0 0 1-8-11ZM-5.5-8A2.5 2.5 0 1 0-5.5-3 2.5 2.5 0 1 0-5.5-8ZM5.5 3A2.5 2.5 0 1 0 5.5 8 2.5 2.5 0 1 0 5.5 3ZM0-2.5A2.5 2.5 0 1 0 0 2.5 2.5 2.5 0 1 0 0-2.5Z"/>',
     etoile: '<path d="M0-13 3.8-4.6 13-3.7 6 2.5 8.1 11.5 0 6.7-8.1 11.5-6 2.5-13-3.7-3.8-4.6Z"/>',
