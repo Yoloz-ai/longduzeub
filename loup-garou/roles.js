@@ -86,8 +86,26 @@ function composer(n, unSeulTelephone) {
   while (r.length < n) r.push("villageois");
   return r;
 }
+// Pour une première partie : cinq rôles simples, rien d'autre.
+function decouverte(n) {
+  const r = Array(nombreDeLoups(n)).fill("loup");
+  for (const x of ["voyante", "sorciere", "chasseur"]) if (r.length < n - 1) r.push(x);
+  while (r.length < n) r.push("villageois");
+  return r;
+}
+// Le poids de chaque rôle dans la partie : positif s'il aide le village, négatif s'il lui nuit.
+const POIDS = { villageois: 1, voyante: 5, sorciere: 4, chasseur: 3, cupidon: -2, garde: 3, fille: 2, renard: 3, corbeau: 2, ancien: 1, ours: 3, idiot: 2, detective: 3, trappeur: 3, chevalier: 2, pretre: 3, juge: 2, bouc: 0, dictateur: 2, soeur: 2, frere: 2, sauvage: -1, chien: -2,
+  loup: -6, noir: -7, grand: -7, louvoyant: -7, louveteau: -7, hurleur: -7, blanc: -3, ange: 0, flute: -3, assassin: -4, pyromane: -4, mercenaire: -1 };
+function equilibre(roles) {
+  const p = roles.reduce((s, r) => s + (POIDS[r] ?? (ROLES[r].camp === "loups" ? -6 : 1)), 0), marge = 7;
+  return p > marge ? { avantage: "village", texte: "Avantage village", conseil: "Ajoute un loup, ou retire un rôle puissant du village." } : p < -marge ? { avantage: "loups", texte: "Avantage loups", conseil: "Ajoute un rôle au village, ou retire un loup." } : { avantage: "", texte: "Partie équilibrée", conseil: "" };
+}
 // Composition surprise : une partie différente à chaque fois, avec un nombre de loups équilibré.
 function surprise(n, unSeulTelephone) {
+  let r; for (let i = 0; i < 40; i++) { r = tirerSurprise(n, unSeulTelephone); if (!equilibre(r).avantage) break; }
+  return r;
+}
+function tirerSurprise(n, unSeulTelephone) {
   const melange = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const possibles = camp => melange(Object.keys(ROLES).filter(k => ROLES[k].camp === camp && ROLES[k].unique && !(unSeulTelephone && SANS_TELEPHONE.includes(k))));
   const r = ["loup", ...possibles("loups")].slice(0, nombreDeLoups(n));
@@ -102,4 +120,4 @@ function surprise(n, unSeulTelephone) {
   }
   return r;
 }
-if (typeof module !== "undefined") module.exports = { ROLES, CAMPS, SANS_TELEPHONE, composer, surprise };
+if (typeof module !== "undefined") module.exports = { ROLES, CAMPS, SANS_TELEPHONE, composer, surprise, decouverte, equilibre, POIDS };

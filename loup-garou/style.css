@@ -131,3 +131,16 @@ button.tete:active{transform:scale(.96)}
 .grand-signe.bon{color:#5fe09a}.grand-signe.mauvais{color:#ff8b8b}
 .aide-tv{text-align:center}.aide-tv b{color:#fff;font-weight:600}
 .carte-secrete .carte3d{cursor:pointer}
+/* Rythme, équilibre, récit */
+.reglages h2{margin:18px 0 10px}.ligne-roles+.segment{margin-bottom:10px}.reglages .aide-formules{margin-bottom:6px}.reglages .ligne-roles small{display:block;margin:2px 0 0;font-size:14px}
+.equilibre b{color:#fff}.equilibre[data-camp=loups] b{color:#ff9aa0}.equilibre[data-camp=village] b{color:#a9c4ff}
+.recit-partie{width:100%;text-align:left}.recit-partie section{padding:0 16px 14px}.recit-partie h3{margin:0 0 4px;font-size:17px}.recit-partie ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;color:#ffffffd9;font-size:16px;line-height:1.35}.recits{display:grid;gap:10px}
+/* Les morts */
+.outre{display:grid;gap:10px;margin-top:22px;padding:16px;border-radius:22px;background:color-mix(in srgb,var(--carte) 92%,#0000)}.outre h2{margin:0;font-size:20px}.outre h2:not(:first-child){margin-top:12px}.outre .note{margin:0;color:var(--doux)!important}
+.puces{display:flex;flex-wrap:wrap;gap:8px}.puces button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#ffffff1a;font-size:16px;cursor:pointer}.puces button[aria-pressed=true]{background:#fff;color:#111}.puces button:disabled:not([aria-pressed=true]){opacity:.45}
+.tout .sorti{opacity:.5}
+.souffle{display:grid;gap:2px;margin:16px 0 0;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--carte) 90%,#0000);text-align:center}.souffle small{color:var(--doux);font-size:15px}.souffle b{font-size:28px;line-height:1.2}
+.parole .rond{animation:parler 1s ease-in-out infinite alternate}@keyframes parler{to{transform:scale(1.050)}}
+.minuteur.presse{animation:parler .5s infinite alternate}
+.temps-ecoule:after{content:"";position:fixed;z-index:70;inset:0;pointer-events:none;background:#ff5a5a;animation:eclair 1.5s both}@keyframes eclair{0%,40%,80%{opacity:0}20%,60%{opacity:.6}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.parole .rond,.minuteur.presse{animation:none}}
