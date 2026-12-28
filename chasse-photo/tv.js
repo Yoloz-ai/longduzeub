@@ -79,6 +79,8 @@
 
   function chasse(e) {
     var reste = 3300 - depuis(e.fin - e.duree * 1000 - 4000);
+    // Au tout début, le générique de l'émission ; une TV rechargée en pleine partie ne le rejoue pas.
+    if (vue.accueil && e.numero === 1 && reste > 800) { chasseVraie(e); Scene.generique({ titre: "Chasse photo", sous: "Premier défi sur " + e.total, image: "../commun/photos/chasse-photo.jpg" }); return; }
     if (reste > 800) return carton(e.modele ? "Dernier défi" : "Chasse photo", e.modele ? "Le remake" : e.numero === e.total ? "Dernier défi" : "Défi " + e.numero, reste, function () { chasseVraie(t.etat); });
     chasseVraie(e);
   }
@@ -209,10 +211,10 @@
     if (t.phase !== "jeu" || !e || !e.phase) { if (cle && cle !== "salle") oublier(); cle = "salle"; return salle(); }
     c = [e.id, e.tour, e.phase, !!e.pause].join(); demander();
     if (c === cle) return battre();
-    direct = cle !== "salle" && cle; cle = c;
-    if (e.pause) { nouvelle(); el("pause", "Pause", vue); return; }
+    direct = cle !== "salle" && cle; var accueil = cle === "salle"; cle = c;
+    if (e.pause) { Scene.arreter(); nouvelle(); el("pause", "Pause", vue); return; }
     if (direct) Sons.commun({ chasse: "depart", vote: "papier", resultat: "gong", fin: "gong" }[e.phase]);
-    if (!vue) nouvelle(); vue.neuf = !!direct;
+    if (!vue) nouvelle(); vue.neuf = !!direct; vue.accueil = accueil;
     ({ chasse: chasse, vote: vote, resultat: resultat, fin: fin })[e.phase](e); battre();
   }, 0); }
   function dessinerCarre(code) {
