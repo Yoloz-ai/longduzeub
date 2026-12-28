@@ -12,5 +12,6 @@ var ECRANS = [
   { jeu: "rafale", ecran: "../rafale/tv.html", page: "../rafale/", nom: "Mini-jeux en rafale", logo: "../commun/objets/rafale.png" },
   { jeu: "plus-proche", ecran: "../plus-proche/tv.html", page: "../plus-proche/", nom: "Le plus proche gagne", logo: "../commun/objets/plus-proche.png" },
   { jeu: "tanks", ecran: "../tanks/tv.html", page: "../tanks/", nom: "Bataille de tanks", logo: "../commun/objets/tanks.png" },
-  { jeu: "course", ecran: "../course/tv.html", page: "../course/", nom: "Course de fous", logo: "../commun/objets/course.png" }
+  { jeu: "course", ecran: "../course/tv.html", page: "../course/", nom: "Course de fous", logo: "../commun/objets/course.png" },
+  { jeu: "chasse-photo", ecran: "../chasse-photo/tv.html", page: "../chasse-photo/", nom: "Chasse photo", logo: "../commun/objets/chasse-photo.png" }
 ];

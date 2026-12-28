@@ -1,7 +1,8 @@
 # Journal
 
 ## 2026-12-28
-- [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course, sur la branche `claude/jeux-action`. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
+- [[Jeux d'action]] : grosses améliorations de Braquage, Rafale, Tanks et Course. Essayées avec des bots, pas encore sur de vrais téléphones ni une vraie TV.
+- [[Jeux d'extérieur]] : pauses, équipes, film des trajets, gazette, missions maison et écran TV de Chasse photo.
 
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
