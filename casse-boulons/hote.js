@@ -48,7 +48,7 @@ const Hote = (() => {
     const l = Object.keys(Cartes).filter(c => !(e.cartes ?? []).includes(c)), carte = hasard(l.length ? l : Object.keys(Cartes)), gens = e.gens.filter(g => g.ia || present(g.id)), E0 = Moteur.creer(gens.map(g => ({ id: g.id, type: types[g.id] })), carte, Math.floor(Math.random() * 1e9)), t0 = L.maintenant(), ms = L.lienTV === "absente" ? 2600 : e.m ? 3400 : 4600;
     ecrire({ ...e, types, m: e.m + 1, tour: 1, phase: "tour", cartes: [...(l.length ? e.cartes ?? [] : []), carte], avant: null, actions: null, vise: null, ko: 0, apres: E0, t0, ms, lim: t0 + ms + e.temps * 1000 + 5000, faits: [] });
   }
-  // Dernier debout : 3 points. Chaque robot éliminé : 1 point. Si tout le monde tombe au même tour, ceux de ce tour-là se partagent la victoire.
+  // Dernier debout : 3 points. Chaque tank éliminé : 1 point. Si tout le monde tombe au même tour, ceux de ce tour-là se partagent la victoire.
   function compter(e, vivants) {
     const B = e.apres.bots, max = Math.max(...B.map(b => b.ko || 0)), g = vivants.length ? vivants : B.filter(b => b.ko === max), points = { ...e.points }, bilan = { ...e.bilan }, gains = {};
     for (const b of B) { gains[b.id] = b.elim + (g.includes(b) ? 3 : 0); points[b.id] = (points[b.id] ?? 0) + gains[b.id]; bilan[b.id] = { elim: (bilan[b.id]?.elim ?? 0) + b.elim, deg: (bilan[b.id]?.deg ?? 0) + b.deg }; }

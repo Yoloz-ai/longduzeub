@@ -145,7 +145,7 @@ var Dessin = (function () {
     } else if (type === "givral") { // lourd : il se balance, et s'ébroue de temps en temps
       c = t % 5.2; k = calme && c < .7 ? Math.sin(c / .7 * PI) : 0; p[2] = calme * Math.sin(t * 1.5) * .025 + Math.sin(t * 38) * .06 * k; p[0] = Math.sin(t * 38) * 2.4 * k - g * 5 * r; p[4] += calme * Math.sin(t * 1.5) * .014; if (o.saut) { p[2] = g * .1; p[4] = .95; p[3] = 1.04; } if (o.aie) p[2] -= g * .09; p[2] += j * Math.sin(t * 7) * .12;
     } else if (type === "neant") { // il flotte, et se dédouble quand il est touché
-      p[1] = -8 - Math.sin(t * 2) * 5 - j * 10; p[2] = Math.sin(t * 1.3) * .05 + h * .012 - g * .2 * r + j * t * 5 % (2 * PI); p[0] = -g * 9 * r; if (o.aie) p[0] += Math.sin(t * 60) * 5;
+      p[1] = -8 - Math.sin(t * 2) * 5 - j * 16; p[2] = Math.sin(t * 1.3) * .05 + h * .012 - g * .2 * r ; p[0] = -g * 9 * r; if (j) { c = t * 5 % (2 * PI); p[2] += c; p[0] -= 26 * Math.sin(c); p[1] -= 26 * (1 - Math.cos(c)); /* content : il tourne sur lui-même, autour de son centre */ } if (o.aie) p[0] += Math.sin(t * 60) * 5;
     } else if (type === "crapule") { // il respire comme un crapaud, saute sur place, et tremble comme de la gelée
       c = t % 4.4; k = calme && c < .5 ? c / .5 : -1; p[4] = 1 + calme * Math.sin(t * 3.2) * .05; if (k >= 0) { p[1] = -Math.sin(k * PI) * 15; p[4] += k < .15 || k > .88 ? -.14 : .09; } p[4] += air * Math.min(.3, Math.abs(v) * .018) - r * .2 * Math.cos(r * 14); if (o.aie) p[4] += Math.sin(t * 34) * .13; if (j) { p[1] = -Math.abs(Math.sin(t * 5)) * 22; p[4] += .1 * Math.cos(t * 10); } p[3] = 2 - p[4];
     } else { // bourrin : le moteur vibre, il gratte le sol, se cabre en tirant et baisse la corne pour charger

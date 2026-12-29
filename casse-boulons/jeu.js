@@ -48,7 +48,8 @@ const etapes = () => [
   { image: image(x => { Dessin.robot(x, "bourrin", "#e08a1a", 180, 120, 90, { t: 1, s: 1, vx: 9, vy: 9, tourne: .7, aie: true }); x.fillStyle = "#3a4fa0"; x.fillRect(0, 215, 360, 60); }), texte: "Plus de vie, dans l'eau ou hors du terrain : éliminé. Le dernier debout gagne." },
   { image: image(x => Object.keys(Moteur.BONUS).forEach((b, i) => Dessin.bonus(x, b, 80 + i % 3 * 100, 80 + (i > 2 ? 100 : 0), 76))), texte: "Saute sur les bonus pour les prendre." }];
 function regles() {
-  Dessin.pret(() => ouvrir(el("h2", {}, "Comment jouer"), Aides.regles(etapes()), Accueil.regles(["À chaque tour, une seule action : sauter, tirer un missile, ou une de tes deux armes spéciales. Elles se rechargent en quelques tours.",
+  Dessin.pret(() => ouvrir(el("h2", {}, "Comment jouer"), Aides.regles(etapes()), Accueil.regles(["À chaque tour, une seule action : sauter, faire ton tir de base, ou utiliser une de tes deux armes spéciales. Elles se rechargent en quelques tours.",
+    "Chaque tank a son tir, son saut, ses deux armes et un pouvoir qui marche tout le temps.",
     "Un tank précis voit plus loin où va son tir. Un tank lourd recule moins, mais saute moins haut.",
     "Bande rouge : une frappe aérienne tombera là à la fin du tour. Saute ailleurs !",
     "Sur certains terrains, les bords verts sont des passages : on sort d'un côté, on revient de l'autre.",
@@ -58,7 +59,7 @@ function regles() {
     "Dernier debout : 3 points. Chaque tank éliminé : 1 point."]), bouton("Compris", fermer, "fort")));
 }
 function catalogue() {
-  ouvrir(el("h2", {}, "Les tanks"), el("ul", { class: "catalogue" }, TYPES.map((t, i) => { const r = Moteur.ROBOTS[t]; return el("li", {}, portrait(t, Compte.COULEURS[i % Compte.COULEURS.length], 76), el("div", {}, el("b", {}, `${r.nom}, ${r.objet}`), r.armes.map(a => el("p", {}, dessin(26, 26, x => Dessin.icone(x, a, 13, 13, 24)), el("span", {}, el("b", {}, Moteur.ARMES[a].nom), " ", Moteur.ARMES[a].aide))))); })), bouton("Fermer", fermer, "fort"));
+  ouvrir(el("h2", {}, "Les tanks"), el("ul", { class: "catalogue" }, TYPES.map((t, i) => { const r = Moteur.ROBOTS[t]; return el("li", {}, portrait(t, Compte.COULEURS[i % Compte.COULEURS.length], 76), el("div", {}, el("b", {}, `${r.nom}, ${r.objet}`), [...[r.base, r.saut, ...r.armes].map(a => [a, Moteur.ARMES[a].nom, Moteur.ARMES[a].aide]), [r.trait, ...r.pouvoir]].map(([i, n, t]) => el("p", {}, dessin(26, 26, x => Dessin.icone(x, i, 13, 13, 24)), el("span", {}, el("b", {}, n), " ", t))))); })), bouton("Fermer", fermer, "fort"));
 }
 const etapesTV = code => el("ol", { class: "etapes" }, el("li", {}, "Ouvre le navigateur Internet de la TV, ou branche un ordinateur dessus."), el("li", {}, "Tape cette adresse : ", el("b", { class: "adresse" }, Salon.adresseTV)), el("li", {}, code ? ["Sur la TV, choisis « Taper le code » et entre ", el("b", {}, code), "."] : "Touche « Jouer » ici, puis entre le code affiché par la TV."));
 function aideTV(code) { ouvrir(el("h2", {}, "Le combat sur la TV"), etapesTV(code), el("p", { class: "doux" }, "Sans TV, le combat s'affiche sur chaque téléphone ou ordinateur : pratique quand chacun est chez soi."), code && el("a", { class: "btn lien", href: new URL("tv.html?code=" + code, location.href).href, target: "_blank" }, "Ouvrir le grand écran sur cet appareil"), bouton("Fermer", fermer, "fort")); }

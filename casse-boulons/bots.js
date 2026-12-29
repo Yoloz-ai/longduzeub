@@ -1,4 +1,4 @@
-// Les bots de « Casse-boulons » dans une partie d'essai (voir commun/essai.js) : ils choisissent un robot puis jouent avec IA.choisir.
+// Les bots de « Casse-boulons » dans une partie d'essai (voir commun/essai.js) : ils choisissent un tank puis jouent avec IA.choisir.
 Essai.robots(b => e => {
   const types = Object.keys(Moteur.ROBOTS);
   if (e.phase === "robots") return b.une("robot" + e.n, 700, 3500, () => b.L.envoyer("hote", "robot", { type: types[(b.n * 3 + b.hasard(types.length)) % types.length], pret: true }));

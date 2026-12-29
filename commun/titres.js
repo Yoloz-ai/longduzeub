@@ -64,7 +64,7 @@ const Titres = (() => {
     undercover: [["voix", "Tête de coupable", n => `${n} voix reçues dans la partie`, 2], ["calme", "Sous les radars", () => "Pas une seule voix de toute la partie", 1]],
     rafale: [["gagne", "Réflexes en or", n => `Premier de ${pl(n, "manche")}`, 1], ["pari", "Bonne boule de cristal", () => "A misé sur le bon finaliste", 1], ["sorti", "Parti chercher à boire", () => "Dehors avant tout le monde", 1]],
     tournoi: [["devin", "Boule de cristal", n => `${pl(n, "point")} de paris`, 1], ["serre", "Nerfs d'acier", n => `${pl(n, "match")} gagné${n > 1 ? "s" : ""} à la dernière manche`, 1], ["manche", "Bête de compétition", n => `${pl(n, "manche")} en tête`, 2], ["sorti", "Parti chercher à boire", () => "Dehors dès le premier match", 1]],
-    "casse-boulons": [["elim", "Roi de la casse", n => `${pl(n, "robot")} mis au rebut`, 1], ["deg", "Brute épaisse", n => `${pl(n, "dégât")} en tout`, 60], ["doux", "Garantie sans rayure", () => "N'a abîmé personne", 1]],
+    "casse-boulons": [["elim", "Roi de la casse", n => `${pl(n, "tank")} mis au rebut`, 1], ["deg", "Brute épaisse", n => `${pl(n, "dégât")} en tout`, 60], ["doux", "Garantie sans rayure", () => "N'a abîmé personne", 1]],
     tanks: [["detruit", "Machine de guerre", n => `${n} tank${n > 1 ? "s" : ""} détruit${n > 1 ? "s" : ""}`, 1], ["paix", "Pacifiste en tank", () => "N'a détruit personne", 1]],
     "chasse-photo": [["photo", "Œil d'artiste", n => `${pl(n, "photo")} préférée${n > 1 ? "s" : ""}`, 1], ["seul", "Artiste incompris", n => `${pl(n, "photo")} sans aucune voix`, 1]]
   };

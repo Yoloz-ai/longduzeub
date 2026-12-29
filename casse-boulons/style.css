@@ -39,7 +39,7 @@ dialog{width:min(560px,calc(100% - 24px));max-height:86dvh;padding:20px;border:0
 .choix .vitrine{left:calc((var(--l)*.47 - 330*var(--u))/2 + var(--g)/2 + 14*var(--u))}
 .socle{position:absolute;left:4%;width:72%;top:78%;height:18%;border-radius:50%;background:radial-gradient(#3a445c 0 52%,#1c2334 54% 66%,var(--lueur,#ffc93c) 68% 70%,#0000 71%)}
 .grand-tank{position:relative;display:block;max-width:none}.grand-tank.arrive{animation:entre .45s cubic-bezier(.2,1.4,.4,1)}@keyframes entre{from{opacity:0;transform:translateX(calc(-60*var(--u))) scale(.86)}}
-.fiche{position:absolute;left:55.5%;right:calc(16*var(--u) + var(--d));top:calc(12*var(--u))}
+.fiche{position:absolute;left:calc(51% + var(--h)*.08 + 10*var(--u));right:calc(16*var(--u) + var(--d));top:calc(12*var(--u))}
 .fiche .nom{font-size:calc(36*var(--u));line-height:1;color:var(--lueur)}.fiche .objet{margin-left:calc(10*var(--u));color:#d5dced;font-size:calc(15*var(--u))}
 .jauges{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(10*var(--u));margin:calc(4*var(--u)) 0 calc(9*var(--u))}.jauge{font-size:calc(13*var(--u))}.jauge i{display:block;height:calc(12*var(--u));margin-top:calc(3*var(--u));border:calc(2.5*var(--u)) solid var(--trait);border-radius:calc(7*var(--u));background:#2a3347;overflow:hidden}.jauge b{display:block;height:100%;background:linear-gradient(#ffe88a,#ffb51f);transition:width .3s var(--ease)}
 .capacites{display:grid;grid-template-columns:1fr 1fr;gap:calc(6*var(--u))}
