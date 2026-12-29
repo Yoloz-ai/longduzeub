@@ -30,8 +30,6 @@
 #vivant .a-nuit,#ombres .a-nuit{opacity:1}.jour #vivant .a-jour,.jour #ombres .a-jour,[data-moment=jour] #vivant .a-jour,[data-moment=jour] #ombres .a-jour,.sang #vivant .a-sang,.sang #ombres .a-sang,[data-moment=sang] #vivant .a-sang,[data-moment=sang] #ombres .a-sang{opacity:1}
 #vivant .ailes .a-nuit,#ombres .ailes .a-nuit{opacity:1}.jour #vivant .ailes .a-nuit,.jour #ombres .ailes .a-nuit,[data-moment=jour] #vivant .ailes .a-nuit,[data-moment=jour] #ombres .ailes .a-nuit{opacity:0}
 @keyframes v-tourne{to{transform:rotate(360deg)}}
-#vivant .puits,#ombres .puits{overflow:hidden;opacity:1}#vivant .seau,#ombres .seau{height:auto;top:-60%;animation:v-seau 15s ease-in-out infinite}
-@keyframes v-seau{0%,14%{transform:translateY(12%)}44%,60%{transform:translateY(74%)}90%,100%{transform:translateY(12%)}}
 #vivant .lueur,#ombres .lueur{border-radius:50%;opacity:1;background:radial-gradient(closest-side,rgba(255,196,110,.6),rgba(255,176,90,0));animation:v-lueur 3.2s ease-in-out infinite}
 .jour #vivant .lueur,.jour #ombres .lueur,[data-moment=jour] #vivant .lueur,[data-moment=jour] #ombres .lueur{opacity:0;animation:none}
 .sang #vivant .lueur,.sang #ombres .lueur,[data-moment=sang] #vivant .lueur,[data-moment=sang] #ombres .lueur{opacity:.25;animation:none}

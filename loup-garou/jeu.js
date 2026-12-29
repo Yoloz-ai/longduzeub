@@ -21,9 +21,11 @@
   const dosDe = j => { let s = null; try { s = typeof Passe !== "undefined" ? Passe.skin("loup-garou", j) : null; } catch {} return s?.image ? el("div", { class: "face dos" }, el("img", { src: s.image, alt: "" }), el("span", { html: Dessins.contour("dos") })) : el("div", { class: "face dos", html: Dessins.dos() + Dessins.contour("dos") }); };
   function carte(role, { visible = true, joueur, camp } = {}) {
     const R = ROLES[role];
-    return el("div", { class: "carte3d" + (visible ? " visible" : "") }, el("div", { class: "tourne" }, dosDe(joueur),
-      el("div", { class: "face avant camp-" + (camp ?? R.camp) }, el("div", { class: "image", html: Dessins.carte(role, camp ?? R.camp, true) }), el("div", { class: "nom" }, el("b", { class: R.nom.length > 15 ? "long" : "" }, R.nom), el("small", {}, CAMPS[camp ?? R.camp])))));
+    return tourner(el("div", { class: "carte3d" + (visible ? " visible" : "") }, el("div", { class: "tourne" }, dosDe(joueur),
+      el("div", { class: "face avant camp-" + (camp ?? R.camp) }, el("div", { class: "image", html: Dessins.carte(role, camp ?? R.camp, true) + Dessins.film(role, camp, true) }), el("div", { class: "nom" }, el("b", { class: R.nom.length > 15 ? "long" : "" }, R.nom), el("small", {}, CAMPS[camp ?? R.camp]))))));
   }
+  // Déplacé dans la page, un film se met en pause : on le relance une fois posé.
+  function tourner(c) { const v = c.querySelector("video"); if (v) { v.muted = true; setTimeout(() => v.play().catch(() => {}), 0); } return c; }
   const vignette = role => el("span", { class: "vignette", html: Dessins.carte(role, ROLES[role].camp) });
 
   function feuille(titre, contenu, { fermer = true } = {}) {
@@ -382,8 +384,7 @@
     const n = p.s.etat.etape.n, film = Dessins.film(r);
     if (p.appel?.r !== r || p.appel.n !== n && p.s.etat.etape.nom !== "vision") p.appel = { n, r, c: el("div", { class: "carte-appel", html: Dessins.carte(r, ROLES[r].camp) + film }) };
     const c = p.appel.c; const e = p.s.etat.etape, la = e.nom === "vision" ? 0 : e.nom === "chasseur" ? ouverture(e) : window.Village?.pret(e) || (window.Village?.debutAppel(e) ?? 0) + 4200; c.style.setProperty("--attente", Math.max(-3000, la - p.s.maintenant()) + "ms");
-    if (film) { const v = c.querySelector("video"); v.muted = true; setTimeout(() => v.play().catch(() => {}), 0); } // déplacé dans la page, un film se met en pause
-    return c;
+    return tourner(c);
   }
   const existe = (E, r) => E.composition.includes(r);
 

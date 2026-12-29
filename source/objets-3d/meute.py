@@ -4,7 +4,7 @@ import vie as V,styles as T,studio as A
 from studio import *
 # Les couleurs de la carte du loup-garou. Les trois sont pareils exprès : un loup blanc ou un loup noir dans la meute ne doit pas se deviner.
 F,F2,C,OE='#5b6da6','#36426f','#d5daea','#ffb01f'
-m=lambda c:V.plat(c)
+V.SIMPLE=1;m=lambda c:V.plat(c,emit=2 if c==F2 else 0)   # la crinière et les touffes d'une seule couleur
 def lum(c):return V.plat(c,emit=4)
 def touffe(r,h,p,rot,c,plat=.7):lathe([(r,-.08),(r*.8,h*.35),(r*.35,h*.75),(.001,h)],(0,0,0),m(c),24,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,p,1,O[-1:])
 # La tête regarde vers -x. gueule : ouverture en degrés.

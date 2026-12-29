@@ -1,4 +1,4 @@
-# Le garde, sa lanterne, Cupidon (15 images, 3 rangs) et ses acrobaties (culbute : 20 images, 4 rangs), en 5 colonnes, à la lumière de la nuit. python 16-nuit.py DOSSIER_PLAT DOSSIER_VIE   (images de source/objets-3d/nuit.py)
+# Le garde, sa lanterne, Cupidon (15 images, 3 rangs), en 5 colonnes, à la lumière de la nuit. python 16-nuit.py DOSSIER_PLAT DOSSIER_VIE   (images de source/objets-3d/nuit.py)
 # Affiche la table ACTEURS à recopier dans loup-garou/decor.js. r : largeur / hauteur d'une case ; x, y : la place du pied ; t : le haut de la tête ; mains : où pend la lanterne, en % de la case.
 import sys
 from math import cos, sin, radians
@@ -12,12 +12,10 @@ def nuit(i, ton, garde):
 serre = lambda i: i.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
 def projeter(x, y, z, W, H):    # la caméra de vie.py
     dy, dz = 9.4, -1.9; n = (dy * dy + dz * dz) ** .5; f = (dy / n, dz / n); q = (y + 9.4, z - 3.1); p = q[0] * f[0] + q[1] * f[1]; v = -q[0] * f[1] + q[1] * f[0]; k = 9.5 / 2.66 * W / p; return W / 2 + x * k, H / 2 - v * k
-for nom, ton, garde, debout, nb in (("garde", (.86, .84, .86), .95, 6, 15), ("cupidon", (.86, .84, .86), .95, 2, 15), ("culbute", (.86, .84, .86), .95, 8, 20)):
-    G = [lire(x) for x in ([nom + str(i) for i in range(10 if nom == "culbute" else 15)] + (["cochon0", "cochon1", "cochon2", "cochon3", "grimpe0", "grimpe1", "tir0", "tir1", "tir2", "tir3"] if nom == "culbute" else []))]; W, H = G[0].size; q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * (nb // 5)))
+for nom, ton, garde, debout, nb in (("garde", (.86, .84, .86), .95, 6, 15), ("cupidon", (.86, .84, .86), .95, 2, 15)):
+    G = [lire(x) for x in ([nom + str(i) for i in range(15)])]; W, H = G[0].size; q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * (nb // 5)))
     for i, x in enumerate(G): m.paste(nuit(x.crop(q), ton, garde), (i % 5 * l, i // 5 * h))
     m = m.resize((round(m.width * .8), round(m.height * .8)), Image.LANCZOS); serre(m).save(S + nom + ".png", optimize=True); b = G[debout].getbbox(); s = "%s: { r: %.3f, x: %.3f, y: %.3f, t: %.3f" % (nom, l / h, (W / 2 - q[0]) / l, (b[3] - H * .012 - q[1]) / h, (b[1] - q[1]) / h)
-    if nom == "cupidon": taille = b[3] - b[1] - H * .012
-    if nom == "culbute": s = "culbute: { r: %.3f, x: %.3f, y: %.3f, t: %.3f, rangs: 4" % (l / h, (W / 2 - q[0]) / l, (b[3] - H * .012 - q[1]) / h, (b[3] - H * .012 - q[1] - taille) / h)    # t : pour garder la taille de Cupidon debout
     if nom == "garde":
         M = []
         for i in range(15):

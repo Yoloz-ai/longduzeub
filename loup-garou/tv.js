@@ -25,7 +25,7 @@
     for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return '<span class="rond" style="background-color:hsl(' + h + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
   // La carte de celui qu'on appelle : certains bougent dedans (mêmes films que FILMS_CARTE, dans dessins.js). Une TV qui ne lit pas le film garde l'image.
-  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil", loup: "loup-transforme", garde: "garde-lanterne" };
+  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil", loup: "loup-transforme", garde: "garde-lanterne", cupidon: "cupidon-coeur" };
   function imageVive(r) { return FILMS[r] ? image(r).replace('<img class="contour"', '<video src="cartes/' + FILMS[r] + '.mp4" autoplay loop muted playsinline></video><img class="contour"') : image(r); }
   function image(role) { var r = ROLES_TV[role] ? role : "villageois"; return '<span class="role"><img src="cartes/' + r + '.jpg" alt=""><img class="contour" src="cartes/cadre-' + ROLES_TV[r].camp + '-tv.svg" alt=""></span>'; }
   function grille(E, ids, faits) {
@@ -40,7 +40,7 @@
   function tous(E, vivants) { var l = [], i; for (i = 0; i < E.joueurs.length; i++) if (!vivants || E.joueurs[i].vivant) l.push(E.joueurs[i].id); return l; }
   function deces(E, morts, sinon) {
     var s = "", i, m, j; if (!morts.length) return '<p class="dort">' + sinon + "</p>";
-    for (i = 0; i < morts.length; i++) { m = morts[i]; j = trouver(E.joueurs, m.id); s += '<div class="defunt">' + (j.role ? image(j.role) : rond(m.id)) + "<b>" + esc(nom(m.id)) + "</b><small>" + (j.role ? ROLES_TV[j.role].nom + ". " : "") + (m.cause === "chagrin" || m.cause === "vote" || E.options.reveler ? CAUSES[m.cause] || "" : "") + "</small></div>"; }
+    for (i = 0; i < morts.length; i++) { m = morts[i]; j = trouver(E.joueurs, m.id); s += '<div class="defunt">' + (j.role ? imageVive(j.role) : rond(m.id)) + "<b>" + esc(nom(m.id)) + "</b><small>" + (j.role ? ROLES_TV[j.role].nom + ". " : "") + (m.cause === "chagrin" || m.cause === "vote" || E.options.reveler ? CAUSES[m.cause] || "" : "") + "</small></div>"; }
     return '<div class="' + (morts.length > 2 ? "serre s" + Math.min(5, morts.length) : "duo") + '">' + s + "</div>";
   }
   function vedette(id, texte) { return '<div class="milieu vedette">' + rond(id) + "<b>" + esc(nom(id)) + "</b><small>" + (texte || "") + "</small></div>"; }
@@ -95,11 +95,12 @@
   var plan = null, planDe = "", planHtml = "";
   function poser(quoi, html) {
     var vieux = plan, pareil; if (html === planHtml && plan) { planDe = quoi; return; }
-    if (vieux && quoi === planDe) { vieux.innerHTML = planHtml = html; return; }
+    if (vieux && quoi === planDe) { vieux.innerHTML = planHtml = html; films(vieux); return; }
     pareil = /^<div class="milieu gens/.test(html) && /^<div class="milieu gens/.test(planHtml) ? " pareil" : "";
-    plan = document.createElement("div"); plan.className = "plan vient" + pareil; plan.innerHTML = planHtml = html; planDe = quoi; $("scene").appendChild(plan); film(plan.querySelector("video"));
+    plan = document.createElement("div"); plan.className = "plan vient" + pareil; plan.innerHTML = planHtml = html; planDe = quoi; $("scene").appendChild(plan); films(plan);
     if (vieux) { vieux.className = "plan part" + pareil; setTimeout(function () { if (vieux.parentNode) vieux.parentNode.removeChild(vieux); }, 900); }
   }
+  function films(d) { for (var l = d.querySelectorAll("video"), i = 0; i < l.length; i++) film(l[i]); }
   function film(v) { var p; if (!v) return; v.muted = true; try { p = v.play(); if (p && p["catch"]) p["catch"](function () {}); } catch (e) { /* l'image fixe reste */ } }
   function texte(id, x) { var e = $(id); if (e.textContent !== x) e.textContent = x; }
 

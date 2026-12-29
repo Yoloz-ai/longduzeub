@@ -86,6 +86,7 @@ def tendu(t,b=0):
 T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou,sorciere=tourner(sorciere,-24),voyante=tourner(voyante,-24),chasseur=tourner(chasseur,-24),chapeau=tourner(chapeau,-24),fusil=fusil,facecorps=facecorps,**{'fusil%d'%i:tendu(-60+5*i) for i in range(25)},**{'fusil%d'%(25+i):tendu(-20-6*i,6+7*i) for i in range(5)},**{'tete%d'%i:nuque(tete,-60+5*i) for i in range(25)},**{'tete%d'%(25+i):nuque(lambda i=i:tete(i>1),0,(i+1)/5) for i in range(5)},**{'coiffe%d'%i:nuque(chapeau,-60+5*i) for i in range(25)},**{'dos-'+n:tourner(g,-152) for n,g in dict(fermier=fermier,boulangere=boulangere,forgeron=forgeron,porteuse=porteuse,enfant=enfant).items()}).items()}
 
 # ---- Rendu en aplats, comme le village dessiné : deux tons francs par matière, ni reflet ni dorure. La lumière vient du ciel, derrière.
+SIMPLE=0   # 1 : encore plus dessiné, une seule ombre douce, rien ne fait d'ombre sur le reste (le garde, Cupidon, la meute)
 def plat(h,rough=.4,metal=0,coat=0,emit=0,trans=0):
     if emit>1.5:h2,k=h,1.
     else:h2,k=h,0
@@ -93,7 +94,7 @@ def plat(h,rough=.4,metal=0,coat=0,emit=0,trans=0):
     if metal:h2='#c79a5c'
     c=lin(h2)
     if k:e.inputs[0].default_value=c;t.links.new(e.outputs[0],o.inputs[0]);return m
-    e.inputs[0].default_value=(c[0]*.50,c[1]*.47,c[2]*.66,1)   # le ton d'ombre tire vers le violet, comme sur les murs
+    e.inputs[0].default_value=(c[0]*.72,c[1]*.68,c[2]*.80,1) if SIMPLE else (c[0]*.50,c[1]*.47,c[2]*.66,1)   # le ton d'ombre tire vers le violet, comme sur les murs
     d=t.nodes.new('ShaderNodeBsdfToon');d.component='DIFFUSE';d.inputs['Color'].default_value=c;d.inputs['Size'].default_value=.78;d.inputs['Smooth'].default_value=.06
     a=t.nodes.new('ShaderNodeAddShader');t.links.new(e.outputs[0],a.inputs[0]);t.links.new(d.outputs[0],a.inputs[1]);t.links.new(a.outputs[0],o.inputs[0]);return m
 A.mat=P.mat=T.mat=plat;T.peau=lambda:plat('#dda468')
@@ -104,8 +105,9 @@ def rendre(nom,w,h,sp):
     S.render.resolution_x=w;S.render.resolution_y=h;S.view_settings.view_transform='Standard';S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
     T.JEUX['vie'][nom][0]()
     def soleil(v,e,c):
-        q=bpy.data.lights.new('s','SUN');q.energy=e;q.angle=.02;q.color=lin(c)[:3];x=bpy.data.objects.new('s',q);S.collection.objects.link(x);x.rotation_euler=(-Vector(v)).to_track_quat('-Z','Y').to_euler()
-    soleil((-.75,-.35,1.0),1.7,'#fff0d6');soleil((.5,1.0,1.15),1.5,'#ffd9a8')
+        q=bpy.data.lights.new('s','SUN');q.use_shadow=not SIMPLE;q.energy=e;q.angle=.02;q.color=lin(c)[:3];x=bpy.data.objects.new('s',q);S.collection.objects.link(x);x.rotation_euler=(-Vector(v)).to_track_quat('-Z','Y').to_euler()
+    if SIMPLE:soleil((-.8,-.75,.75),.95,'#fff0d6')
+    else:soleil((-.75,-.35,1.0),1.7,'#fff0d6');soleil((.5,1.0,1.15),1.5,'#ffd9a8')
     c=bpy.data.cameras.new('c');c.sensor_fit='HORIZONTAL';q=bpy.data.objects.new('c',c);S.collection.objects.link(q);S.camera=q;c.lens=36*9.5/2.66;q.location=(0,-9.4,3.1);q.rotation_euler=(Vector((0,0,1.2))-q.location).to_track_quat('-Z','Y').to_euler()
     S.render.filepath=A.W+'out/plat/%s.png'%nom;bpy.ops.render.render(write_still=True)
 if __name__=='__main__':

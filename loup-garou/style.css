@@ -134,6 +134,7 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 .tourne{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.8,.3,1)}
 .visible>.tourne{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;overflow:hidden;border-radius:18px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 14px 34px #0009}
+.face .image video{position:absolute;left:4%;top:2.857%;width:92%;height:85.714%;object-fit:cover;object-position:50% 0;pointer-events:none}.face .image .contour{position:absolute;left:0;top:0}.face .image video::-webkit-media-controls-start-playback-button{display:none}
 .face svg,.face img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .avant{transform:rotateY(180deg);container-type:size}.avant .image{position:absolute;inset:0}
 .avant .nom{position:absolute;inset:auto 13% 2.5%;height:13%;display:grid;align-content:center;text-align:center;text-shadow:none;color:#2a1f3d}.avant b{white-space:nowrap;font-size:16px;font-size:8.6cqw;line-height:1.1}.avant .long{font-size:14px;font-size:7.4cqw}.avant small{font-size:12px;font-size:6.2cqw;line-height:1.2;font-weight:600;color:#23478f}
@@ -142,7 +143,7 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 .carte-secrete{text-shadow:0 1px 8px #000c;display:grid;justify-items:center;gap:10px;text-align:center}.aide{margin:0;color:var(--doux)}.carte-secrete .secret.visible{padding:10px 14px;border-radius:16px;background:#0a0f20cc}
 .secret{min-height:112px;opacity:0;transition:opacity .15s}.secret.visible{opacity:1}.secret p{margin:0 0 6px}
 .info{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}.info i{flex:none;width:22px;height:22px}.alerte-info{margin:0;padding:10px;border-radius:14px;background:var(--sang);text-align:center}
-.deces{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.defunt{display:grid;justify-items:center;gap:4px;text-align:center}.defunt b{margin-top:6px;font-size:20px}.defunt small{font-size:15px;color:#f1e6f5}.defunt:not(:only-child) .carte3d{width:38vw;max-width:170px;min-width:0}
+.deces{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.defunt{display:grid;justify-items:center;gap:4px;text-align:center}.defunt>b{margin-top:6px;font-size:20px}.defunt>small{font-size:15px;color:#f1e6f5}.defunt:not(:only-child) .carte3d{width:38vw;max-width:170px;min-width:0}
 .tombe{display:grid;place-items:end center;width:130px;height:150px;padding-bottom:26px;border-radius:65px 65px 12px 12px;background:linear-gradient(90deg,var(--doux),var(--actif))}.tombe .rond{width:72px;height:72px;font-size:28px;filter:grayscale(1)}
 .eventail{position:relative;height:250px}.eventail span{position:absolute;left:50%;top:14px;width:142px;aspect-ratio:5/7;margin-left:-71px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px #0008;transform-origin:50% 120%;animation:eventail .8s both cubic-bezier(.2,.9,.3,1)}.eventail span:first-child{--a:-15deg}.eventail span:last-child{--a:15deg}.eventail svg{display:block;width:100%;height:100%}
 @keyframes eventail{from{transform:translateY(80px);opacity:0}to{transform:rotate(var(--a,0deg))}}
@@ -185,5 +186,3 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 .catalogue .impossible{background:transparent;box-shadow:inset 0 0 0 1px #ffffff1c}.impossible .vignette{filter:grayscale(1) brightness(.7);opacity:.45}.impossible b,.catalogue .impossible p{color:var(--doux)}
 /* Les loups, le garde, Cupidon : rien ne cache la scène, "Ferme les yeux" se range sous la phrase. */
 :is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) .dodo .oeil,:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) .spectacle :is(.oeil,.medaillon){display:none}:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) :is(.dodo,.spectacle){position:fixed;left:0;right:0;top:21%}:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) .zone.vient{animation:none}
-/* Cupidon est sur la branche : les textes descendent sous elle. */
-main .recit,main .dodo,main .spectacle{transition:transform .5s,opacity .4s}[data-arbre] main .recit,[data-arbre] main .dodo,[data-arbre] main .spectacle{transform:translateY(15.500vh)}
