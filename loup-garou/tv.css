@@ -93,4 +93,4 @@ body{background:#0d111e}
 /* Les loups : la carte attend la fin du plan de lune, puis se pose à gauche. */
 .s-loups~#tv #recit{bottom:.6rem;height:auto}.s-loups~#tv .milieu{right:66%;top:41%;animation:arrive .7s 8s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */
-.s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 9.800s both}#titre{transition:transform .5s}[data-arbre] #titre{transform:translateX(19vw)}
+.s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 10.900s both}#titre{transition:transform .5s}[data-arbre] #titre{transform:translateX(19vw)}

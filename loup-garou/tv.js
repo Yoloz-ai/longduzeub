@@ -209,5 +209,5 @@
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
     lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
-  Sons.prevoir("toc loup elan roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
+  Sons.prevoir("toc loup elan flash roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();
