@@ -47,3 +47,4 @@
 - Braquage, Rafale, Tanks et Course : déroulé de jeu télé sur la TV, animations sur les téléphones, trois mini-jeux, obus guidés, dérapages, imprévus. Testé sur téléphones et TV simulés seulement. Voir [[Jeux d'action]].
 - Écrans TV pour [[La bombe]] et [[Longueur d'onde]], plateau de jeu télé (`tele/plateau.js`) dans les sept jeux de questions et de dessin, défis dans [[Dessin téléphoné]]. Voir [[Jeux de questions]].
 - Undercover, Qui de nous ? et Le menteur : déroulé de jeu télé sur la TV (Le menteur a maintenant son écran), mode « Deux vérités, un mensonge », pari « Je suis sûr », questions proposées en pleine partie, nombre d'infiltrés secret. Voir [[Jeux de bluff]].
+- Course de fous : nouvelle voiture en relief, plus réaliste, dans les 8 couleurs et les trois styles. Qualité validée. Voir [[Objets 3D]].

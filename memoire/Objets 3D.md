@@ -26,6 +26,9 @@ bash ranger.sh out/verre ../../styles/verre
 
 - Loup-garou : les images des rôles n'ont pas de contour. Il est posé par-dessus, dessiné par `node loup-garou/cartes/cadres.js`.
 
+## La voiture de Course de fous
+`voiture.py` : une vraie carrosserie, en vue de dessus au cadrage du jeu, 8 couleurs et trois styles, 256 × 256. Elle remplace la voiture de `petits.py autos` : ne plus lancer cette liste, elle remettrait l'ancienne. Elle tourne avec Blender installé (`blender -b`), sur carte AMD ou processeur. Mode d'emploi en tête du fichier.
+
 ## Le tour de l'objet, à la souris
 Un film d'une seconde par jeu dans `commun/tours-laque/`, même cadrage que la photo : `<jeu>.webm` pour la souris, `<jeu>.mp4` en grand pour le téléphone, où l'objet tourne quand on glisse vers le jeu. `index.html` le pose sur la photo pendant le tour. Toucher l'objet ouvre le jeu.
 
