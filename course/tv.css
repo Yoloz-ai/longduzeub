@@ -61,3 +61,9 @@
 #gagne,#prix{opacity:0}#gagne.vu{opacity:1;-webkit-animation:sc-frappe .5s both;animation:sc-frappe .5s both}#prix.vu{opacity:1;-webkit-transition:opacity .6s .5s;transition:opacity .6s .5s}
 #podium{position:absolute;left:5rem;bottom:-4.6rem;width:78rem}#podium.avec{left:-9rem;-webkit-transform:scale(.88);transform:scale(.88);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
 #prix{position:absolute;right:-3rem;top:12rem;width:26rem}#prix div{margin-bottom:1.6rem;padding:1.1rem 1.6rem 1.2rem;border-left:.6rem solid #caced5;background:#2f3237}#prix small,#prix b,#prix span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#prix small{font-size:1.8rem;font-weight:600;color:#caced5}#prix b{font-size:2.8rem;line-height:3.4rem}#prix span{font-size:1.7rem;line-height:2.2rem;color:#d4d5d8}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.droite,.sc-ligne,#prix div{border-radius:1.1rem;background:#3f4248;background:linear-gradient(107deg,#3f4248 66%,#2d3034 66.3%)}
+.enjeu,#folie{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+.rang,#chrono,.enjeu{border-radius:.7rem}
+#folie{border-radius:0 0 .9rem .9rem;box-shadow:none}
+.droite .carre{border-radius:.8rem}

@@ -101,3 +101,7 @@
 .salle .mot{left:0;top:530px;width:1600px;text-align:center;font-size:34px;color:#d5c0c0}
 #coupure{position:absolute;left:0;right:0;bottom:0;padding:12px;background:#8f2a3c;color:#fff;text-align:center;font-size:26px}
 html,body{background:#16060a}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.double,.double.dit,.pion.sur .valeur{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+.photo,.double,.gain,.pion.sur .valeur{border-radius:12px}
+.carre{border-radius:20px}

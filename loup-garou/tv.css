@@ -80,3 +80,7 @@ body{background:#0d111e}
 /* Le téléphone de l'hôte ne répond plus */
 #panne{display:none;position:absolute;left:0;right:0;top:0;bottom:0;padding:15rem 16rem 0;background:#0b0f1d;background:rgba(9,12,24,.93);text-align:center;animation:entre .5s}
 #panne b{display:block;font-size:4.400rem;line-height:5.200rem;font-weight:600}#panne p{margin:1.600rem 0 0;font-size:2.800rem;line-height:3.800rem}
+/* Plusieurs morts d'un coup : toujours sur une seule ligne, aussi à droite du verdict */
+.serre .defunt{margin:0 .3rem;width:28rem}.s4 .defunt{width:21.500rem}.s5 .defunt{width:17rem}.s5 .role{width:10rem;height:13rem}
+.tete-a-droite .duo .defunt{width:17rem;margin:0 .2rem}.tete-a-droite .duo .role{width:13rem;height:16.900rem}.tete-a-droite .duo .defunt:only-child{width:auto}.tete-a-droite .duo .defunt:only-child .role{width:16.200rem;height:21rem}
+.tete-a-droite .serre .defunt{width:11.500rem;margin:0 .1rem}.tete-a-droite .serre .role{width:9rem;height:11.700rem}.tete-a-droite .s4 .defunt,.tete-a-droite .s5 .defunt{width:17rem}

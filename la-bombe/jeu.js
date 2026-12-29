@@ -33,7 +33,7 @@ const bombe = (classe = "") => el("div", { class: "bombe " + classe }, el("img",
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, "", Accueil.creer({ teinte: TEINTE, photo: PHOTO, nom: JEU, phrase: PHRASE, detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(JEU, "", Accueil.creer({ teinte: TEINTE, photo: PHOTO, film: { src: "../commun/scenes/la-bombe-laque", net: true, bruits: [[.4, "tic"], [.72, "tic"], [1.04, "tic"], [1.36, "tic"], [1.68, "tic"], [2, "tic"], [2.42, "elan"]] }, nom: JEU, phrase: PHRASE, detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun, dans la même pièce", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: MAISON, action: () => maison() }] }));
 }

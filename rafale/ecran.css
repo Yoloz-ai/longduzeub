@@ -106,3 +106,7 @@
 .re-podium h1{margin:0;padding-top:3rem;font-size:5.4rem;line-height:6.4rem;font-weight:800;white-space:nowrap;-webkit-animation:re-pop .6s 3.1s both;animation:re-pop .6s 3.1s both}
 .re-podium p{position:absolute;left:4rem;right:4rem;top:9.4rem;margin:0;font-size:2.2rem;font-weight:600;color:#d5cabb;white-space:pre-wrap;-webkit-animation:re-pop .5s 3.8s both;animation:re-pop .5s 3.8s both}
 .re-podium>div{position:absolute;left:0;right:0;bottom:0}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.re-grille span,.re-rang,.re-piste,.re-marche{border-radius:20px;background:#634304;background:linear-gradient(107deg,#634304 66%,#452d02 66.3%)}
+.re-marche{border-radius:20px 20px 0 0}
+.re-rang.perd{background:#b01c40;background:linear-gradient(107deg,#b01c40 66%,#9b1938 66.3%)}

@@ -57,3 +57,14 @@ html,body{background:#1f0a11}
 .attente .tete{width:9.600rem;margin:0}.attente .rond{width:6rem;height:6rem;line-height:6rem;font-size:2.800rem}.attente .nom{font-size:2rem}
 .cote img{height:22rem}.cote h2{font-size:4.200rem;line-height:5rem}
 .peu.dits .tete{margin:.5rem .4rem}.peu.dits .rond{width:10.500rem;height:10.500rem;line-height:10.500rem}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+#quand,#minuteur,.place,.urne,.duo-mots div,.score{border-radius:1.1rem;background:#52182b;background:linear-gradient(107deg,#52182b 66%,#411625 66.3%)}
+#minuteur.presse{background:#d8366b;background:linear-gradient(107deg,#d8366b 66%,#be305e 66.3%)}
+.photo{border-radius:1.1rem}
+.urne:first-child:nth-last-child(n+5),.urne:first-child:nth-last-child(n+5)~.urne{padding:.8rem}
+.urne:first-child:nth-last-child(n+5) .rond,.urne:first-child:nth-last-child(n+5)~.urne .rond{width:6rem;height:6rem;line-height:6rem;font-size:2.8rem}
+.urne:first-child:nth-last-child(n+5) b,.urne:first-child:nth-last-child(n+5)~.urne b{margin-top:.4rem;font-size:2.2rem;line-height:2.8rem}
+.urne:first-child:nth-last-child(n+5) div,.urne:first-child:nth-last-child(n+5)~.urne div{min-height:4.4rem;margin-top:.4rem}
+.urne:first-child:nth-last-child(n+5) em .rond,.urne:first-child:nth-last-child(n+5)~.urne em .rond{width:3.8rem;height:3.8rem;line-height:3.8rem;font-size:1.9rem}
+.urne:first-child:nth-last-child(n+9),.urne:first-child:nth-last-child(n+9)~.urne{width:16.5rem}
+.urne:first-child:nth-last-child(n+11),.urne:first-child:nth-last-child(n+11)~.urne{width:13.9rem}

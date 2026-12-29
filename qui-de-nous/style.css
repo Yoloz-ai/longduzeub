@@ -1,5 +1,5 @@
 /* Qui de nous ? Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#125a62;--nuit:#041316;--carte:#10292c;--actif:#1b474c;--doux:#b9cbce;--clair:#a9d7de}
+:root{--teinte:#125a62;--nuit:#041316;--carte:#10292c;--actif:#1b474c;--doux:#b9cbce;--clair:#a9d7de;--vif:#118294;--vif-ombre:#0f7282;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:16px}
 #scene>*,#fenetre>*{margin:0}
@@ -22,13 +22,13 @@ button{touch-action:manipulation}
 .options{display:grid;gap:12px}
 .options h2{font-size:18px}.options h2:not(:first-child){margin-top:8px}
 .puces{display:flex;flex-wrap:wrap;gap:8px}.puces.egales .puce{flex:1}
-.puce{min-height:44px;padding:8px 16px;border:2px solid transparent;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puce{min-height:44px;padding:8px 16px;border:2px solid transparent;border-radius:16px;background:var(--carte);color:var(--doux);cursor:pointer}
 .puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
-.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:16px;background:var(--carte);text-align:left;cursor:pointer}
 .bascule span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{color:var(--doux);font-size:14px}
 .bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
-.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
-.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fdf0d5;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fdf0d5}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
 /* Question */
 .question{display:grid;gap:2px;padding:4px 0 8px;text-align:center}
 .question span{color:var(--clair);font-weight:600;font-size:20px}
@@ -36,7 +36,7 @@ button{touch-action:manipulation}
 .question.longue h2{font-size:clamp(23px,6.6vw,30px)}
 .question.petite{padding:0}.question.petite span{font-size:16px}.question.petite h2{font-size:20px;line-height:1.2}
 .grille{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px}
-.tete{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 4px 10px;border:2px solid transparent;border-radius:20px;background:var(--carte);transition:transform .12s,opacity .2s}
+.tete{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 4px 10px;border:2px solid transparent;border-radius:16px;background:var(--carte);transition:transform .12s,opacity .2s}
 .tete .av{width:min(68px,100%);height:auto;aspect-ratio:1}.tete .rond{font-size:28px}
 .tete b{width:100%;font-weight:600;font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 button.tete{cursor:pointer}button.tete:active{transform:scale(.96)}
@@ -53,13 +53,13 @@ button.tete{cursor:pointer}button.tete:active{transform:scale(.96)}
 .elus.anime .av.geant{animation:surgir .5s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes surgir{from{transform:scale(.4);opacity:0}}
 .votants{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.gain{align-self:center;padding:8px 16px;border-radius:20px;background:var(--carte);color:var(--doux);text-align:center}
+.gain{align-self:center;padding:8px 16px;border-radius:16px;background:var(--carte);color:var(--doux);text-align:center}
 .gain.oui{background:var(--actif);color:var(--clair);font-weight:600}
 .voix li{min-height:56px;padding:6px 14px}.voix b{flex:1;font-weight:600;overflow-wrap:anywhere}.voix li>span:last-child{flex:none}.voix .av{width:36px;height:36px}.voix .av.mini{width:24px;height:24px}.voix .votants{max-width:40%}
 .final div{flex:1}.final b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}.final small{display:block;color:var(--doux);font-size:14px;line-height:1.3}.final strong{flex:none;font-size:16px}
 .final .gagnant{background:var(--actif)}.final .gagnant small{color:var(--doux)}
 /* Fenêtre */
-#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 60px - var(--haut) - var(--bas));overflow:auto;padding:20px;border:0;border-radius:24px;background:var(--carte);color:#fff}
+#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 60px - var(--haut) - var(--bas));overflow:auto;padding:20px;border:0;border-radius:22px;background:var(--carte);color:#fff}
 #fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
 #fenetre[open]{display:grid;gap:14px}
 #fenetre form{display:grid;gap:10px}
@@ -78,7 +78,7 @@ button.tete{cursor:pointer}button.tete:active{transform:scale(.96)}
 .grille:not(:has(.tete:nth-child(7))) .tete{padding:18px 6px 14px}.grille:not(:has(.tete:nth-child(7))) .tete .av{width:min(96px,100%)}.grille:not(:has(.tete:nth-child(7))) .rond{font-size:38px}.grille:not(:has(.tete:nth-child(7))) .tete b{font-size:17px}
 #scene:has(>.grille:not(.suspense)){justify-content:space-evenly}
 /* Deviner ses voix */
-.devinette{display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 12px 10px 16px;border-radius:20px;background:var(--carte)}
+.devinette{display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--carte)}
 .devinette span{flex:1}.devinette b{display:block;font-weight:600}.devinette small{color:var(--doux);font-size:14px}
 .devinette button{width:44px;height:44px;border:0;border-radius:14px;background:var(--actif);color:#fff;font-size:24px;line-height:1;cursor:pointer}.devinette output{width:30px;font-size:24px;font-weight:700;text-align:center}
 /* Défends-toi */

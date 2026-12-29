@@ -1,0 +1,8 @@
+/* Le style « formes simples » de tv/t.html, la page du téléphone après le scan du carré de la TV. À charger en dernier.
+   La page du menu (index.html) ne le charge pas : elle garde son thème noir, demandé le 2026-12-29. */
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url("outfit.woff2") format("woff2")}
+:root{--nuit:#15133a;--carte:#29265f;--actif:#443b8f;--teinte:#443b8f;--doux:#c6c3e8;--clair:#c6c3e8;--degrade:linear-gradient(#443b8f,#443b8f);--creme:#fdf0d5;--pan:linear-gradient(107deg,#312d70 66%,#29265f 66.3%)}
+html body{font-family:Outfit,system-ui,sans-serif}
+html h1{color:var(--creme);font-weight:700;letter-spacing:-.015em}
+html a:focus-visible{outline-color:var(--creme)}
+html .liste>li{border-radius:16px;background:var(--pan)}

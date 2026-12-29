@@ -26,11 +26,11 @@ var Sons = (function () {
     "undercover": "cartes carte papier urgent gong revele suspense bon faux porte tonnerre glisse" + FIN, "fugitif": "bon faux alerte cloche piece bonus nouvelle explosion depart sirene glisse ressort" + FIN,
     "loup-garou": "cartes carte loup gong cloche coq grillons urgent papier porte tonnerre" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "papier envoye suspense revele cloche applaudir glisse ressort" + FIN,
     "braquage": "bon faux coffre alerte urgent papier elan piece" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle impact" + FIN,
-    "longueur-onde": "carte envoye urgent suspense revele bon faux piece applaudir" + FIN,
+    "longueur-onde": "glisse elan carte envoye urgent suspense revele bon faux piece applaudir" + FIN,
     "la-bombe": "tic alerte elan explosion depart applaudir" + FIN,
-    "petit-bac": "suspense depart crayon urgent cloche bon faux envoye brique" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir elan brique" + FIN, "rafale": "compte depart bon faux envoye revele applaudir tonnerre" + FIN, "tournoi": "compte depart bon faux envoye revele suspense cloche gong nouvelle applaudir" + FIN,
+    "petit-bac": "suspense depart crayon urgent cloche bon faux envoye brique" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir elan brique" + FIN, "rafale": "compte depart bon faux envoye revele applaudir tonnerre" + FIN, "tournoi": "bonus compte depart bon faux envoye revele suspense cloche gong nouvelle applaudir" + FIN,
     "plus-proche": "tic envoye urgent suspense revele piece applaudir impact" + FIN, "casse-boulons": "tir impact brique explosion largage bonus elan ressort porte glisse alerte sirene faux depart cloche gong envoye nouvelle urgent applaudir" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
-    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir pneus choc" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "dessin-telephone": "papier crayon envoye urgent revele cloche applaudir" + FIN, "menteur": "papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece effleure" };
+    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir pneus choc" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "dessin-telephone": "elan glisse papier crayon envoye urgent revele cloche applaudir" + FIN, "menteur": "elan ressort papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece effleure" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);
@@ -190,6 +190,19 @@ var Sons = (function () {
   window.addEventListener("click", appui, true);
   if (!haute) document.addEventListener("visibilitychange", function () { if (!ctx) return; // un cadre qui change de page se croit caché : seul l'hôte met en pause
     try { var p = document.hidden ? ctx.suspend() : ctx.resume(); if (p && p["catch"]) p["catch"](rien); } catch (e) { rien(); } });
+  if (!haute && !ecranTV) window.addEventListener("pagehide", function () { endormir(); });
+  function endormir() { if (!marche()) return false; try { var p = ctx.suspend(); if (p && p["catch"]) p["catch"](rien); } catch (e) { rien(); } return true; }
+  // Sur ordinateur, une fenêtre ou un panneau fermé peut rester « visible » pour la page, et la musique continuait. Sans le focus depuis 2 secondes, l'hôte se met en pause ; il reprend avec le focus.
+  // Jamais sur la TV ni sur un téléphone. Le focus dans le cadre d'un jeu compte : hasFocus le voit depuis la page du dessus.
+  var sansFocus = 0, pauseFocus = false;
+  function veiller() {
+    if (!ctx) return; var t = +new Date();
+    if (document.hasFocus()) { sansFocus = 0; if (pauseFocus && !document.hidden) { pauseFocus = false; if (geste) reveiller(); } return; }
+    if (!sansFocus) sansFocus = t; if (t - sansFocus >= 2000 && endormir()) pauseFocus = true;
+  }
+  if (!haute && !ecranTV && document.hasFocus && window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    window.addEventListener("blur", function () { veiller(); setTimeout(veiller, 2050); }); window.addEventListener("focus", veiller); setInterval(veiller, 2000);
+  }
   window.addEventListener("pageshow", function (e) { if (e.persisted && ctx && geste) reveiller(); });
 
   // Une fois la page affichée et calme : les petits bruitages d'abord, un par un, puis la musique.

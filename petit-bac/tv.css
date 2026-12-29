@@ -50,3 +50,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#05140e;color:#fff;fon
 .t.gros,.gros{letter-spacing:-.025em;font-weight:700}.pl .tete{position:absolute}
 .voile{-webkit-transform:perspective(1200px) rotateX(-88deg);transform:perspective(1200px) rotateX(-88deg)}
 @media(prefers-reduced-motion:reduce){#bac *,#bac:after{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.theme,.reponse,.rang{border-radius:20px;background:#173d2f;background:linear-gradient(107deg,#173d2f 66%,#143126 66.3%)}
+.reponse.aimee,.rang.premier,.lettre{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+.lettre{border-radius:20px;box-shadow:none}

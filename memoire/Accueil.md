@@ -5,6 +5,7 @@ tags: [index]
 
 - [[Style studio]] : le style choisi, ses règles et où il est déjà en place
 - [[Décor du Loup-garou]] : le village dessiné qui suit la partie
+- [[Formes simples]] : habillage des écrans des 20 jeux, téléphone et TV
 - [[La bombe]] : règles et choix du jeu
 - [[Longueur d'onde]] : règles et choix du jeu
 - [[Objets 3D]] : comment les images des jeux sont faites

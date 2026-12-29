@@ -32,7 +32,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(TITRE, Accueil.creer({ teinte: TEINTE, photo: PHOTO, nom: TITRE, phrase: PHRASE, detail: `De ${MIN} à ${MAX} joueurs, en équipes dès 4`,
+  montrer(TITRE, Accueil.creer({ teinte: TEINTE, photo: PHOTO, film: { src: "../commun/scenes/longueur-onde-laque", net: true, bruits: [[.14, "glisse"], [1.14, "elan"], [1.62, "glisse"], [2.02, "faux"]] }, nom: TITRE, phrase: PHRASE, detail: `De ${MIN} à ${MAX} joueurs, en équipes dès 4`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: MAISON, action: () => maison() }] }));
 }
