@@ -353,9 +353,10 @@ def rendre(liste,nom,t,sp):
         for x in [x for x in bpy.data.objects if x.type=='LIGHT']:bpy.data.objects.remove(x)
         area((-1.5,5,6),4,2,460,'#fff6ea');area((-5,2,3.5),4,1,240,'#fff0dc');area((5,-2,3.5),4,1,200,'#cfdcff');area((0,-5,3),4,1.5,220,'#fff6ea')
     S.render.filepath=A.W+'out/%s/petits/%s/%s.png'%(ST_,liste,nom);bpy.ops.render.render(write_still=True)
+PHOTOS=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),**{'longueur-onde':(lambda:(cadran(),group((0,0,0),(0,0,1.5),.9)),'#74205f'),'dessin-telephone':(lambda:(telephone(),group((0,0,0),(0,0,1.55),.8)),'#8a3565')},tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))   # les photos de menu des nouveaux jeux (sert aussi à tour.py)
 if __name__=='__main__':
     if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur
-        Q.JEUX['photos']=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),**{'longueur-onde':(lambda:(cadran(),group((0,0,0),(0,0,1.5),.9)),'#74205f'),'dessin-telephone':(lambda:(telephone(),group((0,0,0),(0,0,1.55),.8)),'#8a3565')},tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))
+        Q.JEUX['photos']=PHOTOS
         for n in ARGS[5:]:Q.rendre('photos',n,*map(int,ARGS[2:5]))
         sys.exit()
     for n in ARGS[4:] or LISTES[ARGS[1]]:

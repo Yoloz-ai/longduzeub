@@ -195,9 +195,18 @@ def dessin(c):
     cyl(.235,.26,(0,0,2.72),mat('#f08a8a',.6),bev=.07);group((0,R(27),R(-20)),(.02,-.35,.03),1,O[i:])
     tube([(-1.3,.3,.05),(-.95,-.25,.05),(-.6,.25,.05),(-.35,-.35,.05),(-.05,.05,.05),(.02,-.35,.05)],.05,IV())
 G=[('undercover',undercover,'#7d1c3a','#120a0d'),('fugitif',fugitif,'#b5451f','#e2602c'),('loup-garou',loup,'#1c2647','#5b6da6'),('mission-secrete',mission,'#7c1c1c','#b32626'),('qui-de-nous',qui,'#125a62','#1f8a93'),('braquage',braquage,'#173f70','#2f6db5'),('chasse-photo',photo,'#b27a22','#c98f35'),('tueur',tueur,'#26262b','#555555'),('petit-bac',bac,'#1d5b47','#2c8a69'),('bon-ordre',ordre,'#b7603a','#d9744a'),('rafale',rafale,'#b07a08','#ffd84a'),('plus-proche',proche,'#8f2236','#c4304b'),('tanks',tanks,'#4a5530','#7c8c4c'),('course',course,'#8b9099','#ffffff'),('dessin',dessin,'#33457f','#5672cf')]
+def carte(S):   # calcule avec la carte graphique (OPTIX, sinon CUDA) ; sans elle, le processeur
+    p=bpy.context.preferences.addons['cycles'].preferences
+    for t in('OPTIX','CUDA'):
+        try:p.compute_device_type=t;p.get_devices()
+        except Exception:continue
+        if any(x.type==t for x in p.devices):
+            for x in p.devices:x.use=x.type==t
+            S.cycles.device='GPU';S.cycles.denoising_use_gpu=True;print('CARTE',t,[x.name for x in p.devices if x.use],flush=True);return
+    print('CARTE aucune : processeur',flush=True)
 def render(name,fn,bg,c,w,h,sp):
     O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
-    S.render.engine='CYCLES';S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=6;S.render.resolution_x=w;S.render.resolution_y=h;S.render.threads_mode='AUTO'
+    S.render.engine='CYCLES';carte(S);S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=6;S.render.resolution_x=w;S.render.resolution_y=h;S.render.threads_mode='AUTO'
     S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast'
     wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;wd.node_tree.nodes['Background'].inputs[0].default_value=lin('#dfe6f5');wd.node_tree.nodes['Background'].inputs[1].default_value=.16
     fn(c)
