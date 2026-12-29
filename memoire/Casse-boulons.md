@@ -18,6 +18,14 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 - Les tanks sont des images peintes (`tanks/`, un corps et un canon), animées par `dessin.js`. La photo du joueur se met dans la vitre.
 - L'image d'accueil, l'objet et le logo sont faits avec ces tanks.
 
+## Essai en 3D (branche `claude/casse-boulons-3d`, pas en ligne)
+- Fournaise et le décor des îlots (`lac`) sont refaits avec Blender, en aperçu. Les quatre autres tanks et les cinq autres décors ne changent pas.
+- Images : `tanks/fournaise-3d.png` (8 images du corps, 8 des chenilles), `tanks/fournaise-3d-canon.png`, `decors/lac-sol.png`, `decors/lac-fond.jpg`. Environ 1 Mo en tout.
+- `dessin.js` : les tables `NEUFS` et `DECORS` donnent les mesures. Si une image manque, l'ancien dessin revient tout seul.
+- Le terrain suit les contours de `cartes.js` : si un contour change, il faut refaire le rendu.
+- Les scripts et les fichiers Blender sont hors du dépôt, dans `casse-boulons-3d-sources`, à côté du jeu.
+- Avis : le décor y gagne nettement ; le tank y gagne de près, et reste à égalité avec l'image peinte vu de loin.
+
 ## Dans le code (`casse-boulons/`)
 - `moteur.js` est déterministe : seulement + - * / et racine, et un hasard à graine. L'hôte publie l'état avant, les choix et l'état après ; chaque écran rejoue le tour (`film.js`). Ne jamais y mettre Math.random, sin ou cos, sinon les écrans ne montrent plus la même chose.
 - `hote.js` arbitre. Les choix arrivent en privé ; l'état public ne dit que qui a choisi.

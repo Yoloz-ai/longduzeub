@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-29
+- Casse-boulons : aperçu avec Blender d'un tank (Fournaise, chenilles et lave animées) et d'un décor (les îlots), sur la branche `claude/casse-boulons-3d`, pas en ligne, en attente d'un avis. Vu en essai avec des bots sur manette et TV simulées, pas sur de vrais appareils. Voir [[Casse-boulons]].
 - [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq, sur la branche `decor-loup`. Dessin « formes simples » choisi. Le village vit : moulin, puits, villageois le jour, loups la nuit.
 - Casse-boulons : les robots ménagers deviennent 5 tanks peints, chacun avec cinq capacités, montrées au choix. TV au même style métal que la manette, tanks animés, photo des joueurs dans la vitre, nouvelles images d'accueil. Toujours sur la branche, pas en ligne.
 - Casse-boulons : nouveau combat de robots, avec ou sans TV. Prêt sur la branche claude/casse-boulons, en attente d'accord pour la mise en ligne. Voir [[Casse-boulons]].
