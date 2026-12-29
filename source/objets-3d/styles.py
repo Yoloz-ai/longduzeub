@@ -93,7 +93,7 @@ def halo(m,c):   # le fond s'éclaire doucement derrière l'objet et s'assombrit
 FONDS=dict(laque=dict(V='#1f3a66',L='#5c1a22',S='#5e4116'),verre=dict(V='#3a63a8',L='#a83a42',S='#b9852f'),matiere=dict(V='#34506f',L='#6b2428',S='#7d6038'))[ST_]
 
 JEUX=dict(P.JEUX);JEUX['loup-garou']=dict(P.JEUX['loup-garou'],chasseur=(chasseur,P.V));
-if SANS:JEUX['loup-garou']['hurleur']=(lambda:P.bete('#4a68a0','#ffe08a',.8,(R(-38),0,R(-14)),(0,.1,.35)),P.L)   # la lune est dans le décor
+if SANS:import betes;JEUX['loup-garou'].update(betes.BETES)   # sur les cartes, les bêtes sont des pions comme les autres
 JEUX['photos']={n:((lambda f=f,c=c:f(c)),bg) for n,f,bg,c in A.G};JEUX['photos']['undercover']=(lambda:undercover('#241a1e'),'#7d1c3a')
 CAMP={P.V:FONDS['V'],P.L:FONDS['L'],P.S:FONDS['S']}
 def rendre(jeu,nom,w,h,sp):
