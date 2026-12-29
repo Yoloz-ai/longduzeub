@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 - [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq, sur la branche `decor-loup`. Dessin « formes simples » choisi. Pas encore en ligne.
+- Loup-garou : les cartes gardent leurs pions et leurs loups 3D, dans un contour de vraie carte à jouer (`loup-garou/cartes/cadres.js`), une couleur et un signe par camp. De nouvelles cartes dessinées à plat ont été essayées puis refusées. Vu en jeu avec des bots et sur une page de TV fixe, pas sur un vrai iPhone ni une vraie TV.
 
 ## 2026-12-28
 - [[Soirée]] : remise des prix, soirée surprise, filtres par envie, titres gardés dans le Profil, couleurs distinctes. Essayé à trois téléphones simulés.

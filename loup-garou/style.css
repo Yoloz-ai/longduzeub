@@ -120,9 +120,10 @@ button.tete:active{transform:scale(.96)}
 .visible>.tourne{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;overflow:hidden;border-radius:18px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 14px 34px #0009}
 .face svg,.face img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.avant{transform:rotateY(180deg);display:flex;flex-direction:column;border:4px solid #ffd9a8;background:var(--nuit)}
-.avant .image{flex:1;min-height:0}.avant .nom{display:grid;padding:7px 4px 9px;text-align:center;background:var(--nuit)}.avant b{font-size:19px;line-height:1.1}.avant small{font-size:14px;color:#9be0b0}
-.avant.camp-loups{border-color:var(--sang)}.avant.camp-loups small{color:#ff8b8b}.avant.camp-seul{border-color:#b58cff}.avant.camp-seul small{color:#d0b5ff}
+.avant{transform:rotateY(180deg);container-type:size}.avant .image{position:absolute;inset:0}
+.avant .nom{position:absolute;inset:auto 13% 2.5%;height:13%;display:grid;align-content:center;text-align:center;text-shadow:none;color:#2a1f3d}.avant b{white-space:nowrap;font-size:16px;font-size:8.6cqw;line-height:1.1}.avant .long{font-size:14px;font-size:7.4cqw}.avant small{font-size:12px;font-size:6.2cqw;line-height:1.2;font-weight:600;color:#23478f}
+.avant.camp-loups small{color:#a01826}.avant.camp-seul small{color:#80490a}
+.contour{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .carte-secrete{text-shadow:0 1px 8px #000c;display:grid;justify-items:center;gap:10px;text-align:center}.aide{margin:0;color:var(--doux)}.carte-secrete .secret.visible{padding:10px 14px;border-radius:16px;background:#0a0f20cc}
 .secret{min-height:112px;opacity:0;transition:opacity .15s}.secret.visible{opacity:1}.secret p{margin:0 0 6px}
 .info{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}.info i{flex:none;width:22px;height:22px}.alerte-info{margin:0;padding:10px;border-radius:14px;background:var(--sang);text-align:center}
