@@ -1,6 +1,6 @@
 # Formes simples
 
-Habillage des écrans des 20 jeux, dans le même dessin que le village du [[Décor du Loup-garou|Loup-garou]]. Loup-garou validé le 2026-12-29 ; les 19 autres jeux sont faits et mis en ligne le même jour. Le menu et l'écran du code TV ont suivi le même jour (branche `formes-menu`, pas en ligne, à valider).
+Habillage des écrans des 20 jeux, dans le même dessin que le village du [[Décor du Loup-garou|Loup-garou]]. Loup-garou validé le 2026-12-29 ; les 19 autres jeux sont faits et mis en ligne le même jour. Le menu et l'écran du code TV ont suivi, en ligne aussi depuis le même jour.
 
 ## Le dessin
 - Couleurs unies avec un seul pan plus sombre coupé en biais. Couleur vive pour l'action principale, crème pour les titres et ce qui est choisi. Police Outfit. Coins de 16 px, 22 px pour les fenêtres.
