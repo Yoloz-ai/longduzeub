@@ -11,7 +11,7 @@ const Dessins = (() => {
   const carte = (r, camp, nom) => { const h = nom ? 280 : 260; return `<svg class="dessin" viewBox="0 0 200 ${h}" aria-hidden="true"><image href="cartes/${ROLES[r] ? r : "villageois"}.jpg" x="8" y="8" width="184" height="${nom ? 240 : 244}" preserveAspectRatio="xMidYMin slice"/><image href="cartes/cadre-${camp}${nom ? "" : "-tv"}.svg" width="200" height="${h}"/></svg>`; };
   const potion = (vie, vide) => `<img src="cartes/potion-${vide ? "vide" : vie ? "vie" : "mort"}.png" alt="" width="96" height="96" draggable="false">`;
   // Le film d'un personnage qui bouge dans sa carte (200 x 260), à poser par-dessus Dessins.carte, avec son contour. Vide s'il n'en a pas ou si les animations sont réduites.
-  const FILMS_CARTE = { sorciere: "sorciere-chaudron", voyante: "voyante-boule" };
+  const FILMS_CARTE = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil" };
   const film = r => FILMS_CARTE[r] && !matchMedia("(prefers-reduced-motion:reduce)").matches ? `<video src="cartes/${FILMS_CARTE[r]}.mp4" poster="cartes/${FILMS_CARTE[r]}.jpg" autoplay loop muted playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="contour" src="cartes/cadre-${ROLES[r].camp}-tv.svg" alt="" draggable="false">` : "";
   return { role, dos, carte, contour, potion, film };
 })();

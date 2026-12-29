@@ -117,7 +117,7 @@ button.tete:active{transform:scale(.96)}
 .potion{display:grid;justify-items:center;gap:8px;padding:14px 8px 12px;border:2px solid #0000;border-radius:22px;background:color-mix(in srgb,var(--carte) 88%,#0000);cursor:pointer}.potion img{display:block;width:96px;height:96px}.potion:disabled{opacity:.45}.potion.choisie{border-color:#fff;background:var(--actif)}.potion.choisie img{animation:remue .8s}
 /* L'appel de la sorcière : la carte entière, puis les fioles à ses côtés. Pendant la magie, l'écran s'efface pour laisser voir le village. */
 .carte-appel{width:min(44vw,24vh,190px);aspect-ratio:200/260;filter:drop-shadow(0 12px 22px #06041a);animation:se-leve .9s var(--attente,0ms) cubic-bezier(.2,.8,.2,1) both}.carte-appel{position:relative}.carte-appel video{position:absolute;left:4%;top:3.077%;width:92%;height:93.846%;object-fit:cover;object-position:50% 0;pointer-events:none}.carte-appel video::-webkit-media-controls-start-playback-button{display:none}.carte-appel svg{display:block;width:100%;height:100%;border-radius:14px}
-.z-voyante .carte-appel{width:min(34vw,19vh,150px);margin:0 auto}
+.z-voyante .carte-appel,.z-chasseur>.carte-appel{width:min(34vw,19vh,150px);margin:0 auto}
 @keyframes se-leve{from{opacity:0;transform:translateY(34px) scale(.9)}}
 .etal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:100%;max-width:420px}
 .fiole-carte{display:grid;justify-items:center;gap:4px;padding:8px 0;border:0;background:none;color:#fff;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.fiole-carte b{font-size:17px;text-shadow:0 1px 6px #0f0d2d}

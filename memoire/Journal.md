@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-29
+- [[Décor du Loup-garou]] : le chasseur a sa scène au puits (blessé, il s'affale face à nous, tire, meurt) et sa carte animée. En local, pas en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : la sorcière sort dans le village quand on l'appelle, toque à une porte, et les fenêtres flashent de la couleur de la potion (sur son téléphone seulement). Sa carte entière remplace le rond, une fiole de chaque côté. Dans la carte, elle remue son chaudron. Une fois sur deux, personne n'ouvre et elle casse la vitre du haut. La voyante sort sur la colline avec sa boule, qui flotte ou roule jusque dans le puits. Pas en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV ; sons pas écoutés.
 - Course de fous : voitures et sept circuits refaits avec Blender, tout vu du dessus avec la même lumière. En ligne. Essayé avec des bots et une TV simulée dans un navigateur, pas sur un vrai téléphone ni une vraie TV. Voir [[Objets 3D]].
 - [[Formes simples]] : toute la page du menu (jeux, Classement, Passe, Profil et leurs fenêtres) revient au thème noir, à la demande. Les jeux et la TV gardent le nouveau. En ligne.
