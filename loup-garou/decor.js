@@ -210,7 +210,7 @@
     function eclairs(quoi, quand) {
       a(quand, function () {
         var vie = quoi === "vie", s = dessin(S.scene, "portes flash " + (vie ? "f-vert" : "f-rouge")), F = S.A.fenetres, z = S.A.cote ? 1 : -1, i, q, v, h, r, dx = plan === "tv" ? 13 : 34, P = [{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: .25, offset: .27 }, { opacity: .9, offset: .36 }, { opacity: .2, offset: .58 }, { opacity: .6, offset: .66 }, { opacity: 0 }];
-        s.style.zIndex = 85; son(vie ? "bonus" : "pop");
+        s.style.zIndex = 85; son("flash");
         s.insertAdjacentHTML("afterbegin", "<defs><linearGradient id=\"rayon\" x1=\"" + (z > 0 ? 0 : 1) + "\" x2=\"" + (z > 0 ? 1 : 0) + "\" y1=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"" + (vie ? "#5dea8c" : "#ff4766") + "\" stop-opacity=\".6\"/><stop offset=\"1\" stop-color=\"" + (vie ? "#5dea8c" : "#ff4766") + "\" stop-opacity=\"0\"/></linearGradient></defs>");
         for (i = 0; i < F.length; i++) {
           q = F[i]; v = z > 0 ? [q[1], q[2]] : [q[0], q[3]]; h = q[2][1] - q[1][1];

@@ -53,4 +53,4 @@ Demande : plus de rond pour le rôle appelé, sa carte entière, et on le voit s
 - Tout le monde voit la même sortie, chaque nuit, avec les deux fioles pleines : elle toque, qu'elle serve une potion ou non. La TV et les autres téléphones n'en montrent jamais plus.
 - Sur son téléphone seulement : une fiole de chaque côté de sa carte. « Verser » : elle toque, la porte s'entrouvre, la fiole glisse dedans, la porte se referme, puis les fenêtres lancent des flashs verts ou rouges (`Village.verser`). On ne voit pas qui est derrière, pour le suspense. L'action part à la fin de l'animation, ou tout de suite s'il reste moins de 10 secondes ou si l'on quitte l'écran.
 - La maison de gauche du téléphone n'avait pas de porte : elle est dessinée par `porteTel`.
-- Images : `source/objets-3d/vie.py`, puis `source/decor-loup/7-appels.py`. Son des trois coups : `8-toc.py`.
+- Images : `source/objets-3d/vie.py`, puis `source/decor-loup/7-appels.py`. Son des trois coups : `8-toc.py`. Son des flashs : `9-flash.py`, un flash d'appareil photo (le « pop » et le « bonus » d'avant ont été refusés), le même pour les deux potions.
