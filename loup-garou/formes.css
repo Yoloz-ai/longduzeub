@@ -1,0 +1,50 @@
+/* Loup-garou, style « formes simples » : le même dessin que le village. Couleurs unies, un seul pan plus sombre coupé en biais, indigo, rose et crème, police Outfit.
+   Chargé en dernier sur le téléphone. Seules les couleurs, les formes et les lettres changent ici ; la mise en page reste dans style.css. */
+:root{--teinte:#241f57;--nuit:#15133a;--carte:#29265f;--actif:#443b8f;--doux:#c9c3ea;--clair:#ffc9a3;--or:#ffc46b;--sang:#d9294f;--creme:#fdf0d5;--rose:#ec407a;--degrade:linear-gradient(#443b8f,#443b8f);
+  --pan:linear-gradient(107deg,#2d2a69 66%,#25225a 66.3%);--pan-rose:linear-gradient(107deg,#ec407a 66%,#d42c69 66.3%);--pan-creme:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%)}
+body,.passe-fort,.ac-studio .ac-liens button,.mini i{font-family:Outfit,system-ui,sans-serif}
+h1,h2,h3,.question,.ac-prise h2,.victoire h2{color:var(--creme)}
+.tour h1{font-size:25px;font-weight:700}.tour small{font-size:16px;font-weight:500}.question{font-size:23px;font-weight:700}h2{font-weight:700}
+.recit{font-size:19px}
+
+.btn{border-radius:16px;background:var(--pan);font-weight:600;letter-spacing:0}
+.btn.fort,.passe-fort{background:var(--pan-rose);color:#fff}
+.valider .btn:not(.fort){background:var(--pan)}
+.btn:disabled,.btn.fort:disabled{background:#211e50;color:#a9a2d6}
+.btn.lien{background:none}
+.petit,.compteur button,.puces button{background:#443b8f;border-radius:12px}
+.champ{border-radius:14px;background:#201d50}.champ::placeholder{color:#a9a2d6}
+.carte,.liste>li,.catalogue li,.outre,.plus,.souffle,.potion,.ma-carte,.fil{border-radius:16px}
+.carte,.liste>li,.catalogue li:not(.famille):not(.impossible),.outre,.souffle{background:var(--pan)}
+.plus{background:#29265f}.segment{border-radius:14px;background:#1b1848}.segment button{border-radius:10px}
+.segment [aria-checked=true],.puces button[aria-pressed=true]{background:var(--pan-creme);color:#2a1f4d;font-weight:700}
+.puces button{border-radius:14px}
+.mini i{border-radius:8px;background:var(--rose);color:#fff}
+.feuille{background:#0f0d2dd9}.panneau{border-radius:22px 22px 0 0}
+.alerte{border-radius:14px;background:var(--pan-creme);color:#2a1f4d}
+
+/* L'accueil du jeu */
+.ac-panneau{border-radius:24px 24px 0 0;background:#15133a}.ac-prise h2{font-size:40px!important;font-weight:700!important;letter-spacing:-.015em}
+.ac-studio .ac-btn{border-radius:16px;background:var(--pan)}.ac-studio .ac-btn.fort{background:var(--pan-rose);color:#fff}.ac-studio .ac-btn small{opacity:.88}
+@media(min-aspect-ratio:3/4){.ac-panneau{border-radius:24px}}
+
+/* La partie */
+.minuteur{border-radius:12px;background:#29265f;color:#fff;font-weight:700}.minuteur.presse{background:var(--pan-rose)}
+.tete{border-radius:16px;border:0;padding:15px 6px 11px;background:linear-gradient(107deg,#2d2a69f0 66%,#25225af0 66.3%)}
+.fixe .tete{background:linear-gradient(107deg,#2d2a69c7 66%,#25225ac7 66.3%)}
+.tete[aria-pressed=true]{background:var(--pan-creme);color:#2a1f4d;box-shadow:0 0 0 3px var(--rose)}
+.pseudo{font-weight:500}.fait{border-radius:7px;background:#2c9a6a}
+.scrutin li{border-radius:14px;background:linear-gradient(107deg,#2d2a69f0 66%,#25225af0 66.3%)}.revele .gagnant{box-shadow:inset 0 0 0 3px var(--rose)}.revele .gagnant b{color:var(--creme)}
+.potion{border:0;background:var(--pan)}.potion.choisie{background:#443b8f;box-shadow:0 0 0 3px var(--creme)}
+.carte-secrete .secret.visible{border-radius:14px;background:#15133aeb}.alerte-info,.resultat{border-radius:14px}
+.resultat{background:#29265f}.resultat.gagne{background:var(--pan-rose);color:#fff}
+.face{border-radius:16px;box-shadow:0 10px 0 -2px #0f0d2d66}
+.medaillon{border-color:var(--creme);box-shadow:none}
+.ma-carte,.fil{background:#15133ae6}.messages p{border-radius:12px}
+.tombe{border-radius:65px 65px 8px 8px;background:linear-gradient(107deg,#8f86c4 60%,#6d64a6 60.5%)}
+.catalogue small{color:#8fe0b4}.catalogue .camp-loups{color:#ff9fb4}.catalogue .camp-seul{color:var(--or)}
+main .aide-formules button[aria-pressed=true]{background:var(--pan-creme);color:#2a1f4d}main .aide-formules button[aria-pressed=true] small{color:#5b4a7a}
+/* De petits textes restaient posés sur les maisons : ils prennent un peu d'ombre et une couleur plus claire */
+.zone .note,.aide,.dodo p,.spectacle p,.attente,.vedette b,.defunt small,.defunt b,.vision h2{text-shadow:0 1px 6px #0f0d2dcc}.zone .note,.aide{color:#e9e4fb}
+/* Un joueur mort garde une plaque lisible */
+.tete.mort{opacity:.72}

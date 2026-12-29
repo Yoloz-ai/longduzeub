@@ -1,0 +1,16 @@
+/* Écran TV du loup-garou, style « formes simples » (voir formes.css). Mêmes règles que tv.css : ni grid, ni gap, ni variables. */
+@font-face{font-family:Outfit;font-weight:100 900;src:url("../commun/outfit.woff2") format("woff2")}
+body{background:#15133a;font-family:Outfit,Arial,sans-serif}
+#haut h1{color:#fdf0d5;font-size:5rem;font-weight:700}
+#quand,#minuteur{border-radius:1.1rem;background:#2d2a69;background:linear-gradient(107deg,#2d2a69 66%,#25225a 66.3%);font-weight:700}
+#minuteur.presse{background:#ec407a;background:linear-gradient(107deg,#ec407a 66%,#d42c69 66.3%)}
+#recit{color:#fff;font-weight:500}#bas{color:#d6d0f2}
+.info,.ligne{border-radius:1.1rem;background:#2d2a69;background:linear-gradient(107deg,rgba(45,42,105,.95) 66%,rgba(37,34,90,.95) 66.3%)}
+.ligne i{color:#ffc9a3;font-weight:700}.ligne small{color:#d6d0f2}
+.role{box-shadow:0 1rem 0 -.2rem rgba(15,13,45,.4)}
+.defunt b,.vedette b,.surprise b,#panne b,.code{color:#fdf0d5;font-weight:700}.defunt small,.vedette small{color:#e6e0fa}
+.nom{font-weight:500}.final .gagne .role{box-shadow:0 0 0 .4rem #ec407a}
+#panne{background:#15133a;background:rgba(21,19,58,.95)}
+/* Chaque joueur sur sa plaque, pour lire son nom devant les maisons */
+.milieu.gens .tete{margin:.5rem .5rem;padding:.9rem .4rem .5rem;border-radius:1.2rem;background:#2d2a69;background:linear-gradient(107deg,rgba(45,42,105,.92) 66%,rgba(37,34,90,.92) 66.3%)}
+.milieu.gens.peu .tete{margin:.6rem .7rem;padding:1.1rem .6rem .6rem}.milieu.gens .mort{opacity:.62}.nom{text-shadow:none}.milieu.gens .badge{top:.1rem}
