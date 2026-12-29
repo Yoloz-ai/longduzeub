@@ -1,8 +1,8 @@
 # Journal
 
 ## 2026-12-29
-- [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq, sur la branche `decor-loup`. Dessin « formes simples » choisi. Pas encore en ligne.
-- Loup-garou : les cartes gardent leurs pions 3D, dans un contour de vraie carte à jouer (`loup-garou/cartes/cadres.js`), une couleur et un signe par camp, et devant les décors des toutes premières cartes (`loup-garou/cartes/decors.js`), les mêmes dans les trois styles. Les loups, le renard et le chien-loup sont des humains pions à tête dorée, déguisés avec une capuche d'animal (`source/objets-3d/betes.py`) ; la tête à facettes reste au menu et au dos des cartes. De nouvelles cartes dessinées à plat ont été essayées puis refusées. Vu en jeu avec des bots et sur une page de TV fixe, pas sur un vrai iPhone ni une vraie TV.
+- [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq, sur la branche `decor-loup`. Dessin « formes simples » choisi. Le village vit : moulin, puits, villageois le jour, loups la nuit. Pas encore en ligne.
+- Loup-garou : les cartes gardent leurs pions 3D, dans un contour de vraie carte à jouer (`loup-garou/cartes/cadres.js`), une couleur et un signe par camp, et devant les décors des toutes premières cartes (`loup-garou/cartes/decors.js`), les mêmes dans les trois styles. Les loups, le renard et le chien-loup sont des humains pions à tête dorée, déguisés avec une capuche d'animal aux yeux fins, sans pupille (`source/objets-3d/betes.py`) ; la tête à facettes reste au menu et au dos des cartes. De nouvelles cartes dessinées à plat ont été essayées puis refusées. Vu en jeu avec des bots et sur une page de TV fixe, pas sur un vrai iPhone ni une vraie TV.
 - Retardataires : entrée à la manche suivante dans sept jeux, voir [[Soirée]]. Essayé à quatre téléphones simulés et une TV simulée.
 
 ## 2026-12-28
