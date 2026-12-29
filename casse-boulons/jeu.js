@@ -148,7 +148,7 @@ function choisirRobot(e) {
     el("div", { class: "vitrine" }, el("i", { class: "socle" }), vivant(430 * u, 236 * u, (x, t) => vitrine(x, t, memo.type, coul, u, photos()[s.moi]), "grand-tank" + (neufTank ? " arrive" : ""))),
     el("div", { class: "fiche" }, el("b", { class: "nom" }, r.nom), el("span", { class: "objet" }, r.objet[0].toUpperCase() + r.objet.slice(1)), el("div", { class: "jauges" }, jauge("Vie", r.pv / 1.3), jauge("Poids", r.poids / 1.45 * 100), jauge("Visée", r.precision / .32)),
       el("div", { class: "capacites" }, [r.base, r.saut, ...r.armes].map(a => carte(a, Moteur.ARMES[a].nom, Moteur.ARMES[a].aide, u)), carte(r.trait, r.pouvoir[0], r.pouvoir[1], u, "permanent"))),
-    el("div", { class: "garage" }, TYPES.map(t => el("button", { type: "button", "aria-label": Moteur.ROBOTS[t].nom, "aria-pressed": String(t === memo.type), disabled: fait && !entre, onclick: () => choisir(t) }, vitre(t, t === memo.type ? coul : "#6a7390", 62 * u)))), el("div", { class: "suite" }, suite));
+    el("div", { class: "garage" }, TYPES.map(t => el("button", { type: "button", "aria-label": Moteur.ROBOTS[t].nom, "aria-pressed": String(t === memo.type), disabled: fait && !entre, onclick: () => choisir(t) }, vitre(t, t === memo.type ? coul : "#6a7390", (long_ / u < 760 ? 53 : 62) * u)))), el("div", { class: "suite" }, suite));
 }
 let vuChoix = "", vuTank = "";
 
