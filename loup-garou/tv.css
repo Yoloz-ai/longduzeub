@@ -91,7 +91,7 @@ body{background:#0d111e}
 /* Le film d'une carte qui bouge remplit le même cadre que l'image. */
 .role video{height:94%;-o-object-fit:cover;object-fit:cover}
 /* Les loups : la carte attend la fin du plan de lune, puis se pose à gauche. */
-.s-loups~#tv #recit{bottom:.6rem;height:auto}.s-loups~#tv .milieu{right:66%;top:41%;animation:arrive .7s 8s both}
+.s-loups~#tv #recit{bottom:.6rem;height:auto}.s-loups~#tv .milieu{right:66%;top:36%;animation:arrive .7s 8s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */
-.s-sorciere~#tv .milieu{animation:arrive .7s 7.300s both}
+.s-sorciere~#tv .milieu{top:34%;animation:arrive .7s 7.300s both}
 .s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 11.400s both}
