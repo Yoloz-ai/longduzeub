@@ -1,4 +1,4 @@
-// Les cartes : figurines 3D faites avec source/objets-3d/personnages.py, images dans cartes/<rôle>.jpg (400 x 520).
+// Les cartes : figurines 3D (source/objets-3d/personnages.py) devant un décor dessiné (cartes/decors.js), réunies par assembler.js dans cartes/<rôle>.jpg (600 x 780).
 //   Dessins.role("loup") -> texte SVG autour de l'image, sans contour ; Dessins.dos() -> dos de carte
 //   Dessins.carte("loup", "loups") -> la même image dans son contour de carte (200 x 260) ; avec `nom` à true, 200 x 280 et la place du nom en bas
 //   Dessins.contour("dos") -> le contour seul, à poser sur une carte. Contours dessinés par cartes/cadres.js.

@@ -10,6 +10,7 @@ import bpy
 import studio as A, personnages as P
 from studio import *
 ST_=os.environ.get('STYLE','laque')
+SANS=os.environ.get('SANS_FOND')   # SANS_FOND=1 : mêmes cadrage et lumières, mais fond transparent (cartes du loup-garou, posées sur loup-garou/cartes/decors.js)
 base_mat=A.mat
 def rgb(h):return tuple(int(h[i:i+2],16)/255 for i in(1,3,5))
 def hx(c):return '#%02x%02x%02x'%tuple(max(0,min(255,round(x*255))) for x in c)
@@ -91,7 +92,9 @@ def halo(m,c):   # le fond s'éclaire doucement derrière l'objet et s'assombrit
     t.links.new(g.outputs['Position'],d.inputs[0]);t.links.new(d.outputs['Value'],r_.inputs[0]);x=t.nodes.new('ShaderNodeMath');x.operation='MULTIPLY';x.inputs[1].default_value=dict(laque=1.1,verre=.75,matiere=.55)[ST_];t.links.new(r_.outputs[0],x.inputs[0]);t.links.new(x.outputs[0],b.inputs['Emission Strength']);b.inputs['Emission Color'].default_value=lin(ton(c,1,1.15))
 FONDS=dict(laque=dict(V='#1f3a66',L='#5c1a22',S='#5e4116'),verre=dict(V='#3a63a8',L='#a83a42',S='#b9852f'),matiere=dict(V='#34506f',L='#6b2428',S='#7d6038'))[ST_]
 
-JEUX=dict(P.JEUX);JEUX['loup-garou']=dict(P.JEUX['loup-garou'],chasseur=(chasseur,P.V));JEUX['photos']={n:((lambda f=f,c=c:f(c)),bg) for n,f,bg,c in A.G};JEUX['photos']['undercover']=(lambda:undercover('#241a1e'),'#7d1c3a')
+JEUX=dict(P.JEUX);JEUX['loup-garou']=dict(P.JEUX['loup-garou'],chasseur=(chasseur,P.V));
+if SANS:JEUX['loup-garou']['hurleur']=(lambda:P.bete('#4a68a0','#ffe08a',.8,(R(-38),0,R(-14)),(0,.1,.35)),P.L)   # la lune est dans le décor
+JEUX['photos']={n:((lambda f=f,c=c:f(c)),bg) for n,f,bg,c in A.G};JEUX['photos']['undercover']=(lambda:undercover('#241a1e'),'#7d1c3a')
 CAMP={P.V:FONDS['V'],P.L:FONDS['L'],P.S:FONDS['S']}
 def rendre(jeu,nom,w,h,sp):
     fn,bg=JEUX[jeu][nom];O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;photo=jeu=='photos'
@@ -109,6 +112,7 @@ def rendre(jeu,nom,w,h,sp):
         n=16;Q=[(-14,0)]+[(3.6+3*sin(pi/2*k/n),3-3*cos(pi/2*k/n)) for k in range(n+1)]+[(6.6,14)];me=bpy.data.meshes.new('f');me.from_pydata([(x,y,z) for y,z in Q for x in(-14,14)],[],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(Q)-1)]);o=bpy.data.objects.new('f',me);S.collection.objects.link(o)
         for p in me.polygons:p.use_smooth=True
         m=base_mat(bg,.34 if ST_=='laque' else .7);noeuds(m)[1].inputs['Specular IOR Level'].default_value=.35 if ST_=='laque' else .15;me.materials.append(m);halo(m,bg)
+        if SANS:o.visible_camera=False;S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
     else:S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
     sans=bpy.data.collections.new('sans fond');[sans.objects.link(x) for x in S.collection.all_objects if x!=o]
     def area(l,t,sx,sy,e,c='#ffffff',seul=False):   # seul : la lumière n'éclaire que l'objet, pas le décor
