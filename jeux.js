@@ -43,6 +43,8 @@ const JEUX = [
     phrase: "Combien pèse un éléphant ? Vise au plus juste.", joueurs: "2 à 12 joueurs", min: 2, max: 12 },
   { nom: "Bataille de tanks", page: "tanks/", envie: "action", image: "tanks/logo.svg", photo: "commun/photos/tanks.jpg", teinte: "#4a5530",
     phrase: "L'arène est sur la TV, ton téléphone est la manette.", joueurs: "1 à 8 joueurs, avec une TV", min: 1, max: 8, tv: true },
+  { nom: "Casse-boulons", page: "casse-boulons/", envie: "action", image: "casse-boulons/logo.svg", photo: "commun/photos/casse-boulons.jpg", teinte: "#5b3aa8",
+    phrase: "Des robots ménagers se battent. Le dernier debout gagne.", joueurs: "1 à 8 joueurs, avec ou sans TV", min: 1, max: 8 },
   { nom: "Course de fous", page: "course/", envie: "action", image: "course/logo.svg", photo: "commun/photos/course.jpg", teinte: "#6d727b",
     phrase: "La course est sur la TV, ton téléphone est le volant.", joueurs: "1 à 8 joueurs, avec une TV", min: 1, max: 8, tv: true },
   { nom: "Dessin en direct", page: "dessin/", envie: "rire", image: "dessin/logo.svg", photo: "commun/photos/dessin.jpg", teinte: "#33457f",

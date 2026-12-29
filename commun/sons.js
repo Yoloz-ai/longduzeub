@@ -18,7 +18,7 @@ var Sons = (function () {
   "use strict";
   var CLE = "longduzeub.sons", RESERVE = "sons-longduzeub-2", VOLUME = { musique: .2, bruits: .7 }, BORD = .12;
   // Durée de chaque boucle, en secondes. Le fichier déborde un peu des deux côtés : le raccord ne s'entend pas, même si le téléphone ajoute un silence au début du mp3.
-  var BOUCLES = { "menu-lofi": 70.7368, "menu-hiphop": 67.7878, "undercover": 72.8564, "fugitif": 78.5261, "loup-nuit": 66.3997, "loup-jour": 49.9514, "mission-secrete": 48, "qui-de-nous": 66.2727, "braquage": 48, "chasse-photo": 54, "tueur": 51, "petit-bac": 46.3637, "bon-ordre": 48.6588, "rafale": 50, "plus-proche": 59.6114, "tanks": 54, "course": 54.8562, "dessin": 72, "menteur": 61.1549, "la-bombe": 67.7647, "longueur-onde": 67.5, "dessin-telephone": 68.4165 };
+  var BOUCLES = { "menu-lofi": 70.7368, "menu-hiphop": 67.7878, "undercover": 72.8564, "fugitif": 78.5261, "loup-nuit": 66.3997, "loup-jour": 49.9514, "mission-secrete": 48, "qui-de-nous": 66.2727, "braquage": 48, "chasse-photo": 54, "tueur": 51, "petit-bac": 46.3637, "bon-ordre": 48.6588, "rafale": 50, "plus-proche": 59.6114, "tanks": 54, "casse-boulons": 48.2942, "course": 54.8562, "dessin": 72, "menteur": 61.1549, "la-bombe": 67.7647, "longueur-onde": 67.5, "dessin-telephone": 68.4165 };
   // La musique du menu, au choix de chaque joueur dans les réglages du son. La première est celle de départ.
   var MENUS = [["lofi", "Lo-fi"], ["hiphop", "Hip-hop"]];
   // Les bruitages de chaque page, chargés d'avance. Un autre se charge la première fois qu'on le demande.
@@ -29,7 +29,7 @@ var Sons = (function () {
     "longueur-onde": "carte envoye urgent suspense revele bon faux piece applaudir" + FIN,
     "la-bombe": "tic alerte elan explosion depart applaudir" + FIN,
     "petit-bac": "suspense depart crayon urgent cloche bon faux envoye brique" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir elan brique" + FIN, "rafale": "compte depart bon faux envoye revele applaudir tonnerre" + FIN, "tournoi": "compte depart bon faux envoye revele suspense cloche gong nouvelle applaudir" + FIN,
-    "plus-proche": "tic envoye urgent suspense revele piece applaudir impact" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
+    "plus-proche": "tic envoye urgent suspense revele piece applaudir impact" + FIN, "casse-boulons": "tir impact brique explosion largage bonus elan ressort porte glisse alerte sirene faux depart cloche gong envoye nouvelle urgent applaudir" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
     "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir pneus choc" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "dessin-telephone": "papier crayon envoye urgent revele cloche applaudir" + FIN, "menteur": "papier carte envoye urgent suspense revele bon faux applaudir" + FIN, "tv": "pop depart", "menu": "piece effleure" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
@@ -100,7 +100,7 @@ var Sons = (function () {
   // Les bruits répétés souvent changent un peu de hauteur à chaque fois. Les bonnes réponses d'affilée montent d'un ton, jusqu'à la première erreur.
   var VARIES = { "carte": 1, "tir": 1, "impact": 1, "brique": 1, "envoye": 1, "pop": 1, "crayon": 1, "clic": 1 }, serie = 0, serieT = 0;
   // Android vibre avec les moments forts (l'iPhone ne le permet pas à une page web). Les jeux qui vibrent déjà eux-mêmes gardent leurs réglages.
-  var VIBRE = { "victoire": [60, 60, 60, 60, 160], "defaite": 220, "gong": 90, "alerte": [90, 70, 90], "loup": 140, "lame": [40, 40, 160], "nouvelle": 60 }, VIBRENT = { "tanks": 1, "rafale": 1, "course": 1, "dessin": 1 };
+  var VIBRE = { "victoire": [60, 60, 60, 60, 160], "defaite": 220, "gong": 90, "alerte": [90, 70, 90], "loup": 140, "lame": [40, 40, 160], "nouvelle": 60 }, VIBRENT = { "tanks": 1, "casse-boulons": 1, "rafale": 1, "course": 1, "dessin": 1 };
   function vibrer(nom, o) { if (!VIBRE[nom] || VIBRENT[page] || ecranTV || muet && !o.force || document.hidden || !geste || !navigator.vibrate) return; try { navigator.vibrate(VIBRE[nom]); } catch (e) { rien(); } }
   function nuance(nom, o, t) {
     var v = o.vitesse || 1; if (nom === "faux") serie = 0; else if (nom === "bon") { if (t - serieT > 90000) serie = 0; serieT = t; v *= Math.pow(2, Math.min(serie++, 6) / 6); } else if (VARIES[nom]) v *= .94 + Math.random() * .12;

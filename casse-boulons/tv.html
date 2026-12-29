@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Casse-boulons, écran TV</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17143a">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="../tele/tv.css">
+<link rel="stylesheet" href="../tele/scene.css">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<canvas id="arene"></canvas>
+<div id="tv">
+<div id="haut" style="display:none"><span id="tour"></span><span id="temps"></span></div>
+<div id="joueurs"></div>
+<div id="attente">
+<img src="../commun/objets/casse-boulons.png" alt="">
+<h1>Casse-boulons</h1>
+<p id="mot">Les robots se réveillent…</p>
+<div id="code"></div>
+<div id="gens"></div>
+</div>
+<div id="robots" style="display:none"><h1>Choisissez votre robot</h1><div id="robots-liste"></div></div>
+<div id="annonce" style="display:none"></div>
+<div id="bilan" style="display:none"><h1 id="bilan-titre"></h1><div id="bilan-lignes"></div><p>Dernier debout : 3 points. Robot éliminé : 1 point.</p></div>
+<div id="podium" style="display:none"><h1 id="podium-titre"></h1><div id="podium-scene"></div><div id="prix"></div></div>
+<div id="pause" style="display:none">Pause</div>
+<div id="coupe" style="display:none">La TV n'a plus de réseau. Vérifie son Wi-Fi.</div>
+</div>
+<script src="../reglages.js"></script>
+<script src="../commun/sons.js"></script>
+<script src="../tele/acces.js"></script>
+<script src="../tele/paire.js"></script>
+<script src="../tele/tv.js"></script>
+<script src="../tele/scene.js"></script>
+<script src="cartes.js"></script>
+<script src="moteur.js"></script>
+<script src="ia.js"></script>
+<script src="dessin.js"></script>
+<script src="film.js"></script>
+<script src="tv.js"></script>
+<script src="../tele/menu.js"></script>
+</body>
+</html>
