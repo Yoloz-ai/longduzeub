@@ -1,4 +1,4 @@
-// « Casse-boulons » sur les téléphones : accueil, options, choix du robot, visée, combat (sans TV), fin de partie.
+// « Casse-boulons » sur les téléphones : accueil, options, choix du tank, visée, combat (sans TV), fin de partie.
 // Avec une TV, le téléphone sert de commande et le combat est sur la TV. Sans TV, chacun voit tout sur son écran : on peut jouer à distance.
 {
 const JEU = "Casse-boulons", MAX = 8, CLE = "longduzeub.casse-boulons", TYPES = Object.keys(Moteur.ROBOTS), PHOTO = "../commun/photos/casse-boulons.jpg";
@@ -21,7 +21,18 @@ function montrer(...contenu) { scene.replaceChildren(...contenu.flat().filter(Bo
 // Un petit dessin net sur tous les écrans.
 function dessin(l, h, peindre, classe = "") { const k = Math.min(3, devicePixelRatio || 1), c = el("canvas", { class: classe, width: l * k, height: h * k, "aria-hidden": "true" }), x = c.getContext("2d"); c.style.width = l + "px"; c.style.height = h + "px"; x.scale(k, k); Dessin.pret(() => { x.clearRect(0, 0, l, h); peindre(x); }); return c; }
 const portrait = (type, coul, t, plus = {}) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .4, t * .6, t * .44, { t: 1, s: 1, ...plus }), "portrait");
-const vitre = (type, coul, t) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .5, t * .62, t * .6, { t: 1, s: 1, sanscanon: true }), "portrait"); // le tank sans son canon, pour les petites cases
+const vitre = (type, coul, t) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .5, t * (type === "neant" ? .76 : .62), t * (type === "neant" ? .54 : .6), { t: 1, s: 1, sanscanon: true }), "portrait"); // le tank sans son canon, pour les petites cases
+const calme = matchMedia("(prefers-reduced-motion:reduce)");
+// Le même dessin, mais vivant : redessiné à chaque image tant qu'il est à l'écran. peindre(x, t), t en secondes.
+function vivant(l, h, peindre, classe) {
+  const c = dessin(l, h, x => peindre(x, performance.now() / 1000), classe); if (calme.matches) return c;
+  const x = c.getContext("2d"), image = t => { if (!c.isConnected) return; x.clearRect(0, 0, l, h); peindre(x, t / 1000); requestAnimationFrame(image); }; requestAnimationFrame(image); return c;
+}
+// Le grand tank du choix : il vit, et tire de temps en temps. u : l'unité de l'écran.
+function vitrine(x, t, type, coul, u, photo) {
+  const c = t % 3.6 - 1.2, a = -.35, m = 112 / 60 * u; Dessin.robot(x, type, coul, 128 * u, 142 * u, 112 * u, { t, s: 1, angle: a, photo, recul: c > 0 ? Math.pow(.006, c) : 0 });
+  if (c > 0 && c < .32) { const d = (92 + c * 330) * m; x.save(); x.globalAlpha = Math.min(1, (.32 - c) * 8); Dessin.tir(x, Moteur.ROBOTS[type].base, 128 * u + Math.cos(a) * d, 142 * u - 12 * m + Math.sin(a) * d, a, t, 1.15 * m); x.restore(); }
+}
 const image = f => { const c = el("canvas", { width: 360, height: 260 }); f(c.getContext("2d")); return c.toDataURL(); }; // après Dessin.pret
 const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`, liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
 
@@ -63,8 +74,8 @@ function options(zone, salon) {
     zone.replaceChildren(el("button", { type: "button", class: "etat-tv" + (tv ? " oui" : ""), onclick: () => aideTV(salon.code) }, el("i"), el("span", {}, el("b", {}, tv ? "La TV est reliée" : "Sans TV pour l'instant"), el("small", {}, tv ? "Le combat sera sur le grand écran." : "Le combat s'affichera chez chacun, même à distance."))),
       el("h2", {}, "Durée"), Aides.formules([["Rapide", 1], ["Normale", 3], ["Longue", 5]].map(([n, m]) => ({ nom: n, detail: `${pl(m, "combat")}, ${m * 4} min`, valeurs: { manches: m } })), memo, v => { Object.assign(memo, v); garder(); dessiner(); }),
       el("h2", {}, "Temps pour viser"), puces("temps", [[15, "15 s"], [25, "25 s"], [40, "40 s"]]),
-      el("h2", {}, "Robots pour compléter"), puces("robots", [[0, "Aucun"], [4, "Jusqu'à 4"], [6, "Jusqu'à 6"], [8, "Jusqu'à 8"]]),
-      el("h2", {}, "Force des robots"), puces("force", [[0, "Facile"], [1, "Normale"], [2, "Difficile"]]));
+      el("h2", {}, "Tanks pour compléter"), puces("robots", [[0, "Aucun"], [4, "Jusqu'à 4"], [6, "Jusqu'à 6"], [8, "Jusqu'à 8"]]),
+      el("h2", {}, "Force de ces tanks"), puces("force", [[0, "Facile"], [1, "Normale"], [2, "Difficile"]]));
   }
   dessiner(); const arrets = [salon.ecouter("joueurs", dessiner), L.quand("tv", dessiner)], f = salon.ecouter("phase", p => { if (p === "jeu") { arrets.forEach(a => a()); setTimeout(() => f()); } });
 }
@@ -106,7 +117,7 @@ function feuille() {
     racine.contains("debout") && { texte: "Retourner la manette", detail: "Pour la tenir de l'autre côté.", action: retourner },
     s.estHote && joue && !e.pause && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => Hote.pause(true) },
     s.estHote && { texte: "Terminer la partie", detail: "Retour aux options, avec les mêmes joueurs.", sur: true, action: () => s.rejouer().catch(x => ouvrir(el("p", {}, Salon.phrase(x)), bouton("D'accord", fermer))) },
-    { texte: "Quitter", detail: "Un robot jouera à ta place.", sur: true, action: () => { const p = s; s = null; p?.quitter(); quitterEcran(); } }]);
+    { texte: "Quitter", detail: "L'ordinateur jouera à ta place.", sur: true, action: () => { const p = s; s = null; p?.quitter(); quitterEcran(); } }]);
 }
 document.getElementById("retour").onclick = e => { if (s) { e.preventDefault(); feuille(); } };
 
@@ -123,22 +134,23 @@ function suivre() {
 
 /* ---------- Choisir son tank ---------- */
 const boutonRetour = () => { const b = el("button", { type: "button", class: "rondelle", "aria-label": "Règles, pause, quitter", onclick: feuille }); b.innerHTML = FLECHE; return b; };
+const carte = (icone, titre, texte, u, plus = "") => el("div", { class: "pouvoir " + plus }, el("i", { class: "tuile" }, dessin(30 * u, 30 * u, x => Dessin.icone(x, icone, 15 * u, 15 * u, 27 * u))), el("p", {}, el("b", {}, titre), texte));
 function choisirRobot(e) {
   const c = "robots" + e.n + e.phase + e.m; if (cle !== c) { cle = c; retirer(); fermer(); pret = false; if (duGroupe() && e.types[s.moi] !== memo.type) L.envoyer("hote", "robot", { type: memo.type }); vuChoix = ""; }
   if (!duGroupe()) { retirer(); return montrer(el("p", { class: "attente" }, "Cette partie a commencé sans toi. Tu joueras la prochaine.")); }
   const coul = couleurs()[s.moi], r = Moteur.ROBOTS[memo.type], fait = pret || e.prets.includes(s.moi), entre = e.phase === "bilan", dit = [c, memo.type, fait, e.prets.length, e.gens.length, innerWidth, innerHeight, s.estHote].join();
-  if (vuChoix === dit) return; vuChoix = dit;
+  if (vuChoix === dit) return; vuChoix = dit; const neufTank = vuTank !== c + memo.type; vuTank = c + memo.type;
   const jauge = (t, v) => el("div", { class: "jauge" }, el("span", {}, t), el("i", {}, el("b", { style: `width:${Math.min(100, v)}%` }))), choisir = t => { if (fait && !entre) return; memo.type = t; garder(); Sons.jouer("pop"); L.envoyer("hote", "robot", { type: t }); choisirRobot(E()); };
   const manquent = e.gens.filter(g => !g.ia && !e.prets.includes(g.id) && g.id !== s.moi && s.joueurs.some(j => j.id === g.id)), neuf = !ecran, suite = entre ? s.estHote && bouton("Combat suivant", ev => { ev.currentTarget.disabled = true; Hote.suite(); }, "gros") : fait ? el("p", { class: "attendre" }, manquent.length ? `Prêt ! On attend ${manquent.length > 2 ? pl(manquent.length, "joueur") : liste(manquent.map(g => g.pseudo))}.` : "Prêt ! Le combat commence.") : bouton("Prêt !", () => { pret = true; Sons.jouer("envoye"); L.envoyer("hote", "robot", { type: memo.type, pret: true }); choisirRobot(E()); }, "gros");
   if (neuf) poser("choix"); const u = unite, T = Dessin.TANKS[memo.type]; ecran.style.setProperty("--lueur", T.lueur);
   ecran.replaceChildren(el("div", { class: "rayons" }), el("div", { class: "bande" }),
     el("div", { class: "haut-jeu" }, boutonRetour(), el("b", { class: "titre" }, entre ? e.vainqueurs.includes(s.moi) ? "Combat gagné !" : "Prochain combat" : "Choisis ton tank")),
-    el("div", { class: "vitrine" }, el("i", { class: "socle" }), dessin(330 * u, 236 * u, x => Dessin.robot(x, memo.type, coul, 128 * u, 142 * u, 112 * u, { t: 1, s: 1 }), "grand-tank")),
+    el("div", { class: "vitrine" }, el("i", { class: "socle" }), vivant(430 * u, 236 * u, (x, t) => vitrine(x, t, memo.type, coul, u, photos()[s.moi]), "grand-tank" + (neufTank ? " arrive" : ""))),
     el("div", { class: "fiche" }, el("b", { class: "nom" }, r.nom), el("span", { class: "objet" }, r.objet[0].toUpperCase() + r.objet.slice(1)), el("div", { class: "jauges" }, jauge("Vie", r.pv / 1.3), jauge("Poids", r.poids / 1.45 * 100), jauge("Visée", r.precision / .32)),
-      r.armes.map(a => el("div", { class: "pouvoir" }, el("i", { class: "tuile" }, dessin(44 * u, 44 * u, x => Dessin.icone(x, a, 22 * u, 22 * u, 38 * u))), el("p", {}, el("b", {}, Moteur.ARMES[a].nom), Moteur.ARMES[a].aide)))),
-    el("div", { class: "garage" }, TYPES.map(t => el("button", { type: "button", "aria-label": Moteur.ROBOTS[t].nom, "aria-pressed": String(t === memo.type), disabled: fait && !entre, onclick: () => choisir(t) }, vitre(t, t === memo.type ? coul : "#6a7390", 66 * u)))), el("div", { class: "suite" }, suite));
+      el("div", { class: "capacites" }, [r.base, r.saut, ...r.armes].map(a => carte(a, Moteur.ARMES[a].nom, Moteur.ARMES[a].aide, u)), carte(r.trait, r.pouvoir[0], r.pouvoir[1], u, "permanent"))),
+    el("div", { class: "garage" }, TYPES.map(t => el("button", { type: "button", "aria-label": Moteur.ROBOTS[t].nom, "aria-pressed": String(t === memo.type), disabled: fait && !entre, onclick: () => choisir(t) }, vitre(t, t === memo.type ? coul : "#6a7390", 62 * u)))), el("div", { class: "suite" }, suite));
 }
-let vuChoix = "";
+let vuChoix = "", vuTank = "";
 
 /* ---------- L'écran de jeu ---------- */
 const FLECHE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', LOUPE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -162,7 +174,7 @@ function image_(t) {
   const seul = surTV() && !choix && !!b; ecran.classList.toggle("tele", seul); // le combat est sur la TV
   if (seul) film.tic(); else {
     const v = choix && b?.vif && a && a.a >= 0 ? { id: b.id, x: a.x, y: a.y, bx: b.x, by: b.y, arme: Moteur.ARMES[Moteur.armeDe(b, a.a)], pts: Moteur.apercu(e.apres, b.id, a), couleur: envoye ? "#7fdda5" : "#fff3dc" } : null;
-    film.image(dt, { cadre: choix && b?.vif && !large ? "moi" : choix || !e.avant ? "tout" : "action", decale: .04, coul: couleurs(), photos: photos(), noms: Object.fromEntries(e.gens.map(g => [g.id, g.id === s.moi ? "Toi" : g.pseudo])), moi: s.moi, repere: choix, faits: choix ? Object.fromEntries(e.faits.map(id => [id, 1])) : null, visee: v, zone: choix && b && !b.vif && a?.frappe });
+    film.image(dt, { cadre: choix && b?.vif && !large ? "moi" : choix || !e.avant ? "tout" : "action", decale: .04, coul: couleurs(), photos: photos(), noms: Object.fromEntries(e.gens.map(g => [g.id, g.id === s.moi ? "Toi" : g.pseudo])), moi: s.moi, repere: choix, faits: choix ? Object.fromEntries(e.faits.map(id => [id, 1])) : null, visee: v, zone: choix && b && !b.vif && a?.frappe, joie: !film.joue() && termine() && Moteur.vivants(e.apres)[0]?.id });
     if (choix && b?.vif && !large) reperes(e, b);
   }
   const reste = Math.ceil((e.lim - L.maintenant()) / 1000), n = choix && !e.pause && reste < 60 ? Math.max(0, reste) : ""; if (parts.temps.textContent !== String(n)) { parts.temps.textContent = n; parts.temps.classList.toggle("vite", n !== "" && n <= 5 && !envoye); if (choix && !envoye && b) Sons.decompte(vuSerie, n <= 5 ? n : 0); }
@@ -218,7 +230,7 @@ const titreDe = l => !l.length ? "Personne ne tient debout" : l.length > 1 ? `É
 function entracte(e) {
   if (cle === "bilan" + e.m) return; cle = "bilan" + e.m; retirer(); fermer(); Sons.commun("gong"); pret = false;
   const v = e.vainqueurs[0], u = Math.max(.72, Math.min(1.7, Math.min(innerWidth, innerHeight) / 390, Math.max(innerWidth, innerHeight) / 760)); poser("choix bilan", el("div", { class: "rayons" }), el("div", { class: "bande" }), el("div", { class: "haut-jeu" }, boutonRetour(), el("b", { class: "titre" }, titreDe(e.vainqueurs))),
-    v && el("div", { class: "vitrine" }, el("i", { class: "socle" }), dessin(330 * u, 236 * u, x => Dessin.robot(x, e.types[v], couleurs()[v], 128 * u, 142 * u, 112 * u, { t: 1, s: 1 }), "grand-tank")),
+    v && el("div", { class: "vitrine" }, el("i", { class: "socle" }), vivant(430 * u, 236 * u, (x, t) => Dessin.robot(x, e.types[v], couleurs()[v], 128 * u, 142 * u, 112 * u, { t, s: 1, joie: true, photo: photos()[v] }), "grand-tank arrive")),
     el("div", { class: "scores" + (e.gens.length > 5 ? " serre" : "") }, [...e.gens].sort((a, b) => e.points[b.id] - e.points[a.id]).map((g, i) => el("div", { class: g.id === s.moi ? "moi" : "", style: `--c:${g.coul}` }, el("b", { class: "rang" }, String(i + 1)), vitre(e.types[g.id] ?? "fournaise", g.coul, (e.gens.length > 5 ? 26 : 38) * u), el("span", {}, s.joueurs.some(j => j.id === g.id) ? nom(g.id) : g.pseudo), e.gains[g.id] ? el("em", {}, "+" + e.gains[g.id]) : "", el("strong", {}, String(e.points[g.id]))))),
     el("div", { class: "suite" }, duGroupe() && bouton("Changer de tank", changerRobot, "petit"), s.estHote ? bouton("Combat suivant", ev => { ev.currentTarget.disabled = true; Hote.suite(); }, "gros") : el("p", { class: "attendre" }, `Combat ${e.m} sur ${e.manches}`))); if (v) ecran.style.setProperty("--lueur", Dessin.TANKS[e.types[v]].lueur);
 }
@@ -227,7 +239,7 @@ function resultat(e) {
   if (L.lienTV !== "absente" && !s.essai && suspense !== e.n) { if (cle === "suspense" + e.n) return; cle = "suspense" + e.n; retirer(); fermer(); poser("combat tele", el("div", { class: "regarde" }, el("div", { class: "rayons" }), dessin(300, 200, x => Dessin.robot(x, e.types[s.moi] ?? "fournaise", couleurs()[s.moi] ?? "#5b3aa8", 116, 124, 96, { t: 1, s: 1 })), el("b", {}, "Qui gagne la partie ?"))); setTimeout(() => { suspense = e.n; if (s && E().n === e.n) suivre(); }, 4600); return; }
   const c = "fin" + e.n + s.estHote; if (cle === c) return; cle = c; retirer(); fermer(); const g = e.gagnants, gagne = g.includes(s.moi), humains = e.gens.filter(x => !x.ia).length, compte = humains > 1 && duGroupe() && !s.essai; if (duGroupe()) Sons.fin(e.n, gagne); else Sons.fin(e.n);
   if (bilanDe !== e.n) { bilanDe = e.n; bilan = null; if (duGroupe() && humains > 1 && memo.comptee !== e.n) { memo.comptee = e.n; garder(); Compte.terminer(JEU, gagne, { points: e.points[s.moi], elimines: e.bilan[s.moi]?.elim ?? 0 }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } } }
-  montrer(el("div", { class: "fin" }, portrait(e.types[g[0]], couleurs()[g[0]], 150), el("h2", {}, g.length > 1 ? `Égalité : ${liste(g.map(nom))}` : gagne ? "Tu as gagné !" : `${nom(g[0])} gagne la partie !`), !compte && !s.essai && duGroupe() && el("p", { class: "doux" }, "Une partie contre des robots seulement ne compte pas dans tes statistiques.")),
+  montrer(el("div", { class: "fin" }, vivant(240, 170, (x, t) => Dessin.robot(x, e.types[g[0]], couleurs()[g[0]], 104, 112, 74, { t, s: 1, joie: true, photo: photos()[g[0]] }), "portrait"), el("h2", {}, g.length > 1 ? `Égalité : ${liste(g.map(nom))}` : gagne ? "Tu as gagné !" : `${nom(g[0])} gagne la partie !`), !compte && !s.essai && duGroupe() && el("p", { class: "doux" }, "Une partie contre l'ordinateur seulement ne compte pas dans tes statistiques.")),
     lignes(e, x => `${pl(e.bilan[x.id].elim, "tank")} éliminé${e.bilan[x.id].elim > 1 ? "s" : ""}, ${pl(e.bilan[x.id].deg, "dégât")}`), bilan,
     el("div", { class: "bas" }, s.estHote ? [bouton("Revanche", ev => { ev.currentTarget.disabled = true; pret = false; lancer(true); }, "fort"), bouton("Changer les options", ev => { const b = ev.currentTarget; b.disabled = true; s.rejouer().catch(x => { b.disabled = false; ouvrir(el("p", {}, Salon.phrase(x)), bouton("D'accord", fermer)); }); }, "lien")] : el("p", { class: "doux centre" }, "L'hôte peut lancer une revanche.")));
 }
