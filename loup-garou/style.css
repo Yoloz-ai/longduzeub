@@ -183,5 +183,7 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 
 /* Rôles qui demandent plus de monde */
 .catalogue .impossible{background:transparent;box-shadow:inset 0 0 0 1px #ffffff1c}.impossible .vignette{filter:grayscale(1) brightness(.7);opacity:.45}.impossible b,.catalogue .impossible p{color:var(--doux)}
-/* Les loups : rien ne cache la meute, "Ferme les yeux" se range sous la phrase. */
-body[data-scene=loups] .dodo .oeil,body[data-scene=loups] .spectacle .oeil,body[data-scene=loups] .spectacle .medaillon{display:none}body[data-scene=loups] .dodo,body[data-scene=loups] .spectacle{position:fixed;left:0;right:0;top:21%}body[data-scene=loups] .zone.vient{animation:none}
+/* Les loups, le garde, Cupidon : rien ne cache la scène, "Ferme les yeux" se range sous la phrase. */
+:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) .dodo .oeil,:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) .spectacle :is(.oeil,.medaillon){display:none}:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) :is(.dodo,.spectacle){position:fixed;left:0;right:0;top:21%}:is([data-scene=loups],[data-scene=garde],[data-scene=cupidon]) .zone.vient{animation:none}
+/* Cupidon est sur la branche : les textes descendent sous elle. */
+main .recit,main .dodo,main .spectacle{transition:transform .5s,opacity .4s}[data-arbre] main .recit,[data-arbre] main .dodo,[data-arbre] main .spectacle{transform:translateY(15.500vh)}

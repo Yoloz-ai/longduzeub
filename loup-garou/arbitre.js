@@ -1,6 +1,7 @@
 // Ce que joue un bot, dans une partie d'essai comme dans une vraie partie qu'il complète.
 //   id : le bot, p : sa partie privée, d : ce qu'on lui demande, etat : l'état public, loups : { membres, choix } de la meute
 const Robot = {
+  SCENES: { loups: 10000, garde: 7500, cupidon: 9000 }, // le temps que la scène se joue dans le village (decor.js)
   NOMS: ["Basile", "Odette", "Gaspard", "Marceline", "Firmin", "Léontine", "Anatole", "Suzon", "Barnabé", "Philomène", "Honoré", "Clotilde", "Eustache", "Ondine", "Gontran", "Zélie", "Ambroise"],
   choisir({ id, p, d, etat, loups }) {
     const h = l => l[Math.floor(Math.random() * l.length)], n = d.n, meute = loups?.membres ?? [], loup = meute.includes(id);
@@ -104,7 +105,7 @@ class Arbitre {
         if (this.G.pause) return void this.faits.delete(cle);
         const etat = Moteur.publique(this.G); if (d.juge && Math.random() < .15) Moteur.action(this.G, id, { n: d.n, juge: true }, s.maintenant());
         if (Moteur.action(this.G, id, Robot.choisir({ id, p: Moteur.privee(this.G, id), d, etat, loups: Moteur.meute(this.G) }), s.maintenant())) this.publier();
-      }, Math.max(0, E.ouvert - s.maintenant()) + 900 + (E.nom === "loups" ? 10000 : 0) + Math.random() * (E.nom === "vote" ? 7000 : 3200)); // les loups robots laissent la meute arriver (decor.js)
+      }, Math.max(0, E.ouvert - s.maintenant()) + 900 + (Robot.SCENES[E.nom] || 0) + Math.random() * (E.nom === "vote" ? 7000 : 3200)); // les robots laissent la scène se jouer (decor.js)
     }
   }
 }
@@ -138,7 +139,7 @@ class Local {
       // Débat et lecture des cartes : ils attendent que tu aies fini.
       if (["debat", "cartes"].includes(E.nom) && vivant && !E.faits.includes(moi)) continue;
       this.fait[cle] = 1;
-      setTimeout(() => { if (!this.parti) { if (d.juge && Math.random() < .15) this.agir("jeu", { n: d.n, juge: true }, j.id); this.agir("jeu", Robot.choisir({ id: j.id, p, d, etat: this.etat, loups: this.tous?.loups }), j.id); }; }, Math.max(0, E.ouvert - Date.now()) + 900 + Math.random() * 3200);
+      setTimeout(() => { if (!this.parti) { if (d.juge && Math.random() < .15) this.agir("jeu", { n: d.n, juge: true }, j.id); this.agir("jeu", Robot.choisir({ id: j.id, p, d, etat: this.etat, loups: this.tous?.loups }), j.id); }; }, Math.max(0, E.ouvert - Date.now()) + 900 + (Robot.SCENES[E.nom] || 0) + Math.random() * 3200);
     }
   }
 }

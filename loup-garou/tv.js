@@ -25,7 +25,7 @@
     for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return '<span class="rond" style="background-color:hsl(' + h + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
   // La carte de celui qu'on appelle : certains bougent dedans (mêmes films que FILMS_CARTE, dans dessins.js). Une TV qui ne lit pas le film garde l'image.
-  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil", loup: "loup-transforme" };
+  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil", loup: "loup-transforme", garde: "garde-lanterne" };
   function imageVive(r) { return FILMS[r] ? image(r).replace('<img class="contour"', '<video src="cartes/' + FILMS[r] + '.mp4" autoplay loop muted playsinline></video><img class="contour"') : image(r); }
   function image(role) { var r = ROLES_TV[role] ? role : "villageois"; return '<span class="role"><img src="cartes/' + r + '.jpg" alt=""><img class="contour" src="cartes/cadre-' + ROLES_TV[r].camp + '-tv.svg" alt=""></span>'; }
   function grille(E, ids, faits) {
@@ -209,5 +209,5 @@
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
     lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
-  Sons.prevoir("toc roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
+  Sons.prevoir("toc loup elan roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();

@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-29
+- [[Décor du Loup-garou]] : le garde et Cupidon ont leur scène, deux versions chacun ; le garde a sa carte animée, Cupidon garde la sienne ; une deuxième version pour les loups. Pas en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : la meute a sa scène (yeux dans la forêt, hurlement, trois loups face à nous) et sa carte animée, un villageois qui se transforme. Pas en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : le chasseur a sa scène au puits (blessé, il s'affale face à nous, tire, meurt) et sa carte animée. Chaque joueur a son villageois, le bon tombe. De vrais sons de fusil (CC0). Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : la sorcière sort dans le village quand on l'appelle, toque à une porte, et les fenêtres flashent de la couleur de la potion (sur son téléphone seulement). Sa carte entière remplace le rond, une fiole de chaque côté. Dans la carte, elle remue son chaudron. Une fois sur deux, personne n'ouvre et elle casse la vitre du haut. La voyante sort sur la colline avec sa boule, qui flotte ou roule jusque dans le puits. Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV ; sons pas écoutés.
