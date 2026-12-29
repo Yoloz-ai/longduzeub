@@ -24,6 +24,9 @@
     var f = fiche(id), n = pseudo || nom(id), h = 0, i; if (f && /^data:image\/|^https:\/\//.test(f.photo || "")) return '<span class="rond" style="background-image:url(&quot;' + esc(f.photo) + '&quot;)"></span>';
     for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return '<span class="rond" style="background-color:hsl(' + h + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
+  // La carte de celui qu'on appelle : certains bougent dedans (mêmes films que FILMS_CARTE, dans dessins.js). Une TV qui ne lit pas le film garde l'image.
+  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil" };
+  function imageVive(r) { return FILMS[r] ? image(r).replace('<img class="contour"', '<video src="cartes/' + FILMS[r] + '.mp4" autoplay loop muted playsinline></video><img class="contour"') : image(r); }
   function image(role) { var r = ROLES_TV[role] ? role : "villageois"; return '<span class="role"><img src="cartes/' + r + '.jpg" alt=""><img class="contour" src="cartes/cadre-' + ROLES_TV[r].camp + '-tv.svg" alt=""></span>'; }
   function grille(E, ids, faits) {
     var s = "", i, id, j, masque = E.masque;
@@ -59,13 +62,15 @@
   }
   function dormir(E, e) {
     var r = e.nom === "vision" ? e.data.de : e.nom === "loups" ? "loup" : e.nom === "colere" ? "louveteau" : e.nom;
-    return '<div class="milieu">' + (ROLES_TV[r] && (r === "loup" || E.composition.indexOf(r) >= 0) ? image(r) : '<img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Fermez les yeux</p>') + "</div>";
+    return '<div class="milieu">' + (ROLES_TV[r] && (r === "loup" || E.composition.indexOf(r) >= 0) ? imageVive(r) : '<img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Fermez les yeux</p>') + "</div>";
   }
+  // La carte de la victime attend la fin de la scène du chasseur, comme sur les téléphones.
+  function ouverture(e) { return Math.max(e.ouvert, window.Village && (e.nom === "tir" || e.nom === "chasseur") ? Village.pret(e) : 0); }
   function contenu(E, e, visible) {
     var d = e.data || {}, ours;
     switch (e.nom) {
-      case "aube": if (!visible) return grille(E, tous(E)); ours = d.ours === true ? "L'ours grogne : un loup est à côté de son maître." : d.ours === false ? "L'ours est calme ce matin." : ""; return '<div class="milieu">' + deces(E, d.morts, "Personne n'est mort cette nuit") + (ours ? '<p class="info">' + ours + "</p>" : "") + (d.signe ? '<p class="info souffle">Les morts soufflent <b>« ' + esc(d.signe) + " »</b></p>" : "") + "</div>";
-      case "coup": case "tir": return visible ? '<div class="milieu">' + deces(E, d.morts, "") + "</div>" : grille(E, tous(E));
+      case "aube": if (!visible) return grille(E, tous(E)); ours = d.ours === true ? "L'ours grogne : un loup est à côté de son maître." : d.ours === false ? "L'ours est calme ce matin." : ""; return '<div class="milieu">' + (d.morts.length || !d.tait ? deces(E, d.morts, "Personne n'est mort cette nuit") : "") + (ours ? '<p class="info">' + ours + "</p>" : "") + (d.signe ? '<p class="info souffle">Les morts soufflent <b>« ' + esc(d.signe) + " »</b></p>" : "") + "</div>";
+      case "coup": case "tir": return visible ? '<div class="milieu">' + deces(E, d.morts, "") + "</div>" : e.nom === "tir" ? '<div class="milieu"></div>' : grille(E, tous(E));
       case "evenement": return visible ? '<div class="milieu surprise"><b>' + SURPRISES[d.quoi][0] + "</b><p>" + SURPRISES[d.quoi][1] + "</p></div>" : grille(E, tous(E));
       case "parole": return vedette(d.id, "A la parole");
       case "peur": return visible ? vedette(d.id, "Ne vote pas aujourd'hui") : grille(E, tous(E));
@@ -73,7 +78,8 @@
       case "corbeau_jour": return visible ? vedette(d.id, "Deux voix contre") : grille(E, tous(E));
       case "verdict": return scrutin(E, e, visible);
       case "fin": return finale(E);
-      case "chasseur": case "succession": return visible && e.acteurs ? vedette(e.acteurs[0], e.nom === "chasseur" ? "Choisit sa cible…" : "Choisit son successeur…") : grille(E, tous(E));
+      case "chasseur": return '<div class="milieu vedette">' + (visible && e.acteurs ? imageVive("chasseur") + "<b>" + esc(nom(e.acteurs[0])) + "</b><small>Choisit sa cible…</small>" : "") + "</div>";
+      case "succession": return visible && e.acteurs ? vedette(e.acteurs[0], "Choisit son successeur…") : grille(E, tous(E));
     }
     if (E.jour || e.nom === "cartes") return grille(E, tous(E), e.faits);
     return dormir(E, e);
@@ -91,25 +97,26 @@
     var vieux = plan, pareil; if (html === planHtml && plan) { planDe = quoi; return; }
     if (vieux && quoi === planDe) { vieux.innerHTML = planHtml = html; return; }
     pareil = /^<div class="milieu gens/.test(html) && /^<div class="milieu gens/.test(planHtml) ? " pareil" : "";
-    plan = document.createElement("div"); plan.className = "plan vient" + pareil; plan.innerHTML = planHtml = html; planDe = quoi; $("scene").appendChild(plan);
+    plan = document.createElement("div"); plan.className = "plan vient" + pareil; plan.innerHTML = planHtml = html; planDe = quoi; $("scene").appendChild(plan); film(plan.querySelector("video"));
     if (vieux) { vieux.className = "plan part" + pareil; setTimeout(function () { if (vieux.parentNode) vieux.parentNode.removeChild(vieux); }, 900); }
   }
+  function film(v) { var p; if (!v) return; v.muted = true; try { p = v.play(); if (p && p["catch"]) p["catch"](function () {}); } catch (e) { /* l'image fixe reste */ } }
   function texte(id, x) { var e = $(id); if (e.textContent !== x) e.textContent = x; }
 
   function dessiner() {
-    if (!t) return; var E = t.etat, e = E && E.etape, visible, morts, i, cle, jour;
+    if (!t) return; var E = t.etat, e = E && E.etape, visible, morts, i, cle, jour, tu;
     if (t.phase !== "jeu" || !e) {
-      cle = "attente" + JSON.stringify(t.gens); if (cle === vu) return; vu = cle; lu = -1; changerMoment("nuit"); Voix.taire();
+      cle = "attente" + JSON.stringify(t.gens); if (cle === vu) return; vu = cle; lu = -1; changerMoment("nuit"); if (window.Village) Village.appeler(null); Voix.taire();
       fondre("quand", ""); fondre("titre", "Loup-garou"); texte("minuteur", ""); texte("recit", ""); poser("attente", attente()); return;
     }
-    visible = t.maintenant() >= e.ouvert - 50; morts = e.data && e.data.morts || []; E.masque = [];
+    visible = t.maintenant() >= ouverture(e) - 50; tu = !!window.Village && Village.silence(e, t.maintenant()); morts = e.data && e.data.morts || []; E.masque = [];
     // Tant que la narratrice n'a pas fini, on ne montre pas qui vient de mourir.
-    if (!visible && /^(aube|tir|verdict|coup)$/.test(e.nom)) for (i = 0; i < morts.length; i++) E.masque.push(morts[i].id);
-    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, E.noms, t.gens]); if (cle === vu) return; vu = cle;
+    if (!visible && /^(aube|tir|verdict|coup)$/.test(e.nom)) for (i = 0; i < morts.length; i++) E.masque.push(morts[i].id); if (e.data && e.data.tait) E.masque.push(e.data.tait);
+    cle = JSON.stringify([e.n, visible, tu, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, E.noms, t.gens]); if (cle === vu) return; vu = cle;
     jour = E.jour && e.nom !== "cartes";
     $("ciel").className = "s-" + e.nom;
     changerMoment(e.nom === "fin" ? (/^(village|amoureux|ange)$/.test(E.vainqueur) ? "jour" : "sang") : NUIT_ROUGE[e.nom] ? "sang" : jour ? "jour" : "nuit");
-    fondre("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); fondre("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
+    fondre("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); fondre("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[tu ? "chasseur" : e.nom] || "");
     poser(e.n + (visible ? "v" : ""), contenu(E, e, visible));
   }
 
@@ -176,18 +183,19 @@
   function battre() {
     if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
+    if (window.Village) Village.suivre(e, h, function (b) { if (ici && Voix.marche()) Sons.jouer(b, { volume: .7 }); }, E.joueurs); // elle toque à la porte ; ce qu'elle y fait ne se voit jamais ici
     if (lu !== e.n) {
-      lu = e.n; ligne = -1; ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
+      lu = e.n; ligne = -1; if (window.Village && Village.silence(e, h)) texte("recit", ""); ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
       if (e.nom === "fin") Sons.fin(E.id); else if (ici && Voix.marche()) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e.nom], { volume: .7 });
     }
-    for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
+    if (window.Village) debut += Village.retard(e); for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
     for (k = 0, x = debut, i = -1; k < e.narr.length; x += (NARRATION.durees[e.narr[k]] + .35) * 1000, k++) if (h >= x) i = k;
     while (ligne < i) { // sur un réseau lent, deux phrases peuvent arriver ensemble : elles se suivent
       ligne++; k = e.narr[ligne]; texte("recit", NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1")); $("recit").className = ""; void $("recit").offsetWidth; $("recit").className = "entre";
       for (x = debut, reste = 0; reste < ligne; reste++) x += (NARRATION.durees[e.narr[reste]] + .35) * 1000;
       if (ici && h - x < 3000) Voix.parler(k);
     }
-    if (!ouvert && h >= e.ouvert) { ouvert = true; if (ici && Voix.marche() && e.data && e.data.morts && e.data.morts.length) Sons.jouer("gong"); }
+    if (!ouvert && h >= ouverture(e)) { ouvert = true; if (ici && Voix.marche() && e.data && e.data.morts && e.data.morts.length) Sons.jouer("gong"); }
     k = E.id + "." + (E.bruit ? E.bruit.n : 0); if (bruit !== null && bruit !== k && E.bruit && ici) { Sons.jouer(E.bruit.nom); $("bas").innerHTML = "Un fantôme rôde dans le village…"; setTimeout(Voix.dire, 5000); } bruit = k;
     reste = e.fin && h >= e.ouvert ? Math.max(0, Math.ceil((e.fin - h) / 1000)) : null; montre = reste !== null && e.nom !== "fin" && !!e.acteurs; // la nuit, comme sur les téléphones : pas de minuteur, il pourrait trahir un rôle
     texte("minuteur", !montre ? "" : reste > 59 ? Math.floor(reste / 60) + ":" + ("0" + reste % 60).slice(-2) : String(reste)); m.className = montre && reste <= 10 ? "presse" : "";
@@ -201,5 +209,5 @@
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
     lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
-  Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
+  Sons.prevoir("toc roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();

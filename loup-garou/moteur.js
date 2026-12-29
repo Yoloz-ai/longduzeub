@@ -11,7 +11,7 @@ const Moteur = (() => {
   const variante = (nom, n) => nom + (1 + Math.floor(Math.random() * n));
 
   // Secondes laissées pour agir ("libre" = sans limite).
-  const TEMPS = { cartes: 60, cupidon: 45, amoureux: 25, garde: 30, voyante: 30, vision: 12, loups: 60, colere: 40, sauvage: 35, chien: 30, trappeur: 30, louvoyant: 30, renard: 30, detective: 35, grand: 30, hurleur: 30, pretre: 30, assassin: 30, pyromane: 30, dictateur: 30, noir: 25, blanc: 30, sorciere: 45, corbeau: 25, flute: 35, charmes: 20, chasseur: 35, succession: 30, capitaine: 45, vote: 45, parole: 20 };
+  const TEMPS = { cartes: 60, cupidon: 45, amoureux: 25, garde: 30, voyante: 30, vision: 12, loups: 60, colere: 40, sauvage: 35, chien: 30, trappeur: 30, louvoyant: 30, renard: 30, detective: 35, grand: 30, hurleur: 30, pretre: 30, assassin: 30, pyromane: 30, dictateur: 30, noir: 25, blanc: 30, sorciere: 45, corbeau: 25, flute: 35, charmes: 20, chasseur: 37, succession: 30, capitaine: 45, vote: 45, parole: 20 };
   const RYTHME = { rapide: .6, normal: 1, tranquille: 1.7 };
   // Étapes où chacun peut voir qui doit agir et qui a répondu.
   const OUVERTES = ["cartes", "amoureux", "charmes", "capitaine", "debat", "parole", "vote", "chasseur", "succession"];
@@ -228,17 +228,21 @@ const Moteur = (() => {
       if (N.feu) { for (const id of G.essence) tuer(G, id, "feu", l); G.essence = []; }
     });
     G.garde = N.protege ?? null;
+    // Le chasseur n'est pas annoncé : sa scène commence, il arrive blessé, et c'est là qu'on comprend. Mort seul, on saute même l'écran du matin.
+    const tait = vivants(G).length ? morts.find(m => G.file.includes("chasseur:" + m.id))?.id ?? null : null, tous = morts.length;
+    if (tait) morts.splice(morts.findIndex(m => m.id === tait), 1);
     const n = morts.filter(m => m.cause !== "chagrin").length;
-    G.calme = n ? 0 : (G.calme ?? 0) + 1;
-    const narr = [variante("jour", 6), n > 2 ? "hecatombe" : n > 1 ? "morts" : n ? variante("mort", 5) : G.calme > 1 ? "serie_calme" : variante("aucun", 3)];
+    G.calme = tous ? 0 : (G.calme ?? 0) + 1;
+    const narr = [variante("jour", 6), ...(n || !tait ? [n > 2 ? "hecatombe" : n > 1 ? "morts" : n ? variante("mort", 5) : G.calme > 1 ? "serie_calme" : variante("aucun", 3)] : [])];
     if (n > 2) narr.push("morts");
-    if (!n) noter(G, "calme");
+    if (!tous) noter(G, "calme");
     if (morts.length > n) narr.push("chagrin");
     const ours = G.pouvoirs && avec(G, "ours")[0];
     if (ours) narr.push(voisins(G, ours).some(id => estLoup(G, id)) ? "ours_grogne" : "ours_calme");
     const grogne = ours ? narr.at(-1) === "ours_grogne" : null, signes = Object.values(N.signes ?? {}), signe = signes.length ? hasard(signes) : null;
     if (signe) { narr.push("signe"); noter(G, "signe", [], signe); }
-    return ouvrir(G, "aube", t, narr, { morts, ours: grogne, signe }, (morts.length ? 6 : 3) + (signe ? 4 : 0));
+    if (tait && !morts.length && narr.length === 1) { G.avant = [...(G.avant ?? []), ...narr]; return suivante(G, t); }
+    return ouvrir(G, "aube", t, narr, { morts, tait, ours: grogne, signe }, (morts.length ? 6 : 3) + (signe ? 4 : 0));
   }
 
   function compter(G, choix, avecCorbeau) {
@@ -431,7 +435,7 @@ const Moteur = (() => {
         if (un) {
           const morts = avecSuites(G, l => tuer(G, un, "chasseur", l));
           G.avant = [];
-          return ouvrir(G, "tir", t, ["tir", ...(morts.length > 1 ? ["chagrin"] : [])], { morts }, 5);
+          return ouvrir(G, "tir", t, ["tir", ...(morts.length > 1 ? ["chagrin"] : [])], { morts }, 7.5); // la scène du tir passe d'abord (decor.js)
         }
         break;
     }

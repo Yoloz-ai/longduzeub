@@ -20,6 +20,7 @@ Chaque jeu a son dossier : `jeu.js` (écrans du téléphone), `moteur.js` (règl
 | `loup-garou` `undercover` `qui-de-nous` `menteur` | Jeux de bluff (+ Décor du Loup-garou) |
 | `fugitif` `tueur` `mission-secrete` `chasse-photo` | Jeux d'extérieur |
 | `braquage` `rafale` `tanks` `course` | Jeux d'action |
+| `casse-boulons` | Casse-boulons |
 | `petit-bac` `bon-ordre` `plus-proche` `dessin` | Jeux de questions |
 | `la-bombe` `longueur-onde` `dessin-telephone` `tournoi` | une note du même nom |
 | `index.html` `jeux.js` `sw.js` `commun/` | Architecture (menu, hors ligne, sons) |
@@ -33,7 +34,7 @@ Avant un changement d'apparence : `Préférences`. Autre sujet : `memoire/Accuei
 ## Règles
 
 - Travaille sur une branche. `main` est la version en ligne : n'y fusionne qu'avec un accord clair.
-- `commun/` sert à tous les jeux : après y avoir touché, ouvre les 20 jeux.
+- `commun/` sert à tous les jeux : après y avoir touché, ouvre tous les jeux.
 - Après un changement important ou une décision : mets à jour la note concernée (format Obsidian, `[[liens]]`) et le Journal.
 - Le dépôt est public : jamais de nom, d'adresse, de clé ni de code de partie dans les notes.
 - Pour voir l'app : un petit serveur local (Node ; Python n'est pas toujours installé), puis une page de 390 × 844.
