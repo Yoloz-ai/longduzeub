@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-29
+- [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq, sur la branche `decor-loup`. Dessin « formes simples » choisi. Pas encore en ligne.
+
 ## 2026-12-28
 - [[Soirée]] : remise des prix, soirée surprise, filtres par envie, titres gardés dans le Profil, couleurs distinctes. Essayé à trois téléphones simulés.
 - L'habillage des interfaces en laque, verre et marbre a été refusé, ne pas y revenir. Les transitions plaisent.
