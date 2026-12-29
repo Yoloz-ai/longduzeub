@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-29
+- [[Formes simples]] : l'écran des jeux du menu revient à son ancien habillage, à la demande. Le reste garde le nouveau. En ligne.
 - [[Formes simples]] : menu de l'app, écran du code TV et menu de la TV (en ligne). Le carré se lit toujours. Pas essayé sur un vrai téléphone ni une vraie TV.
 - Son : sur ordinateur, la musique s'arrête quand la fenêtre n'a plus le focus depuis 2 à 4 secondes, et reprend au retour (`veiller` dans `commun/sons.js`). Jamais sur la TV ni sur téléphone. En ligne ; essayé en simulant la perte de focus.
 - [[Formes simples]] : Boutons foncés dans 11 jeux pour lire le texte blanc (contraste 4,5 au moins). Fugitif vérifié avec des bots sur la vraie carte, position simulée ; ses chiffres passent en police Outfit. En ligne.
