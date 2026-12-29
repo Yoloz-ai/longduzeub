@@ -7,7 +7,8 @@ uv venv -p 3.11 v && uv pip install -p v/bin/python bpy
 export STYLE=laque                                # ou verre, ou matiere
 v/bin/python styles.py photos 690 1495 48         # photo de menu de chaque jeu
 v/bin/python styles.py objets 520 520 64          # le même objet, sans fond
-v/bin/python styles.py loup-garou 400 520 64      # cartes des rôles
+SANS_FOND=1 v/bin/python styles.py loup-garou 600 780 48   # rôles, sans fond, en laque seulement
+node assembler.js                                  # pose les rôles devant leurs décors, dans loup-garou/cartes
 v/bin/python styles.py undercover 360 360 64
 v/bin/python village.py nuit 690 1495 32 telephone   # nuit ou jour ; 1600 900 32 tv
 v/bin/python petits.py fugitif 256 48             # course, rafale 300, themes 300, passe 420, contours 480, fonds 1200, jeux 520, tanks 180, autos 180
