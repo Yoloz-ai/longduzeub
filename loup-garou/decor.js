@@ -51,10 +51,10 @@
   // La porte ajoutée à la maison de gauche du téléphone.
   var PORTE_TEL = [[14, 73.1], [20.05, 72.25], [17.6, 83.7], [11.3, 85.7]];
   // Ceux qui sortent quand la narratrice les appelle, et la porte où ils vont toquer. "sort" : la porte d'où ils viennent ; "mur" : la partie visible tant qu'ils n'ont pas dépassé le coin de la maison ;
-  // "porte" : ses quatre coins ; "cote" : le bord qui s'entrouvre (0 gauche, 1 droit) ; "fenetres" : celles de la même maison, d'où sortent les flashs. Tout le monde voit la même scène, chaque nuit, fioles pleines, qu'elles servent ou non : on ne sait jamais ce qui se passe derrière la porte.
+  // "porte" : ses quatre coins ; "cote" : le bord qui s'entrouvre (0 gauche, 1 droit) ; "fenetres" : celles de la même maison, d'où sortent les flashs (les "hautes" se brisent, la "basse" s'éteint). Tout le monde voit la même scène, chaque nuit, fioles pleines, qu'elles servent ou non : on ne sait jamais ce qui se passe derrière la porte.
   var APPELS = {
-    tv: { sorciere: { h: 19, vite: 85, sort: 0, porte: PLANS.tv.portes[1], cote: 0, fenetres: [[[76.4, 50.8], [78.4, 49.5], [78.7, 54.9], [76.7, 55.9]], [[74.8, 65.3], [75.7, 65.1], [75.9, 69.6], [75, 69.6]], [[82.1, 64.5], [83.4, 64.2], [83.9, 71.2], [82.4, 71.2]]], chemin: [[29.6, 77.6], [34, 80], [46, 83.6], [58, 86.6], [68, 86.6], [75, 82.6]] } },
-    tel: { sorciere: { h: 13.4, vite: 95, mur: "polygon(25.2% 0,100% 0,100% 100%,0 100%,0 90%,21.9% 82.4%,25.2% 64%)", porte: PORTE_TEL, cote: 1, fenetres: [[[-1, 44], [1.9, 46.6], [.2, 50], [-1, 50]], [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], [[23.4, 53.2], [25.6, 54.1], [24.6, 57.3], [22.6, 56.8]], [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]], [[3.6, 74], [8.1, 73.5], [6.9, 78.4], [2, 79.3]]], chemin: [[15, 79], [27.5, 80], [31, 83.4], [25.6, 87.2]] } }
+    tv: { sorciere: { h: 19, vite: 85, sort: 0, porte: PLANS.tv.portes[1], cote: 0, hautes: [0, 0], basse: 1, fenetres: [[[76.4, 50.8], [78.4, 49.5], [78.7, 54.9], [76.7, 55.9]], [[74.8, 65.3], [75.7, 65.1], [75.9, 69.6], [75, 69.6]], [[82.1, 64.5], [83.4, 64.2], [83.9, 71.2], [82.4, 71.2]]], chemin: [[29.6, 77.6], [34, 80], [46, 83.6], [58, 86.6], [68, 86.6], [75, 82.6]] } },
+    tel: { sorciere: { h: 13.4, vite: 95, mur: "polygon(25.2% 0,100% 0,100% 100%,0 100%,0 90%,21.9% 82.4%,25.2% 64%)", porte: PORTE_TEL, cote: 1, hautes: [1, 2], basse: 4, fenetres: [[[-1, 44], [1.9, 46.6], [.2, 50], [-1, 50]], [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], [[23.4, 53.2], [25.6, 54.1], [24.6, 57.3], [22.6, 56.8]], [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]], [[3.6, 74], [8.1, 73.5], [6.9, 78.4], [2, 79.3]]], chemin: [[15, 79], [27.5, 80], [31, 83.4], [25.6, 87.2]] } }
   };
   var appele = null, sortie = null, magie = false, toquerFort = null;
 
@@ -194,18 +194,55 @@
   function anime(e, pas, ms, plus) { var o = { duration: ms, fill: "both", easing: "ease-in-out" }, k; for (k in plus || {}) o[k] = plus[k]; return e.animate(pas, o); }
 
   // Les fioles servent : elle toque, la porte s'entrouvre, chaque fiole glisse à l'intérieur, la porte se referme, un silence, puis les fenêtres lancent des flashs de la couleur de la fiole. On ne voit ni qui, ni quoi.
-  // l = ["vie", "mort"] ou une seule des deux. Seulement sur le téléphone de celui qui joue, jamais sur la TV.
-  function verser(l, bruit, apres) {
+  // Une fois sur deux, au hasard, personne n'ouvre : elle retoque, la lumière du bas s'éteint, elle s'énerve et jette la fiole dans la fenêtre du haut, qui se brise. Mêmes flashs ensuite.
+  // l = ["vie", "mort"] ou une seule des deux ; facon : "porte" ou "fenetre" pour choisir (essais). Seulement sur le téléphone de celui qui joue, jamais sur la TV.
+  function verser(l, bruit, apres, facon) {
     var S = sortie, t = 1250, k; if (!S || calme || !l.length || !S.g.animate) return apres && apres();
     function a(ms, fn) { setTimeout(function () { if (S.g.parentNode) fn(); }, ms); }
     function son(x) { if (bruit) bruit(x); }
     magie = true; duree(S.p.d, 300); duree(S.p.o, 300); S.p.i.className = "geste repos"; S.scene.style.webkitClipPath = S.scene.style.clipPath = "none"; bouger(S.p.s, S.A.cote ? "none" : "scaleX(-1)"); poser(S.p, S.x, S.y);
     toquer(S); son("toc");
-    a(t, function () { S.lueur.style.opacity = 1; son("porte"); }); t += 650;
-    for (k = 0; k < l.length; k++) { glisser(l[k], t); t += 1150; }
-    t += 150; a(t, function () { S.lueur.style.opacity = 0; son("porte"); }); t += 950;
+    if ((facon || (Math.random() < .5 ? "fenetre" : "porte")) === "porte") {
+      a(t, function () { S.lueur.style.opacity = 1; son("porte"); }); t += 650;
+      for (k = 0; k < l.length; k++) { glisser(l[k], t); t += 1150; }
+      t += 150; a(t, function () { S.lueur.style.opacity = 0; son("porte"); }); t += 950;
+    } else {
+      t += 650; a(t, function () { toquer(S); son("toc"); }); t += 1250;
+      a(t, function () { var s = dessin(S.scene, "portes"); anime(trace(s, "eteinte", S.A.fenetres[S.A.basse]), [{ opacity: 0 }, { opacity: .85 }], 160); }); t += 650;
+      a(t, enerver); t += 1000;
+      for (k = 0; k < l.length; k++) { jeter(l[k], S.A.hautes[k], t); t += 1150; }
+      t += 150;
+    }
     for (k = 0; k < l.length; k++) { eclairs(l[k], t); t += 1650; }
     setTimeout(function () { magie = false; if (appele !== "sorciere" && sortie === S) { var qui = appele; appele = null; rentrer(); if (qui) appeler(qui); } if (apres) apres(); }, t + 200);
+    // Elle trépigne, et la colère lui sort du chapeau.
+    function enerver() {
+      var haut = S.A.h * H / 100 * taille(S.y), k, o, q, P = [{ transform: "none" }];
+      for (k = 0; k < 4; k++) { P.push({ transform: "translateY(-5%) rotate(-6deg)" }); P.push({ transform: "none" }); P.push({ transform: "translateY(-5%) rotate(6deg)" }); P.push({ transform: "none" }); }
+      anime(S.p.i, P, 900, { fill: "none", easing: "linear" });
+      for (k = 0; k < 6; k++) { o = boite("colere", S.scene); q = k % 2 ? 1 : -1; o.style.width = o.style.height = haut * .2 + "px"; o.style.left = S.x + "%"; o.style.top = S.y + "%"; anime(o, [{ transform: "translate(-50%,-50%) translate(" + q * haut * .12 + "px," + -haut * .95 + "px) scale(.3)", opacity: 0 }, { opacity: .9, offset: .25 }, { transform: "translate(-50%,-50%) translate(" + q * haut * (.38 + k * .03) + "px," + -haut * (1.2 + k * .05) + "px) scale(1.2)", opacity: 0 }], 700, { delay: k * 90, easing: "ease-out" }); menage(o, 1400); }
+    }
+    // La fiole part en cloche, tourne sur elle-même et traverse la vitre.
+    function jeter(quoi, n, quand) {
+      a(quand, function () {
+        var q = S.A.fenetres[n], haut = S.A.h * H / 100 * taille(S.y), c = haut * .32, f = fiole("fiole-" + quoi, S.scene), z = S.A.cote ? 1 : -1, cx = (q[0][0] + q[2][0]) / 2 * L / 100, cy = (q[0][1] + q[2][1]) / 2 * H / 100, d = [S.x * L / 100 + z * haut * .3 - c / 2, S.y * H / 100 - haut * .6], b = [cx - c / 2, cy - c * .67], P = [], i, u, sommet = Math.min(b[1], d[1]) - haut * .45;
+        for (i = 0; i <= 12; i++) { u = i / 12; P.push({ transform: "translate(" + (d[0] + (b[0] - d[0]) * u) + "px," + ((1 - u) * (1 - u) * d[1] + 2 * u * (1 - u) * (2 * sommet - (d[1] + b[1]) / 2) + u * u * b[1]) + "px) rotate(" + -z * 720 * u + "deg) scale(" + (1.15 - .4 * u) + ")" }); }
+        f.style.width = c + "px"; f.style.height = c * 1.333 + "px"; f.style.zIndex = 95; S[quoi].style.opacity = 0; son("elan");
+        anime(S.p.i, [{ transform: "none" }, { transform: "rotate(" + z * 12 + "deg)", offset: .25 }, { transform: "rotate(" + -z * 14 + "deg)", offset: .5 }, { transform: "none" }], 650, { fill: "none" }); anime(f, P, 700, { easing: "linear" }); menage(f, 700);
+        a(690, function () { son("verre"); briser(q, z); });
+      });
+    }
+    // Un trou noir aux bords pointus, et les morceaux qui tombent dehors.
+    function briser(q, z) {
+      var s = dessin(S.scene, "portes"), k, e, t = (plan === "tv" ? .008 : .02) * L, x, y, vx, vy, bas, B = [[0, 0], [.25, 0], [.55, 0], [.8, 0], [1, 0], [1, .3], [1, .65], [1, 1], [.7, 1], [.4, 1], [0, 1], [0, .7], [0, .35]], C = [[.2, .3], [.4, .16], [.66, .24], [.76, .14], [.82, .4], [.78, .5], [.86, .74], [.6, .72], [.55, .86], [.24, .74], [.2, .84], [.12, .5], [.26, .4]];
+      function en(p) { return entre(entre(q[0], q[1], p[0]), entre(q[3], q[2], p[0]), p[1]); }
+      s.style.zIndex = 84; trace(s, "trou", q); for (k = 0; k < B.length; k++) trace(s, k % 3 ? "tesson" : "tesson clair", [en(B[k]), en(B[(k + 1) % B.length]), en(C[k])]);
+      for (k = 0; k < 16; k++) {
+        e = boite("eclat-verre", S.scene); x = (q[0][0] + (q[2][0] - q[0][0]) * (k * 5 % 16) / 15) * L / 100; y = (q[0][1] + (q[2][1] - q[0][1]) * (k * 7 % 16) / 15) * H / 100; vx = z * t * (1 + (k * 3 % 7) * 1.1) + (k % 3 - 1) * t; vy = -t * (.6 + (k * 5 % 6) * .5); bas = Math.min(H * .9, S.y * H / 100 + (k % 5 - 2) * t) - y;
+        e.style.width = e.style.height = t * (.7 + (k * 3 % 5) * .22) + "px"; e.style.left = x + "px"; e.style.top = y + "px";
+        anime(e, [{ transform: "none", opacity: 1, easing: "ease-out" }, { transform: "translate(" + vx + "px," + vy + "px) rotate(" + (k * 47 % 160 - 80) + "deg)", opacity: 1, offset: .2, easing: "ease-in" }, { transform: "translate(" + vx * 2.6 + "px," + bas + "px) rotate(" + (k * 131 % 700 - 350) + "deg)", opacity: 1, offset: .78 }, { transform: "translate(" + vx * 2.8 + "px," + bas + "px) rotate(" + (k * 131 % 700 - 350) + "deg)", opacity: 0 }], 1150 + k % 4 * 90); menage(e, 1500);
+      }
+    }
     // Trois éclats qui faiblissent : la vitre, son halo, et un rayon qui file dehors.
     function eclairs(quoi, quand) {
       a(quand, function () {

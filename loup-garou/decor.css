@@ -58,6 +58,8 @@
 @keyframes v-fiole{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14%) rotate(4deg)}}
 #ombres .onde{z-index:90;opacity:0;border:2px solid #ffe2b0;border-radius:50%}
 #ombres .halo-sol{z-index:80;border-radius:50%;background:radial-gradient(closest-side,rgba(93,234,140,.7),rgba(93,234,140,0))}#ombres .rouge{background:radial-gradient(closest-side,rgba(255,60,90,.7),rgba(255,60,90,0))}
+#ombres .eclat-verre{z-index:92;background:#ffe3bd;-webkit-clip-path:polygon(45% 0,100% 75%,8% 100%);clip-path:polygon(45% 0,100% 75%,8% 100%)}#ombres .colere{z-index:92;opacity:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,200,.95),rgba(255,140,120,.6) 60%,rgba(255,120,110,0))}
+.trou{fill:#120b22}.tesson{fill:#d98a5c}.clair{fill:#ffc08c}.eteinte{fill:#1c1430;opacity:0}
 #ombres .flash{opacity:0}.f-vert .vitre{fill:#c9ffdb}.f-rouge .vitre{fill:#ffc4cd}
 .entrouverte{opacity:0;fill:#ffd08a;transition:opacity .45s}.verte{fill:#5dea8c;transition:none}polygon.rouge{fill:#ff5470;transition:none}
 .fixe .cadre{fill:#4a3038}.fixe .bois{fill:#6d4238}.fixe .fente{fill:#54322f}.fixe .ferrure{fill:#33252f}.fixe .poignee{fill:#d99a55}@media(prefers-reduced-motion:reduce){#vivant *,#ombres *{animation:none!important;transition:none!important}#vivant .vol,#ombres .vol,#vivant .fenetre,#ombres .fenetre{display:none}}

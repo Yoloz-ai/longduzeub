@@ -199,7 +199,7 @@
     app.className = "page jeu";
     p.haut = el("header", { class: "tour" }); p.recit = el("p", { class: "recit", "aria-live": "polite" }); p.zone = el("section", { class: "zone" }); p.fil = el("section", { class: "fil", hidden: true }); p.bas = el("footer", { class: "bas" });
     app.replaceChildren(p.haut, p.recit, p.zone, p.fil, p.bas); p.zone.append(el("p", { class: "attente" }, "Le village se prépare…"));
-    eveil(); Narrateur.preparer(); Sons.prevoir("toc elan glisse porte flash"); relierTV(p);
+    eveil(); Narrateur.preparer(); Sons.prevoir("toc elan glisse porte flash verre"); relierTV(p);
     const arbitrer = () => {
       if (!s.estHote) { p.arbitre?.arreter(); p.arbitre = null; return; }
       if (p.arbitre && !p.arbitre.fini) return;
@@ -453,7 +453,7 @@
         // La nuit attend la fin de l'animation, sauf si le temps presse ou si l'on quitte l'écran.
         const envoyer = () => { if (parti) return; parti = true; document.removeEventListener("visibilitychange", envoyer); if (partie === p && p.s.etat.etape.n === e.n) agir(p, d); };
         if (!l.length || !window.Village) return envoyer();
-        document.addEventListener("visibilitychange", envoyer); document.body.classList.add("magie"); if (e.fin && e.fin - p.s.maintenant() < 10000) envoyer();
+        document.addEventListener("visibilitychange", envoyer); document.body.classList.add("magie"); if (e.fin && e.fin - p.s.maintenant() < 13000) envoyer();
         Village.verser(l, b => Sons.jouer(b), () => { document.body.classList.remove("magie"); envoyer(); });
       }, "fort", { disabled: enPoison && !p.choix[0] }));
   }
