@@ -5,6 +5,16 @@ from studio import *
 def tourne(o,r):o.rotation_euler=r;return o
 def cone(r,h,l,m,rot,plat=.6):   # touffe ou oreille : un cône aux bords doux, aplati d'avant en arrière
     n=len(O);lathe([(.001,-.04),(r*.8,-.03),(r,.03),(r*.86,h*.25),(r*.55,h*.6),(r*.2,h*.92),(.001,h)],(0,0,0),m,64,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,l,1,O[n:])
+# Un œil de masque : une amande fine et lumineuse, sans pupille, dans une fente sombre. mechant penche l'œil, gros l'ouvre.
+def amande(l,haut,bas,pente):
+    n=14;P_=[(-l+2*l*t/n,4*haut*(t/n)*(1-t/n)) for t in range(n+1)]+[(l-2*l*t/n,-4*bas*(t/n)*(1-t/n)) for t in range(1,n)]
+    return [(x*cos(pente)-y*sin(pente),x*sin(pente)+y*cos(pente)) for x,y in P_][::-1]
+def lueur(c,f=.9):   # une lumière de couleur franche, sans reflet blanc dessus
+    m=A.mat(c,.9,0,0,1.6);i=m.node_tree.nodes['Principled BSDF'].inputs;i['Base Color'].default_value=(0,0,0,1);i['Specular IOR Level'].default_value=0;i['Emission Strength'].default_value=f;return m
+def oeil(s,c,noir,gros,mechant):
+    p=s*R(10+16*mechant);r=(R(60),0,s*R(27));x=s*.175;n=Vector((s*.39,-.78,.5))*.02
+    ext(amande(.14,.04*gros,.062*gros,p),.05,(x,-.325,.455),noir,.008,r)
+    ext(amande(.115,.024*gros,.046*gros,p),.05,Vector((x,-.325,.455))+n,lueur(c),.005,r)
 # Une capuche de loup sur la tête dorée d'un joueur : le visage reste visible, le museau dépasse au-dessus du front.
 def cagoule(m,m2,l):
     V=[];F=[];n=96;q=64;f=lambda x,z:(x/.4)**2+((min(z,-.15)*0+max(z,-.15)+.15)/.27)**2
@@ -40,12 +50,8 @@ def tete(c,clair,yeux,dedans='#c98a86',crocs=2,gueule=False,k=1,pos=(0,0,1.56),r
         cyl(.036,.17,(s*.11,-.64,.17),iv,(pi,0,0),.0,r2=0);cyl(.026,.11,(s*.18,-.55,.17),iv,(pi,0,0),.0,r2=0)
     if leve:group((R(-leve),0,0),(0,.0,.05),1,O[q:])
     for s in(1,-1):
-        y=s*.175;Y=-.315;Z=.475
-        if ferme:tube([(y-.07,Y-.03,Z+.02),(y,Y-.06,Z-.02),(y+.07,Y-.02,Z+.02)],.02,noir);continue
-        o=sph(.075*gros,(y,Y,Z),noir,(1.25,.6,1 if gros>1 else .85));tourne(o,(0,s*R(-16*mechant),0))
-        o=sph(.058*gros,(y,Y-.04,Z),A.mat(yeux,.15,0,.6,2.6 if gros==1 else .5),(1.25,.55,1 if gros>1 else .8));tourne(o,(0,s*R(-16*mechant),0))
-        sph(.026*gros,(y-s*.005,Y-.04-.033*gros,Z),noir,(.75,.5,1.3))
-        if mechant:o=sph(.09,(y,Y-.01,Z+.08),m2 if s>0 else m,(1.35,.65,.42));tourne(o,(0,s*R(-22*mechant),0))
+        if ferme:tube([(s*.09,-.41,.44),(s*.17,-.385,.425),(s*.25,-.33,.45)],.016,noir);continue
+        oeil(s,yeux,noir,gros,mechant)
     if plus:plus()
     return group(rot,pos,k,O[n:])
 def queue(c,bout,s=1):   # une queue touffue d'un seul tenant, le bout d'une autre couleur
@@ -54,22 +60,23 @@ def queue(c,bout,s=1):   # une queue touffue d'un seul tenant, le bout d'une aut
         o=tube([(s*x,.14,z) for x,z,_ in P_],1,A.mat(k,.45,0,.3))
         for p,(_,_,r) in zip(o.data.splines[0].bezier_points,P_):p.radius=r*(1.02 if k==bout and P_[0] is Q[3] else 1)
 def corps(c):return P.corps(c)
-def loup():corps('#4a5a92');queue('#5b6da6','#cfd6ea');tete('#5b6da6','#cfd6ea','#ffb52e')
+def loup():corps('#4a5a92');queue('#5b6da6','#cfd6ea');tete('#5b6da6','#cfd6ea','#ff8a00')
 def noir():
-    balafre=lambda:tube([(.09,-.3,.62),(.18,-.39,.47),(.25,-.4,.32)],.02,A.mat('#ff3b30',.3,0,0,.8))
-    corps('#1a1b24');tete('#20222e','#4a4d5e','#ff2a20',dedans='#5a1a20',mechant=1.4,plus=balafre);P.col('#a3202a',1.14,.27,.09)
+    def balafre():   # la cicatrice s'arrête au bord de l'œil
+        for q in([(.11,-.27,.63),(.15,-.325,.55)],[(.225,-.42,.385),(.25,-.435,.31)]):tube(q,.014,lueur('#ff2a1a',.8))
+    corps('#1a1b24');tete('#20222e','#4a4d5e','#ff1a10',dedans='#5a1a20',mechant=1.4,plus=balafre);P.col('#a3202a',1.14,.27,.09)
 def grand():
     b=A.IV();ro=A.mat('#e58aa0',.4)
     def bonnet():sph(.36,(0,.12,.62),b,(1.0,.85,.6));tor(.34,.05,(0,.07,.6),ro,(R(-14),0,0));sph(.085,(.0,.15,.86),ro)
-    corps('#6a3324');tete('#7a3b2a','#d9b48c','#ffb52e',gueule=True,k=.97,plus=bonnet)
+    corps('#6a3324');tete('#7a3b2a','#d9b48c','#ff8a00',gueule=True,k=.97,plus=bonnet)
     ext(rnd([(-.3,.18),(.3,.18),(.0,-.42)],.05),.07,(0,-.4,.95),b,.03,(R(74),0,0));P.col(b,1.14,.27,.07)
 def louvoyant():
-    def oeil():sph(.075,(0,-.235,.59),A.IV(),(.8,.55,1.2));sph(.045,(0,-.278,.59),A.mat('#ff3fa6',.1,0,1,2),(.8,.5,1.3))
-    corps('#4a3a8a');tete('#6b55a5','#cfc2f0','#4ff0dc',dedans='#a03f9c',crocs=0,mechant=.8,plus=oeil)
+    def front():ext(amande(.07,.035,.035,pi/2),.05,(0,-.27,.585),lueur('#ff2f9a'),.01,(R(48),0,0))
+    corps('#4a3a8a');tete('#6b55a5','#cfc2f0','#18e0c8',dedans='#a03f9c',crocs=0,mechant=.8,plus=front)
     cyl(.2,.12,(0,-.72,.08),A.BR(),bev=.03);sph(.29,(0,-.72,.4),A.mat('#5fe6d8',.05,0,1,.7))
-def louveteau():P.corps('#8a96be',0,0,.78);tete('#97a3c8','#f0f2fa','#7fd0ff',dedans='#f08aa4',crocs=0,k=.92,pos=(0,0,1.24),gros=1.5,mechant=0)
+def louveteau():P.corps('#8a96be',0,0,.78);tete('#97a3c8','#f0f2fa','#3fb4ff',dedans='#f08aa4',crocs=0,k=.92,pos=(0,0,1.24),gros=1.7,mechant=-.3)
 def hurleur():corps('#35508a');queue('#4a68a0','#b9c8ea',-1);tete('#4a68a0','#b9c8ea','#ffe08a',gueule=True,crocs=0,rot=(R(-13),0,R(-32)),leve=24,ferme=True,mechant=0)
-def blanc():corps('#dfe6f2');queue('#eef2fa','#9fd0f5');tete('#eef2fa','#ffffff','#2aa8ff',dedans='#8fb8e0');P.col('#8fc4ee',1.14,.27,.07)
-def renard():corps('#b8531a');queue('#d2691e','#fff4e4');tete('#d2691e','#fff4e4','#ffd24a',dedans='#3a1a14',crocs=0,mechant=.7)
-def chien():corps('#8a5a34');queue('#5a4a8a','#5a4a8a');tete('#c08a50','#f6e2c4','#ffc04a',c2='#5a4a8a',crocs=1,mechant=.35,pliee=True);P.col('#b3262d',1.14,.27,.07);cyl(.1,.04,(0,-.38,1.0),A.BR(),FX,.01)
+def blanc():corps('#dfe6f2');queue('#eef2fa','#9fd0f5');tete('#eef2fa','#ffffff','#1590ff',dedans='#8fb8e0');P.col('#8fc4ee',1.14,.27,.07)
+def renard():corps('#b8531a');queue('#d2691e','#fff4e4');tete('#d2691e','#fff4e4','#ffb400',dedans='#3a1a14',crocs=0,mechant=.7)
+def chien():corps('#8a5a34');queue('#5a4a8a','#5a4a8a');tete('#c08a50','#f6e2c4','#ffb020',c2='#5a4a8a',crocs=1,mechant=.35,pliee=True);P.col('#b3262d',1.14,.27,.07);cyl(.1,.04,(0,-.38,1.0),A.BR(),FX,.01)
 BETES=dict(loup=(loup,P.L),noir=(noir,P.L),grand=(grand,P.L),louvoyant=(louvoyant,P.L),louveteau=(louveteau,P.L),hurleur=(hurleur,P.L),blanc=(blanc,P.S),renard=(renard,P.V),chien=(chien,P.V))
