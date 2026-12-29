@@ -152,7 +152,7 @@
     // Prévient le téléphone de l'hôte : il se tait tant que la TV confirme qu'elle parle.
     function dire() {
       var m = marche(), bloque = !m && t && t.phase === "jeu" && t.etat.options && t.etat.options.lieu === "piece"; avant = m;
-      $("bas").innerHTML = bloque ? "Appuie sur OK pour que la narratrice parle ici. En attendant, elle parle sur le téléphone de l'hôte." : coupe ? "Plus de réseau. La TV réessaie…" : "";
+      $("bas").innerHTML = bloque ? "Appuie sur OK pour entendre la narratrice sur la TV." : coupe ? "Plus de réseau. La TV réessaie…" : "";
       if (t) { dernier = +new Date(); t.envoyer("hote", "voixTV", { ok: m, duree: t.lent ? 60000 : 14000 }); }
     }
     setInterval(function () { if (t && (marche() !== avant || +new Date() - dernier > (t.lent ? 25000 : 5000))) dire(); }, 500);
