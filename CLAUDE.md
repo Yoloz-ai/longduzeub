@@ -4,11 +4,12 @@ Des jeux entre amis : les téléphones servent de manettes, une TV peut servir d
 
 ## Lire peu
 
-- **Jamais un gros fichier en entier.** D'abord son plan, puis seulement le bloc utile :
+- **La qualité passe avant l'économie** : lis tout ce qu'il faut pour bien faire, même un fichier entier si le changement le traverse, et teste comme d'habitude.
+- Gros fichier : d'abord son plan, puis seulement le bloc utile :
   `node source/outils/plan.mjs fugitif/jeu.js` puis `node source/outils/plan.mjs fugitif/jeu.js afficher`
 - N'ouvre pas `partage.js` (fabriqué depuis `source/partage.js`), `commun/jsqr.js`, `tele/qrcode.js`, `fugitif/leaflet/`, ni les crédits : `.ignore` les cache aux recherches.
 - Lignes très longues : ajoute `| cut -c1-300` aux recherches dans le terminal.
-- Captures : une seule planche réduite plutôt que dix images. Ne relis pas une image déjà vue.
+- Captures : une planche plutôt que dix images, en grand dès qu'il faut juger un détail. Ne relis pas une image déjà vue.
 - Notes : seulement celle de la demande (carte ci-dessous). `memoire/Journal.md` ne se lit pas en entier : on ajoute une ligne sous la date du jour, en haut (`head -5` suffit).
 
 ## Carte
