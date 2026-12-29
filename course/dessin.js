@@ -3,7 +3,14 @@
 var Dessin = (function () {
   "use strict";
   var IMAGES = {}, NOMS = ["turbo", "banane", "poule", "eclair", "tornade", "bouclier", "cadeau", "vache", "verglas", "geant", "robot", "trophee"];
-  function image(nom) { if (!IMAGES[nom]) { IMAGES[nom] = new Image(); IMAGES[nom].src = "images/" + nom + ".png"; } return IMAGES[nom]; }
+  function image(nom) { if (!IMAGES[nom]) { IMAGES[nom] = new Image(); IMAGES[nom].src = nom.indexOf("/") < 0 ? "images/" + nom + ".png" : nom; } return IMAGES[nom]; }
+  // Les décors et les objets de piste vus du dessus sont dans decors/ (les mêmes pour les trois styles d'images). Tant qu'une image manque, l'ancien dessin sert.
+  function la(i) { return i.complete && i.naturalWidth > 0; }
+  function decor(id) { return image("decors/" + id + ".jpg"); }
+  // Un objet posé sur la piste, son ombre est dans l'image : un cadre de 90 points. Répond faux si l'image n'est pas là.
+  function objet(c, nom, x, y, a, e) { var i = image("decors/" + nom + ".png"), t = 90 * (e || 1); if (!la(i)) return false; c.save(); c.translate(x, y); if (a) c.rotate(a); c.drawImage(i, -t / 2, -t / 2, t, t); c.restore(); return true; }
+  // La silhouette noire d'une image, pour une ombre qui tombe toujours du même côté.
+  function silhouette(i, l) { var t = document.createElement("canvas"), c = t.getContext("2d"); t.width = t.height = l; c.drawImage(i, 0, 0, l, l); c.globalCompositeOperation = "source-in"; c.fillStyle = "#0a0e14"; c.fillRect(0, 0, l, l); return t; }
   function pose(c, nom, x, y, t) { var i = image(nom); if (i.complete && i.naturalWidth) c.drawImage(i, x - t / 2, y - t / 2, t, t * i.naturalHeight / i.naturalWidth); }
   // Attend que les images soient là, sans jamais bloquer plus de 4 secondes.
   function charger(noms, fn) {
@@ -27,6 +34,7 @@ var Dessin = (function () {
 
   // Le circuit entier, dans un repère de 1600 x 900.
   function fond(c, T) {
+    if (la(decor(T.id))) { c.drawImage(decor(T.id), 0, 0, 1600, 900); return; }
     var t = THEMES[T.id], P = T.p, D = T.demi, h = graine(T.id.length * 977 + 11), i, j, k, g, x, y, r, l = [], ok, essais, q, d;
     g = c.createLinearGradient(0, 0, 500, 900); g.addColorStop(0, t.sol[0]); g.addColorStop(1, t.sol[1]); c.fillStyle = g; c.fillRect(0, 0, 1600, 900);
     c.fillStyle = t.tache; for (i = 0; i < 46; i++) { c.globalAlpha = t.force * (.4 + h() * .6); x = h() * 1600; y = h() * 900; r = 30 + h() * 110; c.beginPath(); if (c.ellipse) c.ellipse(x, y, r, r * .55, 0, 0, 7); else c.arc(x, y, r * .6, 0, 7); c.fill(); }
@@ -69,6 +77,7 @@ var Dessin = (function () {
 
   // Le grand tableau de la course, au bord de la piste. Le texte est redessiné à chaque image par la TV.
   function tableau(c, T) {
+    if (la(decor(T.id))) return; // déjà dans le décor
     var x = T.tableau[0], y = T.tableau[1]; c.fillStyle = "rgba(20,16,50,.25)"; rond(c, x - 156, y - 66, 320, 160, 20); c.fill();
     c.fillStyle = "#4a4a72"; c.fillRect(x - 120, y + 70, 14, 26); c.fillRect(x + 106, y + 70, 14, 26);
     c.fillStyle = "#fff"; rond(c, x - 162, y - 82, 324, 164, 22); c.fill(); c.fillStyle = "#17172b"; rond(c, x - 155, y - 75, 310, 150, 16); c.fill();
@@ -77,8 +86,11 @@ var Dessin = (function () {
   function teinte(h, k) { var n = parseInt(h.slice(1), 16), v = [n >> 16, n >> 8 & 255, n & 255].map(function (x) { return Math.round(k > 0 ? x + (255 - x) * k : x * (1 + k)); }); return "rgb(" + v.join(",") + ")"; }
   function rond(c, x, y, l, h, r) { r = Math.min(r, l / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + l, y, x + l, y + h, r); c.arcTo(x + l, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + l, y, r); c.closePath(); }
   // Un tremplin, nez dans le sens de la course.
+  var ombreTremplin = null;
   function tremplin(c, x, y, a) {
-    var i; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = "rgba(15,12,20,.35)"; rond(c, -30, -36, 72, 80, 8); c.fill(); c.fillStyle = "#e8eaee"; rond(c, -34, -38, 68, 76, 8); c.fill(); c.fillStyle = "#c22b45"; c.fillRect(22, -36, 11, 72);
+    var i = image("decors/tremplin.png");
+    if (la(i)) { if (!ombreTremplin) ombreTremplin = silhouette(i, 200); c.save(); c.globalAlpha = .4; c.translate(x + 4, y + 9); c.rotate(a); c.drawImage(ombreTremplin, -45, -45, 90, 90); c.restore(); objet(c, "tremplin", x, y, a); return; }
+    c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = "rgba(15,12,20,.35)"; rond(c, -30, -36, 72, 80, 8); c.fill(); c.fillStyle = "#e8eaee"; rond(c, -34, -38, 68, 76, 8); c.fill(); c.fillStyle = "#c22b45"; c.fillRect(22, -36, 11, 72);
     c.fillStyle = "#2b2e36"; for (i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-28 + i * 16, -24); c.lineTo(-20 + i * 16, -24); c.lineTo(-6 + i * 16, 0); c.lineTo(-20 + i * 16, 24); c.lineTo(-28 + i * 16, 24); c.lineTo(-14 + i * 16, 0); c.closePath(); c.fill(); } c.restore();
   }
   // Un motif par joueur, en plus de la couleur.
@@ -111,5 +123,5 @@ var Dessin = (function () {
     c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 2; c.lineCap = "round"; c.beginPath(); c.moveTo(-17, -10.8); c.lineTo(6, -10.8); c.stroke();
     c.fillStyle = "#fff6c9"; [-9, 9].forEach(function (y) { c.beginPath(); c.arc(23.5, y, 2.4, 0, 7); c.fill(); });
   }
-  return { IMAGES: IMAGES, NOMS: NOMS, THEMES: THEMES, image: image, pose: pose, charger: charger, fond: fond, tableau: tableau, tremplin: tremplin, voiture: voiture, teinte: teinte, rond: rond };
+  return { IMAGES: IMAGES, NOMS: NOMS, THEMES: THEMES, image: image, pose: pose, charger: charger, fond: fond, tableau: tableau, tremplin: tremplin, decor: decor, objet: objet, silhouette: silhouette, voiture: voiture, teinte: teinte, rond: rond };
 })();

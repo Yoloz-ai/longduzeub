@@ -8,7 +8,7 @@
   function ieme(n) { return n + (n === 1 ? "er" : "e"); }
   var ROBOTS = ["Bip", "Zou", "Pif", "Paf", "Toc", "Kit", "Bob", "Zaz"];
   var C = Moteur.COULEURS, toile = $("jeu"), decor = $("fond"), jc = toile.getContext("2d"), fc = decor.getContext("2d"), ech = 1, petit = false;
-  var course = null, piste = null, etape = "demo", cle = "", gens = {}, sprites = {}, photos = {}, grains = [], textes = [], rangs = {}, depart = 0, chiffre = -1, dernier = 0, lents = 0, images = 0, resultat = null, renvoi = 0, premierPret = 0, folieFin = 0, tempsFin = 0, record = null, arriveeFin = 0, arriveeVue = "", annonces = [];
+  var course = null, piste = null, etape = "demo", cle = "", gens = {}, sprites = {}, ombres = {}, photos = {}, grains = [], textes = [], rangs = {}, depart = 0, chiffre = -1, dernier = 0, lents = 0, images = 0, resultat = null, renvoi = 0, premierPret = 0, folieFin = 0, tempsFin = 0, record = null, arriveeFin = 0, arriveeVue = "", annonces = [];
   // fantome : le meilleur tour gardé, { t, p, c, pts: [x, y, x, y…] } un point tous les dixièmes ; traces : le tour en cours de chacun.
   var pause = false, fantome = null, fantomeNeuf = false, fantomeDepart = -1, traces = {}, prochaineTrace = 0, derniereArrivee = null, aPhoto = null, photoFin = 0;
   // hauts : ce que chacun a fait de remarquable pendant toute la coupe ; tete1 : la voiture en tête, pour annoncer les dépassements.
@@ -17,9 +17,10 @@
   // Pour chaque joueur : pseudo, photo, c (couleur), pret, vu (dernier message), envoye (dernier état reçu par son téléphone).
 
   /* ---------- Dessin ---------- */
-  function taille() { var l = Math.min($("tv").clientWidth * Math.min(window.devicePixelRatio || 1, 2), petit ? 1100 : 1920); ech = l / 1600; toile.width = decor.width = Math.round(l); toile.height = decor.height = Math.round(l * 9 / 16); sprites = {}; peindre(); }
-  function peindre() { if (!piste) return; fc.setTransform(ech, 0, 0, ech, 0, 0); Dessin.fond(fc, piste); if (etape !== "demo") Dessin.tableau(fc, piste); }
+  function taille() { var l = Math.min($("tv").clientWidth * Math.min(window.devicePixelRatio || 1, 2), petit ? 1100 : 1920); ech = l / 1600; toile.width = decor.width = Math.round(l); toile.height = decor.height = Math.round(l * 9 / 16); sprites = {}; ombres = {}; peindre(); }
+  function peindre() { if (!piste) return; var i = Dessin.decor(piste.id); if (!i.complete && !i.suivi) { i.suivi = true; i.addEventListener("load", peindre); } fc.setTransform(ech, 0, 0, ech, 0, 0); Dessin.fond(fc, piste); if (etape !== "demo") Dessin.tableau(fc, piste); }
   function sprite(c) { return sprites[c] || (sprites[c] = Dessin.voiture(C[c], Math.max(1.2, ech * 1.7), c)); }
+  function ombre(c) { var i = Dessin.image("auto-" + C[c].slice(1)); if (!(i.complete && i.naturalWidth)) return sprite(c); return ombres[c] || (ombres[c] = Dessin.silhouette(i, 96)); }
   function grain(x, y, c, n, force, r) { for (var i = 0; i < n && grains.length < 170; i++) { var a = Math.random() * 6.28, f = force * (.3 + Math.random() * .7); grains.push({ x: x, y: y, vx: Math.cos(a) * f, vy: Math.sin(a) * f, c: c, r: r * (.5 + Math.random() * .7), vie: 1, vite: 1.3 + Math.random() }); } }
   function texte(x, y, t, c) { textes.push({ x: x, y: y, t: t, c: c || "#fff", vie: 1 }); }
   function photo(g) { if (!g.photo) return null; var p = photos[g.photo]; if (!p) { p = photos[g.photo] = new Image(); p.src = g.photo; } return p.complete && p.naturalWidth ? p : null; }
@@ -37,17 +38,17 @@
   }
   function dessiner(dt, h) {
     var i, v, b, s, k, t, q, V = course.voitures.slice().sort(function (a, b) { return (a.vol > 0) - (b.vol > 0) || a.y - b.y; }), saut;
-    jc.setTransform(ech, 0, 0, ech, 0, 0); jc.clearRect(0, 0, 1600, 900); if (etape !== "demo") tableau();
+    jc.setTransform(ech, 0, 0, ech, 0, 0); jc.clearRect(0, 0, 1600, 900); if (etape !== "demo") tableau(); else if (Dessin.decor(piste.id).naturalWidth) { jc.textAlign = "center"; jc.textBaseline = "middle"; jc.fillStyle = "#fff"; jc.font = "800 40px 'Host Grotesk',Arial,sans-serif"; jc.fillText("Course de fous", piste.tableau[0], piste.tableau[1]); }
     if (course.folie && course.folie.nom === "verglas") { jc.globalAlpha = Math.min(.38, course.folie.reste); jc.strokeStyle = "#e6f7ff"; jc.lineWidth = piste.demi * 2; jc.lineJoin = "round"; jc.beginPath(); for (i = 0; i < piste.n; i += 2) jc.lineTo(piste.p[i].x, piste.p[i].y); jc.closePath(); jc.stroke(); jc.globalAlpha = 1; }
-    for (i = 0; i < course.accels.length; i++) { b = course.accels[i]; jc.save(); jc.translate(b.x, b.y); jc.rotate(b.a); jc.fillStyle = "#141618"; Dessin.rond(jc, -40, -34, 80, 68, 14); jc.fill(); for (k = 0; k < 3; k++) { jc.fillStyle = Math.floor(h / 110) % 3 === k ? "#fff27a" : "#ff9a1f"; t = -30 + k * 21; jc.beginPath(); jc.moveTo(t, -24); jc.lineTo(t + 9, -24); jc.lineTo(t + 24, 0); jc.lineTo(t + 9, 24); jc.lineTo(t, 24); jc.lineTo(t + 14, 0); jc.closePath(); jc.fill(); } jc.restore(); }
+    for (i = 0; i < course.accels.length; i++) { b = course.accels[i]; jc.save(); jc.translate(b.x, b.y); jc.rotate(b.a); s = Dessin.objet(jc, "accel", 0, 0); if (!s) { jc.fillStyle = "#141618"; Dessin.rond(jc, -40, -34, 80, 68, 14); jc.fill(); } for (k = 0; k < 3; k++) { if (s && Math.floor(h / 110) % 3 !== k) continue; jc.fillStyle = Math.floor(h / 110) % 3 === k ? "#fff27a" : "#ff9a1f"; t = -30 + k * 21; jc.beginPath(); jc.moveTo(t, -24); jc.lineTo(t + 9, -24); jc.lineTo(t + 24, 0); jc.lineTo(t + 9, 24); jc.lineTo(t, 24); jc.lineTo(t + 14, 0); jc.closePath(); jc.fill(); } jc.restore(); }
     for (i = 0; i < course.sauts.length; i++) Dessin.tremplin(jc, course.sauts[i].x, course.sauts[i].y, course.sauts[i].a);
-    for (i = 0; i < course.huiles.length; i++) { b = course.huiles[i]; jc.fillStyle = "#101112"; jc.beginPath(); jc.arc(b.x, b.y, 24, 0, 7); jc.arc(b.x + 20, b.y + 9, 14, 0, 7); jc.arc(b.x - 19, b.y + 8, 11, 0, 7); jc.fill(); jc.fillStyle = "rgba(170,140,255,.5)"; jc.beginPath(); jc.arc(b.x - 7, b.y - 8, 7, 0, 7); jc.fill(); }
-    for (i = 0; i < course.caisses.length; i++) { b = course.caisses[i]; if (b.retour) { if (b.retour < .4) Dessin.pose(jc, "cadeau", b.x, b.y, 44 * (1 - b.retour / .4)); } else Dessin.pose(jc, "cadeau", b.x, b.y + Math.sin(h / 260 + i) * 3, 46); }
-    for (i = 0; i < course.bananes.length; i++) { b = course.bananes[i]; Dessin.pose(jc, "banane", b.x, b.y, 40 * Math.min(1, .4 + b.age * 4)); }
+    for (i = 0; i < course.huiles.length; i++) { b = course.huiles[i]; if (Dessin.objet(jc, "huile", b.x, b.y)) continue; jc.fillStyle = "#101112"; jc.beginPath(); jc.arc(b.x, b.y, 24, 0, 7); jc.arc(b.x + 20, b.y + 9, 14, 0, 7); jc.arc(b.x - 19, b.y + 8, 11, 0, 7); jc.fill(); jc.fillStyle = "rgba(170,140,255,.5)"; jc.beginPath(); jc.arc(b.x - 7, b.y - 8, 7, 0, 7); jc.fill(); }
+    for (i = 0; i < course.caisses.length; i++) { b = course.caisses[i]; k = b.retour ? 1 - b.retour / .4 : 1; if (k <= 0 || Dessin.objet(jc, "cadeau", b.x, b.y, 0, k)) continue; if (b.retour) { if (b.retour < .4) Dessin.pose(jc, "cadeau", b.x, b.y, 44 * (1 - b.retour / .4)); } else Dessin.pose(jc, "cadeau", b.x, b.y + Math.sin(h / 260 + i) * 3, 46); }
+    for (i = 0; i < course.bananes.length; i++) { b = course.bananes[i]; if (!Dessin.objet(jc, "banane", b.x, b.y, 0, Math.min(1, .4 + b.age * 4))) Dessin.pose(jc, "banane", b.x, b.y, 40 * Math.min(1, .4 + b.age * 4)); }
     dessinerFantome(h);
     for (i = 0; i < V.length; i++) {
       v = V[i]; saut = v.vol > 0 ? Math.sin(v.vol / Moteur.VOL * Math.PI) : 0; s = 57.6 * v.taille * (1 + saut * .4); t = v.a + v.angle;
-      jc.fillStyle = "rgba(13,15,18,.32)"; jc.save(); jc.translate(v.x + 3 + saut * 16, v.y + 8 * v.taille + saut * 26); jc.rotate(t); Dessin.rond(jc, -s * .46, -s * .24, s * .92, s * .48, 9); jc.fill(); jc.restore();
+      jc.save(); jc.globalAlpha = .4; jc.translate(v.x + 2.5 + saut * 16, v.y + 6.5 * v.taille + saut * 26); jc.rotate(t); jc.drawImage(ombre(gens[v.id].c), -s / 2, -s / 2, s, s); jc.restore();
       jc.save(); jc.translate(v.x, v.y - saut * 22); jc.rotate(t);
       if (v.turbo > 0) { k = s * (.35 + Math.random() * .3); jc.fillStyle = "#ff7a1f"; jc.beginPath(); jc.moveTo(-s * .42, -s * .17); jc.lineTo(-s * .42 - k, 0); jc.lineTo(-s * .42, s * .17); jc.fill(); jc.fillStyle = "#fff27a"; jc.beginPath(); jc.moveTo(-s * .42, -s * .09); jc.lineTo(-s * .42 - k * .55, 0); jc.lineTo(-s * .42, s * .09); jc.fill(); }
       if (v.abri > 0 && !v.tourne && Math.floor(h / 90) % 2) jc.globalAlpha = .45;
@@ -175,7 +176,7 @@
     // Première course : au hasard. Ensuite les derniers partent devant.
     l.forEach(function (j) { j.o = -((e.points || {})[j.id] || 0) - (e.manche ? 0 : Math.random()); }); l.sort(function (a, b) { return b.o - a.o; });
     record = (e.records || {})[e.courses[e.manche]] || null; arriveeFin = 0;
-    vider(); piste = Moteur.piste(e.courses[e.manche]); course = Moteur.course({ circuit: e.courses[e.manche], tours: e.tours || 0, joueurs: l, aide: e.aide, folies: e.folies, elan: e.elan }); etape = "pret"; peindre(); montrerPret(); dire(true);
+    vider(); e.courses.forEach(Dessin.decor); piste = Moteur.piste(e.courses[e.manche]); course = Moteur.course({ circuit: e.courses[e.manche], tours: e.tours || 0, joueurs: l, aide: e.aide, folies: e.folies, elan: e.elan }); etape = "pret"; peindre(); montrerPret(); dire(true);
   }
   function presents() { return humains().filter(function (k) { return gens[k].lien !== "coupe"; }); }
   function verifierPrets() {
@@ -315,7 +316,7 @@
   var t = TeleTV.ouvrir({ jeu: "course", etat: recu, gens: surGens, message: message, lien: function (l) { $("reseau").style.display = l === "coupe" ? "block" : "none"; } });
   if (!t) return;
   setInterval(verifierPrets, 1000);
-  Dessin.charger(Dessin.NOMS.concat(["maison", "arbre", "sapin", "tente", "tournesol", "rocher", "moai", "palmier", "cactus", "chameau", "montagne", "bonhomme", "glace", "manchot", "immeuble", "hotel", "magasin", "taxi"]), function () {
+  Dessin.charger(Dessin.NOMS.concat(["cadeau", "banane", "huile", "accel", "tremplin"].map(function (n) { return "decors/" + n + ".png"; }), ["maison", "arbre", "sapin", "tente", "tournesol", "rocher", "moai", "palmier", "cactus", "chameau", "montagne", "bonhomme", "glace", "manchot", "immeuble", "hotel", "magasin", "taxi"]), function () {
     if (!course) demo(); taille(); var r; window.addEventListener("resize", function () { clearTimeout(r); r = setTimeout(taille, 200); });
     recu(t.etat, t.phase); requestAnimationFrame(function (h) { dernier = h; image(h); });
   });

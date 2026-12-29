@@ -26,6 +26,18 @@ bash ranger.sh out/verre ../../styles/verre
 
 - Loup-garou : les images des rôles n'ont pas de contour. Il est posé par-dessus, dessiné par `node loup-garou/cartes/cadres.js`.
 
+## Les circuits de Course de fous
+Les sept circuits sont des scènes entières vues **pile du dessus**, comme les voitures, avec une seule lumière : les ombres tombent en bas à droite. Avant, maisons et arbres étaient vus de côté et les voitures 3D semblaient « pas à leur place ». Images dans `course/decors/` (les mêmes pour les trois styles) : sept fonds 1920 × 1080 et cinq objets de piste.
+
+```bash
+cd source/objets-3d/circuits
+node donnees.js desert                                          # le tracé, lu dans course/moteur.js
+blender -b --factory-startup -P circuit.py -- desert 1920 128   # rendus/circuit/desert.png, environ 1 min
+blender -b --factory-startup -P objets_piste.py                 # cadeau, banane, huile, accel, tremplin
+```
+
+`circuit.py` fait la piste et la lumière, `decors.py` les six autres lieux. Les fonds vont en JPEG (qualité 84), les objets en PNG de 216. Si un tracé change dans `moteur.js`, refaire son image, sinon la piste dessinée ne correspond plus. Le cadre du tableau est dans l'image, le texte est écrit par la TV. Une image absente : `dessin.js` reprend l'ancien décor.
+
 ## La voiture de Course de fous
 `voiture.py` : une vraie carrosserie, en vue de dessus au cadrage du jeu, 8 couleurs et trois styles, 256 × 256. Elle remplace la voiture de `petits.py autos` : ne plus lancer cette liste, elle remettrait l'ancienne. Elle tourne avec Blender installé (`blender -b`), sur carte AMD ou processeur. Mode d'emploi en tête du fichier.
 
