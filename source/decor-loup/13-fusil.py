@@ -1,21 +1,26 @@
-# Les bruits du chasseur : python 13-fusil.py fusil|recharge|enraye|tape SORTIE.wav
-# fusil : la détonation, son écho entre les maisons et dans la forêt, les oiseaux qui s'envolent. recharge : le fusil se casse, deux cartouches entrent, il se referme.
-import sys, wave, numpy as np
-F = 44100; r = np.random.default_rng(3); quoi = sys.argv[1]; N = int(F * ({"fusil": 3.1, "recharge": 1.05, "enraye": .3, "tape": .3}[quoi])); a = np.zeros(N)
-def bande(n, bas, haut):
-    f = np.fft.rfftfreq(n, 1 / F); g = 1 / (1 + (bas / np.maximum(f, 1)) ** 4) / (1 + (f / haut) ** 4); x = np.fft.irfft(np.fft.rfft(r.normal(0, 1, n)) * g, n); return x / np.abs(x).max()
-def pose(t, s, v): i = int(t * F); m = min(len(s), N - i); a[i:i + m] += v * s[:m]
-if quoi == "fusil":
-    n = int(F * 1.2); x = np.arange(n) / F
-    c = 1.5 * bande(n, 60, 9000) * np.exp(-x * 55) + 1.1 * bande(n, 50, 1700) * np.exp(-x * 15) + 1.2 * np.sin(2 * np.pi * (48 * x + 3.2 * (1 - np.exp(-x * 26)))) * np.exp(-x * 11); pose(0, np.tanh(c * 1.8), 1)
-    for t, v, h in ((.13, .3, 2200), (.27, .24, 1600), (.46, .2, 1100), (.74, .13, 800)): m = int(F * .9); y = np.arange(m) / F; pose(t, bande(m, 70, h) * np.exp(-y * 7) * np.minimum(1, y / .02), v)
-    m = int(F * 2.2); y = np.arange(m) / F; pose(.1, bande(m, 60, 700) * np.exp(-y * 2.1), .12)
-    for k in range(7):                          # battements d'ailes
-        m = int(F * 1.5); y = np.arange(m) / F; b = np.maximum(0, np.sin(2 * np.pi * (9.5 + k * .7) * y + k)) ** 5; pose(.35 + k * .06, bande(m, 500, 3200) * b * np.minimum(1, y * 6) * np.exp(-y * 2.2), .06)
-else:
-    def clac(t, v, f0):
-        n = int(F * .16); x = np.arange(n) / F; pose(t, bande(n, 900, 7500) * np.exp(-x * 120) + sum(p * np.sin(2 * np.pi * f0 * q * x) * np.exp(-x * z) for q, p, z in ((1, .55, 48), (1.73, .35, 70), (2.62, .25, 95))) + .6 * np.sin(2 * np.pi * 150 * x) * np.exp(-x * 60), v)
-    # enraye : le chien claque à vide. tape : un coup sourd de la main sur le fusil.
-    for c in {"recharge": ((.03, .8, 1150), (.1, .35, 1900), (.34, .3, 720), (.46, .32, 760), (.64, 1, 980), (.67, .5, 1700)), "enraye": ((.01, 1, 2100), (.055, .35, 2900)), "tape": ((.01, 1, 330), (.018, .3, 1250))}[quoi]: clac(*c)
-a = np.tanh(a / np.abs(a).max() * 1.35); a *= .8 / np.abs(a).max(); a[-2500:] *= np.linspace(1, 0, 2500)
-w = wave.open(sys.argv[2], "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(F); w.writeframes((a * 32767).astype("<i2").tobytes()); w.close()
+# Les bruits du chasseur, montés à partir de vrais enregistrements : python 13-fusil.py FFMPEG DOSSIER_BRUITS
+# Sources : source/sons/bigsoundbank/ (Joseph Sardin, bigsoundbank.com, CC0) : fusil de chasse dehors, chien d'une arme, culasse.
+# fusil : le coup et son écho. recharge : la carte (ouvre, deux cartouches, referme). enraye : le chien claque à vide. secoue : la culasse qui bouge. tape : un coup sur la culasse.
+import os, subprocess, sys
+import numpy as np
+F = 44100; FF, S = sys.argv[1:3]; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sons", "bigsoundbank")
+def lire(n): return np.frombuffer(subprocess.run([FF, "-v", "error", "-i", os.path.join(D, n + ".mp3"), "-ac", "1", "-ar", str(F), "-f", "f32le", "-"], capture_output=True, check=True).stdout, "<f4").astype(float)
+def bout(a, t, u): b = a[int(t * F):int(u * F)].copy(); n = min(len(b) // 4, 600); b[-n:] *= np.linspace(1, 0, n); b[:40] *= np.linspace(0, 1, 40); return b / np.abs(b).max()
+def grave(a, k): return np.interp(np.arange(0, len(a) - 1, k), np.arange(len(a)), a)   # k < 1 : plus grave et plus long
+def monter(duree, *l):
+    a = np.zeros(int(duree * F))
+    for t, b, v in l: i = int(t * F); m = min(len(b), len(a) - i); a[i:i + m] += v * b[:m]
+    return a
+def ecrire(nom, a, filtre="anull"):
+    a = a / np.abs(a).max() * .9; subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(F), "-ac", "1", "-i", "-", "-af", filtre + ",alimiter=limit=0.89:level=false", "-b:a", "128k", os.path.join(S, nom + ".mp3")], input=a.astype("<f4").tobytes(), check=True)
+tir, chien, culasse = lire("fusil-de-chasse-2853"), lire("chien-1992"), lire("culasse-1986")
+coup = tir[int(.057 * F):]; coup = coup / np.abs(coup).max()
+# le vrai coup, le même en plus grave pour le corps, et l'écho de la plaine remonté : l'enveloppe est resserrée (puissance .5) pour qu'un téléphone le fasse entendre
+mix = monter(2.4, (0, coup, 1), (.002, grave(coup, .6), .9), (.31, grave(coup, .5), .13)); mix /= np.abs(mix).max()
+env = np.sqrt(np.convolve(mix ** 2, np.ones(1323) / 1323, "same")) + 1e-3; mix = np.tanh(2.6 * mix * (env / env.max()) ** -.5) * np.minimum(1, (2.4 - np.arange(len(mix)) / F) / 1.5) ** 1.5
+ecrire("fusil", mix, "bass=g=4:f=130")
+ouvre, ferme, clic = bout(culasse, .055, .2), bout(culasse, .345, .42), bout(chien, .075, .16)
+ecrire("recharge", monter(1.05, (.03, ouvre, .75), (.34, grave(clic, .7), .4), (.46, grave(clic, .75), .45), (.64, grave(ferme, .85), 1)))
+ecrire("enraye", monter(.4, (0, clic, 1), (.075, grave(clic, .8), .35)), "bass=g=3:f=250")
+ecrire("secoue", monter(.55, (0, bout(culasse, .055, .42), 1), (.25, ouvre, .6)))
+ecrire("tape", monter(.3, (0, grave(ferme, .7), 1), (0, grave(clic, .45), .5)), "bass=g=4:f=200")

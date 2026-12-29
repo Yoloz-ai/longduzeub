@@ -406,7 +406,7 @@
         S.gens.forEach(function (q, k) { plier(q, q.amp * (k % 2 ? 1.1 : -.7), 480); var e = boite("fumee", S.scene), w = q.h * .16, s = q.p[0] < S.x ? 1 : -1, x = q.p[0] * L / 100 + s * q.h * .2, y = q.p[1] * H / 100 - q.h * .74; e.style.width = e.style.height = w + "px"; e.style.left = x + "px"; e.style.top = y + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-50%) translate(" + s * w * .7 + "px," + -w * .3 + "px) scale(1)", opacity: .9, offset: .3 }, { transform: "translate(-50%,-50%) translate(" + s * w * 1.6 + "px," + -w + "px) scale(1.8)", opacity: 0 }], 850, { delay: k * 45, easing: "ease-out" }); menage(e, 1500); });
       });
       a(t + 980, function () {
-        lever(S, -10, 160); son("tape");
+        lever(S, -10, 160); son("secoue");
         anime(S.canon.d, [{ transform: "rotate(0)" }, { transform: "translate(-6%,-14%) rotate(-24deg)" }, { transform: "translate(6%,3%) rotate(16deg)" }, { transform: "translate(-6%,-12%) rotate(-22deg)" }, { transform: "translate(6%,3%) rotate(16deg)" }, { transform: "rotate(-10deg)" }], 480, { fill: "none", easing: "linear" });
         anime(p.i, [{ transform: "none" }, { transform: "translateX(-5%) rotate(-6deg)" }, { transform: "translateX(5%) rotate(6deg)" }, { transform: "translateX(-5%) rotate(-6deg)" }, { transform: "translateX(2%) rotate(2deg)" }, { transform: "none" }], 480, { fill: "none", easing: "linear" });
       });
