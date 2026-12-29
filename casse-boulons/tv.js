@@ -11,7 +11,7 @@
   function photo(id) { var p = fiches[id] && fiches[id].photo || ""; return /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(p) ? p : ""; }
   function visage(id) { var p = photo(id), g = gens(id); return '<span class="tete" style="border-color:' + g.coul + (p ? ";background-image:url(" + p + ')">' : ";background-color:" + g.coul + '">' + propre(g.pseudo.charAt(0).toUpperCase())) + "</span>"; }
   // Les tanks affichés hors du combat : [toile, identifiant, joie, décalage], redessinés par la boucle. Assez de place à droite pour le canon et sa flamme.
-  function portrait(c, id, joie, d) { var k = { c: c, id: id, joie: joie, d: d }; tanks.push(k); if (calme) Dessin.pret(function () { peindreTank(k, 1); }); else peindreTank(k, +new Date() / 1000 % 1e4); }
+  function portrait(c, id, joie, d) { var k = { c: c, id: id, joie: joie, d: d }; tanks.push(k); if (calme) { peindreTank(k, 1); Dessin.pret(function () { peindreTank(k, 1); }, []); } else peindreTank(k, +new Date() / 1000 % 1e4); }
   function peindreTank(k, t) {
     var x = k.c.getContext("2d"), L = k.c.width, r = calme || k.joie ? -1 : (t + k.d * .9) % 5 - 1; if (!e || !e.types || !e.types[k.id]) return; x.clearRect(0, 0, L, k.c.height);
     Dessin.robot(x, e.types[k.id], gens(k.id).coul, L * .37, k.c.height * .6, L * .335, { t: t, d: k.d, s: 1, joie: k.joie, photo: photos()[k.id], recul: r > 0 ? Math.pow(.006, r) : 0 });

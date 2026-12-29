@@ -119,9 +119,16 @@ var Dessin = (function () {
     crapule: { corps: [90, 218], vitre: [190, 125, 142, 88], canon: [80, 62, 112], axe: -10, lueur: "#b6f23c", feu: ["#fbffd6", "#cdf64a", "#6fb31a"] },
     bourrin: { corps: [102, 200], vitre: [166, 53, 93, 80], canon: [74, 48, 160], axe: -10, lueur: "#ffc93c", feu: ["#fff3c4", "#ffc93c", "#f0452e"] }
   };
-  // La version Blender : une feuille de 8 images de la caisse (soufflet, volets, lave) puis 8 des chenilles, 4 par ligne.
-  // cel : [largeur, hauteur de la caisse, hauteur des chenilles], bas : où commencent les chenilles, sol : où elles touchent terre, pas : ce qu'avance un maillon à l'écran. Le reste comme TANKS.
-  var NEUFS = { fournaise: { cel: [478, 266, 156], corps: [96, 238.9], bas: 183, sol: 335, pas: 5.69, vitre: [165.9, 108.2, 106.7, 89.2], canon: [80, 87, 96], axe: -12, lueur: "#ff7a2a", feu: ["#fff3c4", "#ffb12e", "#ff5a1f"] } };
+  // La version Blender : une feuille de 8 images du corps, puis 8 des chenilles ou des pattes, 4 par ligne, puis 4 de la tête de Bourrin.
+  // cel : [largeur, hauteur du corps, du bas, de la tête], bas : où commencent le bas et la tête, sol : où le tank touche terre, tour : la durée des 8 images du corps.
+  // pas : ce qu'avance un maillon à l'écran. plie : pour Crapule, de combien le corps monte sur chaque image des pattes. Le reste comme TANKS.
+  var NEUFS = {
+    fournaise: { cel: [376, 209, 123], corps: [95.9, 188.4], bas: [144], sol: 262, vitre: [130.9, 84.6, 84, 70.3], canon: [80, 46.2, 50.5], axe: -12, pas: 5.69, tour: 1.5, lueur: "#ff7a2a", feu: ["#fff3c4", "#ffb12e", "#ff5a1f"] },
+    givral: { cel: [388, 221, 120], corps: [101, 205.3], bas: [157], sol: 272, vitre: [147.2, 100, 86.2, 68.9], canon: [84, 49.7, 68.8], axe: -12, pas: 5.6, tour: 2.4, lueur: "#8fe3ff", feu: ["#ffffff", "#a9ecff", "#3fa9f5"] },
+    neant: { cel: [400, 260, 120], corps: [102.7, 198.1], bas: [209], sol: 324, vitre: [140.3, 140.5, 85.7, 68.5], canon: [82, 50.3, 62.2], axe: -14, tour: 2.4, lueur: "#a45bff", feu: ["#ffffff", "#d9a6ff", "#8a3dff"] },
+    crapule: { cel: [423, 284, 297], corps: [99.4, 208], bas: [17], sol: 310, vitre: [148.6, 135.4, 88, 70.4], canon: [80, 50.3, 64.2], axe: -10, plie: [5.6, 3.8, 1.9, 0, -1.9, -3.8, -5.6, -7.5], tour: 1.96, lueur: "#b6f23c", feu: ["#fbffd6", "#cdf64a", "#6fb31a"] },
+    bourrin: { cel: [427, 194, 117, 161], corps: [110.4, 190.3], bas: [127, 22], sol: 239, vitre: [136.3, 79.8, 80, 64], canon: [78, 50.3, 65.2], axe: -10, pas: 5.2, tour: 0.5, lueur: "#ffc93c", feu: ["#fff3c4", "#ffc93c", "#f0452e"] }
+  };
   // sol : [x, y, largeur, hauteur] dans le monde. Les rochers suivent les contours de cartes.js.
   // eau : [haut, milieu, fond], plein : ce qu'elle cache.
   var DECORS = {
@@ -132,7 +139,7 @@ var Dessin = (function () {
     volcan: { sol: [66.92, 154.62, 1466.15, 608.46], eau: ["#ffb03c", "#f4521c", "#8a1410"], plein: .95 }
   };
   var TOUR = { fournaise: .15, givral: .08, neant: .12, crapule: .75, bourrin: .45 }; // ce qu'il tourne en l'air
-  var IMAGES = {}, DEMANDES = {}, SORTES = [["-masque", ".png"], ["-sol", ".jpg"], ["-fond", ".jpg"]], attente = [], reste = 0, arrivees = 0, ici = "", ETAT = 0;
+  var IMAGES = {}, DEMANDES = {}, SORTES = [["-masque", ".png"], ["-sol", ".jpg"], ["-fond", ".jpg"]], attente = [], reste = 0, arrivees = 0, ici = "", ETAT = 0, PETIT = null;
   function image(f, bien, rate) { var i = new Image(); i.onload = bien; i.onerror = rate; i.src = f; return i; }
   // Demande les images d'un tank, une seule fois.
   function demander(type) {
@@ -154,12 +161,27 @@ var Dessin = (function () {
   function decorNeuf(nom) { return nom === ici && ETAT === 1 ? DECORS[nom] : null; }
   // Le corps du tank, posé en (0, 0), tourné vers la droite. Rend faux si aucune image n'est là.
   function corpsDuTank(x, type, o) {
-    var T = neuf(type), im, z, l, c, i, f, y = 0; if (!T) { T = TANKS[type]; im = IMAGES[type + "-corps"]; if (!bonne(im)) return false; z = T.corps[0] / im.naturalWidth; x.drawImage(im, -T.corps[1] * z, -im.naturalHeight * z, im.naturalWidth * z, im.naturalHeight * z); return true; }
-    im = IMAGES[type + "-3d"]; c = T.cel; l = c[0]; z = T.corps[0] / l; f = ((o.t || 0) + (o.d || 0) * 1.7) % 1.5 / 1.5 * 8; i = Math.floor(f); f -= i;
-    function vue(n, y, h, b) { x.drawImage(im, n % 4 * l, y + (n > 3 ? h : 0), l, h, -T.corps[1] * z, (b - T.sol) * z, l * z, h * z); }
-    // La caisse passe en douceur d'une image à l'autre, au même rythme que le soufflet de pose().
-    vue(i, 0, c[1], 0); if (f > .1) { y = x.globalAlpha; x.globalAlpha = y * f; vue((i + 1) % 8, 0, c[1], 0); x.globalAlpha = y; }
-    f = ((o.route || 0) / T.pas - (o.recul || 0) * 2) % 1; vue(Math.floor((f < 0 ? f + 1 : f) * 8) % 8, 2 * c[1], c[2], T.bas); return true;
+    var T = neuf(type), im, z, l, c, i, f, e, y = 0; if (!T) { T = TANKS[type]; im = IMAGES[type + "-corps"]; if (!bonne(im)) return false; z = T.corps[0] / im.naturalWidth; x.drawImage(im, -T.corps[1] * z, -im.naturalHeight * z, im.naturalWidth * z, im.naturalHeight * z); return true; }
+    c = T.cel; l = c[0]; z = T.corps[0] / l; im = feuille(type + "-3d", x === PETIT); f = ((o.t || 0) + (o.d || 0) * 1.7) % T.tour / T.tour * 8; i = Math.floor(f); f -= i;
+    function vue(n, y, h, b) { x.drawImage(im, n % 4 * l * im.k, (y + (n > 3 ? h : 0)) * im.k, l * im.k, h * im.k, -T.corps[1] * z, (b - T.sol) * z, l * z, h * z); }
+    // Le corps passe en douceur d'une image à l'autre. Les pistons de Bourrin vont trop vite pour ça.
+    y = o.monte || 0; if (y) x.translate(0, -y); vue(i, 0, c[1], 0); if (f > .1 && T.tour > 1) { e = x.globalAlpha; x.globalAlpha = e * f; vue((i + 1) % 8, 0, c[1], 0); x.globalAlpha = e; } if (y) x.translate(0, y);
+    if (T.pas) { f = ((o.route || 0) / T.pas - (o.recul || 0) * 2) % 1; i = Math.floor((f < 0 ? f + 1 : f) * 8) % 8; } else i = T.plie ? pattes(o) : Math.floor(((o.t || 0) + (o.d || 0)) * (o.vite || o.joie ? 11 : 5.5)) % 8;
+    vue(i, 2 * c[1], c[2], T.bas[0]); if (c[3]) vue(o.charge ? 3 : o.fache || o.recul > .3 ? 2 : ((o.t || 0) + (o.d || 0) * 1.7) % 4 > 2.9 ? 1 : 0, 2 * c[1] + 2 * c[2], c[3], T.bas[1]); return true;
+  }
+  // Les pattes de Crapule : 0 tendues en l'air, 3 au repos, 7 écrasées.
+  function pattes(o) {
+    var t = o.t + (o.d || 0) * 1.7, c = t % 4.4 / .5, v = o.vy || 0, r = o.recul || 0; if (o.ko) return 6; if (o.ecrase > .05) return 7; if (r > .15) return 3 + Math.round(4 * r); if (o.vite) return v < -4 ? 0 : v < 3 ? 1 : 2; if (o.joie) { c = Math.abs(Math.sin(t * 5)); return c > .5 ? 0 : c > .25 ? 2 : 5; } if (c < 1) return c < .15 || c > .88 ? 6 : c < .7 ? 0 : 1; return Math.sin(t * 3.2) < -.5 ? 4 : 3;
+  }
+  // En petit, on part d'une feuille deux fois plus petite : réduire quatre fois d'un coup rendrait le tank flou et scintillant.
+  function feuille(n, petit) {
+    var im = IMAGES[n], c; if (!petit) { im.k = 1; return im; } if (im.demi) return im.demi;
+    c = document.createElement("canvas"); c.width = im.naturalWidth >> 1; c.height = im.naturalHeight >> 1; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); c.k = .5; return im.demi = c;
+  }
+  // Le tank entier dans une image, pour le casser en morceaux.
+  function entier(type) {
+    var T = neuf(type), im = IMAGES[type + "-corps"], c, y; if (!T) return bonne(im) ? { im: im, T: TANKS[type], l: im.naturalWidth, h: im.naturalHeight } : null; im = IMAGES[type + "-3d"];
+    if (!im.entier) { c = document.createElement("canvas"); c.width = T.cel[0]; c.height = T.sol; y = c.getContext("2d"); y.translate(T.corps[1], T.sol); y.scale(T.cel[0] / T.corps[0], T.cel[0] / T.corps[0]); corpsDuTank(y, type, { t: .33 }); im.entier = c; } return { im: im.entier, T: T, l: T.cel[0], h: T.sol };
   }
   function halo(x, a, b, r, c, k) { var g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, c); g.addColorStop(1, "rgba(0,0,0,0)"); x.save(); x.globalCompositeOperation = "lighter"; x.globalAlpha *= k; x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); x.restore(); }
   function bille(x, a, b, r, c) { var g = x.createRadialGradient(a - r * .35, b - r * .4, r * .1, a, b, r); g.addColorStop(0, c[0]); g.addColorStop(.45, c[1]); g.addColorStop(1, c[2]); if (N) rond(x, a, b, r, c[1]); else { rond(x, a, b, r); x.fillStyle = g; x.fill(); } }
@@ -171,9 +193,9 @@ var Dessin = (function () {
     x.globalAlpha = .26; poly(x, [a, b, a + l * .5, b, a + l * .22, b + h, a, b + h], "#fff"); x.globalAlpha = .16; poly(x, [a + l * .6, b, a + l * .74, b, a + l * .46, b + h, a + l * .32, b + h], "#fff"); x.restore();
   }
   function canon(x, type, a, o) {
-    var T = neuf(type) || TANKS[type], i = IMAGES[type + (neuf(type) ? "-3d-canon" : "-canon")], r = o.recul || 0, k, j, p = [], q = []; x.save(); x.translate(0, T.axe); x.rotate(a); if (Math.cos(a) < 0) x.scale(1, -1);
+    var T = neuf(type) || TANKS[type], i = IMAGES[type + (neuf(type) ? "-3d-canon" : "-canon")], r = o.recul || 0, k, j, p = [], q = []; x.save(); x.translate(0, T.axe - (o.monte || 0)); x.rotate(a); if (Math.cos(a) < 0) x.scale(1, -1);
     if (r > .4) { halo(x, T.canon[0] + 16, 0, 62, T.feu[1], .9); for (j = 0; j < 16; j++) { k = j * PI / 8; p.push(T.canon[0] + 14 + Math.cos(k) * (j % 2 ? 13 : 34 + j % 3 * 5) * (Math.cos(k) > 0 ? 1.25 : .5), Math.sin(k) * (j % 2 ? 10 : 24)); q.push(T.canon[0] + 13 + Math.cos(k) * (j % 2 ? 8 : 19) * (Math.cos(k) > 0 ? 1.2 : .5), Math.sin(k) * (j % 2 ? 6 : 13)); } poly(x, p, T.feu[2]); poly(x, q, T.feu[1]); rond(x, T.canon[0] + 13, 0, 8, T.feu[0]); }
-    if (bonne(i)) { k = T.canon[0] / (i.naturalWidth - T.canon[1]); x.drawImage(i, -T.canon[1] * k - 13 * r, -T.canon[2] * k, i.naturalWidth * k, i.naturalHeight * k); } x.restore();
+    if (bonne(i)) { k = T.canon[0] / (i.naturalWidth - T.canon[1]); x.drawImage(neuf(type) ? feuille(type + "-3d-canon", x === PETIT) : i, -T.canon[1] * k - 13 * r, -T.canon[2] * k, i.naturalWidth * k, i.naturalHeight * k); } x.restore();
   }
   // À chacun ses mouvements. Rend [dx, dy, rotation, largeur, hauteur] autour du sol, selon ce que fait le tank :
   //   au repos, en l'air (o.vite), en tirant (o.recul de 1 à 0), touché (o.aie), content (o.joie).
@@ -210,20 +232,20 @@ var Dessin = (function () {
       if (!avant) return; for (i = 0; i < 4; i++) { v = (t * .45 + i / 4) % 1; k = 3 + (i % 3) * 1.6; a = -g * 14 + Math.sin(i * 5) * 24 + Math.sin(t * 3 + i) * 3; b = -34 - v * 34; if (v > .9) { x.globalAlpha = (1 - v) * 10; rond(x, a, b, k * 1.9); x.strokeStyle = "#cdf64a"; x.lineWidth = 1.5; x.stroke(); } else { x.globalAlpha = .85; bille(x, a, b, k * (.5 + v * .7), ["#fbffd6", "#a8e02a", "#4a8a12"]); } } x.globalAlpha = 1; for (i = 0; i < 2; i++) { v = (t * .6 + i / 2) % 1; x.globalAlpha = 1 - v * .5; x.beginPath(); a = -26 + i * 50; rond(x, a, 14 + v * v * 17, 3.4 * (1 - v * .4), "#a8e02a"); poly(x, [a - 2.2, 13 + v * v * 17, a, 5 + v * v * 14, a + 2.2, 13 + v * v * 17], "#a8e02a"); } x.globalAlpha = 1;
     } else {
       if (!avant) { if (o.charge) for (i = 0; i < 5; i++) { x.globalAlpha = .7 - i * .12; trait(x, [-g * (50 + i * 9), -24 + i * 12, -g * (92 + i * 7 + Math.sin(t * 40 + i) * 12), -24 + i * 12], "#ffc93c", 5); } x.globalAlpha = 1; return; }
-      k = o.fache || o.charge || o.joie; for (i = 0; i < 2; i++) { v = t * (k ? 2.4 : 1) % 1.6 - i * .14; if (v > 0 && v < 1) { x.globalAlpha = (1 - v) * .75; rond(x, g * (34 + v * 28), 4 + i * 3 - v * 7, 3 + v * 8, k ? "#ff9a7a" : "#f4efe6"); } } for (i = 0; i < 3; i++) { v = (t * 1.3 + i / 3) % 1; x.globalAlpha = (1 - v) * .5; rond(x, -g * (40 + v * 18), -18 - v * 22, 3 + v * 6, "#3c3638"); } v = t % 4; if (!air && v > 2.9) for (i = 0; i < 4; i++) { k = (t * 3 + i / 4) % 1; x.globalAlpha = (1 - k) * .7; rond(x, -g * (24 + k * 34), 29 - k * 12, 3 + k * 6, "#c9a57a"); } if (o.fache) halo(x, 0, -4, 66, "#ff2a1a", .35 + .2 * Math.sin(t * 9)); x.globalAlpha = 1;
+      k = o.fache || o.charge || o.joie; for (i = 0; i < 2; i++) { v = t * (k ? 2.4 : 1) % 1.6 - i * .14; if (v > 0 && v < 1) { x.globalAlpha = (1 - v) * .75; rond(x, g * (34 + v * 28), 4 + i * 3 - v * 7, 3 + v * 8, k ? "#ff9a7a" : "#f4efe6"); } } for (i = 0; i < 3; i++) { v = (t * 1.3 + i / 3) % 1; x.globalAlpha = (1 - v) * .5; rond(x, -g * ((neuf(type) ? 45 : 40) + v * 14), (neuf(type) ? -26 : -18) - v * 22, 3 + v * 6, "#3c3638"); } v = t % 4; if (!air && v > 2.9) for (i = 0; i < 4; i++) { k = (t * 3 + i / 4) % 1; x.globalAlpha = (1 - k) * .7; rond(x, -g * (24 + k * 34), 29 - k * 12, 3 + k * 6, "#c9a57a"); } if (o.fache) halo(x, 0, -4, 66, "#ff2a1a", .35 + .2 * Math.sin(t * 9)); x.globalAlpha = 1;
     }
   }
   // o : { angle, s, vx, vy, t, ko, aie, gel, poison, feu, bouclier, punch, recul, saut, charge, joie, photo, sanscanon }
   function robot(x, type, coul, a, b, taille, o) {
     o = o || {}; demander(type); var N3 = neuf(type), T = N3 || TANKS[type], k = taille / 60, i, v = o.vy || 0, h = o.vx || 0, ang, im = IMAGES[type + "-corps"], z, g, p, n; if (!T) return; o.t = o.t || 0; o.vite = Math.abs(v) + Math.abs(h) > 2.5;
-    ang = o.angle; if (ang === undefined) ang = o.s < 0 ? PI + .35 : -.35; g = Math.cos(ang) < 0 ? -1 : 1; o.rx = Math.cos(ang); o.ry = Math.sin(ang); if (o.gel) { o = copie(o); o.t = 2; } p = pose(type, o);
+    ang = o.angle; if (ang === undefined) ang = o.s < 0 ? PI + .35 : -.35; g = Math.cos(ang) < 0 ? -1 : 1; o.rx = Math.cos(ang); o.ry = Math.sin(ang); if (o.gel) { o = copie(o); o.t = 2; } p = pose(type, o); if (N3 && N3.plie) o.monte = N3.plie[pattes(o)];
     x.save(); x.translate(a, b); x.scale(k, k); if (o.tourne) x.rotate(o.tourne); if (o.ecrase) { z = type === "crapule" ? 1.8 : type === "neant" ? .4 : 1; x.translate(0, 30); x.scale(1 + o.ecrase * z, 1 - o.ecrase * z); x.translate(0, -30); }
     if (!o.sanscanon) autour(x, type, g, o, false);
     for (n = type === "neant" && o.aie ? 2 : 0; n >= 0; n--) { // Néant touché : deux doubles violets décalés
       x.save(); if (n) { x.globalAlpha = .35; x.translate((n - 1.5) * 34, 0); } x.translate(p[0], 31 + p[1]); x.rotate(p[2]); x.scale(p[3], p[4]); x.translate(0, -31); if (!o.sanscanon) canon(x, type, ang - p[2], o); x.translate(0, 31);
       if (N3 || bonne(im)) {
         z = T.corps[0] / (N3 ? T.cel[0] : im.naturalWidth); x.save(); x.scale(g, 1); corpsDuTank(x, type, o); x.restore();
-        pilote(x, (g > 0 ? T.vitre[0] - T.corps[1] : T.corps[1] - T.vitre[0] - T.vitre[2]) * z, (T.vitre[1] - (N3 ? T.sol : im.naturalHeight)) * z, T.vitre[2] * z, T.vitre[3] * z, coul, o); halo(x, 0, -26, 46, T.lueur, .12 + .1 * Math.sin(o.t * 3 + (o.d || 0)) + (o.recul || 0) * .4);
+        pilote(x, (g > 0 ? T.vitre[0] - T.corps[1] : T.corps[1] - T.vitre[0] - T.vitre[2]) * z, (T.vitre[1] - (N3 ? T.sol : im.naturalHeight)) * z - (o.monte || 0), T.vitre[2] * z, T.vitre[3] * z, coul, o); halo(x, 0, -26, 46, T.lueur, .12 + .1 * Math.sin(o.t * 3 + (o.d || 0)) + (o.recul || 0) * .4);
       } x.restore();
     }
     if (!o.sanscanon) autour(x, type, g, o, true);
@@ -236,7 +258,7 @@ var Dessin = (function () {
   function copie(o) { var r = {}, k; for (k in o) r[k] = o[k]; return r; }
   // La fin de chaque tank, v de 0 à 1 : il fond en geyser, se brise en glaçons, s'aspire lui-même, gonfle et éclate, ou part en morceaux.
   function mort(x, m, taille) {
-    var im = IMAGES[m.type + "-corps"], ca = IMAGES[m.type + "-canon"], T = TANKS[m.type], v = m.v, z, i, j, k, l, h, a, al = bruit(Math.round(m.x) + 7), g = m.g; if (!bonne(im) && !neuf(m.type)) return; x.save(); x.translate(m.x, m.y); x.scale(taille / 60, taille / 60); if (bonne(im)) { z = T.corps[0] / im.naturalWidth; l = im.naturalWidth; h = im.naturalHeight; }
+    var en = entier(m.type), im, ca, T, v = m.v, z, i, j, k, l, h, a, al = bruit(Math.round(m.x) + 7), g = m.g; if (!en) return; T = en.T; im = en.im; l = en.l; h = en.h; z = T.corps[0] / l; ca = IMAGES[m.type + (neuf(m.type) ? "-3d-canon" : "-canon")]; x.save(); x.translate(m.x, m.y); x.scale(taille / 60, taille / 60);
     if (m.type === "fournaise") { k = v < .35 ? 1 : Math.max(0, 1 - (v - .35) / .5); x.save(); x.translate(Math.sin(v * 160) * 3, 31); x.scale(g * (1 + (1 - k) * .5), Math.max(.02, k)); corpsDuTank(x, m.type, { t: .33 }); x.restore(); halo(x, 0, 0, 150, "#ff6a1f", 1 - v); k = Math.sin(Math.min(1, v * 1.15) * PI); poly(x, [-24 * k, 31, -12 * k, 31 - 190 * k, 0, 31 - 260 * k, 13 * k, 31 - 180 * k, 25 * k, 31], "#ff6a1f"); poly(x, [-13 * k, 31, -5 * k, 31 - 130 * k, 0, 31 - 200 * k, 6 * k, 31 - 125 * k, 14 * k, 31], "#ffe08a"); for (i = 0; i < 14; i++) { a = (al() - .5) * 260 * v; bille(x, a, -90 - al() * 160 * v + 480 * v * v, 9 * (1 - v * .6), ["#fff3a8", "#ff9a2a", "#c22a10"]); } }
     else if (m.type === "givral") { if (v < .22) { x.translate(Math.sin(v * 200) * 2, 31); x.scale(g, 1); x.drawImage(im, -T.corps[1] * z, -h * z, l * z, h * z); x.globalAlpha = v * 3.4; poly(x, [-50, 0, -54, -40, -30, -76, 24, -80, 50, -46, 50, 0], "#dff8ff"); } else { k = (v - .22) / .78; for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) { x.save(); a = (i - 1.5) * 1.3 + (al() - .5); x.globalAlpha = Math.min(1, (1 - k) * 2); x.translate(((i + .5) / 4 * l - T.corps[1]) * z + a * 95 * k, 31 - (1 - (j + .5) / 3) * h * z - (60 + al() * 130) * k + 330 * k * k); x.rotate((al() - .5) * 9 * k); x.drawImage(im, i * l / 4, j * h / 3, l / 4, h / 3, -l * z / 8, -h * z / 6, l * z / 4, h * z / 3); x.globalAlpha *= .5; poly(x, [-13, -11, 7, -15, 15, 4, 2, 14, -13, 9], "#c9f4ff"); x.restore(); } } }
     else if (m.type === "neant") { k = Math.max(0, 1 - v * 1.35); halo(x, 0, 0, 40 + 110 * Math.sin(v * PI), "#a45bff", .9); x.save(); x.rotate(v * v * 16 * g); for (i = 0; i < 7; i++) { x.rotate(PI * 2 / 7); x.globalAlpha = .6 * (1 - v); poly(x, [14, -4, 150 * (1 - v) + 20, 26, 120 * (1 - v) + 16, 44, 12, 8], i % 2 ? "#8f5bff" : "#5a35b8"); } x.globalAlpha = 1; x.scale(k * g, k * (1 + v)); if (k > .02) x.drawImage(im, -T.corps[1] * z, 31 - h * z, l * z, h * z); x.restore(); rond(x, 0, 0, 26 * Math.sin(v * PI), "#0c0620"); if (v > .78) { x.globalAlpha = 1 - v; rond(x, 0, 0, (v - .78) * 700); x.strokeStyle = "#d9a6ff"; x.lineWidth = 10; x.stroke(); } }
@@ -344,7 +366,7 @@ var Dessin = (function () {
       u = L / 2 - c.x * z + Math.sin(t * 71) * secousse * z; v = A / 2 - c.y * z + Math.cos(t * 83) * secousse * z; 
       // Le fond bouge un peu moins vite que le terrain ; sous l'image, on prolonge sa dernière couleur.
       s = Math.max(z * (1 + (W / c.l - 1) * -.12), L / 1990, (A) / 1290); p = [L / 2 - (W / 2 + (c.x - W / 2) * .6) * s, A / 2 - (H / 2 + (c.y - H / 2) * .6) * s]; p[0] = Math.min(200 * s, Math.max(L - 1800 * s, p[0])); p[1] = Math.min(300 * s, Math.max(A - 1000 * s, p[1])); x.drawImage(image, p[0] - 200 * s, p[1] - 300 * s, 2000 * s, 1300 * s);
-      x.setTransform(z, 0, 0, z, u, v); p = Cartes[cle].portes;
+      x.setTransform(z, 0, 0, z, u, v); p = Cartes[cle].portes; PETIT = z < 2.3 ? x : null;
       if (E.eau !== null) vague(T.eau[0], E.eau - 9, 1.1, 0);
       if (p) for (i = 0; i < 2; i++) { u = i ? W : 0; for (k = 0; k < 7; k++) { x.globalAlpha = .28 + .5 * Math.abs(Math.sin(t * 2.4 + k * 1.3)); x.fillStyle = k % 2 ? "#7dffb0" : "#2fe08a"; x.fillRect(u + (i ? -1 : 1) * (k * 4) - 3, p[0] + k * 7, 5, p[1] - p[0] - k * 14); } x.globalAlpha = 1; }
       if (E.frappe && !o.sansFrappe) zone(E.frappe.x, "#ff4d5e", 1); if (o.zone) zone(o.zone, "#ffcf5a", 1);
