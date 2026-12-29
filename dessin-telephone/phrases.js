@@ -127,4 +127,47 @@ Un selfie avec un taureau
 Une sieste sur un passage piéton
 Un château de sable avec un ascenseur
 Un secret crié dans un mégaphone
+Une grenouille qui passe le permis
+Un mouton chez le tatoueur
+Une baleine dans un bocal
+Un paresseux qui court un marathon
+Un aigle qui a le vertige
+Un caméléon dans un magasin de peinture
+Un crocodile qui se brosse les dents
+Une fourmi qui porte un réfrigérateur
+Un serpent qui fait un nœud de cravate
+Un perroquet qui répond au téléphone
+Une pomme de terre qui prend un bain de soleil
+Une banane qui met son pyjama
+Un œuf qui fait du parachute
+Un hamburger qui fait un régime
+Une carotte qui a peur d'un lapin
+Un glaçon amoureux d'un radiateur
+Une horloge en retard
+Une voiture qui mange une station-service
+Un avion qui bat des ailes
+Un bateau dans les embouteillages
+Un piano qui tombe sur un trompettiste
+Une statue qui éternue
+La tour Eiffel qui fait du limbo
+Le père Noël en vacances d'été
+Une fée qui a cassé sa baguette
+Un génie coincé dans une bouteille de ketchup
+Cendrillon en baskets
+Un loup-garou chez le toiletteur
+Un Viking qui fait du pédalo
+Un Romain dans le métro
+Un juge qui joue à cache-cache
+Un déménageur avec un éléphant sur le dos
+Un arbitre qui prend un carton rouge
+Un plongeur dans un aquarium à poissons rouges
+Une institutrice punie au coin
+Un professeur de yoga coincé dans sa posture
+Un marié qui a perdu son pantalon
+Une grand-mère au volant d'une moto
+Deux escargots qui font la course
+Trois cochons dans une décapotable
+Un duel de brosses à dents
+Une dispute entre le sel et le poivre
+Un match de tennis sous l'eau
 `.trim().split("\n");

@@ -68,3 +68,8 @@ textarea.champ{height:auto;flex:none;min-height:80px;padding:14px 16px;resize:no
 /* Téléphone couché : la feuille à gauche, le reste à droite */
 @media(orientation:landscape) and (max-height:560px){main.page.dessine{max-width:none}.dessine header{display:none}.dessine #scene{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 18px}.dessine .papier{grid-area:1/1/5/2;width:auto;height:calc(100dvh - 24px - var(--haut) - max(12px,var(--bas)))}.dessine #scene>:not(.papier){grid-column:2}.couleurs button{width:36px;height:36px}.gestes button{height:40px}.dessine #scene>.btn{align-self:end}}
 @media(prefers-reduced-motion:reduce){.feuillet.entre,.intact{animation:none}.rangee div,.galerie button{transition:none}}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{color:var(--doux);font-size:14px}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.defi{margin:0;padding:8px 14px;border-radius:16px;background:#ffd36b;color:#3a1129;font-size:15px;line-height:1.25;text-align:center}.defi b{display:block}.papier.aveugle canvas{opacity:0}

@@ -32,3 +32,9 @@ html,body{background:#041316}
 .court .score{width:29.500rem;height:6rem;padding:0 6rem 0 7rem}.court .score small{display:none}.court .score b{line-height:6rem}.court .score .rond{top:.6rem;width:4.800rem;height:4.800rem;line-height:4.800rem}.court .score i{line-height:6rem}
 .attente .logo{width:14rem;height:14rem}.attente p{margin:0;font-size:3.200rem;line-height:4rem}.code{display:block;margin:.4rem 0;font-size:8rem;line-height:9rem;font-weight:700;letter-spacing:.12em}.attente .tete{width:9.600rem;margin:0}.attente .rond{width:6rem;height:6rem;line-height:6rem;font-size:2.800rem}.attente .nom{font-size:2rem}
 .debut #scene{top:4rem;height:48rem}
+/* Le désigné, sous les projecteurs */
+.elu{position:relative}.elu .rond{position:relative}
+.elu:before{content:"";position:absolute;left:50%;top:-7rem;width:40rem;height:32rem;margin-left:-20rem;background:radial-gradient(closest-side,rgba(127,227,239,.45),rgba(127,227,239,0));animation:halo 1.6s infinite alternate}
+.plusieurs .elu:before{display:none}
+.urne.tete-de-liste{box-shadow:0 0 0 .3rem #7fe3ef}
+@keyframes halo{0%{opacity:.5;transform:scale(.9)}100%{opacity:1;transform:scale(1.080)}}

@@ -2,11 +2,20 @@
 (function () {
   "use strict";
   document.body.style.background = document.documentElement.style.background = "#070b22";
+  Scene.teinte = "#ffc93c"; var ouvert = "";
+  function camp(e, c) { return c == null ? "" : e.camps[c].nom; }
+  function voir(oui) { var b = document.querySelector(".tn-corps"); if (b) b.style.visibility = oui ? "" : "hidden"; }
+  function encore() { voir(1); if (t) ecran.photos(true); } // redessine : les entrées du tableau et de l'affiche se voient une fois la scène vide
   var t = null, vues = "", ecran = Tableau.creer(document.getElementById("tv"), {
     heure: function () { return t ? t.maintenant() : 0; },
     photo: function (id) { var i; for (i = 0; t && i < t.gens.length; i++) if (t.gens[i].id === id) return t.gens[i].photo; return ""; },
     phase: function (e, etape) {
       var finale = e.m && e.m.t === e.tours.length - 1; Sons.musique(finale && e.phase !== "fin" ? "course" : "rafale");
+      if (etape === "tirage" && ouvert !== e.id && t && t.maintenant() - e.t0 < 4000) { ouvert = e.id; voir(0); Scene.generique({ titre: "Tournoi", sous: e.camps.length + (e.equipes ? " équipes" : " joueurs") + ", une seule coupe", image: "../commun/photos/tournoi.jpg" }, encore); }
+      else if (etape === "affiche") { voir(0); Scene.bande(ecran.tour(), camp(e, e.m.a) + " contre " + camp(e, e.m.b), encore); }
+      else { Scene.arreter(); voir(1); }
+      if (etape === "vainqueur" && finale || etape === "fin") Scene.confettis();
+      if (etape === "point" && e.bilan && e.bilan.v) setTimeout(function () { var s = document.querySelector(".tn-cote.gagne .tn-score"); if (s) Scene.mouvement(s, "frappe"); }, 500);
       if (etape === "fin") return Sons.fin(e.id);
       Sons.jouer(etape === "tirage" ? "suspense" : etape === "affiche" ? finale ? "gong" : "cloche" : etape === "annonce" ? "nouvelle" : etape === "jeu" ? "depart" : etape.indexOf("rebours") === 0 ? "compte" : etape === "vainqueur" ? "applaudir" : "revele");
     }

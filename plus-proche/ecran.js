@@ -32,7 +32,7 @@ var Ecran = (function () {
   function monter(racine) {
     racine.innerHTML = ""; scene = el("scene", null, racine); heure = function () { return +new Date(); };
     function taille() { var l = window.innerWidth, h = window.innerHeight, k = Math.min(l / 1600, h / 900), t = "translate(" + (l - 1600 * k) / 2 + "px," + (h - 900 * k) / 2 + "px) scale(" + k + ")"; scene.style.webkitTransform = t; scene.style.transform = t; }
-    taille(); window.addEventListener("resize", taille);
+    taille(); window.addEventListener("resize", taille); Plateau.monter(scene, { photo: "plus-proche", fond: "#16060a", teinte: "#8a1f36", vif: "#ffd76a", clair: "#feb9bc" });
     boucle = boucle || setInterval(function () { if (vue && vue.battre) vue.battre(heure()); }, 100);
   }
 
@@ -69,7 +69,7 @@ var Ecran = (function () {
       var id = e.gens[i].id, b = placer(el("joueur", null, f), 800 - pas * n / 2 + pas * i, 694, pas); avatar(id, tete, b); html("coche", '<svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>', b).style.marginLeft = tete / 2 - 26 + "px"; el("nom", nom(id), b); files[id] = b;
     }
     return { el: f, files: files, suivre: function (x) { for (var k in files) if (x.faits.indexOf(k) >= 0) plus(files[k], "pret"); },
-      battre: function (m) { var s = Math.max(0, Math.ceil((e.fin - m) / 1000)); if (chrono.firstChild.nodeValue !== String(s)) { chrono.firstChild.nodeValue = s; if (!vue || !vue.pause) Sons.decompte(e.tour, s); if (s <= 10) { plus(chrono, "vite"); plus(f, "presse"); } } } };
+      battre: function (m) { var s = Math.max(0, Math.ceil((e.fin - m) / 1000)); if (chrono.firstChild.nodeValue !== String(s)) { chrono.firstChild.nodeValue = s; if (!vue || !vue.pause) Sons.decompte(e.tour, s); if (s <= 10) { plus(chrono, "vite"); plus(f, "presse"); Plateau.ambiance("tendu"); } } } };
   }
 
   /* ---------- La révélation ---------- */
@@ -107,7 +107,7 @@ var Ecran = (function () {
       var d = maintenant - r.t0, i, k;
       for (i = 0; i < n; i++) if (fait < 2 && d >= t.premiere + i * t.pas) for (k = 0; k < 3; k++) { if (k === 1) marques[ids[i]][1].setAttribute("class", "vu"); else plus(marques[ids[i]][k], "vu"); }
       if (d >= t.aiguille && fait === 0) { fait = 1; plus(f, "cherche"); Sons.jouer("elan"); animer(); }
-      if (d >= t.resultat && fait < 2) { fait = 2; if (d < t.resultat + 3000) Sons.jouer("revele"); if (!(d < t.resultat + 60000)) plus(f, "calme"); var x = pointer(1); plus(f, "trouve");
+      if (d >= t.resultat && fait < 2) { fait = 2; if (d < t.resultat + 3000) { Sons.jouer("revele"); Plateau.eclair("#ffd76a"); for (i = 0; i < n; i++) if (!r.rep[ids[i]].ecart) { Plateau.confettis(); break; } } Plateau.ambiance("fete"); Plateau.projecteur(G + (D - G) * but, REGLE, 520); if (!(d < t.resultat + 60000)) plus(f, "calme"); var x = pointer(1); plus(f, "trouve");
         // Le nombre passe devant les bouts de la règle : on efface celui qu'il cacherait.
         if (x < 560) plus(bouts[0], "cache"); if (x > 1040) plus(bouts[1], "cache");
         for (i = 0; i < n; i++) { var y = r.rep[ids[i]]; plus(marques[ids[i]][0], y.rang === 0 ? "premier" : y.gain > 0 ? "marque" : "rate"); marques[ids[i]][1].setAttribute("class", y.rang === 0 ? "vu premier" : y.gain > 0 ? "vu" : "vu rate"); } }
@@ -119,7 +119,7 @@ var Ecran = (function () {
 
   /* ---------- Le podium ---------- */
   function podium(e) {
-    var f = el("vue fin"), l = Moteur.classement(e), i, ordre = l.length > 2 ? [1, 0, 2] : [0, 1], haut = [300, 220, 160], n = Math.min(3, l.length), couleurs = ["#feb9bc", "#e1c8c9", "#e08a4a"], teintes = ["#ff4f8b", "#feb9bc", "#35d0ba", "#7d7bff", "#ff8a3c", "#5fdb60"];
+    var f = el("vue fin"), l = Moteur.classement(e), i, ordre = l.length > 2 ? [1, 0, 2] : [0, 1], haut = [300, 220, 160], n = Math.min(3, l.length), couleurs = ["#feb9bc", "#e1c8c9", "#e08a4a"];
     el("bravo", e.gagnants.length > 1 ? "Égalité !" : e.gagnants.length ? insecable(nom(e.gagnants[0]) + " vise juste !") : "Personne n'a marqué", f);
     for (i = 0; i < n; i++) {
       var k = ordre[i], j = l[k], rang = Moteur.place(e, j.id) - 1, h = haut[Math.min(2, rang)], x = 800 - 260 * n / 2 + 260 * i, b = placer(el("marche m" + rang, null, f), x + 10, 720 - h, 240, h); b.style.backgroundColor = couleurs[Math.min(2, rang)];
@@ -128,17 +128,22 @@ var Ecran = (function () {
     }
     var reste = l.slice(3), w = Math.min(230, 1440 / Math.max(1, reste.length));
     for (i = 0; i < reste.length; i++) { var c = placer(el("suite", null, f), 800 - w * reste.length / 2 + w * i, 752, w); avatar(reste[i].id, 58, c); el("nom", nom(reste[i].id), c); el("pts", String(e.points[reste[i].id]), c); }
-    if (e.gagnants.length) for (i = 0; i < 44; i++) { var s = el("confetti", null, f); s.style.left = Math.random() * 1600 + "px"; s.style.backgroundColor = teintes[i % 6]; s.style.webkitAnimationDelay = s.style.animationDelay = Math.random() * 3 + "s"; s.style.webkitAnimationDuration = s.style.animationDuration = 3 + Math.random() * 3 + "s"; }
     return { el: f };
   }
 
+  // Les cartons du jeu télé, posés par-dessus l'écran qui se prépare.
+  function annonce(e) {
+    var l = [], i; for (i = 0; i < e.gens.length; i++) l.push(joueurs[e.gens[i].id]);
+    if (e.phase === "question") { if (e.numero === 1 && !(e.annule && e.annule.tour === e.tour)) Plateau.candidats(e.id, "Le plus proche gagne", l, function (p, j, x, y, t) { var b = placer(el("", null, p), x, y, t, t); avatar(j.id, t, b); }); else Plateau.carton(e.id + e.tour, e.double ? "Points doublés" : "Question " + e.numero, e.q.sur ? "Une question sur " + nom(e.q.sur) : e.q.theme); }
+    else if (e.phase === "fin" && e.gagnants.length) setTimeout(Plateau.confettis, 2500);
+  }
   function montrer(o) {
     var e = o.etat, i, k; heure = e && e.pause ? function () { return e.pause; } : o.maintenant || heure; joueurs = {};
     if (!e || !e.phase) { effacer(); return; }
     for (i = 0; i < e.gens.length; i++) joueurs[e.gens[i].id] = e.gens[i];
     for (i = 0; i < (o.joueurs || []).length; i++) joueurs[o.joueurs[i].id] = o.joueurs[i];
     k = [e.id, e.tour, e.phase].join();
-    if (k !== cle) { cle = k; if (e.phase === "fin") Sons.fin(e.id); else Sons.jouer(e.phase === "question" ? "nouvelle" : "suspense"); scene.innerHTML = ""; vue = e.phase === "question" ? question(e) : e.phase === "revele" ? revelation(e) : podium(e); scene.appendChild(vue.el); }
+    if (k !== cle) { cle = k; if (e.phase === "fin") Sons.fin(e.id); else Sons.jouer(e.phase === "question" ? "nouvelle" : "suspense"); Plateau.ambiance(e.phase === "fin" ? "fete" : e.phase === "revele" ? "tendu" : "calme"); Plateau.projecteur(); annonce(e); scene.innerHTML = ""; vue = e.phase === "question" ? question(e) : e.phase === "revele" ? revelation(e) : podium(e); scene.appendChild(vue.el); }
     if (e.pause && !vue.pause) { vue.pause = el("arret", null, scene); el("", "Pause", vue.pause); el("doux", "L'hôte reprend quand tout le monde est là", vue.pause); }
     else if (!e.pause && vue.pause) { scene.removeChild(vue.pause); vue.pause = null; }
     if (vue.suivre) vue.suivre(e); if (vue.battre) vue.battre(heure());

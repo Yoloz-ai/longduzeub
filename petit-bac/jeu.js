@@ -109,7 +109,7 @@ const presents = () => s.joueurs.map(j => j.id);
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "petit-bac", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, memoire: () => ({ vues: memo.vus, maison: memo.maison }) }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "petit-bac", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, tard: true, memoire: () => ({ vues: memo.vus, maison: memo.maison }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); arbitre = null; preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -133,7 +133,7 @@ document.getElementById("retour").onclick = ev => {
   if (!s) return; ev.preventDefault(); const e = E(), joue = s.phase === "jeu" && e?.phase && e.phase !== "fin";
   Aides.partie([{ texte: "Les règles", action: regles }, s.estHote && joue && !e.pause && pausable(e) && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: arreter },
     s.estHote && joue && { texte: "Terminer la partie", detail: "On passe tout de suite au classement.", action: () => changer(x => { delete x.pause; Moteur.finir(x); }), sur: true },
-    { texte: "Quitter", detail: "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", action: quitter, sur: true }]);
+    { texte: "Quitter", detail: "Les autres continuent sans toi. Avec le code, tu pourras revenir à la manche suivante.", action: quitter, sur: true }]);
 };
 const pausable = e => e.phase !== "ecrire" || L.maintenant() > e.debut; // pas pendant le tirage de la lettre
 const arreter = () => changer(e => e.pause || e.phase === "fin" || !pausable(e) ? false : void (e.pause = L.maintenant()));
@@ -147,7 +147,7 @@ function secret() {
 const publier = etat => { const canaux = { arbitre: { membres: [], data: arbitre } }; return (etat ? L.ecrire(etat, { canaux }) : s.ecrireTout({ canaux })).catch(rate); };
 function demarrer() {
   const parManche = s.joueurs.length > 8 ? Math.max(3, memo.parManche - 1) : memo.parManche;
-  const tous = reserve(), p = Moteur.creer({ gens: s.joueurs, themes: Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.manches * parManche), memo.manches * parManche), manches: memo.manches, parManche, duree: memo.duree, dures: memo.dures, speciales: memo.speciales, defense: memo.defense, maintenant: L.maintenant() });
+  const tous = reserve(), p = Moteur.creer({ gens: s.joueurs, themes: Salon.glisser(s, Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vus], memo.manches * parManche), memo.manches * parManche), manches: memo.manches, parManche, duree: memo.duree, dures: memo.dures, speciales: memo.speciales, defense: memo.defense, maintenant: L.maintenant() + (L.lienTV === "absente" ? 0 : 3500) /* la TV présente les joueurs */ });
   const joues = p.arbitre.themes.slice(0, p.etat.manches * p.etat.parManche);
   memo.vus = [...memo.vus.filter(t => !joues.includes(t)), ...joues].slice(-400); garder();
   arbitre = p.arbitre; publier(p.etat);
@@ -176,7 +176,7 @@ function surveiller(e) {
   else if (Moteur.complet(e, presents())) changer1((x, a) => Moteur.complet(x, presents()) ? Moteur.clore(x, a, heure()) : false);
   else if (Moteur.entendu(e, presents(), heure())) changer1((x, a) => Moteur.entendu(x, presents(), heure()) ? Moteur.conclure(x, a, heure()) : false);
 }
-const continuer = e => ev => { ev.currentTarget.disabled = true; changer((x, a) => x.phase === e.phase && x.manche === e.manche && x.theme === e.theme ? Moteur.suite(x, a, heure()) : false); };
+const continuer = e => ev => { ev.currentTarget.disabled = true; changer((x, a) => x.phase === e.phase && x.manche === e.manche && x.theme === e.theme ? (x.phase === "manche" && Salon.accueillir(s, x, x.points), Moteur.suite(x, a, heure())) : false); };
 
 /* ---- Écrans */
 function suivre() {

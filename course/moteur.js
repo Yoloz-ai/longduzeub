@@ -30,7 +30,7 @@ var Moteur = (function () {
     canyon: { nom: "Le canyon", tableau: [760, 592], demi: 52, tours: 4, points: [[500, 795], [820, 790], [1070, 700], [1230, 780], [1410, 760], [1490, 600], [1390, 440], [1480, 290], [1330, 190], [1060, 210], [940, 350], [760, 420], [620, 300], [430, 200], [200, 240], [140, 430], [235, 525], [262, 605], [215, 690], [250, 765], [350, 793]], accel: [.3, .47], huile: [.6], sauts: [.036], racc: [{ de: [455, 206], a: [264, 600], points: [[360, 310], [300, 460]] }] }
   };
   // Un raccourci (racc) est un sentier étroit et boueux : plus court, mais on y roule moins vite. Un saut fait passer par-dessus tout le reste.
-  var SENTIER = 27, BOUE = .74, VOL = .8;
+  var SENTIER = 27, BOUE = .74, VOL = .8, CHARGE = .55;
 
   function borne(x, a, b) { return x < a ? a : x > b ? b : x; }
   function ecart(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
@@ -73,7 +73,7 @@ var Moteur = (function () {
     o.joueurs.forEach(function (j, i) {
       var recul = 9 + Math.floor(i / 2) * 9 + (i % 2) * 4, l = lieu((n - recul) / n, (i % 2 ? 1 : -1) * D * .42);
       var v = { id: j.id, robot: !!j.robot, auto: !!j.robot, rang: i, x: l.x, y: l.y, a: l.a, vx: 0, vy: 0, v: 0, i: n - recul, prog: -recul, cote: 0, d: 0, f: false, ordre: 0, objet: null, place: i + 1, tour: 1, fini: 0, taille: 1,
-        turbo: 0, tourne: 0, abri: 0, bouclier: 0, mini: 0, tournis: 0, huile: 0, envers: 0, attente: 0, visee: (alea() - .5) * D, talent: .86 + alea() * .1, vol: 0, racc: null, k: 0, tente: -1, angle: 0, horsPiste: false, tours: 0, debutTour: 0, tourAuto: false, meilleur: 0 };
+        turbo: 0, tourne: 0, abri: 0, bouclier: 0, mini: 0, tournis: 0, huile: 0, cale: 0, charge: 0, derapes: 0, touches: 0, envers: 0, attente: 0, visee: (alea() - .5) * D, talent: .86 + alea() * .1, vol: 0, racc: null, k: 0, tente: -1, angle: 0, horsPiste: false, tours: 0, debutTour: 0, tourAuto: false, meilleur: 0 };
       C.voitures.push(v); parId[j.id] = v;
     });
     [.2, .47, .8].forEach(function (part) { [-.6, 0, .6].forEach(function (k) { var l = lieu(part, k * D); C.caisses.push({ x: l.x, y: l.y, retour: 0 }); }); });
@@ -81,12 +81,14 @@ var Moteur = (function () {
 
     C.voiture = function (id) { return parId[id]; };
     C.commande = function (id, d, f) { var v = parId[id]; if (v) { v.ordre = borne(+d || 0, -1, 1); v.f = !!f; } };
+    // Le départ : bien placé, un coup de vitesse ; trop tôt, le moteur cale.
+    C.canon = function (id, bon) { var v = parId[id]; if (!v || v.fini) return; if (bon) v.turbo = Math.max(v.turbo, 1.1); else v.cale = .9; dire("canon", { id: id, bon: bon, x: v.x, y: v.y }); };
     C.auto = function (id, oui) { var v = parId[id]; if (v && !v.robot && !v.fini) v.auto = oui; };
 
     function toucher(v, par, quoi) {
       if (v.tourne > 0 || v.abri > 0 || v.vol > 0 || v.fini) return false;
       if (v.bouclier > 0) { v.bouclier = 0; v.abri = .8; dire("pare", { id: v.id }); return false; }
-      v.tourne = 1.05; v.abri = 2.4; v.turbo = 0; v.vx *= .3; v.vy *= .3; dire("touche", { id: v.id, par: par, quoi: quoi, x: v.x, y: v.y }); return true;
+      v.tourne = 1.05; v.abri = 2.4; v.turbo = 0; v.charge = 0; v.touches++; v.vx *= .3; v.vy *= .3; dire("touche", { id: v.id, par: par, quoi: quoi, x: v.x, y: v.y }); return true;
     }
     function tirer(v) {
       var r = C.voitures.length > 1 ? elan ? (v.place - 1) / (C.voitures.length - 1) : .5 : .5, l, s = 0, i, x;
@@ -125,8 +127,8 @@ var Moteur = (function () {
     }
 
     function bouger(v, dt) {
-      var ch, sh, av, la, but, g, q, best, bi, k, d, dx, dy, max, err, aide, large, dehors;
-      ["turbo", "tourne", "abri", "bouclier", "mini", "tournis", "huile", "vol"].forEach(function (e) { if (v[e] > 0) v[e] = Math.max(0, v[e] - dt); });
+      var glisse, ch, sh, av, la, but, g, q, best, bi, k, d, dx, dy, max, err, aide, large, dehors;
+      ["turbo", "tourne", "abri", "bouclier", "mini", "tournis", "huile", "vol", "cale"].forEach(function (e) { if (v[e] > 0) v[e] = Math.max(0, v[e] - dt); });
       if (v.auto) { v.tourAuto = true; piloter(v, dt); } else v.d = v.tournis > 0 ? -v.ordre : v.ordre;
       if (v.vol > 0) v.d *= .25;
       if (v.tourne > 0) { v.d = 0; v.angle += 13 * dt; } else v.angle = 0;
@@ -140,10 +142,15 @@ var Moteur = (function () {
       if (Math.abs(ecart(devant(v, 0).a - v.a)) > 1.75) v.envers += dt; else v.envers = 0; if (v.envers > 1.1) aide = 5;
       if (aide) v.a += borne(err, -1, 1) * aide * dt; v.a = ecart(v.a);
 
+      // Le dérapage : frein et volant ensemble. Plus il dure, plus le coup de vitesse est fort quand on lâche le frein.
+      glisse = v.f && !v.auto && !v.fini && Math.abs(v.d) > (v.charge > 0 ? .1 : .3) && v.v > 110 && !v.vol && !v.tourne && !v.racc && Math.abs(v.cote) <= D + 4;
+      if (glisse) { k = v.charge; v.charge = Math.min(2, k + dt * (.6 + .6 * Math.abs(v.d))); if (k < CHARGE && v.charge >= CHARGE) dire("etincelle", { id: v.id }); }
+      else if (!v.f || v.tourne > 0) { if (v.charge >= CHARGE && !v.f && !v.tourne) { v.turbo = Math.max(v.turbo, v.charge > 1.4 ? 1.3 : .75); v.derapes++; dire("derape", { id: v.id, x: v.x, y: v.y }); } v.charge = 0; }
+
       // La vitesse : l'avant suit le moteur, le travers s'efface plus ou moins vite selon la glisse.
       ch = Math.cos(v.a); sh = Math.sin(v.a); av = v.vx * ch + v.vy * sh; la = -v.vx * sh + v.vy * ch;
       max = 285 * (v.robot ? v.talent * (v.prog > C.voitures.gens + 12 ? .92 : 1) : 1); if (elan && v.place > 1 && !v.fini) max *= 1 + Math.min(.1, (C.voitures.tete - v.prog) / n * .35); if (v.auto && !v.robot && !v.fini) max *= .88;
-      v.horsPiste = !v.racc && !v.vol && Math.abs(v.cote) > D + 4; if (v.racc && !(v.turbo > 0)) max *= BOUE; if (v.horsPiste && !(v.turbo > 0)) max *= .55; if (v.mini > 0) max *= .62; if (v.turbo > 0) max *= 1.6; if (C.folie && C.folie.nom === "turbo") max *= 1.35; if (v.f) max *= .5; if (v.tourne > 0) max = 25; if (v.fini) max *= .6;
+      v.horsPiste = !v.racc && !v.vol && Math.abs(v.cote) > D + 4; if (v.racc && !(v.turbo > 0)) max *= BOUE; if (v.horsPiste && !(v.turbo > 0)) max *= .55; if (v.mini > 0) max *= .62; if (v.turbo > 0) max *= 1.6; if (C.folie && C.folie.nom === "turbo") max *= 1.35; if (v.f) max *= glisse ? .97 : .5; if (v.cale > 0) max = 60; if (v.tourne > 0) max = 25; if (v.fini) max *= .6;
       av += (max - av) * (max > av ? v.turbo > 0 ? 5 : 1.7 : 2.6) * dt;
       g = v.huile > 0 ? 1 : C.folie && C.folie.nom === "verglas" ? 1.7 : T.glisse; if (v.f) g = Math.min(g, 3.4); if (v.vol > 0) g = 0; la *= Math.exp(-g * dt);
       v.vx = av * ch - la * sh; v.vy = av * sh + la * ch; v.derive = la; v.x += v.vx * dt; v.y += v.vy * dt;
@@ -224,6 +231,6 @@ var Moteur = (function () {
   }
   // 72.34 -> « 1:12,3 » ; 12.34 -> « 12,3 »
   function duree(t) { var d = Math.round(t * 10), m = Math.floor(d / 600), s = Math.floor(d / 10) % 60; return (m ? m + ":" + (s < 10 ? "0" : "") : "") + s + "," + d % 10; }
-  return { duree: duree, CIRCUITS: CIRCUITS, OBJETS: OBJETS, FOLIES: FOLIES, COULEURS: COULEURS, POINTS: POINTS, VOL: VOL, piste: piste, course: course };
+  return { duree: duree, CIRCUITS: CIRCUITS, OBJETS: OBJETS, FOLIES: FOLIES, COULEURS: COULEURS, POINTS: POINTS, VOL: VOL, CHARGE: CHARGE, piste: piste, course: course };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

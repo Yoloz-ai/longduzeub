@@ -32,7 +32,7 @@ var Ecran = (function () {
     var k = Math.min(window.innerWidth / 1600, window.innerHeight / 900), d = Math.min(2, window.devicePixelRatio || 1) * k, t = "scale(" + k + ")";
     cadre.style.webkitTransform = t; cadre.style.transform = t; d = Math.max(.6, Math.min(1.6, d)); toiles[0].taille(Math.round(960 * d), Math.round(800 * d)); toiles[1].taille(Math.round(960 * d), Math.round(800 * d));
   }
-  window.addEventListener("resize", echelle); echelle();
+  window.addEventListener("resize", echelle); echelle(); Plateau.monter(cadre, { photo: "dessin", fond: "#070b1a", teinte: "#24409a", vif: "#ffd76a", clair: "#bacdfe" });
 
   /* ---------- Le dessin, rejoué en douceur ---------- */
   function garder() { if (numero >= 0) dessins[numero] = JSON.parse(JSON.stringify([toiles[0].traits, toiles[1].traits])); }
@@ -110,13 +110,23 @@ var Ecran = (function () {
     if (e.phase === "buzz") { if (jauge) jauge.style.width = Math.max(0, Math.min(100, (e.fin - t) / (e.attente || 12000) * 100)) + "%"; return; }
     if (e.phase !== "dessin" && e.phase !== "choix") return;
     r = Math.max(0, e.fin - t); p = Math.min(1, r / (e.phase === "choix" ? 20000 : e.duree)); sec = Math.ceil(r / 1000);
-    if (e.phase === "dessin" && !e.pause) Sons.decompte(e.id + e.tour, sec); cadre.className = e.phase === "dessin" && sec <= 10 && !e.pause ? "presse" : "";
+    if (e.phase === "dessin" && !e.pause) Sons.decompte(e.id + e.tour, sec); cadre.className = e.phase === "dessin" && sec <= 10 && !e.pause ? "presse" : ""; if (e.phase === "dessin") Plateau.ambiance(sec <= 10 ? "tendu" : "calme");
     secondes.firstChild ? secondes.firstChild.nodeValue = sec : secondes.appendChild(document.createTextNode(sec));
     arc.setAttribute("stroke-dashoffset", 678.6 * (1 - p)); arc.setAttribute("stroke", e.phase === "dessin" && sec <= 10 ? "#ff4a5f" : "#bacdfe");
     if (e.phase === "dessin") { p = 1 + (e.defi ? 1 : 0) + Math.min(2, Math.floor(r / e.duree * 3)); if (valeur.v !== p) { valeur.v = p; vider(valeur); mettre(valeur, el("b", "", p), document.createTextNode("point" + s(p) + " pour qui trouve")); } }
   }
   setInterval(function () { battre(); var t = heure(), k, c = ""; if (e && e.phase === "dessin" && e.bloques) { for (k in e.bloques) if (e.bloques[k] > t) c += k; if (c !== scores.v) { scores.v = c; dessinerScores(); } } }, 100);
 
+  // Les cartons et les lumières du jeu télé, une fois par changement d'étape.
+  var annoncee = "";
+  function annonce() {
+    var k = [e.id, e.tour, e.phase, e.phase === "buzz" ? e.buzz + e.fin : ""].join(), l = [], i, neuf = annoncee !== ""; if (k === annoncee) return; annoncee = k;
+    Plateau.ambiance(e.phase === "fin" || e.phase === "resultat" && e.trouve ? "fete" : e.phase === "buzz" ? "tendu" : "calme"); Plateau.projecteur();
+    if (e.phase === "choix") { if (!e.tour) { for (i = 0; i < e.gens.length; i++) l.push(gens[e.gens[i].id] || e.gens[i]); Plateau.candidats(e.id, "Dessin en direct", l, function (p, j, x, y, t) { var b = el("div"); b.style.cssText = "left:" + x + "px;top:" + y + "px"; b.appendChild(rond(j.id, t)); p.appendChild(b); }); } else Plateau.carton(e.id + e.tour, "Dessin " + (e.tour + 1), nom(e.dessinateur) + (e.second ? " et " + nom(e.second) : "") + (e.second ? " dessinent" : " dessine")); Plateau.projecteur(520, 330, 620); }
+    else if (e.phase === "buzz" && neuf) { Plateau.eclair(TEINTES[fiche(e.buzz).c || 0]); Plateau.trembler(); }
+    else if (e.phase === "resultat") { Plateau.projecteur(1300, 260, 700); if (e.trouve && neuf) Plateau.confettis(); }
+    else if (e.phase === "fin") Plateau.confettis();
+  }
   function sonner() {
     if (e.phase === "fin") return Sons.fin(e.id); if (e.rate && vuRate !== null && e.rate.n > vuRate && e.phase === "dessin") Sons.jouer("faux");
     Sons.scene("phase|" + e.id + e.tour + e.phase + (e.phase === "buzz" ? e.buzz + e.fin : ""), { choix: "papier", buzz: "buzz", resultat: e.trouve ? "bon" : "cloche" }[e.phase]);
@@ -124,7 +134,7 @@ var Ecran = (function () {
   }
   function etat(n) {
     n = n && n.phase ? n : null; if (n && n.id !== partie) { partie = n.id; dessins = []; rejoues = {}; numero = -1; files = [[], []]; vuRate = null; }
-    e = n; if (e) sonner(); if (e && e.phase !== "fin") changer(e.tour); else if (e) { jouer(1e9); garder(); }
+    e = n; if (e) { sonner(); annonce(); } if (e && e.phase !== "fin") changer(e.tour); else if (e) { jouer(1e9); garder(); }
     if (e) { var r = e.rate ? e.rate.n : 0; if (vuRate !== null && r > vuRate && e.phase === "dessin") { vider(rate).appendChild(document.createTextNode(e.rate.texte ? "« " + e.rate.texte + " »" : "Raté !")); if (e.rate.texte) rate.appendChild(el("small", "", "Raté !")); rate.hidden = false; rateFin = heure() + 1300; } else if (e.phase !== "dessin") { rate.hidden = true; } vuRate = r; }
     var c = JSON.stringify(e); if (c !== cle || !e) { cle = c; dessiner(); }
   }

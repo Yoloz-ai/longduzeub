@@ -84,3 +84,18 @@ textarea.champ{height:auto;min-height:92px;padding:14px 16px;resize:none;line-he
 #fenetre[open]{display:grid;gap:14px}
 @media(max-height:700px){.av.grand{width:60px;height:60px}.touche{min-height:92px}.verdict{height:104px}}
 @media(prefers-reduced-motion:reduce){.verdict,.verdict>div,.apres.entre,.touche,.bascule i::before{animation:none!important;transition:none}}
+/* Deux vérités, un mensonge */
+.trois{display:grid;gap:10px}.trois>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.menti{min-width:72px;min-height:52px;padding:0 14px;border:2px solid transparent;border-radius:18px;background:var(--carte);color:var(--doux);font-weight:600;cursor:pointer}
+.menti[aria-pressed=true]{border-color:#fff;background:var(--faux);color:#fff}
+.phrases{display:grid;gap:10px}
+.touche.phrase{grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:14px;min-height:72px;text-align:left}.touche.phrase b{font-size:18px;font-weight:500;letter-spacing:0;line-height:1.25;overflow-wrap:anywhere}
+.touche.phrase i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--actif);font-style:normal;font-weight:600}
+.touche.phrase[aria-pressed=true]{background:var(--faux)}
+ol.reponse{margin:0;padding-left:44px;text-align:left}.reponse li{padding:6px 0}
+.camps.un{grid-template-columns:1fr}.camps.un h3{text-align:left}
+.camp em{padding:2px 10px;border-radius:12px;background:#fff;color:#1a1024;font-style:normal;font-size:13px;font-weight:600}
+/* « Je suis sûr » */
+.sur{justify-self:center;min-height:44px;padding:0 18px;border:2px solid var(--actif);border-radius:22px;background:none;color:var(--clair);font-weight:600;cursor:pointer}
+.sur[aria-pressed=true]{border-color:#fff;background:#fff;color:#1a1024}
+.maison li span{flex:1;overflow-wrap:anywhere}

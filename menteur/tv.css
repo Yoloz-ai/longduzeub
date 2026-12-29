@@ -1,0 +1,53 @@
+/* Écran TV du « Menteur ». Pas de grid, de gap ni de variables (voir ../tele/tv.css) : 1rem = 1 % de la largeur. */
+html,body{background:#0e0716}
+#haut span{position:absolute;top:2.800rem;height:4.800rem;line-height:4.800rem;padding:0 1.800rem;border-radius:2.400rem;background:#231632;font-size:2.600rem;font-weight:600}
+#haut span:empty{display:none}#numero{left:4rem}#minuteur{right:4rem;min-width:9rem;text-align:center;font-size:3.200rem}#minuteur.presse{background:#c8303f}
+#question{position:absolute;left:18rem;right:18rem;top:2.800rem;height:12.400rem;text-align:center;font-size:4.400rem;line-height:5rem;font-weight:600}
+#question small{display:block;font-size:2.800rem;line-height:3.600rem;color:#d9bdf5}
+#question.longue{font-size:3.600rem;line-height:4.200rem}
+#question.tres{font-size:3rem;line-height:3.400rem}#question.tres small{font-size:2.400rem;line-height:3rem}
+#question small.une{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scene{position:absolute;left:4rem;right:4rem;top:15.500rem;height:34rem;text-align:center}
+#bas{position:absolute;left:4rem;right:4rem;bottom:2.200rem;margin:0;font-size:2.600rem;line-height:3.200rem;text-align:center;color:#c6bbd2}
+.fin #scene{height:39rem}
+.debut #scene{top:4rem;height:48rem}
+.milieu{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.rond{display:inline-block;width:6.400rem;height:6.400rem;line-height:6.400rem;border-radius:50%;background:#43295f center/cover no-repeat;color:#fff;font-size:2.900rem;font-weight:600;text-align:center}
+.gens{line-height:0;font-size:0}
+.tete{position:relative;display:inline-block;vertical-align:top;width:10.600rem;margin:.2rem .1rem}
+.nom{display:block;height:2.800rem;margin-top:.4rem;overflow:hidden;line-height:2.800rem;font-size:2rem;white-space:nowrap;text-overflow:ellipsis}
+.petits .tete{width:6.200rem}.petits .rond{width:5.200rem;height:5.200rem;line-height:5.200rem;font-size:2.400rem}.petits .nom{display:none}.petits .badge{right:0;width:2.400rem;height:2.400rem}
+.badge{position:absolute;right:1.200rem;top:-.4rem;width:3rem;height:3rem}.badge svg{display:block;width:100%;height:100%}
+/* Celui qui raconte, sous le projecteur */
+.lui{position:relative;display:inline-block;vertical-align:middle;margin:0 3rem}
+.lui .rond{position:relative;width:11rem;height:11rem;line-height:11rem;font-size:5rem}
+.lui b{position:relative;display:block;margin-top:.8rem;font-size:4rem;line-height:4.800rem;font-weight:700}
+.lui p{position:relative;margin:.4rem 0 .8rem;font-size:3rem;line-height:3.800rem;color:#c6bbd2}
+.lui:before{content:"";position:absolute;left:50%;top:-7rem;width:44rem;height:32rem;margin-left:-22rem;background:radial-gradient(closest-side,rgba(217,189,245,.42),rgba(217,189,245,0));animation:halo 1.6s infinite alternate}
+.grand .lui .rond{width:19rem;height:19rem;line-height:19rem;font-size:8.600rem}
+.reponse{position:relative;margin:0 auto 1.600rem;max-width:88rem;padding:1.400rem 3rem;border-radius:2.400rem;background:#231632;font-size:3.200rem;line-height:4rem}
+.phrase{position:relative;width:84rem;margin:0 auto .9rem;padding:1rem 2.400rem 1rem 7.400rem;border-radius:2rem;background:#231632;font-size:2.900rem;line-height:3.600rem;text-align:left}
+.phrase i{position:absolute;left:1.500rem;top:.8rem;width:4.200rem;height:4.200rem;line-height:4.200rem;border-radius:50%;background:#43295f;font-style:normal;font-weight:700;text-align:center}
+.phrase .jetons{display:block;min-height:0}
+.phrase.fausse{background:#a3283f;animation:frappe .5s}.phrase.vraie{opacity:.55}
+.serre .phrase{width:92rem;margin-bottom:.6rem;padding-top:.6rem;padding-bottom:.6rem;font-size:2.400rem;line-height:2.900rem}.serre .phrase i{width:3.600rem;height:3.600rem;line-height:3.600rem}
+/* Les deux camps, où les votes tombent */
+.camp{position:relative;display:inline-block;vertical-align:top;width:35rem;height:25rem;margin:0 1rem;padding:1.600rem;border-radius:3rem;background:#231632}
+.camp h2{margin:0 0 .8rem;font-size:4.200rem;line-height:4.800rem;font-weight:700}.camp strong{position:absolute;right:2rem;top:1.600rem;font-size:4.200rem;line-height:4.800rem}
+.camp.juste{animation:frappe .5s}.camp.juste.v{background:#1f6b4c}.camp.juste.f{background:#a3283f}.camp.rate{opacity:.4}
+.jeton{position:relative;display:inline-block;margin:.3rem;animation:tombe .35s}.jeton .rond{width:5.200rem;height:5.200rem;line-height:5.200rem;font-size:2.400rem}
+.jeton u{position:absolute;right:-.6rem;bottom:-.5rem;padding:0 .6rem;border-radius:1rem;background:#fff;color:#1a1024;font-size:1.800rem;line-height:2.200rem;font-weight:700;text-decoration:none}
+.phrase .jeton .rond{width:4rem;height:4rem;line-height:4rem;font-size:1.900rem}
+.tremble{animation:tremble .25s infinite linear}
+.sceau{margin:1.200rem 0 0;font-size:3.600rem;line-height:4.400rem;font-weight:700}
+.score{position:relative;display:inline-block;vertical-align:top;width:45rem;height:7.400rem;margin:.4rem;padding:.8rem 8rem 0 8rem;border-radius:1.800rem;background:#231632;text-align:left}
+.score .rond{position:absolute;left:1rem;top:.9rem;width:5.600rem;height:5.600rem;line-height:5.600rem;font-size:2.600rem}
+.score b{display:block;font-size:2.600rem;line-height:3rem;font-weight:600;white-space:nowrap;overflow:hidden}.score small{display:block;font-size:1.900rem;line-height:2.500rem;color:#c6bbd2;white-space:nowrap;overflow:hidden}
+.score i{position:absolute;right:2rem;top:0;line-height:7.400rem;font-size:3.800rem;font-style:normal;font-weight:700}
+.score.gagne{box-shadow:0 0 0 .35rem #fff}
+.court .score{width:29.500rem;height:6rem;padding:0 6rem 0 7rem}.court .score small{display:none}.court .score b{line-height:6rem}.court .score .rond{top:.6rem;width:4.800rem;height:4.800rem;line-height:4.800rem}.court .score i{line-height:6rem;font-size:3rem;right:1.400rem}
+.attente .logo{width:14rem;height:14rem}.attente p{margin:0;font-size:3.200rem;line-height:4rem}.code{display:block;margin:.4rem 0;font-size:8rem;line-height:9rem;font-weight:700;letter-spacing:.12em}
+@keyframes halo{0%{opacity:.5;transform:scale(.9)}100%{opacity:1;transform:scale(1.080)}}
+@keyframes tombe{0%{opacity:0;transform:translateY(-6rem) scale(1.600)}100%{opacity:1;transform:none}}
+@keyframes frappe{0%{transform:scale(1.250)}60%{transform:scale(.97)}100%{transform:none}}
+@keyframes tremble{25%{transform:translateX(-.25rem) rotate(-.4deg)}75%{transform:translateX(.25rem) rotate(.4deg)}}

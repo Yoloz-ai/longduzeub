@@ -4,7 +4,7 @@ const JEU = "Braquage", MIN = 2, MAX = 10, CLE = "longduzeub.braquage";
 const scene = document.getElementById("scene"), titre = document.getElementById("titre"), fenetre = document.getElementById("fenetre");
 
 /* ---------- Mémoire du téléphone ---------- */
-let memo = { longueur: 1, niveau: 0, tv: false, univers: "classique", comptee: "", record: 0, nouveau: "", pouvoirs: true, traitre: false, route: true, campagne: false, camp: { n: 0, butin: 0, materiel: [] }, etoiles: {} };
+let memo = { longueur: 1, niveau: 0, tv: false, univers: "classique", comptee: "", record: 0, nouveau: "", pouvoirs: true, imprevus: true, traitre: false, route: true, campagne: false, camp: { n: 0, butin: 0, materiel: [] }, etoiles: {} };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
@@ -42,7 +42,7 @@ const univers = () => affiches().find(([id]) => id === memo.univers) ?? affiches
 function choixUnivers(classe, apres) {
   const liste = el("div", { class: "affiches " + classe, role: "group", "aria-label": "Univers" }, affiches().map(([id, u]) => el("button", { type: "button", "aria-pressed": String(univers()[0] === id), style: `--a:${u.accent}`,
     onclick(ev) { memo.univers = id; garder(); for (const b of liste.children) b.setAttribute("aria-pressed", String(b === ev.currentTarget)); if (classe === "rail") centrer(ev.currentTarget, "smooth"); apres?.(u); } },
-    el("img", { class: "photo", src: `photos/fonds/${id}-p.jpg`, alt: "", width: 640, height: 360, draggable: "false" }), el("span", {}, el("b", {}, u.nom), el("small", {}, u.accroche), memo.etoiles[id] && etoiles(memo.etoiles[id])))));
+    el("img", { class: "photo", src: `photos/fonds/${id}-p.jpg`, alt: "", width: 640, height: 360, draggable: "false", onerror() { this.remove(); } }), el("span", {}, el("b", {}, u.nom), el("small", {}, u.accroche), memo.etoiles[id] && etoiles(memo.etoiles[id])))));
   const centrer = (b, behavior) => liste.scrollTo({ left: b.offsetLeft - (liste.clientWidth - b.offsetWidth) / 2, behavior });
   if (classe === "rail") requestAnimationFrame(() => { const b = liste.querySelector("[aria-pressed=true]"); if (b) centrer(b, "instant"); });
   return liste;
@@ -99,6 +99,7 @@ function options(zone, salon) {
     el("p", { class: "doux" }, `${Moteur.NIVEAUX[memo.niveau].faute} secondes perdues par erreur.`),
     bascule("pouvoirs", "Un pouvoir chacun", "À utiliser une seule fois dans la partie."),
     bascule("route", "Choix du chemin", "Au milieu du casse, l'équipe vote."),
+    bascule("imprevus", "Imprévus", "Parfois, une étape change de règle : contre la montre, chuchoter, relais."),
     bascule("traitre", "Un traître parmi vous", nb < 4 && memo.traitre ? "Il faut être 4 : sans traître pour l'instant." : "Dès 4 joueurs. L'un de vous sabote en secret."),
     el("button", { type: "button", class: "bascule", role: "switch", "aria-checked": String(memo.tv), onclick() { memo.tv = !memo.tv; refaire(); if (memo.tv) aideTV(salon.code); } },
       el("span", {}, el("b", {}, "Jouer avec une TV"), el("small", {}, memo.tv ? "Le décor s'affiche sur la TV." : "Le décor s'affiche sur chaque téléphone.")), el("i")),
@@ -148,7 +149,7 @@ document.getElementById("retour").onclick = ev => {
     { texte: "Quitter", detail: "Tes informations passent aux autres.", action: quitter }]);
 };
 function quitter() {
-  const autres = s.estHote && E()?.phase === "jeu" ? s.joueurs.filter(j => !j.moi) : [];
+  const autres = s.estHote && ["jeu", "route", "vote"].includes(E()?.phase) ? s.joueurs.filter(j => !j.moi) : [];
   ouvrir(el("h2", {}, "Quitter l'équipe ?"), el("p", { class: "doux" }, "Tes informations passent aux autres, et tu ne pourras pas revenir avant la prochaine partie."), bouton("Rester", () => fenetre.close(), "fort"), bouton("Quitter", () => { const p = s; s = null; p.quitter(); quitterEcran(); }),
     autres.length > 0 && el("h2", {}, "Quelqu'un ne répond plus ?"), autres.length > 0 && el("ul", { class: "liste" }, autres.map(j => el("li", {}, avatar(j.id), el("b", {}, j.pseudo), el("button", { type: "button", class: "retirer", onclick() { fenetre.close(); s.exclure(j.id).catch(rate); } }, "Retirer")))));
 }
@@ -202,7 +203,7 @@ function suivre() {
 }
 function annoncer(e) {
   const b = e.bravo ? e.id + e.bravo.n : "", f = e.flash ? e.id + e.flash.n : "", o = e.bonus ? e.id + e.bonus.n : "";
-  if (vuBravo !== null) { if (b && b !== vuBravo) { Sons.commun("bon"); signaler(e.bravo.texte, "vert"); } else if (f && f !== vuFlash && !e.flash.cout) { Sons.commun("faux"); signaler(`${e.flash.texte} L'équipe est couverte.`); } else if (o && o !== vuBonus) { Sons.commun("bon"); signaler(e.bonus.texte + ".", "vert"); } else if (f && f !== vuFlash) { Sons.commun(e.flash.cout === Moteur.AIDE ? "papier" : "faux"); signaler(`${e.flash.texte} −${e.flash.cout}\u00a0s`, e.flash.cout === Moteur.AIDE ? "" : "rouge"); if (e.flash.cout !== Moteur.AIDE) { scene.classList.remove("secoue"); void scene.offsetWidth; scene.classList.add("secoue"); } } }
+  if (vuBravo !== null) { if (b && b !== vuBravo) { Sons.commun("bon"); signaler(e.bravo.texte + (e.bravo.prime ? ` +${e.bravo.prime}\u00a0s` : ""), "vert"); } else if (f && f !== vuFlash && !e.flash.cout) { Sons.commun("faux"); signaler(`${e.flash.texte} L'équipe est couverte.`); } else if (o && o !== vuBonus) { Sons.commun("bon"); signaler(e.bonus.texte + ".", "vert"); } else if (f && f !== vuFlash) { Sons.commun(e.flash.cout === Moteur.AIDE ? "papier" : "faux"); signaler(`${e.flash.texte} −${e.flash.cout}\u00a0s`, e.flash.cout === Moteur.AIDE ? "" : "rouge"); if (e.flash.cout !== Moteur.AIDE) { scene.classList.remove("secoue"); void scene.offsetWidth; scene.classList.add("secoue"); } } }
   vuBravo = b; vuFlash = f; vuBonus = o;
 }
 
@@ -239,6 +240,7 @@ function chrono() { const e = E(); if (e?.phase === "vote") { titre.className = 
 function etape(e) {
   zones = { vue: el("div"), sais: el("div", { class: "bloc" }), agir: el("div", { class: "bloc" }), aide: el("div", { class: "bloc" }), don: el("div", { class: "bloc" }), cles: {} };
   montrer("", el("div", { class: "centre" }, el("p", { class: "numero" }, `Étape ${e.etape + 1} sur ${e.etapes.length}`), el("h2", {}, infos(e)[0]), e.univers !== "classique" && el("p", { class: "legende" }, infos(e)[1]), el("p", { class: "doux but" }, Moteur.ETAPES[e.type].but(U()))), zones.vue, zones.sais, zones.agir, zones.don, zones.aide);
+  if (e.imprevu) { const i = Moteur.IMPREVUS[e.imprevu.type]; zones.vue.before(el("p", { class: "conseil imprevu" }, el("b", {}, i.nom), i.detail)); }
   if (e.risque) zones.vue.before(el("p", { class: "conseil" }, "Raccourci : les erreurs coûtent double ici."));
   Aides.astuce("braquage." + e.type, ASTUCES[e.type] ?? ASTUCES.tous); chrono(); rafraichir(e);
 }
@@ -373,15 +375,17 @@ function fin(e) {
   if (memo.comptee !== e.id) {
     memo.comptee = e.id; if (!s.essai && e.etoiles > (memo.etoiles[e.univers] ?? 0)) memo.etoiles[e.univers] = e.etoiles;
     if (!s.essai && s.estHote && e.campagne != null && e.campagne === memo.camp.n) { memo.camp.materiel = []; if (e.gagne) { memo.camp.butin += e.somme; memo.camp.n++; } } if (e.somme > memo.record && !s.essai) { memo.nouveau = memo.record ? e.id : ""; memo.record = e.somme; } garder();
-    if (e.gens.some(j => j.id === s.moi)) { Compte.terminer(JEU, gagne, { butin: e.somme }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
+    if (e.etoiles === 3 && !s.essai) Salon.moment?.(`Braquage parfait, trois étoiles : ${e.lieu}`); if (e.gens.some(j => j.id === s.moi)) { Compte.terminer(JEU, gagne, { butin: e.somme }); try { bilan = Passe.bilan(); } catch (x) { console.warn(x); } }
   }
   const n = e.temps.length;
+  const defile = (x, n) => { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return x; const d = performance.now() + 900; x.textContent = Decor.argent(0, U().monnaie); requestAnimationFrame(function pas(h) { const k = Math.max(0, Math.min(1, (h - d) / 1300)); x.textContent = Decor.argent(k < 1 ? Math.round(n * (1 - (1 - k) ** 3) / 1000) * 1000 : n, U().monnaie); if (k < 1 && x.isConnected !== false) requestAnimationFrame(pas); }); return x; };
   montrer(e.gagne ? "Gagné" : "Raté", dessin(Decor.porte(e.gagne, !e.gagne, e), "porte"),
     el("div", { class: "centre" }, el("h2", {}, e.gagne ? U().gagne : U().perdu), e.gagne && etoiles(e.etoiles, "grandes"),
-      e.gagne ? el("p", { class: "somme" }, Decor.argent(e.somme, U().monnaie)) : el("p", {}, n ? `Vous avez passé ${n} étape${n > 1 ? "s" : ""} sur ${e.etapes.length}.` : "Vous n'avez passé aucune étape."),
+      e.gagne ? defile(el("p", { class: "somme" }, Decor.argent(e.somme, U().monnaie)), e.somme) : el("p", {}, n ? `Vous avez passé ${n} étape${n > 1 ? "s" : ""} sur ${e.etapes.length}.` : "Vous n'avez passé aucune étape."),
       e.gagne && el("p", {}, `Vous repartez avec ${e.butin}.`), e.gagne && el("p", { class: "doux" }, memo.nouveau === e.id ? "C'est ton nouveau record." : `Il restait ${Decor.minutes(e.reste)} au chrono.`)),
     el("ul", { class: "liste chronos" }, e.etapes.map((t, i) => el("li", { class: i < n ? "" : "ratee" }, el("b", {}, U().etapes[t][0]), el("span", {}, i >= n ? "Pas atteinte" : e.temps[i] == null ? "Passée" : Decor.minutes(e.temps[i]))))),
     el("p", { class: "doux centre" }, `${e.fautes} erreur${e.fautes > 1 ? "s" : ""}, ${e.aides} coup${e.aides > 1 ? "s" : ""} de main`),
+    e.prix?.length > 0 && el("div", { class: "prix" }, e.prix.map(p => el("div", {}, el("small", {}, p.titre), el("b", {}, fiche(p.id).pseudo), el("span", {}, p.texte)))),
     e.traitre && el("p", { class: "role traitre" }, traitre ? e.gagne ? "Tu étais le traître, et l'équipe a réussi quand même." : "Tu étais le traître. Mission accomplie." : [el("b", {}, fiche(e.traitre).pseudo), e.gagne ? " était le traître." : " était le traître et gagne la partie."]),
     e.campagne != null && el("p", { class: "role" }, e.gagne ? e.campagne + 1 < SUITE.length ? `Campagne : ${e.campagne + 1} casse${e.campagne ? "s" : ""} sur ${SUITE.length}. Prochaine cible : ${UNIVERS[SUITE[e.campagne + 1]].nom}.` : "Campagne terminée, les neuf casses sont réussis !" : "Campagne : ce casse est à retenter. Le butin déjà gagné reste."),
     bilan, el("div", { class: "bas" }, s.estHote ? bouton(e.campagne != null && e.gagne ? "Continuer la campagne" : "Refaire un braquage", ev => { const b = ev.currentTarget; b.disabled = true; s.rejouer().catch(x => { b.disabled = false; rate(x); }); }, "fort") : el("p", {}, `${fiche(s.hote).pseudo} peut relancer une partie.`)));

@@ -1,6 +1,5 @@
 /* Écran TV de « Petit bac express » : une scène de 1600 x 900 agrandie d'un bloc. Pas de grid, de gap ni de variables, pour les vieux navigateurs de TV. */
-html,body{height:100%;margin:0;overflow:hidden;background:#0b2219;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
-body{background:#0b2219;background:radial-gradient(circle at 50% 35%,#17483a,#0a2018 75%)}
+html,body{height:100%;margin:0;overflow:hidden;background:#05140e;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
 #bac{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;overflow:hidden}
 #bac div,#bac img{position:absolute}
 #bac .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
@@ -9,17 +8,17 @@ body{background:#0b2219;background:radial-gradient(circle at 50% 35%,#17483a,#0a
 /* Un texte centré en hauteur, sur une ou deux lignes */
 .mots{overflow:hidden}.mots:before{content:"";display:inline-block;height:100%;width:0;vertical-align:middle}
 .mots span{display:inline-block;max-width:98%;vertical-align:middle;line-height:1.12}
-.lettre{background:#f3ece0;color:#1d5b47;text-align:center;font-weight:800;box-shadow:0 14px 0 #c4b9a6}
+.lettre{background:#ffe08a;color:#0b2a1f;text-align:center;font-weight:800;box-shadow:0 0 0 6px #05140e,0 0 0 10px #ffe08a,0 0 90px rgba(255,224,138,.35)}
 .lettre.fixe{-webkit-animation:pose .5s cubic-bezier(.3,1.7,.5,1);animation:pose .5s cubic-bezier(.3,1.7,.5,1)}
 @-webkit-keyframes pose{from{-webkit-transform:scale(.7) rotate(-9deg)}}
 @keyframes pose{from{transform:scale(.7) rotate(-9deg)}}
 .arrive{-webkit-animation:arrive .5s cubic-bezier(.25,1.2,.45,1) both;animation:arrive .5s cubic-bezier(.25,1.2,.45,1) both}
 @-webkit-keyframes arrive{from{-webkit-transform:translateY(50px);opacity:0}}
 @keyframes arrive{from{transform:translateY(50px);opacity:0}}
-.theme,.reponse,.rang{border-radius:28px;background:#1b4637}
+.theme,.reponse,.rang{border-left:6px solid #2f9c78;background:rgba(4,18,13,.78)}
 .reponse.refusee .mots:not(.gris) span{color:#a9bdb4;text-decoration:line-through}
-.reponse.refusee{background:#13342a}
-.reponse.aimee{background:#f3ece0;color:#14382c}.reponse.aimee .gris{color:#3c5b50}
+.reponse.refusee{border-color:#5a6b64;background:rgba(4,18,13,.5)}
+.reponse.aimee{border-color:#ffe08a;background:#f3ece0;color:#14382c}.reponse.aimee .gris{color:#3c5b50}
 .points{text-align:right;color:#aed9c7}.aimee .points{color:#1d5b47}.refusee .points{color:#a9bdb4}
 .voile{opacity:0;-webkit-transform:scale(.9);transform:scale(.9);-webkit-transition:-webkit-transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s}
 .voile.montre{opacity:1;-webkit-transform:none;transform:none}
@@ -42,9 +41,12 @@ body{background:#0b2219;background:radial-gradient(circle at 50% 35%,#17483a,#0a
 .coche{display:none;border-radius:50%;background:#25b866;border:5px solid #0a2018}
 .coche:after{content:"";position:absolute;left:33%;top:14%;width:26%;height:50%;border:solid #fff;border-width:0 6px 6px 0;-webkit-transform:rotate(42deg);transform:rotate(42deg)}
 .fait .coche{display:block}
-.rang.premier{background:#f3ece0;color:#14382c}.rang.premier .clair{color:#1d5b47}
-.marche{border-radius:26px 26px 0 0;text-align:center;font-weight:800}
+.rang.premier{border-color:#ffe08a;background:#f3ece0;color:#14382c}.rang.premier .clair{color:#1d5b47}
+.marche{text-align:center;font-weight:800}
 .m0{background:#d9a03a}.m1{color:#1c2e27;background:#cfd8d4}.m2{background:#a96a3d}
-.coupe{padding-top:8px;border-radius:18px 18px 0 0;background:#8f2a3c}
+.coupe{padding-top:8px;background:#8f2a3c}
 .pause{background:rgba(6,20,15,.93)}
+/* Le plateau : panneaux sombres à liseré, lettres et marches nettes. Le décor vient de ../tele/plateau.js. */
+.t.gros,.gros{letter-spacing:-.025em;font-weight:700}.pl .tete{position:absolute}
+.voile{-webkit-transform:perspective(1200px) rotateX(-88deg);transform:perspective(1200px) rotateX(-88deg)}
 @media(prefers-reduced-motion:reduce){#bac *,#bac:after{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}

@@ -75,7 +75,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "bon-ordre", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "bon-ordre", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true, tard: true, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -94,7 +94,7 @@ document.getElementById("retour").onclick = ev => {
   if (!s) return; ev.preventDefault(); const e = E(), joue = s.phase === "jeu" && e?.phase && e.phase !== "fin";
   Aides.partie([{ texte: "Les règles", action: regles }, s.estHote && joue && !e.pause && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => changer(e => e.pause || e.phase === "fin" ? false : void (e.pause = L.maintenant())) },
     s.estHote && joue && { texte: "Terminer la partie", detail: "On passe tout de suite au classement.", action: () => changer(x => { delete x.pause; Moteur.finir(x); }), sur: true },
-    { texte: "Quitter", detail: "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", action: quitter, sur: true }]);
+    { texte: "Quitter", detail: "Les autres continuent sans toi. Avec le code, tu pourras revenir à la manche suivante.", action: quitter, sur: true }]);
 };
 
 /* ---- Côté hôte */
@@ -109,7 +109,7 @@ function demarrer() {
   // Une manche sur quatre porte sur les joueurs : jamais la première, jamais la dernière.
   if (memo.vous && !memo.equipe && s.joueurs.length > 2) { const v = Moteur.tirer(ENTRE_VOUS.map(l => ({ ...l, sujet: "Entre vous", theme: "Entre vous" })), memo.vues, 3); for (let i = 2; i < listes.length - 1; i += 4) { const l = v.shift(); if (l) { listes[i] = { ...l, visages: s.joueurs }; jouees.push(l.sujet + l.q); } } }
   memo.vues = [...memo.vues.filter(q => !jouees.includes(q)), ...jouees]; garder();
-  const p = Moteur.creer({ gens: s.joueurs, listes, total: memo.total, duree: memo.duree, monte: memo.monte, equipe: memo.equipe, maintenant: L.maintenant() + 1500 });
+  const p = Moteur.creer({ gens: s.joueurs, listes, total: memo.total, duree: memo.duree, monte: memo.monte, equipe: memo.equipe, maintenant: L.maintenant() + 1500 + (L.lienTV === "absente" ? 0 : 3500) /* la TV présente les joueurs */ });
   arbitre = p.arbitre; publier(p.etat);
 }
 // Change l'état puis l'envoie. agir reçoit une copie : rien ne bouge si elle renvoie false.
@@ -123,7 +123,7 @@ const recevoir = ({ de, type, data }) => changer((e, a) => {
   if (type !== "copie" && type !== "accord" || !(type === "copie" ? Moteur.rendre(e, a, de, data ?? {}) : Moteur.accord(e, de, data ?? {}))) return false;
   if (Moteur.complet(e, presents())) Moteur.reveler(e, a, heure());
 });
-const continuer = () => { const n = E().numero; return changer((e, a) => e.phase === "resultat" && e.numero === n ? Moteur.suivante(e, a, heure() + 1000) : false); };
+const continuer = () => { const n = E().numero; return changer((e, a) => e.phase === "resultat" && e.numero === n ? (e.numero < e.total && Salon.accueillir(s, e, e.equipe ? null : e.points), Moteur.suivante(e, a, heure() + 1000)) : false); };
 
 /* ---- Le temps qui passe : quatre fois par seconde, sans rien écrire en ligne */
 let occupe = false;

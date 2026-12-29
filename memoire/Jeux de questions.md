@@ -10,6 +10,11 @@ Petit bac express, Le bon ordre, Le plus proche gagne, Dessin en direct. Amélio
 - La flèche du haut ouvre la feuille « La partie » : règles, pause, terminer, quitter.
 - Réglages tout faits (Rapide, Normal, Longue), cadre rouge les dix dernières secondes, conseils à la première partie.
 
+## Le plateau de jeu télé (TV)
+- `tele/plateau.js`, au-dessus de `tele/scene.js`, sert aux quatre jeux, à [[La bombe]], à [[Dessin téléphoné]] et à [[Longueur d'onde]] : fond de lumières, présentation des joueurs au lancement, projecteur, éclair, tremblement, compteurs. Mode d'emploi en tête du fichier.
+- Les bandeaux et les confettis viennent de `scene.js`, comme dans les autres jeux. Une clé par bandeau : il ne passe qu'une fois. Rien ne se rejoue pendant les 4 premières secondes d'une TV rechargée.
+- Avec une TV, la première question part 3,5 secondes plus tard, le temps de la présentation.
+
 ## Petit bac express
 - 250 thèmes, écran TV (`tv.html`, facultatif), manches spéciales (deux mots, trois mots, lettre interdite), défense d'une réponse barrée avant un second vote.
 
@@ -29,5 +34,5 @@ Petit bac express, Le bon ordre, Le plus proche gagne, Dessin en direct. Amélio
 - « Nos mots » restent sur le téléphone de l'hôte. À la fin, la TV refait chaque dessin et le téléphone garde l'image.
 
 ## À savoir
-- Les nouvelles questions et listes viennent de la culture générale, sans vérification une par une.
+- Questions et listes relues une par une le 2026-12-28 ; seules les réponses qui changent (mont Blanc, Ballons d'or) ont été revues en ligne.
 - Essayé avec des bots et de 3 à 12 téléphones simulés, pas sur de vrais appareils.
