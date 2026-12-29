@@ -436,7 +436,7 @@
     const P = p.potions, enPoison = P.poison;
     const fiole = (vie, reste, possible, prise, toucher) => el("button", { type: "button", class: "fiole-carte " + (vie ? "vie" : "mort") + (prise ? " choisie" : ""), disabled: !possible, "aria-pressed": String(!!prise), onclick: toucher }, el("span", { html: Dessins.potion(vie, !reste) }), el("b", {}, !reste ? "Vide" : vie ? "Sauver" : "Tuer"));
     return el("div", { class: "vision sorciere" + (enPoison ? " serre" : "") },
-      d.vie ? d.victime ? el("p", { class: "question mourant" }, avatar(p, d.victime), `${nomDe(p, d.victime)} va mourir`) : el("p", { class: "question" }, "Les loups n'ont tué personne") : el("p", { class: "question" }, "Il te reste la potion de mort"),
+      d.vie ? d.victime ? el("p", { class: "question mourant" }, avatar(p, d.victime), !p.col && d.victime === p.s.moi ? "Tu vas mourir" : `${nomDe(p, d.victime)} va mourir`) : el("p", { class: "question" }, "Les loups n'ont tué personne") : el("p", { class: "question" }, "Il te reste la potion de mort"),
       el("div", { class: "etal" },
         fiole(true, d.vie, d.vie && d.victime, P.vie, () => { P.vie = !P.vie; afficher(p, "choix"); }), carteAppel(p, "sorciere"),
         fiole(false, d.mort, d.mort, enPoison, () => { P.poison = !P.poison; p.choix = []; afficher(p, "choix"); })),
