@@ -34,3 +34,13 @@ Demande : faire vivre l'image, en style pion. `decor.js` et `decor.css` servent 
 - Les habitants sont toujours les mêmes et ne dépendent jamais des rôles : le décor ne trahit personne.
 - Modèles : `source/objets-3d/vie.py`, puis `source/decor-loup/6-vie.py`. Les places sont en % de l'image, dans `PLANS`.
 - 60 images par seconde sur TV et téléphone simulés ralentis 4 fois. Pas essayé sur un vrai appareil.
+
+### Habitants fondus dans le dessin
+
+Les premiers pions, brillants et dorés, ne se faisaient pas au décor : refusés. Règles pour tout nouvel habitant :
+
+- Couleurs plates, deux tons par matière, sans reflet ni doré (`plat` dans `source/objets-3d/vie.py`, sortie `out/plat/`).
+- La taille se déduit de la hauteur des pieds (`sol` et `taille` dans `decor.js`), jamais à la main. Une taille imposée seulement pour ce qui n'est pas au sol.
+- Une ombre au sol, tournée à l'opposé de la lune ou du soleil, et un voile de la couleur du lointain, plus fort quand il est loin.
+- Personne n'apparaît au milieu de l'image : on vient d'un bord, du bout du chemin ou d'une porte qui s'ouvre (`portes`).
+- La nuit, bleu sombre comme les sapins ; à l'attaque, rouge sombre. Seuls les yeux et la lanterne brillent.

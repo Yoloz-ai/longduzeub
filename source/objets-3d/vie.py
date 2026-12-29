@@ -41,9 +41,33 @@ def chat():
 def hibou():
     m=mat('#2a2a3a',.5);lathe([(.001,0),(.28,0),(.36,.2),(.38,.55),(.3,.85),(.001,.95)],(0,0,0),m,sub=2);sph(.32,(0,0,.95),m,(1.1,.95,.85));[lathe([(.1,-.03),(.05,.12),(.001,.22)],(s*.2,0,1.13),m,sub=2) for s in(1,-1)];[sph(.09,(s*.13,-.27,.98),mat('#ffd23a',.2,0,0,4),(1,.5,1)) for s in(1,-1)]
 T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou).items()}
+
+# ---- Rendu en aplats, comme le village dessiné : deux tons francs par matière, ni reflet ni dorure. La lumière vient du ciel, derrière.
+def plat(h,rough=.4,metal=0,coat=0,emit=0,trans=0):
+    if emit>1.5:h2,k=h,1.
+    else:h2,k=h,0
+    m=bpy.data.materials.new('m');m.use_nodes=True;t=m.node_tree;t.nodes.clear();o=t.nodes.new('ShaderNodeOutputMaterial');e=t.nodes.new('ShaderNodeEmission')
+    if metal:h2='#c79a5c'
+    c=lin(h2)
+    if k:e.inputs[0].default_value=c;t.links.new(e.outputs[0],o.inputs[0]);return m
+    e.inputs[0].default_value=(c[0]*.50,c[1]*.47,c[2]*.66,1)   # le ton d'ombre tire vers le violet, comme sur les murs
+    d=t.nodes.new('ShaderNodeBsdfToon');d.component='DIFFUSE';d.inputs['Color'].default_value=c;d.inputs['Size'].default_value=.78;d.inputs['Smooth'].default_value=.06
+    a=t.nodes.new('ShaderNodeAddShader');t.links.new(e.outputs[0],a.inputs[0]);t.links.new(d.outputs[0],a.inputs[1]);t.links.new(a.outputs[0],o.inputs[0]);return m
+A.mat=P.mat=T.mat=plat;T.peau=lambda:plat('#dda468')
+for n,c in dict(BR='#c79a5c',ST='#8f93a6',BK='#2a2333',IV='#efe6d6').items():
+    if hasattr(A,n):setattr(A,n,lambda c=c:plat(c));setattr(P,n,getattr(A,n))
+def rendre(nom,w,h,sp):
+    O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=sp;S.cycles.use_denoising=False;S.cycles.max_bounces=0
+    S.render.resolution_x=w;S.render.resolution_y=h;S.view_settings.view_transform='Standard';S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
+    T.JEUX['vie'][nom][0]()
+    def soleil(v,e,c):
+        q=bpy.data.lights.new('s','SUN');q.energy=e;q.angle=.02;q.color=lin(c)[:3];x=bpy.data.objects.new('s',q);S.collection.objects.link(x);x.rotation_euler=(-Vector(v)).to_track_quat('-Z','Y').to_euler()
+    soleil((-.75,-.35,1.0),1.7,'#fff0d6');soleil((.5,1.0,1.15),1.5,'#ffd9a8')
+    c=bpy.data.cameras.new('c');c.sensor_fit='HORIZONTAL';q=bpy.data.objects.new('c',c);S.collection.objects.link(q);S.camera=q;c.lens=36*9.5/2.66;q.location=(0,-9.4,3.1);q.rotation_euler=(Vector((0,0,1.2))-q.location).to_track_quat('-Z','Y').to_euler()
+    S.render.filepath=A.W+'out/plat/%s.png'%nom;bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])
     for s in sys.argv[4:] or T.JEUX['vie']:
-        try:T.rendre('vie',s,w,h,sp)
+        try:rendre(s,w,h,sp)
         except Exception:
             import traceback;print('RATE',s);traceback.print_exc()
