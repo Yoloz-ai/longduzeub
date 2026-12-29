@@ -1,5 +1,5 @@
 /* Petit bac express. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#1d5b47;--nuit:#05140e;--carte:#132a21;--actif:#21493a;--doux:#bbccc5;--clair:#aed9c7}
+:root{--teinte:#1d5b47;--nuit:#05140e;--carte:#132a21;--actif:#21493a;--doux:#bbccc5;--clair:#aed9c7;--vif:#1d8f68;--vif-ombre:#1a7e5c;--sur-vif:#fff}
 :root{--teal:var(--clair);--fond-teal:var(--actif)}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:14px}

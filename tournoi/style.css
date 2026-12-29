@@ -1,5 +1,5 @@
 /* Tournoi, sur les téléphones. Les mini-jeux et les listes viennent de ../rafale/style.css, l'image de la TV de ecran.css. */
-:root{--teinte:#2138a8;--nuit:#070b22;--carte:#18246a;--actif:#2f46b8;--doux:#c3cdf5;--clair:#ffc93c;--degrade:linear-gradient(#2f46b8,#2f46b8)}
+:root{--teinte:#2138a8;--nuit:#070b22;--carte:#18246a;--actif:#2f46b8;--doux:#c3cdf5;--clair:#ffc93c;--degrade:linear-gradient(#2f46b8,#2f46b8);--vif:#ffc93c;--vif-ombre:#e0b135;--sur-vif:#1d1408}
 .coupe{align-self:center}
 #scene h3{margin:14px 4px 2px;font-size:17px;font-weight:600;color:var(--doux)}
 .puce:disabled{opacity:.4}

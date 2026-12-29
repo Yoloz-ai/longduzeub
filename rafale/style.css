@@ -1,5 +1,5 @@
 /* Mini-jeux en rafale, sur les téléphones. Les bases (marges, en-tête, .btn, .carte) viennent de ../commun/base.css. */
-:root{--teinte:#b07a08;--nuit:#190e00;--carte:#332101;--actif:#553a04;--doux:#d6c5ac;--clair:#f0c689;--degrade:linear-gradient(#845a02,#845a02)}
+:root{--teinte:#b07a08;--nuit:#190e00;--carte:#332101;--actif:#553a04;--doux:#d6c5ac;--clair:#f0c689;--degrade:linear-gradient(#845a02,#845a02);--vif:#f2b233;--vif-ombre:#d59d2d;--sur-vif:#1d1408}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:16px;padding-bottom:max(16px,var(--bas))}
 #scene>*,#fenetre>*,#scene p,#scene h2{margin:0}

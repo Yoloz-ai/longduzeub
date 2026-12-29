@@ -1,5 +1,5 @@
 /* Undercover. Les bases (marges, en-tête, .btn, .champ) viennent de ../commun/base.css. */
-:root{--teinte:#7d1c3a;--nuit:#1f0a11;--carte:#371521;--actif:#5d2236;--doux:#d9b9c2}
+:root{--teinte:#7d1c3a;--nuit:#1f0a11;--carte:#371521;--actif:#5d2236;--doux:#d9b9c2;--vif:#d93a6e;--vif-ombre:#bf3361;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:14px;width:100%}
 #scene>*{margin:0}

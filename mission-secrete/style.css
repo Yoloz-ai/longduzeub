@@ -1,5 +1,5 @@
 /* Mission secrète. Les bases (marges, en-tête, .btn, .champ) viennent de ../commun/base.css. */
-:root{--teinte:#7c1c1c;--nuit:#210706;--carte:#3d1715;--actif:#692825;--doux:#e0beba;--clair:#febab3}
+:root{--teinte:#7c1c1c;--nuit:#210706;--carte:#3d1715;--actif:#692825;--doux:#e0beba;--clair:#febab3;--vif:#d63a3a;--vif-ombre:#bc3333;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:14px}
 #scene>*,#scene p,#fenetre p{margin:0}

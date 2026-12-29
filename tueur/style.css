@@ -1,5 +1,5 @@
 /* Tueur. Les bases (marges, en-tête, .btn, .champ) viennent de ../commun/base.css. */
-:root{--teinte:#26262b;--nuit:#101012;--carte:#242426;--actif:#3f3f43;--doux:#c7c7c9;--clair:#cdcdd2;--degrade:linear-gradient(#8a2424,#8a2424)}
+:root{--teinte:#26262b;--nuit:#101012;--carte:#242426;--actif:#3f3f43;--doux:#c7c7c9;--clair:#cdcdd2;--degrade:linear-gradient(#8a2424,#8a2424);--vif:#c93636;--vif-ombre:#b13030;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:14px}
 #scene>*,#scene p,#fenetre p{margin:0}

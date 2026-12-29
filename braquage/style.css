@@ -1,5 +1,5 @@
 /* Braquage, sur les téléphones. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#173f70;--nuit:#06111f;--carte:#152539;--actif:#264163;--doux:#bbc9da;--clair:#b0d1fb}
+:root{--teinte:#173f70;--nuit:#06111f;--carte:#152539;--actif:#264163;--doux:#bbc9da;--clair:#b0d1fb;--vif:#2f74d6;--vif-ombre:#2966bc;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:16px;padding-bottom:calc(12px + var(--bas))}
 #scene>*,#fenetre>*,#scene p,#scene h2,#scene h3,#scene ul{margin:0}

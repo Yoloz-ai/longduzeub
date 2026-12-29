@@ -1,5 +1,5 @@
 /* Sur la même longueur d'onde. Les bases (marges, en-tête, .btn, .liste) viennent de ../commun/base.css et studio.css. */
-:root{--teinte:#74205f;--nuit:#12060f;--carte:#2a1024;--actif:#5a1a4b;--doux:#d9bfd2;--clair:#f0b9df;--or:#efc36a;--turquoise:#6fd6d2}
+:root{--teinte:#74205f;--nuit:#12060f;--carte:#2a1024;--actif:#5a1a4b;--doux:#d9bfd2;--clair:#f0b9df;--or:#efc36a;--turquoise:#6fd6d2;--vif:#c23fa3;--vif-ombre:#ab378f;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{overflow-x:clip;flex:1;display:flex;flex-direction:column;gap:14px}
 #scene:has(.ac){overflow-x:visible}

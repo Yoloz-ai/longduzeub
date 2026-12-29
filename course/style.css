@@ -1,5 +1,5 @@
 /* Course de fous, sur les téléphones. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#6d727b;--nuit:#0f1113;--carte:#232528;--actif:#3d4046;--doux:#c6c7ca;--clair:#caced5;--degrade:linear-gradient(#5f636c,#5f636c)}
+:root{--teinte:#6d727b;--nuit:#0f1113;--carte:#232528;--actif:#3d4046;--doux:#c6c7ca;--clair:#caced5;--degrade:linear-gradient(#5f636c,#5f636c);--vif:#dd4a35;--vif-ombre:#c2412f;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:14px}
 #scene>*,#fenetre>*{margin:0}
