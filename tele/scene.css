@@ -33,7 +33,7 @@
 .sc-marche{position:absolute;bottom:0;width:25rem;text-align:center}
 .sc-marche.m1{left:26.5rem}.sc-marche.m2{left:0}.sc-marche.m3{left:53rem}
 .sc-socle{position:relative;border-radius:1rem 1rem 0 0;color:#111;font-size:6rem;font-weight:700;line-height:1;padding-top:1.4rem;transform-origin:50% 100%;animation:sc-pousse .7s cubic-bezier(.2,1.2,.35,1) both}
-.m1 .sc-socle{height:17rem}.m2 .sc-socle{height:12rem}.m3 .sc-socle{height:8.4rem;font-size:5rem;padding-top:1rem}
+.m1 .sc-socle{height:17rem}.m2 .sc-socle{height:12rem}.m3 .sc-socle{height:9.6rem;font-size:5rem;padding-top:1rem}
 .sc-socle small{display:block;margin-top:.4rem;font-size:2.2rem;font-weight:600}
 .sc-tete{animation:sc-saut .75s cubic-bezier(.2,1.3,.35,1) both}
 .sc-tete .sc-rond{width:11rem;height:11rem;line-height:11rem;font-size:5.4rem}.m1 .sc-tete .sc-rond{width:14rem;height:14rem;line-height:14rem;font-size:7rem}

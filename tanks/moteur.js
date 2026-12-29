@@ -7,9 +7,9 @@
 //   Moteur.avancer(p, 1 / 60)                        puis lire p.evenements, vidé à chaque pas
 var Moteur = (function () {
   "use strict";
-  var T = 60, COLS = 25, LIGS = 13, L = COLS * T, H = LIGS * T, R = 23, VIES = 3, CHOIX = 9, LIMITE = 120, RETOUR = 3;
+  var T = 60, COLS = 25, LIGS = 13, L = COLS * T, H = LIGS * T, R = 23, VIES = 3, CHOIX = 6, LIMITE = 120, RETOUR = 3;
   var VITESSE = 165, OBUS = 470, RECHARGE = 0.6, DEBUT_LAVE = 45, PAS_LAVE = 8, RAYON_BOMBE = 82;
-  var BONUS = ["triple", "bouclier", "turbo", "rebond", "reparation"];
+  var BONUS = ["triple", "bouclier", "turbo", "rebond", "guide", "reparation"];
   // Chaque type de tank a ses vies, sa vitesse, sa cadence et un pouvoir (pause : secondes entre deux usages).
   var TYPES = {
     leger: { nom: "Léger", aide: "Rapide", vies: 3, vitesse: 1.3, recharge: 0.65, pouvoir: "Élan", pause: 5 },
@@ -113,7 +113,7 @@ var Moteur = (function () {
     for (i = p.ordre.length - 1; i > 0; i--) { j = Math.floor(p.hasard() * (i + 1)); var t = p.ordre[i]; p.ordre[i] = p.ordre[j]; p.ordre[j] = t; }
     for (i = 0; i < joueurs.length; i++) {
       j = joueurs[i]; var camp = mode === "geant" ? (j.id === "geant" ? 1 : 0) : p.equipes ? (j.camp === 0 || j.camp === 1 ? j.camp : i % 2) : i;
-      p.tanks.push({ id: j.id, pseudo: j.pseudo, robot: !!j.robot, absent: false, camp: camp, rang: i, geant: j.id === "geant", type: TYPES[j.type] ? j.type : j.robot ? ["leger", "moyen", "lourd"][Math.floor(p.hasard() * 3)] : "moyen", cmd: { x: 0, y: 0, vx: 0, vy: 0, tir: false, pv: false }, detruits: 0, touches: 0 });
+      p.tanks.push({ id: j.id, pseudo: j.pseudo, robot: !!j.robot, absent: false, camp: camp, rang: i, geant: j.id === "geant", type: TYPES[j.type] ? j.type : j.robot ? ["leger", "moyen", "lourd"][Math.floor(p.hasard() * 3)] : "moyen", cmd: { x: 0, y: 0, vx: 0, vy: 0, tir: false, pv: false }, detruits: 0, touches: 0, tirs: 0, briques: 0, seul: 0 });
       if (!p.camps[camp]) p.camps[camp] = { points: 0, gagnees: 0 };
     }
     for (i = 0; i < p.camps.length; i++) if (!p.camps[i]) p.camps[i] = { points: 0, gagnees: 0 };
@@ -127,7 +127,7 @@ var Moteur = (function () {
       k = p.tanks[i]; d = p.equipes ? placeEquipe(p, k) : t.places[(i < 4 ? (i + decale) % 4 : 4 + (i + decale) % 4) % t.places.length];
       if (p.equipes) d = t.places[d];
       k.x = (d[0] + 0.5) * T; k.y = (d[1] + 0.5) * T; k.a = Math.atan2(H / 2 - k.y, L / 2 - k.x); k.canon = k.a;
-      k.depart = d; k.place = [k.x, k.y]; equiper(p, k); k.vivant = true; k.recharge = 0.4; k.bouclier = false; k.pause = 0; k.elan = 0; k.retour = 0; k.triple = 0; k.turbo = 0; k.rebond = 0; k.abri = 0; k.brule = 0; k.marche = 0; k.recul = 0; k.viseurX = k.x; k.viseurY = k.y; k.ia = null; k.tirait = false;
+      k.depart = d; k.place = [k.x, k.y]; equiper(p, k); k.vivant = true; k.recharge = 0.4; k.bouclier = false; k.pause = 0; k.elan = 0; k.retour = 0; k.triple = 0; k.turbo = 0; k.rebond = 0; k.guide = 0; k.abri = 0; k.brule = 0; k.marche = 0; k.recul = 0; k.viseurX = k.x; k.viseurY = k.y; k.ia = null; k.tirait = false;
     }
     installer(p); if (p.elan && p.manche > 1) coupDePouce(p);
     dire(p, { t: "manche" });
@@ -188,7 +188,7 @@ var Moteur = (function () {
     k.vies--; var a = par === null || par === undefined ? null : p.tanks[par];
     if (k.vies > 0) { dire(p, { t: "touche", id: k.id, x: k.x, y: k.y }); if (a && a !== k) a.touches++; return; }
     k.vivant = false; lacher(p, k); if (revient(p)) k.retour = RETOUR; p.foyer = { x: k.x, y: k.y }; k.viseurX = k.x; k.viseurY = k.y; k.recharge = 2.5; k.mort = p.temps;
-    if (a && a.camp !== k.camp) { a.detruits++; if (!revient(p)) p.camps[a.camp].points++; } else a = a === k ? a : null;
+    if (a && a.camp !== k.camp) { a.detruits++; if (!revient(p)) p.camps[a.camp].points++; } else { a = a === k ? a : null; k.seul++; }
     dire(p, { t: "mort", id: k.id, par: a ? a.id : null, x: k.x, y: k.y });
   }
   function casser(p, c, l) { if (c >= 0 && l >= 0 && c < COLS && l < LIGS && p.grille[l][c] === "x") { p.grille[l][c] = "."; dire(p, { t: "brique", c: c, l: l, x: (c + 0.5) * T, y: (l + 0.5) * T }); } }
@@ -197,16 +197,21 @@ var Moteur = (function () {
     var n = k.geant ? 5 : k.triple > 0 ? 3 : 1, i, a, x, y, loin = k.r + 7; if (n === 3) k.triple--;
     for (i = 0; i < n; i++) {
       a = k.canon + (n === 1 ? 0 : (i - (n - 1) / 2) * 0.21); x = k.x + Math.cos(a) * loin; y = k.y + Math.sin(a) * loin;
-      p.obus.push({ n: p.numero++, x: k.x, y: k.y, vx: Math.cos(a) * OBUS, vy: Math.sin(a) * OBUS, par: k.rang, rebonds: k.rebond > 0 ? 4 : 1, neuf: true, vie: 4, or: k.rebond > 0 });
+      p.obus.push({ n: p.numero++, x: k.x, y: k.y, vx: Math.cos(a) * OBUS, vy: Math.sin(a) * OBUS, par: k.rang, rebonds: k.rebond > 0 ? 4 : 1, neuf: true, vie: 4, or: k.rebond > 0, guide: k.guide > 0 });
       var o = p.obus[p.obus.length - 1]; if (dur(caseDe(p, x, y))) { casser(p, Math.floor(x / T), Math.floor(y / T)); o.vie = 0; o.x = x - Math.cos(a) * 8; o.y = y - Math.sin(a) * 8; } else { o.x = x; o.y = y; }
     }
-    if (k.rebond > 0) k.rebond--; k.recharge = k.cadence; k.recul = 1; dire(p, { t: "tir", id: k.id, x: k.x + Math.cos(k.canon) * (k.r + 15), y: k.y + Math.sin(k.canon) * (k.r + 15), a: k.canon });
+    if (k.rebond > 0) k.rebond--; if (k.guide > 0) k.guide--; k.tirs++; k.recharge = k.cadence; k.recul = 1; dire(p, { t: "tir", id: k.id, x: k.x + Math.cos(k.canon) * (k.r + 15), y: k.y + Math.sin(k.canon) * (k.r + 15), a: k.canon });
   }
 
+  // Un obus guidé tourne vers l'ennemi le plus proche, sans pouvoir faire demi-tour sur place : on peut encore l'esquiver.
+  function guider(p, o, dt) {
+    var i, k, d, md = 380 * 380, but = null, a = Math.atan2(o.vy, o.vx); for (i = 0; i < p.tanks.length; i++) { k = p.tanks[i]; if (!k.vivant || k.camp === p.tanks[o.par].camp) continue; d = (k.x - o.x) * (k.x - o.x) + (k.y - o.y) * (k.y - o.y); if (d < md && Math.abs(ecart(a, Math.atan2(k.y - o.y, k.x - o.x))) < 1.7) { md = d; but = k; } }
+    if (!but) return; a = tourner(a, Math.atan2(but.y - o.y, but.x - o.x), 2.8 * dt); o.vx = Math.cos(a) * OBUS; o.vy = Math.sin(a) * OBUS;
+  }
   function bougerObus(p, dt) {
     var i, j, o, k, nx, ny, c, fin;
     for (i = 0; i < p.obus.length; i++) {
-      o = p.obus[i]; o.vie -= dt; fin = o.vie <= 0;
+      o = p.obus[i]; o.vie -= dt; fin = o.vie <= 0; if (o.guide) guider(p, o, dt);
       if (!fin) {
         nx = o.x + o.vx * dt; c = caseDe(p, nx, o.y);
         if (dur(c)) { if (c === "x") { casser(p, Math.floor(nx / T), Math.floor(o.y / T)); fin = true; } else if (o.rebonds-- > 0) { o.vx = -o.vx; o.neuf = false; nx = o.x; dire(p, { t: "rebond", x: o.x, y: o.y }); } else fin = true; }
@@ -321,7 +326,7 @@ var Moteur = (function () {
       c = p.caisses[i]; c.age += dt; if (enLave(p, c.x, c.y)) { p.caisses.splice(i, 1); continue; }
       for (j = 0; j < p.tanks.length; j++) {
         k = p.tanks[j]; if (!k.vivant || k.geant || (k.x - c.x) * (k.x - c.x) + (k.y - c.y) * (k.y - c.y) > 42 * 42) continue;
-        if (c.type === "triple") k.triple = 4; else if (c.type === "bouclier") k.bouclier = true; else if (c.type === "turbo") k.turbo = 7; else if (c.type === "rebond") k.rebond = 6; else k.vies = Math.min(k.max, k.vies + 1);
+        if (c.type === "triple") k.triple = 4; else if (c.type === "bouclier") k.bouclier = true; else if (c.type === "turbo") k.turbo = 7; else if (c.type === "rebond") k.rebond = 6; else if (c.type === "guide") k.guide = 3; else k.vies = Math.min(k.max, k.vies + 1);
         dire(p, { t: "bonus", id: k.id, type: c.type, x: c.x, y: c.y }); p.caisses.splice(i, 1); break;
       }
     }
@@ -389,7 +394,7 @@ var Moteur = (function () {
   // Repart des scores d'une partie interrompue, au début de la manche suivante.
   function reprendre(p, m) {
     var i, k; for (i = 0; i < p.camps.length; i++) p.camps[i].points = m.points[i] || 0;
-    for (i = 0; i < m.tanks.length; i++) { k = trouver(p, m.tanks[i].id); if (k) { k.detruits = m.tanks[i].detruits; if (TYPES[m.tanks[i].type]) k.type = m.tanks[i].type; } }
+    for (i = 0; i < m.tanks.length; i++) { k = trouver(p, m.tanks[i].id); if (k) { k.detruits = m.tanks[i].detruits; k.tirs = m.tanks[i].tirs || 0; k.touches = m.tanks[i].touches || 0; k.seul = m.tanks[i].seul || 0; if (TYPES[m.tanks[i].type]) k.type = m.tanks[i].type; } }
     p.ordre = m.ordre; p.manche = m.manche; if (termine(p)) p.phase = "fin"; else manche(p);
   }
   // Secondes avant la prochaine bande de lave.

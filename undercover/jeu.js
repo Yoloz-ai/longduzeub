@@ -49,7 +49,7 @@ const scene = $("#scene"), fenetre = $("#fenetre");
 const CLE = "longduzeub.undercover";
 const memo = {
   joueurs: null, scores: {}, vues: [], bannies: [], soiree: [], maison: [], partie: null, compte: "",
-  options: { auto: true, undercovers: 1, blancs: 0, pouvoirs: ["juge", "fantome"], categories: Object.keys(MOTS), chrono: 0, double: false, images: false, bots: 0, ecrit: true },
+  options: { auto: true, undercovers: 1, blancs: 0, pouvoirs: ["juge", "fantome"], categories: Object.keys(MOTS), chrono: 0, double: false, images: false, bots: 0, ecrit: true, cache: false },
 };
 try {
   const g = JSON.parse(localStorage.getItem(CLE)) ?? {};
@@ -135,7 +135,7 @@ function regles() {
 const CAMPS = ["civil", "undercover", "blanc"];
 function rolesEnJeu() {
   if (!etat) return [...CAMPS, ...Moteur.POUVOIRS];
-  const { undercovers, blancs, pouvoirs } = etat.options, n = etat.joueurs.length;
+  const { cache, pouvoirs } = etat.options, undercovers = cache || etat.options.undercovers, blancs = cache || etat.options.blancs, n = etat.joueurs.length;
   return ["civil", ...(undercovers ? ["undercover"] : []), ...(blancs ? ["blanc"] : []), ...Moteur.POUVOIRS.filter(p => pouvoirs.includes(p) && n >= (Moteur.MINIMUM[p] ?? 3))];
 }
 let pageRole = 0;
@@ -181,8 +181,9 @@ function options(avecEcrit) {
 ${avecEcrit && !salon?.essai && !Essai.actif ? `<h2>Des bots pour compléter</h2><div class="compteur"><b>Bots</b><div><button type="button" data-a="bots" data-v="-1" aria-label="Moins de bots" ${nbBots(h) <= Math.max(0, 3 - h) ? "disabled" : ""}>−</button><output>${nbBots(h)}</output><button type="button" data-a="bots" data-v="1" aria-label="Plus de bots" ${h + nbBots(h) >= 16 ? "disabled" : ""}>+</button></div></div>${h < 3 ? `<p class="doux">Il faut être 3 : les bots prennent les places vides.</p>` : ""}` : ""}
 <h2>On joue avec</h2><div class="puces"><button type="button" data-a="images" data-v="" aria-pressed="${!o.images}">Des mots</button><button type="button" data-a="images" data-v="1" aria-pressed="${o.images}">Des photos</button></div>
 ${o.images ? `<p class="doux">Deux photos proches au lieu de deux mots, ${Object.values(PHOTOS).flat().length} paires. <a href="credits.html">Auteurs des photos</a></p>` : `<h2>Le thème de la soirée</h2><div class="puces">${Object.keys(THEMES).map(t => `<button type="button" data-a="theme" data-v="${e(t)}" aria-pressed="${t === theme}">${e(t)}</button>`).join("")}</div>`}
-<h2>Les infiltrés</h2><p class="doux">Pour ${pl(n, "joueur")} : ${pl(n - total, "civil")} contre ${pl(total, "infiltré")}${o.auto ? ", dosage conseillé" : ""}.</p>
-${compteur("undercovers", "undercover")}${compteur("blancs", "blanc")}${o.auto ? "" : btn("auto", "Revenir au dosage conseillé", "lien large")}
+<h2>Les infiltrés</h2><div class="puces"><button type="button" data-a="cache" data-v="" aria-pressed="${!o.cache}">Nombre connu</button><button type="button" data-a="cache" data-v="1" aria-pressed="${!!o.cache}">Nombre secret</button></div>
+${o.cache ? `<p class="doux">Le jeu tire au sort de 1 à ${pl(max, "infiltré")}, peut-être avec un Mister White. Vous le saurez à la fin.</p>` : `<p class="doux">Pour ${pl(n, "joueur")} : ${pl(n - total, "civil")} contre ${pl(total, "infiltré")}${o.auto ? ", dosage conseillé" : ""}.</p>
+${compteur("undercovers", "undercover")}${compteur("blancs", "blanc")}${o.auto ? "" : btn("auto", "Revenir au dosage conseillé", "lien large")}`}
 <h2>Les pouvoirs</h2><div class="pouvoirs">${Moteur.POUVOIRS.map(p => {
     const min = Moteur.MINIMUM[p] ?? 3, on = o.pouvoirs.includes(p);
     return `<button type="button" data-a="pouvoir" data-v="${p}" aria-pressed="${on}">${Dessins.role(p)}<b>${ROLES[p].nom}</b><span>${n < min ? `À partir de ${min} joueurs` : { juge: "Tranche les égalités", fantome: "Vote même éliminé", vengeur: "Emporte quelqu'un", mime: "Mime un tour sur deux", amoureux: "Sortent ensemble", bouffon: "Veut sortir en premier" }[p]}</span></button>`;
@@ -244,7 +245,7 @@ function tirerPaire() {
 }
 function nouvelle(joueurs, scores) {
   const paire = tirerPaire(); garder();
-  const p = Moteur.creer({ joueurs, paire, options: { ...composition(joueurs.length), pouvoirs: o.pouvoirs, chrono: o.chrono, double: enLigne() && o.double, images: o.images, ecrit: enLigne() && (o.ecrit || !!salon.essai) } });
+  const p = Moteur.creer({ joueurs, paire, options: { ...(o.cache ? Moteur.surprise(joueurs.length) : composition(joueurs.length)), cache: !!o.cache, pouvoirs: o.pouvoirs, chrono: o.chrono, double: enLigne() && o.double, images: o.images, ecrit: enLigne() && (o.ecrit || !!salon.essai) } });
   return { ...p, numero: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), scores };
 }
 const total = (p = etat) => { const s = { ...p.scores }; for (const id in p.gains) s[id] = (s[id] ?? 0) + p.gains[id]; return s; };
@@ -298,6 +299,14 @@ function animerBots() {
     }, d.min + Math.random() * (d.max - d.min));
   }
 }
+// Quelqu'un quitte la partie : un bot prend sa carte, et la lui rend s'il revient.
+function remplacer() {
+  const p = maitre, s = salon; if (!p || !s?.estHote || p.phase === "fin" || !s.joueurs.some(j => j.id === s.moi)) return;
+  const la = id => s.joueurs.some(j => j.id === id), joueurs = p.joueurs.map(j => !j.bot && !la(j.id) ? { ...j, bot: true, parti: j.pseudo, pseudo: j.pseudo + " (bot)" } : j.parti && la(j.id) ? { id: j.id, pseudo: j.parti } : j);
+  if (joueurs.every((j, i) => j === p.joueurs[i])) return;
+  joueurs.forEach((j, i) => { if (j !== p.joueurs[i]) { delete envoyes[j.id]; if (j.parti) signaler(`${j.parti} est parti, un bot joue à sa place.`); } });
+  publier({ ...p, joueurs });
+}
 const HOTE = ["suite", "forcer", "accepter", "pause", "prolonger"], ELIMINE = ["parier", "bruit"];
 async function recevoirAction({ de: id, type, data }) {
   const s = salon;
@@ -340,10 +349,10 @@ async function enligne() {
   if (!s) { zoneOptions = null; return accueil(); }
   salon = s; s.tele ??= Tele.lier(s); scores = {}; envoyes = {}; botsFaits = new Set(); dernierBruit = null; attenteHote();
   const debuter = () => { if (s.estHote && !s.etat?.partie) lancer(); };
-  const reprendreMain = () => { if (!s.estHote) maitre = null; else if (!maitre && s.canaux.arbitre && s.canaux.arbitre.numero === s.etat?.partie?.numero) { maitre = s.canaux.arbitre; animerBots(); } };
+  const reprendreMain = () => { if (!s.estHote) maitre = null; else if (!maitre && s.canaux.arbitre && s.canaux.arbitre.numero === s.etat?.partie?.numero) { maitre = s.canaux.arbitre; remplacer(); animerBots(); } };
   arrets = [s.tele.quand("message", recevoirAction),
     s.ecouter("etat", recevoir), s.ecouter("prive", recevoir), s.ecouter("canaux", reprendreMain),
-    s.ecouter("joueurs", () => photos(scene)),
+    s.ecouter("joueurs", () => { photos(scene); remplacer(); }),
     s.ecouter("hote", () => { reprendreMain(); if (etat) jouerEcran(true); }),
     s.ecouter("attente", attenteHote), s.ecouter("lancement", debuter),
     s.ecouter("fin", raison => { partir(false); ouvrir(`<h2>${raison === "exclu" ? "Tu n'es plus dans le salon" : raison === "perdu" ? "Connexion perdue" : "Le salon est fermé"}</h2><p class="doux">${raison === "perdu" ? "Touche « Un téléphone chacun » pour reprendre la partie." : "Tu peux créer un autre salon quand tu veux."}</p><div class="bas">${btn("fermer", "D'accord", "fort large")}</div>`); }),
@@ -596,7 +605,7 @@ const BOUTONS = {
   suite: () => agir({ type: "suite" }), forcer: () => agir({ type: "forcer" }), accepter: () => agir({ type: "accepter" }),
   pause: () => { agir({ type: "pause" }); if (!enLigne()) pauseLocale(); }, prolonger: () => agir({ type: "prolonger" }),
   parier: v => agir({ type: "parier", id: moi(), camp: v }), bruit: v => agir({ type: "bruit", id: moi(), nom: v }),
-  bots(v) { o.bots = nbBots(nombre()) + Number(v); redessiner(); }, images(v) { o.images = !!v; redessiner(); },
+  bots(v) { o.bots = nbBots(nombre()) + Number(v); redessiner(); }, images(v) { o.images = !!v; redessiner(); }, cache(v) { o.cache = !!v; redessiner(); },
   theme(v) { if (v === "Souvenirs du groupe" && !memo.maison.length) return maison(); o.categories = [...categoriesDe(v)]; redessiner(); },
   bannir() { const k = maPaire().join("/"); memo.bannies = alterner(memo.bannies, k); garder(); jouerEcran(true); }, debannir() { memo.bannies = []; redessiner(); },
   mot() {

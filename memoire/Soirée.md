@@ -6,7 +6,7 @@ Un seul salon sert toute la soirée : l'hôte change de jeu, les téléphones et
 - Le nom donné à `Salon.ouvrir` doit donc être celui du dossier. Tueur reste à part (`soiree: false` dans `jeux.js`), car sa partie dure des jours.
 - Un jeu doit s'ouvrir tout seul avec `?code=` dans l'adresse.
 - Le lien d'invitation passe par le menu (`?code=`), qui cherche le jeu en cours : `commun/rejoindre.js`.
-- Un retardataire attend et entre à la partie suivante (`Salon.guetter`).
+- Un retardataire entre à la manche suivante dans Petit bac, Le bon ordre, Le plus proche, Qui de nous, Chasse photo, Dessin téléphoné et Course (`tard` et `Salon.accueillir` dans `salon.js`), avec autant de points que le dernier. Quelqu'un qui a quitté peut aussi y revenir. Ailleurs (rôles secrets, éliminations, tours fixés au départ), il attend la partie suivante (`Salon.guetter`).
 - Compte : le code de secours est une copie du compte rangée comme un groupe d'une seule personne. Le code du groupe marche aussi, en choisissant qui on est.
 - iPhone en silencieux : `navigator.audioSession` dans `commun/sons.js`, sauf dans les jeux où un bruit trahirait quelqu'un. À essayer sur un vrai iPhone.
 
@@ -40,6 +40,15 @@ Voir [[Architecture]].
 - `commun/titres.js` lit les états publics du jeu pendant la partie, l'hôte choisit un titre par joueur et l'écrit dans sa fiche (`titres`), tous les téléphones montrent les mêmes. Un jeu avec `gens` et `points` n'a rien à faire. Pour des titres à lui : `REGARDS` et `PROPRES`.
 - Pas de titres dans Fugitif, Tueur, Mission secrète, Loup-garou, Qui de nous et Braquage : ils ont déjà leur récit de fin.
 - `commun/reactions.js` : six objets 3D (`commun/objets/r-*.png`, dans les trois styles), une réaction toutes les 3 secondes, 40 par partie, pour rester gratuit. Jamais dans le Loup-garou (réagir la nuit dirait qui est réveillé) ni dans les jeux de réflexe, dehors ou en secret. Un nouveau jeu s'ajoute dans `AVEC`.
+
+## Quand ça coupe
+- Page rechargée en pleine partie (l'iPhone le fait seul s'il manque de mémoire) : `salon.js` rentre tout seul dans le salon. Dans le menu, « Rejoindre » devient « Reprendre » pendant trois heures.
+- L'hôte ne répond plus : un bandeau dit qui, et dans combien de temps un autre téléphone prend le relais (une minute, imposée par les règles Firebase).
+- Quelqu'un ferme l'app sans quitter : l'hôte touche la flèche, « Quelqu'un ne répond plus ? », et le retire (`commun/aides.js`). Un jeu doit donc continuer quand un joueur disparaît de `s.joueurs` ; ceux qui ne savent pas encore sont dans `SANS_RETRAIT`.
+- L'écran reste allumé dès la salle d'attente, sauf dans Mission secrète et Tueur. C'est `salon.js` qui s'en occupe pour tous les jeux.
+- `Salon.maintenant()` garde l'écart d'horloge d'un jeu à l'autre.
+- TV pendant un jeu sans écran TV : elle montre le code du salon, pas le sien. Quand rien ne bouge, elle espace ses lectures pour ne pas vider la part gratuite de Firebase.
+- Mesuré à 8 joueurs : une partie de Qui de nous coûte environ 1 200 lectures et 410 écritures, sur 50 000 et 20 000 gratuites par jour.
 
 ## Fin de soirée et envies
 - **Remise des prix** (`Soiree.donnerPrix`) : dès deux jeux joués, l'hôte finit la soirée. Les prix viennent des vrais résultats, tous les téléphones les montrent au même rythme, puis le podium et les confettis.

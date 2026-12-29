@@ -321,6 +321,10 @@ const BOUTONS = {
     const a = Article.ecrire(etat, FACONS.liste), text = [a.titre.toUpperCase(), a.chapeau, ...a.paragraphes].join("\n\n");
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); signaler("Article copié."); } } catch (x) { if (x.name !== "AbortError") signaler("L'article n'a pas pu être partagé."); }
   },
+  absents() { ouvrir(`<h2>Qui ne répond plus ?</h2><p class="doux">Son chasseur prend la cible suivante, et personne ne marque de victime.</p>${etat.joueurs.filter(j => !j.mort && j.id !== salon.moi).map(j => btn("retirer", nom(j.id), "", j.id)).join("")}<div class="bas">${btn("fermer", "Annuler", "lien")}</div>`); },
+  retirer(v) { ouvrir(`<h2>Retirer ${pseudo(v)} de la partie ?</h2><p class="doux">On ne peut pas revenir en arrière.</p><div class="bas">${btn("retirer-oui", "Retirer", "fort", v)}${btn("fermer", "Annuler", "lien")}</div>`); },
+  // L'arbitre voit la fiche disparaître et referme la boucle, comme pour un départ.
+  "retirer-oui"(v) { fermer(); salon.exclure(v).catch(() => signaler("Pas de connexion. Réessaie dans un instant.")); },
   "stop-oui"() { fermer(); envoyer("arreter"); },
   rejouer(v, b) { b.disabled = true; salon.rejouer().catch(() => { b.disabled = false; signaler("Pas de connexion. Réessaie dans un instant."); }); },
   menu() { location.href = "../"; },
@@ -332,6 +336,7 @@ $("#retour").addEventListener("click", ev => {
   const enJeu = etat?.phase === "jeu", hote = salon.estHote && enJeu;
   Aides.partie([{ texte: "Les règles", action: regles },
     hote && (etat.treve ? { texte: "Reprendre la partie", action: BOUTONS.reprendre } : { texte: "Mettre en trêve", detail: "Personne ne meurt, le chrono s'arrête.", action: BOUTONS.treve }),
+    hote && etat.joueurs.some(j => !j.mort && j.id !== salon.moi) && { texte: "Quelqu'un ne répond plus ?", detail: "Le retirer, pour que la partie puisse finir.", action: BOUTONS.absents },
     { texte: "Revenir au menu", detail: enJeu ? "La partie continue. Tu la reprends avec «\u00a0Jouer\u00a0»." : "", action: BOUTONS.menu },
     hote && { texte: "Terminer la partie", detail: "Elle s'arrête pour tout le monde.", action: BOUTONS["stop-oui"], sur: true },
     { texte: enJeu ? "Abandonner la partie" : "Quitter le salon", detail: enJeu ? "Tu ne pourras pas revenir. Ton chasseur prend une autre cible." : "", action: BOUTONS.quitter, sur: enJeu }]);

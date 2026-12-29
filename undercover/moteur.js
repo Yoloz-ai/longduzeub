@@ -21,6 +21,13 @@ const Moteur = (() => {
     return { undercovers: total - blancs, blancs };
   }
 
+  // Nombre secret : personne ne sait combien d'infiltrés il y a, ni s'il y a un Mister White.
+  function surprise(n) {
+    const total = 1 + Math.floor(Math.random() * maxInfiltres(n)); let blancs = 0;
+    for (let i = 0; i < total && blancs < (n < 11 ? 1 : 2); i++) if (Math.random() < .35) blancs++;
+    return { undercovers: total - blancs, blancs };
+  }
+
   // Compare la réponse de Mister White au mot : accents, majuscules, article et pluriel ne comptent pas.
   function simplifier(t) {
     return String(t).toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -232,6 +239,7 @@ const Moteur = (() => {
 
   function publique(e) {
     const { secrets, motCivil, motUnder, votes, vus, file, restes, paris, voient, ...p } = e;
+    if (p.options.cache && e.phase !== "fin") p.options = { ...p.options, undercovers: 1, blancs: 1 }; // « peut-être » : le vrai nombre reste chez l'arbitre
     return copie({
       ...p, vus, ontParie: Object.keys(paris), ontVote: Object.keys(votes), votants: votants(e), mime: e.phase === "indices" ? e.ordre.find(id => mime(e, id)) ?? "" : "",
       ...(e.phase === "fin" ? { secrets, motCivil, motUnder, paris } : {}),
@@ -250,6 +258,6 @@ const Moteur = (() => {
     return max && l.length < 4 ? l.map(([id, contre]) => ({ id, contre })) : [];
   }
 
-  return { creer, jouer, public: publique, prive, conseil, maxInfiltres, simplifier, melanger, aCote, POUVOIRS, MINIMUM, POINTS, BRUITS };
+  return { creer, jouer, public: publique, prive, conseil, surprise, maxInfiltres, simplifier, melanger, aCote, POUVOIRS, MINIMUM, POINTS, BRUITS };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

@@ -3,7 +3,7 @@
 {
 const JEU = "Mini-jeux en rafale", MIN = 2, MAX = 12, CLE = "longduzeub.rafale";
 const scene = document.getElementById("scene"), titre = document.getElementById("titre"), fenetre = document.getElementById("fenetre"), { el, Mouvement } = Petits;
-let memo = { vies: 1, surprise: true, comptee: "" };
+let memo = { vies: 1, surprise: true, comptee: "", sans: [], records: {} };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
@@ -36,7 +36,7 @@ function ranger() { arretPetit?.(); arretPetit = null; miniTV?.arreter(); miniTV
 function fausseTV(heure) { const cadre = el("div", { class: "tele" }); requestAnimationFrame(() => miniTV?.taille()); miniTV = Ecran.creer(cadre, { heure, photo: id => fiche(id)?.photo ?? "" }); return cadre; }
 function entrainement() {
   ranger(); montrer("S'entraîner", el("p", { class: "doux centre" }, "Choisis un mini-jeu. Rien n'est compté."),
-    el("div", { class: "choix" }, Moteur.NOMS.map(j => { const b = el("button", { type: "button", async onclick() { if (Infos.JEUX[j].bouge && !await Mouvement.demander()) return signaler("Ce téléphone ne dit pas quand on le bouge."); essai(j); } }); b.innerHTML = `<span>${Dessins.icone(j)}</span>`; b.append(Infos.JEUX[j].nom); return b; })),
+    el("div", { class: "choix" }, Moteur.NOMS.map(j => { const b = el("button", { type: "button", async onclick() { if (Infos.JEUX[j].bouge && !await Mouvement.demander()) return signaler("Ce téléphone ne dit pas quand on le bouge."); essai(j); } }); b.innerHTML = `<span>${Dessins.icone(j)}</span>`; b.append(Infos.JEUX[j].nom); if (memo.records[j]) b.append(el("small", {}, direRecord(j))); return b; })),
     bouton("Retour", accueil, "lien"));
 }
 function essai(jeu) {
@@ -45,18 +45,35 @@ function essai(jeu) {
   montrer(i.nom, el("div", { class: "scene-milieu" }, vignette(jeu), el("p", { class: "texte" }, i.consigne), nombre));
   const compte = setInterval(() => { const r = Math.ceil((e.t0 - performance.now()) / 1000); if (r > 0) { nombre.textContent = r; return; } clearInterval(compte); arretPetit = null;
     const zone = el("div"), tele = i.tele && fausseTV(() => performance.now()); if (tele) miniTV.etat(e); montrer(i.nom, tele, zone);
-    arretPetit = Petits.jouer(zone, { jeu, d: e.d, debut: e.t0, finir(r) { setTimeout(() => { if (!zone.isConnected) return; ranger(); montrer(i.nom, el("div", { class: "scene-milieu" }, vignette(jeu), el("p", { class: "place" }), el("h2", {}, Moteur.dire(jeu, r, e.d)), jeu === "troupeau" ? el("p", { class: "texte" }, `Il y avait ${e.d.combien} ${Infos.BETES[e.d.cible]}.`) : ""), bouton("Recommencer", () => essai(jeu), "fort"), bouton("Autres mini-jeux", entrainement, "lien")); }, 1300); } }); }, 60);
+    arretPetit = Petits.jouer(zone, { jeu, d: e.d, debut: e.t0, finir(r) { const mieux = record(jeu, r); setTimeout(() => { if (!zone.isConnected) return; ranger(); montrer(i.nom, el("div", { class: "scene-milieu" }, vignette(jeu), el("p", { class: "place" }), el("h2", {}, Moteur.dire(jeu, r, e.d)), mieux ? el("p", { class: "neuf" }, "Nouveau record !") : direRecord(jeu) && el("p", { class: "doux" }, `Ton record : ${direRecord(jeu)}`), jeu === "troupeau" ? el("p", { class: "texte" }, `Il y avait ${e.d.combien} ${Infos.BETES[e.d.cible]}.`) : ""), bouton("Recommencer", () => essai(jeu), "fort"), bouton("Autres mini-jeux", entrainement, "lien")); }, 1300); } }); }, 60);
   arretPetit = () => clearInterval(compte);
 }
 
+/* ---------- Records personnels : seulement les mini-jeux dont la difficulté ne change pas d'une fois à l'autre */
+const COMPARABLES = ["feu", "martele", "couleurs", "ordre", "vide", "taupe", "calcul", "fleches", "cible", "secouer", "paires", "tempo"];
+// Garde le résultat s'il est le meilleur. Renvoie vrai pour un record battu, pas pour le tout premier essai.
+function record(jeu, r) {
+  if (!r || !COMPARABLES.includes(jeu) || r.score >= 1e5) return false; const avant = memo.records[jeu]; if (avant && avant.score <= r.score) return false;
+  memo.records[jeu] = { score: r.score, x: r.x }; garder(); return !!avant;
+}
+const direRecord = j => memo.records[j] ? Moteur.dire(j, memo.records[j], { cases: [], mots: [], sommes: [], fleches: [], tours: [] }) : "";
+
 /* ---------- Options de l'hôte ---------- */
+const MINIMUM = 4;
+function choisir(fini) {
+  const dedans = j => !memo.sans.includes(j), titreN = el("p", { class: "doux" }), dire = () => { titreN.textContent = `${Moteur.NOMS.length - memo.sans.length} choisis. Garde-en au moins ${MINIMUM}.`; };
+  const cases = Moteur.NOMS.map(j => { const b = el("button", { type: "button", "aria-pressed": String(dedans(j)), onclick() { if (dedans(j)) { if (Moteur.NOMS.length - memo.sans.length <= MINIMUM) return rate2(b); memo.sans.push(j); } else memo.sans = memo.sans.filter(x => x !== j); b.setAttribute("aria-pressed", String(dedans(j))); garder(); dire(); } }); b.innerHTML = `<span>${Dessins.icone(j)}</span>`; b.append(Infos.JEUX[j].nom); return b; });
+  const rate2 = b => { b.classList.remove("faux"); void b.offsetWidth; b.classList.add("faux"); };
+  dire(); ouvrir(el("h2", {}, "Quels mini-jeux ?"), titreN, el("div", { class: "choix trier" }, cases), bouton("C'est bon", () => fenetre.close(), "fort")); fenetre.addEventListener("close", fini, { once: true });
+}
 function options(zone, salon) {
   Tele.lier(salon);
   zone.classList.add("options"); const nb = Math.max(MIN, salon.joueurs.length);
   zone.replaceChildren(el("h2", {}, "Durée"),
     Aides.formules(["Rapide", "Normale", "Longue"].map((nom, i) => ({ nom, detail: `${i + 1} vie${i ? "s" : ""}, ${Moteur.estimer(nb, i + 1).minutes} min`, valeurs: { vies: i + 1 } })), memo, v => { Object.assign(memo, v); garder(); options(zone, salon); }),
     el("h2", {}, "Manche surprise"), el("div", { class: "puces" }, [[true, "Oui"], [false, "Non"]].map(([v, t]) => el("button", { type: "button", class: "puce", "aria-pressed": String(memo.surprise === v), onclick() { memo.surprise = v; garder(); options(zone, salon); } }, t))),
-    el("p", { class: "doux" }, "Une fois dans la partie, c'est le premier qui perd une vie. Personne ne sait quand."));
+    el("p", { class: "doux" }, "Une fois dans la partie, c'est le premier qui perd une vie. Personne ne sait quand."),
+    el("h2", {}, "Mini-jeux"), bouton(memo.sans.length ? `${Moteur.NOMS.length - memo.sans.length} sur ${Moteur.NOMS.length} choisis` : "Tous les mini-jeux", () => choisir(() => options(zone, salon))));
   if (!zone._suit) { zone._suit = true; salon.ecouter("joueurs", () => { if (zone.isConnected) options(zone, salon); }); }
 }
 
@@ -67,9 +84,9 @@ const ids = () => s.joueurs.map(j => j.id);
 async function jouer() {
   if (entree) return; entree = true; let v; try { v = await Salon.ouvrir({ jeu: "rafale", titre: JEU, min: MIN, max: MAX, reglages: options, tv: true }); } finally { entree = false; }
   if (!v) return accueil();
-  s = v; L = Tele.lier(s); vider();
+  s = v; L = Tele.lier(s); generique = false; vider();
   // Les mini-jeux où l'on bouge son téléphone ne sortent que si tous les téléphones le permettent. L'iPhone ne répond que pendant un appui.
-  const bouger = () => { const p = s; if (!p || E()?.phase === "jeu" && !E().pause) return; Mouvement.demander().then(oui => { if (s === p) p.maFiche({ bouge: oui }).catch?.(() => {}); if (oui) removeEventListener("click", bouger); }); };
+  let dit = null; const bouger = () => { const p = s; if (p !== v) return removeEventListener("click", bouger); if ( E()?.phase === "jeu" && !E().pause) return; Mouvement.demander().then(oui => { if (s === p && dit !== oui) { dit = oui; p.maFiche({ bouge: oui }).catch?.(() => { dit = null; }); } if (oui) removeEventListener("click", bouger); }); };
   addEventListener("click", bouger); if (Mouvement.promesse || !window.DeviceMotionEvent?.requestPermission) bouger();
   L.quand("message", recevoir); s.ecouter("attente", vider); s.ecouter("lancement", () => { vider(); suivre(); }); L.quand("etat", suivre);
   s.ecouter("hote", () => { cle = ""; suivre(); renvoyer(); });
@@ -86,13 +103,16 @@ document.addEventListener("visibilitychange", eveil);
 function mesResultats() { const e = E(), k = e.id + e.n; if (cleRes !== k) { cleRes = k; resultats = {}; } return resultats; }
 const renvoyer = () => { const e = E(); if (mien && e?.phase === "jeu" && mien.n === e.n && mien.id === e.id) L.envoyer("hote", "resultat", mien); };
 const bouge = () => s.joueurs.every(j => j.data?.bouge || s.essai && !j.moi);
+let podiumVu = "", battu = ""; // la manche où je viens de battre mon record
+let generique = false; // déjà passé pour ce groupe : en rejouant, il est plus court
 let paris = {}; // les paris des éliminés, gardés par l'hôte jusqu'au duel
-function recevoir(a) { const e = E(); if (a.type === "pari" && e?.phase === "pari" && a.data?.id === e.id && e.duel.includes(a.data.sur) && !e.duel.includes(a.de)) { paris[a.de] = a.data.sur; return arbitrer(); } if (a.type === "renvoie") return renvoyer(); if (a.type !== "resultat" || !e || e.phase !== "jeu" || a.data?.n !== e.n || a.data.id !== e.id) return; mesResultats()[a.de] ??= a.data; arbitrer(); }
+function recevoir(a) { const e = E(); if (a.type === "pari" && e?.phase === "pari" && a.data?.id === e.id && e.duel.includes(a.data.sur) && e.gens.some(g => g.id === a.de && g.vies <= 0)) { paris[a.de] = a.data.sur; return arbitrer(); } if (a.type === "renvoie") return renvoyer(); if (a.type !== "resultat" || !e || e.phase !== "jeu" || a.data?.n !== e.n || a.data.id !== e.id) return; mesResultats()[a.de] ??= a.data; arbitrer(); }
 function ecrire(fn) { occupe = true; const e = structuredClone(E()); fn(e); return L.ecrire(e).finally(() => { occupe = false; }); }
 function arbitrer() {
   if (!s?.estHote || occupe || s.phase !== "jeu") return; const e = E(), t = L.maintenant();
-  if (!e?.phase) { if (s.joueurs.length && s.joueurs.some(j => j.moi)) { const x = Moteur.creer(s.joueurs, memo.vies, { surprise: memo.surprise }); occupe = true; L.ecrire(Moteur.manche(x, t, bouge())).finally(() => { occupe = false; }); } return; }
+  if (!e?.phase) { if (s.joueurs.length && s.joueurs.some(j => j.moi)) { const x = Moteur.creer(s.joueurs, memo.vies, { surprise: memo.surprise, sans: memo.sans }); occupe = true; L.ecrire(Moteur.ouvrir(x, t, generique)).finally(() => { occupe = false; }); generique = true; } return; }
   if (e.pause) return;
+  if (e.phase === "debut") { if (t > e.suite) ecrire(x => Moteur.manche(x, L.maintenant(), bouge())); return; }
   if (e.phase === "pari") { const la = ids(), n = e.gens.filter(g => g.vies <= 0 && la.includes(g.id)); if (e._pari !== e.id) { e._pari = e.id; if (t < e.t0 + 500) paris = {}; } if (t > e.fin || t > e.t0 + 3500 && n.every(g => paris[g.id])) ecrire(x => { delete x._pari; x.paris = { ...paris }; Moteur.manche(x, L.maintenant(), bouge()); }); return; }
   if (e.phase === "jeu") {
     const r = mesResultats(), la = ids(), attendus = e.gens.filter(g => g.vies > 0 && la.includes(g.id)), tous = attendus.every(g => r[g.id]);
@@ -108,15 +128,17 @@ setInterval(() => { if (s) { arbitrer(); if (E()?.phase === "jeu") suivre(); } }
 /* ---- L'écran du joueur */
 function suivre() {
   if (!s || s.phase !== "jeu") return; const e = E(); if (!e?.phase) return;
-  const t = L.maintenant() - e.t0, etape = e.phase === "jeu" ? t < -3000 ? "annonce" : t < 0 ? "rebours" + Math.ceil(-t / 1000) : "jeu" : e.phase, k = [e.id, e.n, etape, e.pause, s.estHote].join();
+  const t = L.maintenant() - e.t0, etape = e.phase === "jeu" ? t < -5400 ? "tirage" : t < -3000 ? "annonce" : t < 0 ? "rebours" + Math.ceil(-t / 1000) : "jeu" : e.phase, k = [e.id, e.n, etape, e.pause, s.estHote].join();
   miniTV?.etat(e); if (k === cle) return; cle = k; Aides.pause({ oui: !!e.pause && e.phase !== "fin", hote: s.estHote, reprendre }); if (e.pause && e.phase === "jeu") { ranger(); return montrer(Infos.JEUX[e.jeu].nom, el("div", { class: "scene-milieu" }, vignette(e.jeu))); }
-  Sons.commun(etape === "annonce" ? "nouvelle" : etape === "jeu" ? "depart" : e.phase === "jeu" ? "compte" : e.phase === "bilan" ? "revele" : null);
+  Sons.commun(etape === "tirage" || etape === "debut" ? "nouvelle" : etape === "annonce" ? null : etape === "jeu" ? "depart" : e.phase === "jeu" ? "compte" : e.phase === "bilan" ? "revele" : null);
   if (etape === "jeu") return enJeu(e); ranger(); document.querySelector(".fait")?.remove();
-  if (etape === "annonce") montrer(e.duel ? "Duel" : `Manche ${e.no}`, el("div", { class: "scene-milieu" }, vignette(e.jeu), el("h2", {}, Infos.JEUX[e.jeu].nom), el("p", { class: "texte" }, Infos.JEUX[e.jeu].consigne)), pied(e));
+  if (etape === "debut") montrer(JEU, el("div", { class: "scene-milieu" }, el("div", { class: "entree" }, Compte.avatar(fiche(s.moi) ?? moi() ?? {})), el("h2", {}, "En piste !"), el("p", { class: "texte" }, "Regarde la TV, la rafale commence.")));
+  else if (etape === "tirage") montrer(e.duel ? "Duel" : `Manche ${e.no}`, el("div", { class: "scene-milieu" }, el("div", { class: "tirage", "aria-hidden": "true" }, [e.n, e.n + 5, e.n + 9, e.n].map(i => vignette(Moteur.NOMS[i * 7 % Moteur.NOMS.length]))), el("p", { class: "texte" }, "Quel mini-jeu va sortir ?")), pied(e));
+  else if (etape === "annonce") montrer(e.duel ? "Duel" : `Manche ${e.no}`, el("div", { class: "scene-milieu" }, vignette(e.jeu), el("h2", {}, Infos.JEUX[e.jeu].nom), el("p", { class: "texte" }, Infos.JEUX[e.jeu].consigne)), pied(e));
   else if (e.phase === "jeu") montrer(Infos.JEUX[e.jeu].nom, el("div", { class: "scene-milieu" }, el("div", { class: "gros-nombre" }, String(Math.ceil(-t / 1000))), el("p", { class: "texte" }, Infos.JEUX[e.jeu].court)), pied(e));
   else if (e.phase === "pari") pari(e); else if (e.phase === "bilan") bilan(e); else if (e.phase === "fin") fin(e);
 }
-function vies(e, g = moi()) { const d = el("div", { class: "vies", role: "img", "aria-label": g ? `${g.vies} vie${g.vies > 1 ? "s" : ""} sur ${e.vies}` : "" }); if (g) for (let i = 0; i < e.vies; i++) d.append(Petits.image(Dessins.coeur(i < g.vies))); return d; }
+function vies(e, g = moi(), casse = false) { const d = el("div", { class: "vies", role: "img", "aria-label": g ? `${g.vies} vie${g.vies > 1 ? "s" : ""} sur ${e.vies}` : "" }); if (g) for (let i = 0; i < e.vies; i++) d.append(Petits.image(Dessins.coeur(i < g.vies || casse && i === g.vies), casse && i === g.vies ? "casse" : "")); return d; }
 const pied = e => el("div", { class: "pied" }, moi()?.vies > 0 ? vies(e) : el("p", { class: "doux" }, "Tu joues en fantôme, pour l'honneur."));
 function enJeu(e) {
   ranger(); document.querySelector(".fait")?.remove(); const i = Infos.JEUX[e.jeu], zone = el("div");
@@ -127,7 +149,7 @@ function enJeu(e) {
   let dernier = 0, prochain = null, garde = {}; const envoyer = () => { prochain = null; dernier = performance.now(); if (s) L.vif("tv", "p", { n: e.n, ...garde }); };
   arretPetit = Petits.jouer(zone, { jeu: e.jeu, d: e.d, debut: performance.now() + e.t0 - L.maintenant(), teinte: Infos.TEINTES[moi().c],
     direct(o) { garde = { ...garde, ...o }; if (o.f || o.x != null) { clearTimeout(prochain); envoyer(); if (!L.lent) setTimeout(envoyer, 250); } else if (!L.lent) prochain ??= setTimeout(envoyer, Math.max(0, 200 - (performance.now() - dernier))); },
-    finir(r) { Sons.jouer("envoye"); mien = { id: e.id, n: e.n, ...r }; if (navigator.vibrate) navigator.vibrate(30); L.envoyer("hote", "resultat", mien); document.body.append(el("p", { class: "fait", role: "status" }, "C'est envoyé !")); } });
+    finir(r) { Sons.jouer("envoye"); battu = record(e.jeu, r) ? e.id + e.n : battu; mien = { id: e.id, n: e.n, ...r }; if (navigator.vibrate) navigator.vibrate(30); L.envoyer("hote", "resultat", mien); document.body.append(el("p", { class: "fait", role: "status" }, "C'est envoyé !")); } });
 }
 function pari(e) {
   const duel = e.duel.map(id => e.gens.find(g => g.id === id));
@@ -137,14 +159,16 @@ function pari(e) {
 }
 function bilan(e) {
   const i = e.bilan.findIndex(r => r.id === s.moi), r = e.bilan[i], g = moi();
-  montrer(Infos.JEUX[e.jeu].nom, el("div", { class: "scene-milieu" }, r ? el("div", { class: "place" }, String(i + 1), el("small", {}, i ? "e" : "er")) : "", r && el("h2", {}, r.dit),
+  montrer(Infos.JEUX[e.jeu].nom, el("div", { class: "scene-milieu" }, r ? el("div", { class: "place" }, String(i + 1), el("small", {}, i ? "e" : "er")) : "", r && el("h2", {}, r.dit), battu === e.id + e.n && el("p", { class: "neuf" }, "Ton nouveau record !"),
     e.jeu === "troupeau" && el("p", { class: "texte" }, `Il y avait ${e.d.combien} ${Infos.BETES[e.d.cible]}.`), e.jeu === "chrono" && el("p", { class: "texte" }, `Il fallait ${e.d.cible / 1000} secondes.`),
-    e.inverse && el("p", { class: "texte" }, "Surprise : cette fois, c'est le premier qui perd !"), r?.sort ? el("p", { class: "alerte" }, "Tu sors de la course ! Tu continues en fantôme.") : r?.perd ? el("p", { class: "alerte" }, "Tu perds une vie !") : e.egal && el("p", { class: "texte" }, "Égalité, personne ne perd."), g?.vies > 0 && vies(e)),
+    e.inverse && el("p", { class: "texte" }, "Surprise : cette fois, c'est le premier qui perd !"), r?.sort ? el("p", { class: "alerte choc" }, "Tu sors de la course ! Tu continues en fantôme.") : r?.perd ? el("p", { class: "alerte choc" }, "Tu perds une vie !") : e.egal && el("p", { class: "texte" }, "Égalité, personne ne perd."), g?.vies > 0 && vies(e, g, r?.perd)),
     s.estHote && !e.pause && el("div", { class: "pied" }, bouton("Mettre en pause", pauser, "lien")));
   if (r?.perd) Sons.jouer("faux", { dans: .5 }); else if (r && !i) Sons.jouer("bon", { dans: .5 });
   if (navigator.vibrate && r?.perd) navigator.vibrate([80, 60, 160]);
 }
 function fin(e) {
+  // La TV fait monter le podium marche par marche : le téléphone attend la fin pour ne rien dévoiler.
+  if (L.lienTV !== "absente" && podiumVu !== e.id) { podiumVu = e.id; montrer("Le podium", el("div", { class: "scene-milieu" }, vignette(e.jeu), el("h2", {}, "Qui gagne la rafale ?"), el("p", { class: "texte" }, "Regarde la TV !"))); setTimeout(() => { if (s && E()?.id === e.id && E().phase === "fin") fin(E()); }, 4600); return; }
   const g = moi(), gagne = e.podium[0] === s.moi; Sons.fin(e.id, g ? gagne : undefined);
   if (g && memo.comptee !== e.id) { memo.comptee = e.id; garder(); Compte.terminer(JEU, gagne, { place: e.podium.indexOf(s.moi) + 1 }); bilanFin = typeof Passe !== "undefined" ? Passe.bilan() : null; }
   montrer(gagne ? "Tu gagnes !" : `${e.gens.find(x => x.id === e.podium[0]).pseudo} gagne !`,

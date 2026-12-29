@@ -1,5 +1,5 @@
 ---
-tags: [jeu]
+tags: [jeu, tv]
 ---
 # Sur la même longueur d'onde
 
@@ -13,5 +13,10 @@ Dossier `longueur-onde/`, un téléphone chacun, 2 à 16 joueurs. Nom pour les s
 - 104 cadrans en cinq genres (`themes.js`). Les trois exemples de chaque ligne ne servent qu'aux bots.
 - La cible et les aiguilles cachées restent chez l'hôte (canal `arbitre`) ; la cible part au guide seul (`prive`).
 - Si un départ laisse un joueur seul dans son équipe, quelqu'un de l'autre camp le rejoint quand c'est possible.
+- Un tour sur trois a un défi pour l'indice (`DEFIS` : un film, une chanson, un bruit…) : 1 point de plus si on marque au moins 2.
+- En équipes, les deux derniers tours comptent double.
+- `Moteur.interdit` refuse un nombre ou un mot du cadran dans l'indice.
+- Pause, « Nos cadrans » (« gauche / droite »), meilleur et pire indice à la fin.
+- Écran TV facultatif : le grand cadran. La révélation dure 2,1 s de suspense puis 1,2 s d'ouverture : `SUSPENSE` dans `ecran.js`, à garder égal au délai de `jeu.js`. En chacun pour soi, la TV ne montre que qui a fini.
 
-Voir [[Style studio]], [[Soirée]].
+Voir [[Jeux de questions]], [[Style studio]], [[Soirée]].

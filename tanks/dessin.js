@@ -20,7 +20,7 @@ var Dessin = (function () {
   // Pose la pièce au centre (px, py), sur une largeur l ; renvoie faux si elle n'est pas prête.
   function posee(x, nom, px, py, l) { var i = piece(nom); if (i) x.drawImage(i, px - l / 2, py - l / 2, l, l); return !!i; }
   function hexa(c) { return c.charAt(0) === "#" ? c.slice(1) : c; }
-  ["acier", "brique1", "brique2", "buisson", "porte", "mine", "triple", "bouclier", "turbo", "rebond", "reparation"].forEach(piece);
+  ["acier", "brique1", "brique2", "buisson", "porte", "mine", "triple", "bouclier", "turbo", "rebond", "guide", "reparation"].forEach(piece);
   COULEURS.concat(CAMPS[0], CAMPS[1], [GEANT]).forEach(function (c) { piece("chassis-" + hexa(c)); piece("tourelle-" + hexa(c)); });
 
   function rvb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
@@ -68,8 +68,8 @@ var Dessin = (function () {
   function tank(x, px, py, a, canon, coul, taille) { x.save(); x.translate(px, py); x.scale(taille / 60, taille / 60); x.save(); x.rotate(a); caisse(x, coul, 0); x.restore(); x.rotate(canon); tourelle(x, coul); x.restore(); }
 
   // ---- Les bonus, dessinés dans un rond de rayon 21
-  var TEINTES = { triple: "#ff8a2b", bouclier: "#3f9bff", turbo: "#ffc93c", rebond: "#b06bff", reparation: "#3ddc84" };
-  var NOMS = { triple: "Triple tir", bouclier: "Bouclier", turbo: "Turbo", rebond: "Obus rebondissants", reparation: "Réparation" };
+  var TEINTES = { triple: "#ff8a2b", bouclier: "#3f9bff", turbo: "#ffc93c", rebond: "#b06bff", guide: "#ff6fc4", reparation: "#3ddc84" };
+  var NOMS = { triple: "Triple tir", bouclier: "Bouclier", turbo: "Turbo", rebond: "Obus rebondissants", guide: "Obus guidés", reparation: "Réparation" };
   function bonus(x, type, px, py, r) {
     var t = TEINTES[type], i; if (posee(x, type, px, py, r * 3)) return; x.save(); x.translate(px, py); x.scale(r / 21, r / 21);
     boule(x, 0, 0, 21, melange(t, "#ffffff", 0.7), t, melange(t, "#111702", 0.45)); x.fillStyle = x.strokeStyle = "#fff"; x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; x.beginPath();
@@ -77,6 +77,7 @@ var Dessin = (function () {
     else if (type === "bouclier") { x.moveTo(0, -11); x.lineTo(9, -7); x.quadraticCurveTo(9, 6, 0, 12); x.quadraticCurveTo(-9, 6, -9, -7); x.closePath(); x.fill(); }
     else if (type === "turbo") { x.moveTo(3, -12); x.lineTo(-8, 2); x.lineTo(-1, 2); x.lineTo(-3, 12); x.lineTo(8, -2); x.lineTo(1, -2); x.closePath(); x.fill(); }
     else if (type === "rebond") { x.moveTo(-10, -7); x.lineTo(-2, 8); x.lineTo(9, -7); x.stroke(); x.beginPath(); x.moveTo(2, -8); x.lineTo(10, -8); x.lineTo(10, 0); x.stroke(); }
+    else if (type === "guide") { x.arc(0, 0, 8, 0, TOUR); x.moveTo(0, -13); x.lineTo(0, -5); x.moveTo(0, 5); x.lineTo(0, 13); x.moveTo(-13, 0); x.lineTo(-5, 0); x.moveTo(5, 0); x.lineTo(13, 0); x.stroke(); }
     else { x.moveTo(0, -9); x.lineTo(0, 9); x.moveTo(-9, 0); x.lineTo(9, 0); x.lineWidth = 6; x.stroke(); }
     x.restore();
   }
@@ -196,7 +197,7 @@ var Dessin = (function () {
     function bandeau(p, fiches) {
       var n = p.tanks.length, l = Math.min(300, 1500 / n), i, k, px, y = 12, h = 74, f, coul, j, ordre = p.tanks.slice(); if (p.equipes) ordre.sort(function (a, b) { return a.camp - b.camp || a.rang - b.rang; });
       for (i = 0; i < n; i++) {
-        k = ordre[i]; px = 800 + (i - n / 2) * l + 5; f = l - 10; coul = couleurDe(p, k); x.globalAlpha = k.vivant ? 1 : 0.5; boite(x, px, y, f, h, 20, "#262d16"); boite(x, px, y + h - 6, f, 6, 3, coul); x.globalAlpha = 1;
+        k = ordre[i]; px = 800 + (i - n / 2) * l + 5; f = l - 10; coul = couleurDe(p, k); x.globalAlpha = k.vivant ? 1 : 0.5; boite(x, px, y, f, h, 6, "#262d16"); boite(x, px, y + h - 6, f, 6, 0, coul); x.globalAlpha = 1;
         portrait(p, k, fiches, px + 36, y + 35, 25); 
         texte(couper(k.pseudo, 28, f - 78), px + 70, y + 33, 28, k.vivant ? "#fff" : "#abb0a1", "left");
         if (k.vivant && !k.absent) { if (k.geant) jauge(x, px + 70 + (f - 84) / 2, y + 45, f - 90, k.vies / k.max, coul); else for (j = 0; j < k.max; j++) coeur(x, px + 78 + j * 23, y + 52, 20, j < k.vies); } else texte(k.absent ? "Absent" : k.retour > 0 ? "Retour " + Math.ceil(k.retour) : "Détruit", px + 70, y + 60, 25, "#abb0a1", "left", 500);
@@ -232,7 +233,7 @@ var Dessin = (function () {
         if (k.abri > 0.2) rond(x, k.x, k.y, 26 * o, "rgba(255,255,255," + Math.min(0.55, k.abri * 1.2) + ")");
         if (k.bouclier) { rond(x, k.x, k.y, 34, "rgba(99,180,255,.2)"); x.strokeStyle = "rgba(170,220,255,.95)"; x.lineWidth = 3; x.stroke(); }
       }
-      for (i = 0; i < p.obus.length; i++) { o = p.obus[i]; coul = o.or ? "#d9b0ff" : "#ffe08a"; x.strokeStyle = o.or ? "rgba(176,107,255,.5)" : "rgba(255,179,71,.5)"; x.lineWidth = 8; x.lineCap = "round"; x.beginPath(); x.moveTo(o.x - o.vx * 0.045, o.y - o.vy * 0.045); x.lineTo(o.x, o.y); x.stroke(); rond(x, o.x, o.y, 7.500, coul); rond(x, o.x - 1.500, o.y - 2, 3.200, "#fff"); }
+      for (i = 0; i < p.obus.length; i++) { o = p.obus[i]; coul = o.guide ? "#ffb3e0" : o.or ? "#d9b0ff" : "#ffe08a"; x.strokeStyle = o.guide ? "rgba(255,111,196,.6)" : o.or ? "rgba(176,107,255,.5)" : "rgba(255,179,71,.5)"; x.lineWidth = 8; x.lineCap = "round"; x.beginPath(); x.moveTo(o.x - o.vx * 0.045, o.y - o.vy * 0.045); x.lineTo(o.x, o.y); x.stroke(); rond(x, o.x, o.y, 7.500, coul); rond(x, o.x - 1.500, o.y - 2, 3.200, "#fff"); }
       x.drawImage(couche.murs.c, -OX, -OY, L, H);
       for (i = 0; i < p.drapeaux.length; i++) drapeau(x, p.drapeaux[i], couleurCamp(p, p.drapeaux[i].camp), horloge);
       for (i = 0; i < p.bombes.length; i++) { b = p.bombes[i]; a = 1 - b.t / 1.25; x.strokeStyle = "#ff5a2e"; x.lineWidth = 4; rond(x, b.x, b.y, M.RAYON_BOMBE, "rgba(255,70,50,.2)"); x.stroke(); rond(x, b.x, b.y, M.RAYON_BOMBE * a, "rgba(255,70,50,.3)"); q = (1 - a) * 190; rond(x, b.x + 4, b.y - q, 13, "#14170d"); rond(x, b.x + 1, b.y - q - 4, 4, "#8b9180"); }
@@ -249,7 +250,7 @@ var Dessin = (function () {
       b = 838; o = -46; for (i = 0; i < p.tanks.length; i++) { k = p.tanks[i]; if (k.vivant && k.y > 640 && k.x > 430 && k.x < 1070) { b = 118; o = 46; } } // jamais par-dessus un tank
       for (i = annonces.length - 1; i >= 0; i--) { a = annonces[i]; a.age += dt; if (a.age > 3) { annonces.splice(i, 1); continue; } x.globalAlpha = Math.min(1, (3 - a.age) * 2); x.font = "700 26px 'Host Grotesk', Arial, sans-serif"; q = x.measureText(a.t).width; boite(x, 800 - q / 2 - 22, b + (annonces.length - 1 - i) * o, q + 44, 40, 20, "rgba(15,20,4,.86)"); texte(a.t, 800, b + 29 + (annonces.length - 1 - i) * o, 26, a.c); x.globalAlpha = 1; }
       if (p.pause) { x.fillStyle = "rgba(11,15,3,.72)"; x.fillRect(0, 0, L, H); texte("Pause", 800, 470, 150, "#fff", "center", 800); texte("L'hôte reprend sur son téléphone", 800, 545, 40, "#d6d9ce", "center", 500); return; }
-      if (p.phase === "compte") depart(p); else if (p.phase === "bilan" && p.attente < 4) bilan(p, fiches, false); else if (p.phase === "fin") bilan(p, fiches, true);
+      if (p.phase === "compte") depart(p);
     }
     // Drapeau ou base : le score de la manche et le temps qui reste, en haut de l'arène.
     function marque(p) {
@@ -259,25 +260,12 @@ var Dessin = (function () {
     var BUTS = { solo: "", equipes: "Détruisez l'équipe d'en face", drapeau: "Volez le drapeau d'en face et rapportez-le chez vous", base: "Détruisez la base d'en face", geant: "Tous ensemble contre le géant" };
     function depart(p) {
       var n = Math.max(1, Math.ceil(p.attente)), q = 1 - (n - p.attente), choix = n > 3 && p.manche === 1; if (n > 3) { n = 3; q = 1; }
-      if (BUTS[p.mode]) { boite(x, 330, 652, 940, 66, 28, "rgba(19,25,6,.94)"); texte(BUTS[p.mode], 800, 697, 36, "#fff"); }
-      boite(x, 480, 300, 640, 330, 40, "rgba(19,25,6,.94)"); texte(p.manche > p.manches ? "Manche décisive" : "Manche " + p.manche + " sur " + p.manches, 800, 366, 44, "#fff"); texte(p.nom, 800, 412, 34, "#d6d9ce", "center", 500);
+      if (BUTS[p.mode]) { boite(x, 330, 652, 940, 66, 6, "rgba(12,16,4,.95)"); texte(BUTS[p.mode], 800, 697, 36, "#fff"); }
+      boite(x, 480, 300, 640, 330, 6, "rgba(12,16,4,.95)"); boite(x, 480, 300, 640, 8, 0, "#c9d94a"); texte(p.manche > p.manches ? "Manche décisive" : "Manche " + p.manche + " sur " + p.manches, 800, 366, 44, "#fff"); texte(p.nom, 800, 412, 34, "#d6d9ce", "center", 500);
       if (choix) { texte("Choisis ton tank", 800, 500, 54, "#ffc93c", "center", 800); texte("sur ton téléphone", 800, 552, 40, "#fff", "center", 500); return; }
       x.save(); x.translate(800, 535); q = 0.8 + 0.35 * Math.max(0, q); x.scale(q, q); texte(n, 0, 58, 170, "#ffc93c", "center", 900); x.restore();
     }
-    function bilan(p, fiches, fin) {
-      var l = [], i, k, y, n, h, q, titre, coul = "#fff", max = 1, g, j, m, px; for (i = 0; i < p.camps.length; i++) { l.push(i); max = Math.max(max, p.camps[i].points); } l.sort(function (a, b) { return p.camps[b].points - p.camps[a].points; });
-      x.fillStyle = "rgba(11,15,3,.66)"; x.fillRect(0, 0, L, H); n = l.length; h = Math.min(80, 540 / n); y = 450 - (n * h + 150) / 2;
-      if (fin) { m = M.meilleurs(p); titre = m.length > 1 ? "Égalité !" : nomCamp(p, m[0]) + (p.equipes ? " gagne la partie !" : " gagne la partie !"); coul = m.length > 1 ? "#fff" : couleurCamp(p, m[0]); } else { titre = p.gagnant === null ? (M.revient(p) ? "Match nul" : "Tout le monde a explosé !") : nomCamp(p, p.gagnant) + " gagne la manche"; coul = p.gagnant === null ? "#fff" : couleurCamp(p, p.gagnant); }
-      boite(x, 300, y - 24, 1000, n * h + 190, 44, "#212712"); texte(couper(titre, 56, 920, 800), 800, y + 52, 56, coul, "center", 800);
-      for (i = 0; i < n; i++) {
-        k = l[i]; g = y + 96 + i * h; coul = couleurCamp(p, k); px = 350; boite(x, px, g, 900, h - 10, 18, "#2d351a"); boite(x, px, g, 110 + 790 * p.camps[k].points / max, h - 10, 18, melange(coul, "#191f0b", 0.45));
-        if (p.equipes) { m = 0; q = p.tanks.length > 6 ? 44 : 56; for (j = 0; j < p.tanks.length; j++) if (p.tanks[j].camp === k) { portrait(p, p.tanks[j], fiches, px + 42 + m * q, g + (h - 10) / 2, (h - 10) / 2 - 7); m++; } texte(nomCamp(p, k), px + 60 + m * q, g + (h - 10) / 2 + 12, 34, "#fff", "left"); }
-        else { portrait(p, p.tanks[k], fiches, px + 42, g + (h - 10) / 2, (h - 10) / 2 - 6); texte(couper(p.tanks[k].pseudo, 34, 420), px + 90, g + (h - 10) / 2 + 12, 34, "#fff", "left"); texte(p.tanks[k].detruits + (p.tanks[k].detruits > 1 ? " tanks détruits" : " tank détruit"), 1160, g + (h - 10) / 2 + 10, 29, "#d6d9ce", "right", 500); }
-        texte(p.camps[k].points, 1228, g + (h - 10) / 2 + 14, 42, "#fff", "right", 800);
-      }
-      texte(fin ? "L'hôte peut lancer une revanche sur son téléphone" : p.mode === "drapeau" ? "Drapeau rapporté : 2 points.  Manche gagnée : 3 points." : p.mode === "base" ? "Manche gagnée : 3 points." : "Tank détruit : 1 point.  " + (p.equipes ? "Manche gagnée" : "Dernier debout") + " : 3 points.", 800, y + n * h + 140, 32, "#d6d9ce", "center", 500);
-    }
-    taille(); return { dessiner: dessiner, reagir: reagir };
+    taille(); return { dessiner: dessiner, reagir: reagir, taille: taille };
   }
   return { creer: creer, tank: tank, bonus: bonus, COULEURS: COULEURS, couleurDe: couleurDe, couleurCamp: couleurCamp, nomCamp: nomCamp, NOMS: NOMS, TEINTES: TEINTES };
 })();

@@ -129,7 +129,7 @@ function suivre() {
 
 /* ---------- La manette ---------- */
 const COEUR = '<svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><path d="M0 9C-15-2-9-13 0-6 9-13 15-2 0 9Z"/></svg>';
-let parts = {}, vuPouvoir = 0;
+let podiumVu = "", parts = {}, vuPouvoir = 0;
 const cadence = () => Math.round((Moteur.TYPES[vue?.ty] ?? Moteur.TYPES.moyen).recharge * 1000);
 function installer() {
   cle = "jeu"; retirerManette(); fermer(); montrer();
@@ -167,10 +167,15 @@ function jouerVue() {
 
 /* ---------- Fin ---------- */
 function resultat(e) {
+  if (L.lienTV !== "absente" && !s.essai && podiumVu !== e.n) { // la TV annonce d'abord les vainqueurs
+    if (cle === "podium" + e.n) return; cle = "podium" + e.n; retirerManette(); fermer(); montrer(el("div", { class: "fin suspense" }, dessinTank(e.memo.tanks.find(t => t.id === s.moi)?.coul ?? "#c9d94a", 150), el("h2", {}, "Qui gagne la bataille ?"), el("p", { class: "doux" }, "Regarde la TV !")));
+    setTimeout(() => { podiumVu = e.n; if (s && E().n === e.n) suivre(); }, 4200); return;
+  }
   if (cle === "fin" + e.n + s.estHote) return; cle = "fin" + e.n + s.estHote; retirerManette(); fermer();
   const f = e.memo, moi = f.tanks.find(t => t.id === s.moi), gagne = !!moi && f.gagnants.includes(moi.camp); if (moi) Sons.fin(e.n, gagne);
   const humains = f.tanks.filter(t => !t.robot).length, compte = humains > 1;
   if (moi && compte && memo.comptee !== e.n) { memo.comptee = e.n; garder(); Compte.terminer(JEU, gagne, { points: f.points[moi.camp], detruits: moi.detruits }); }
+  if (compte && gagne && f.gagnants.length === 1 && e.mode === "geant") Salon.moment?.("L'équipe a vaincu le géant à la Bataille de tanks");
   const ordre = f.points.map((p, i) => i).sort((a, b) => f.points[b] - f.points[a]);
   const parCamp = e.mode && e.mode !== "solo", p = { equipes: parCamp, mode: e.mode };
   const lignes = ordre.map(c => { const l = f.tanks.filter(t => t.camp === c), j = s.joueurs.find(x => x.id === l[0]?.id); return el("li", { class: l.some(t => t.id === s.moi) ? "moi" : "" }, parCamp ? dessinTank(Dessin.couleurCamp(p, c), 44) : j ? Compte.avatar(j) : dessinTank(l[0].coul, 44), el("div", {}, el("b", {}, parCamp ? Dessin.nomCamp(p, c) : l[0].pseudo), el("small", {}, parCamp ? l.map(t => t.pseudo).join(", ") : `${l[0].detruits} ${l[0].detruits > 1 ? "tanks détruits" : "tank détruit"}`)), el("b", { class: "score" }, String(f.points[c]))); });

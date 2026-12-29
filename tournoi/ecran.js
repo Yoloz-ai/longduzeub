@@ -52,7 +52,7 @@ var Tableau = (function () {
       var g = membres(c), n = nom(c); return '<div class="tn-camp ' + (k ? "droite" : "gauche") + '"><div class="tn-fond" style="background:' + couleur(c) + '"></div><div class="tn-gens' + (g.length > 1 ? " groupe" : "") + '">' + visages(c, 560, 270) + '</div><div class="tn-nom" style="font-size:' + tailleNom(e.camps[c].nom, 92, 600) + 'px">' + n + '</div><div class="tn-pari"></div></div>';
     }
     function affiche() {
-      var F = finale(), but = e.m.but; paris = {}; prets = {};
+      var F = finale(), but = e.m.but, u = e.id + e.n; if (refs.pour !== u) { refs.pour = u; paris = {}; prets = {}; }
       corps.innerHTML = '<div class="tn-affiche' + (F ? " finale" : "") + '">' + camp(e.m.a, 0) + camp(e.m.b, 1) + '<div class="tn-titre">' + (F ? "La finale" : titre()) + "</div>" + (F ? '<img class="tn-coupe" alt="" src="' + OBJET + '">' : '<div class="tn-contre">contre</div>') + '<div class="tn-regle">' + (but === 1 ? "Une seule manche, pas de seconde chance" : "Le premier à " + but + " manches gagnées") + "</div></div>";
       refs.paris = corps.querySelectorAll(".tn-pari"); refs.tetes = corps.querySelectorAll(".tn-tete");
     }
@@ -109,8 +109,8 @@ var Tableau = (function () {
     window.addEventListener("resize", taille); montrer(false); taille(); boucle();
     return {
       etat: function (n) { if (!n || !n.camps) { e = null; vue = ""; return; } var pause = e && e.pause !== n.pause; e = n; if (e.phase === "jeu" && pause) jeu.etat(pourJeu()); },
-      direct: function (id, q) { jeu.direct(id, q); }, pari: function (id, sur) { paris[id] = sur; }, pret: function (id) { prets[id] = 1; }, salle: salle,
-      photos: function () { if (e && e.phase !== "affiche" && e.phase !== "jeu") vue = ""; jeu.photos(); }, taille: taille, arreter: function () { vivant = false; jeu.arreter(); window.removeEventListener("resize", taille); }
+      direct: function (id, q) { jeu.direct(id, q); }, pari: function (id, sur) { paris[id] = sur; }, pret: function (id) { prets[id] = 1; }, salle: salle, tour: function () { return e && e.m ? finale() ? "La finale" : titre() : ""; },
+      photos: function (tout) { if (e && (tout || e.phase !== "affiche") && e.phase !== "jeu") vue = ""; jeu.photos(); }, taille: taille, arreter: function () { vivant = false; jeu.arreter(); window.removeEventListener("resize", taille); }
     };
   }
   return { creer: creer };

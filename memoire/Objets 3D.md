@@ -30,3 +30,6 @@ bash ranger.sh out/verre ../../styles/verre
 `commun/photos`, `commun/objets`, `undercover/personnages`, `loup-garou/cartes`, et `images/` dans `fugitif`, `course`, `rafale`, `plus-proche`, `tanks` et `classement`. Mêmes chemins dans `styles/verre/` et `styles/matiere/`.
 
 Le choix du style est expliqué dans [[Style studio]].
+
+## Icônes animées
+- Refusé : des animations d'icônes fabriquées par Claude. Des animations déjà faites seront fournies ; d'ici là les icônes sont fixes. `commun/anime.js` est prêt à poser une animation par jeu.

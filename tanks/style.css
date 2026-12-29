@@ -90,3 +90,9 @@ button{touch-action:manipulation}
 @media(max-width:700px) and (orientation:landscape){.ma-types button{width:92px}}
 .en-jeu .aide-partie>div{grid-template-columns:1fr 1fr;padding:16px 16px 10px}.en-jeu .aide-partie h2,.en-jeu .aide-partie .lien{grid-column:1/-1}.en-jeu .aide-partie h2{margin-bottom:2px;font-size:24px}
 .en-jeu:has(.aide-pause) .aide-bulle{display:none}
+/* La fin : le tank arrive en roulant, puis les scores un par un */
+.fin .mon-tank{animation:arrive .7s cubic-bezier(.15,.9,.3,1) both}.fin h2{animation:frappe .45s .45s cubic-bezier(.2,1.5,.4,1) both}
+.fin+.liste li{animation:monte .45s cubic-bezier(.15,.9,.25,1) both}.fin+.liste li:nth-child(1){animation-delay:.6s}.fin+.liste li:nth-child(2){animation-delay:.7s}.fin+.liste li:nth-child(3){animation-delay:.8s}.fin+.liste li:nth-child(n+4){animation-delay:.9s}
+.suspense{margin:auto!important}.suspense .mon-tank{animation:arrive .7s cubic-bezier(.15,.9,.3,1) both,vise-tank 1.5s .7s ease-in-out infinite}
+@keyframes arrive{from{transform:translateX(-60vw)}}@keyframes frappe{from{opacity:0;transform:scale(1.7)}}@keyframes monte{from{opacity:0;transform:translateY(26px)}}@keyframes vise-tank{30%{transform:rotate(-14deg)}70%{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.fin .mon-tank,.fin h2,.fin+.liste li{animation:none}}

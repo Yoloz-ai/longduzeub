@@ -2,11 +2,16 @@
 
 ## 2026-12-29
 - Loup-garou : les cartes gardent leurs pions et leurs loups 3D, dans un contour de vraie carte à jouer (`loup-garou/cartes/cadres.js`), une couleur et un signe par camp, et devant les décors des toutes premières cartes (`loup-garou/cartes/decors.js`), les mêmes dans les trois styles. Les loups, le renard et le chien-loup deviennent de vrais pions (`source/objets-3d/betes.py`) ; la tête à facettes reste au menu et au dos des cartes. De nouvelles cartes dessinées à plat ont été essayées puis refusées. Vu en jeu avec des bots et sur une page de TV fixe, pas sur un vrai iPhone ni une vraie TV.
+- Retardataires : entrée à la manche suivante dans sept jeux, voir [[Soirée]]. Essayé à quatre téléphones simulés et une TV simulée.
 
 ## 2026-12-28
+- TV du tournoi en jeu télé, deuxième tour des jeux d'action, de questions et de bluff réunis. Icônes animées essayées puis retirées ([[Objets 3D]]).
+- Essai avec des bots sur PC et tablette couchée (`commun/essai.html`) : la TV simulée ne cache plus le téléphone, ils sont côte à côte. Vérifié en 1280 × 720, 1024 × 768 et 768 × 1024.
+- Recherche des problèmes de toute l'app (branche `claude/problemes`) : retour direct après un rechargement, hôte absent annoncé, joueur absent à retirer, écran gardé allumé dès la salle d'attente, bon code sur la TV, bulles d'aide qui ne bloquent plus. Voir [[Soirée]]. Les 20 jeux lancés avec le moteur WebKit, proche de l'iPhone ; pas encore sur un vrai iPhone ni une vraie TV.
 - [[Soirée]] : remise des prix, soirée surprise, filtres par envie, titres gardés dans le Profil, couleurs distinctes. Essayé à trois téléphones simulés.
 - L'habillage des interfaces en laque, verre et marbre a été refusé, ne pas y revenir. Les transitions plaisent.
 - [[Jeux d'extérieur]], deuxième tour : mode Balises et signaux dans Fugitif, jury et paris des fantômes dans Tueur, missions éclair dans Mission secrète, légendes, remake et TV en émission dans Chasse photo, animations dans les quatre. Essayés avec des bots et à 3 ou 4 téléphones simulés, pas sur de vrais iPhone.
+- [[Jeux d'extérieur]] : dans Tueur et Fugitif, le menu de l'hôte a « Quelqu'un ne répond plus ? ». Dans Tueur, un joueur absent pouvait empêcher la fin d'une partie sans limite de temps.
 - Menu commun à toutes les TV (`tele/menu.js`) : volume, plein écran, quitter, à la télécommande, à la souris ou depuis le menu du son d'un téléphone. Musique de départ presque deux fois moins forte. Essayé sur TV simulée.
 - Nouveau jeu [[Tournoi]] : tableau à élimination ou équipes avec les mini-jeux de la rafale, paris des autres, finale sur la TV. Essayé sur téléphones et TV simulés seulement.
 - Réactions pendant huit jeux (`commun/reactions.js`) et titres de fin (`commun/titres.js`), voir [[Soirée]]. Essayés à trois téléphones simulés.
@@ -34,3 +39,6 @@
 - Nouveau jeu [[Dessin téléphoné]] (dossier `dessin-telephone/`), ajouté au menu, avec sa musique et ses images dans les trois styles.
 - Loup-garou : vraie tête de loup sculptée dans les trois styles (menu, cartes des loups, renard, chien, passe), forme de TlVl8 en CC BY 4.0, lien « Crédits » sur l'accueil du jeu. Voir [[Objets 3D]].
 - Loup-garou : la TV ne reste plus figée quand le téléphone de l'hôte s'éteint, rôles grisés selon le nombre de joueurs, un bot remplace un joueur parti. Voir [[Jeux de bluff]].
+- Braquage, Rafale, Tanks et Course : déroulé de jeu télé sur la TV, animations sur les téléphones, trois mini-jeux, obus guidés, dérapages, imprévus. Testé sur téléphones et TV simulés seulement. Voir [[Jeux d'action]].
+- Écrans TV pour [[La bombe]] et [[Longueur d'onde]], plateau de jeu télé (`tele/plateau.js`) dans les sept jeux de questions et de dessin, défis dans [[Dessin téléphoné]]. Voir [[Jeux de questions]].
+- Undercover, Qui de nous ? et Le menteur : déroulé de jeu télé sur la TV (Le menteur a maintenant son écran), mode « Deux vérités, un mensonge », pari « Je suis sûr », questions proposées en pleine partie, nombre d'infiltrés secret. Voir [[Jeux de bluff]].
