@@ -76,8 +76,8 @@
   // Le garde et Cupidon : une planche de 15 images chacun (source/decor-loup/16-nuit.py). r : largeur / hauteur d'une case ; x, y : la place du pied ; t : le haut de la tête ; mains : où pend la lanterne, en % de la case.
   var ACTEURS = {
     garde: { r: 0.654, x: 0.494, y: 0.983, t: 0.003, mains: [[27.2, 48.8], [19.1, 49.7], [12.7, 50.9], [8.6, 52.2], [7.2, 53.7], [8.6, 55.2], [13.0, 56.6], [20.1, 57.8], [29.7, 58.8], [40.8, 59.3], [52.7, 59.4], [64.3, 59.1], [74.6, 58.3], [14.1, 33.1], [21.2, 72.2]] },
-    cupidon: { r: 0.822, x: 0.586, y: 0.981, t: 0.005 },
-    culbute: { r: 1.038, x: 0.531, y: 0.981, t: -0.007, rangs: 4 }
+    cupidon: { r: 0.842, x: 0.586, y: 0.981, t: 0.007 },
+    culbute: { r: 1.037, x: 0.545, y: 0.980, t: -0.005, rangs: 4 }
   };
   // Sa ronde : il entre par "entre", s'arrête à "milieu", éclaire la porte ("porte", toujours la même, elle ne dit rien de son choix), puis prend son poste.
   var RONDE = {
@@ -503,12 +503,12 @@
     function idiot() {
       var F = p.F, m0 = F.mains[6], m = F.mains[13], ox = m0[0] * p.l / 100, oy = m0[1] * p.c / 100, hx = m[0] * p.l / 100, hy = m[1] * p.c / 100, tx = F.x * p.l, h = p.px, e;
       function vers(x, y, r) { return "translate(" + x + "px," + y + "px) rotate(" + r + "deg)"; }
-      virer(S, p, 6, 260); a(300, function () { if (toquerFort) toquerFort("elan"); anime(b, [{ transform: "rotate(0deg)" }, { transform: "rotate(-40deg)", offset: .14 }, { transform: "rotate(1080deg)" }], 1250, { fill: "none", easing: "cubic-bezier(.4,0,.5,1)" }); p.i.className = "geste repos"; });
-      a(1700, function () { voir(p, 13); if (toquerFort) toquerFort("elan"); anime(l, [{ transform: "none", easing: "cubic-bezier(.2,.6,.5,1)" }, { transform: vers(h * .05, -h * .62, 200), offset: .5, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: vers(0, 0, 360) }], 760, { fill: "none" }); });
+      virer(S, p, 6, 260); a(300, function () { anime(b, [{ transform: "rotate(0deg)" }, { transform: "rotate(-40deg)", offset: .14 }, { transform: "rotate(1080deg)" }], 1250, { fill: "none", easing: "cubic-bezier(.4,0,.5,1)" }); p.i.className = "geste repos"; });
+      a(1700, function () { voir(p, 13); anime(l, [{ transform: "none", easing: "cubic-bezier(.2,.6,.5,1)" }, { transform: vers(h * .05, -h * .62, 200), offset: .5, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: vers(0, 0, 360) }], 760, { fill: "none" }); });
       a(2500, function () { anime(p.i, [{ transform: "none" }, { transform: "translateY(-9%)" }, { transform: "none" }, { transform: "translateY(-6%)" }, { transform: "none" }], 420, { fill: "none" }); });
-      a(3050, function () { voir(p, 13); if (toquerFort) toquerFort("elan"); anime(l, [{ transform: "none", easing: "cubic-bezier(.15,.7,.5,1)" }, { transform: vers((tx - hx) * .5, -h * 1.35, 420), offset: .55, easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: vers(tx - hx, F.t * p.c - hy - haut * .7, 700) }], 1050); });
+      a(3050, function () { voir(p, 13); anime(l, [{ transform: "none", easing: "cubic-bezier(.15,.7,.5,1)" }, { transform: vers((tx - hx) * .5, -h * 1.35, 420), offset: .55, easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: vers(tx - hx, F.t * p.c - hy - haut * .7, 700) }], 1050); });
       a(4100, function () {
-        if (toquerFort) toquerFort("tape"); p.k = 14; montrer(p.P, 14); lueur(0, 90); S.g.firstChild.style.opacity = 1; anime(p.i, [{ transform: "scale(1.22,.72)" }, { transform: "scale(.93,1.08)" }, { transform: "scale(1.05,.95)" }, { transform: "none" }], 480, { fill: "none" });
+        p.k = 14; montrer(p.P, 14); lueur(0, 90); S.g.firstChild.style.opacity = 1; anime(p.i, [{ transform: "scale(1.22,.72)" }, { transform: "scale(.93,1.08)" }, { transform: "scale(1.05,.95)" }, { transform: "none" }], 480, { fill: "none" });
         anime(l, [{ transform: vers(tx - hx, F.t * p.c - hy - haut * .7, 700), easing: "ease-out" }, { transform: vers(-h * .22, -h * .1, 860), offset: .35, easing: "ease-in" }, { transform: vers(-h * .3, F.y * p.c - hy - haut * .3, 990), offset: .75 }, { transform: vers(-h * .36, F.y * p.c - hy - haut * .3, 990) }], 700);
         e = boite("etoiles", p.i); e.style.left = tx + "px"; e.style.top = -h * .04 + "px"; for (var i = 0, s; i < 4; i++) { s = image("etoile.svg", e); s.style.width = s.style.height = h * .13 + "px"; s.style.webkitAnimationDelay = s.style.animationDelay = -i * .25 + "s"; s.style.setProperty("--l", h * .3 + "px"); } menage(e, 1500);
         anime(p.s, [{ transform: "none" }, { transform: "rotate(7deg)" }, { transform: "rotate(-7deg)" }, { transform: "rotate(5deg)" }, { transform: "none" }], 1500, { fill: "none" });
@@ -540,9 +540,9 @@
         for (k = 0; k <= 12; k++) { u = k / 12; r = Math.atan2(2 * (1 - u) * (my - y) + 2 * u * (c[1] - my), 2 * (1 - u) * (mx - x) + 2 * u * (c[0] - mx)) * 57.3 + 180; if (k) { while (r - avant > 180) r -= 360; while (r - avant < -180) r += 360; } avant = r; pas.push({ opacity: 1, transform: "translate(" + ((1 - u) * (1 - u) * x + 2 * u * (1 - u) * mx + u * u * c[0] - l / 2) + "px," + ((1 - u) * (1 - u) * y + 2 * u * (1 - u) * my + u * u * c[1] - l / 9) + "px) rotate(" + r + "deg) scale(" + (1 - u * .35) + ")" }); }
         anime(e, pas, 560, { easing: "linear" }); menage(e, 570);
         a(560, function () {
-          if (toquerFort) toquerFort("flash"); s = dessin(S.scene, "portes rosee"); trace(s, "rose", F); anime(s, [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: .45, offset: .16 }, { opacity: 1, offset: .24 }, { opacity: .85, offset: .7 }, { opacity: 0 }], 2100); menage(s, 2200);
-          v = boite("halo-rose", S.scene); k = L * (plan === "tv" ? .08 : .2); v.style.width = v.style.height = k * 2 + "px"; v.style.left = c[0] - k + "px"; v.style.top = c[1] - k + "px"; anime(v, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.15)", offset: .1 }, { opacity: .4, transform: "scale(.9)", offset: .2 }, { opacity: .9, transform: "scale(1)", offset: .3 }, { opacity: 0, transform: "scale(1.1)" }], 2100); menage(v, 2200);
-          v = image("coeur-flash.svg", S.scene, "petit-coeur"); k *= .95; v.style.width = v.style.height = k * 2 + "px"; r = "translate(" + (c[0] - k) + "px," + (c[1] - k) + "px) "; anime(v, [{ opacity: 0, transform: r + "scale(.2)" }, { opacity: .95, transform: r + "scale(1.12)", offset: .09 }, { opacity: .3, transform: r + "scale(.92)", offset: .22 }, { opacity: .85, transform: r + "scale(1.04)", offset: .34 }, { opacity: .3, transform: r + "scale(.96)", offset: .55 }, { opacity: .5, transform: r + "scale(1)", offset: .66 }, { opacity: 0, transform: r + "scale(1.25)" }], 1700); menage(v, 1800);
+          if (toquerFort) toquerFort("fouh"); s = dessin(S.scene, "portes rosee"); trace(s, "rose", F); anime(s, [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: .85, offset: .6 }, { opacity: 0 }], 2100); menage(s, 2200);
+          v = boite("halo-rose", S.scene); k = L * (plan === "tv" ? .08 : .2); v.style.width = v.style.height = k * 2 + "px"; v.style.left = c[0] - k + "px"; v.style.top = c[1] - k + "px"; anime(v, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.15)", offset: .1 }, { opacity: .7, transform: "scale(1)", offset: .4 }, { opacity: 0, transform: "scale(1.1)" }], 2100); menage(v, 2200);
+          v = image("coeur-flash.svg", S.scene, "petit-coeur"); k *= .95; v.style.width = v.style.height = k * 2 + "px"; r = "translate(" + (c[0] - k) + "px," + (c[1] - k) + "px) "; anime(v, [{ opacity: 0, transform: r + "scale(.2)" }, { opacity: .95, transform: r + "scale(1.12)", offset: .09 }, { opacity: .85, transform: r + "scale(1)", offset: .2 }, { opacity: .55, transform: r + "scale(1.04)", offset: .6 }, { opacity: 0, transform: r + "scale(1.25)" }], 1700); menage(v, 1800);
           for (k = 0; k < 6; k++) { v = image("coeur.svg", S.scene, "petit-coeur"); v.style.width = v.style.height = h * (.13 + k % 3 * .045) + "px"; anime(v, [{ transform: "translate(" + c[0] + "px," + c[1] + "px) scale(.2)", opacity: 1 }, { transform: "translate(" + (c[0] + (k - 2.5) * h * .2) + "px," + (c[1] - h * (.38 + k % 2 * .16)) + "px) scale(1) rotate(" + (k - 2) * 12 + "deg)", opacity: 1, offset: .5 }, { transform: "translate(" + (c[0] + (k - 2.5) * h * .26) + "px," + (c[1] - h * (.8 + k % 2 * .24)) + "px) scale(.8)", opacity: 0 }], 1300 + k * 90, { easing: "ease-out" }); menage(v, 1900); }
         });
     }
@@ -567,7 +567,7 @@
       document.body.removeAttribute("data-arbre"); p.d.style.display = "none"; S.scene.appendChild(c.d); c.d.style.display = ""; c.d.style.zIndex = 98; plumes(A.a, 7);
       anime(c.d, [{ transform: ou(de, A.k * 1.06) }, { transform: ou([de[0] + (A.sol[0] - de[0]) * .35, de[1] + (A.sol[1] - de[1]) * .16], A.k + (k - A.k) * .25), offset: .4 }, { transform: ou(A.sol, k) }], t, { easing: "linear" });
       a(t, function () {
-        var x = A.sol[0] * L / 100, y = A.sol[1] * H / 100, g = c.px * k; voir(c, 8); c.o.style.opacity = 1; if (toquerFort) toquerFort("tape"); gerbe(S, "poussiere", 14, x, y, g * 1.1, g * .4, g * .28, 800); plumes(A.sol, 8);
+        var x = A.sol[0] * L / 100, y = A.sol[1] * H / 100, g = c.px * k; voir(c, 8); c.o.style.opacity = 1; gerbe(S, "poussiere", 14, x, y, g * 1.1, g * .4, g * .28, 800); plumes(A.sol, 8);
         anime(c.i, [{ transform: "scale(1.3,.42)" }, { transform: "translateY(-14%) scale(.95,1.1)", offset: .4 }, { transform: "scale(1.12,.8)", offset: .65 }, { transform: "none" }], 620, { fill: "none" }); anime(S.scene, [{ transform: "none" }, { transform: "translateY(.8%)" }, { transform: "translateY(-.5%)" }, { transform: "none" }], 260, { fill: "none" });
       });
       a(t + 950, function () { voir(c, 9); });

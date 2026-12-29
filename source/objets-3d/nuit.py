@@ -40,18 +40,25 @@ def arc(t,haut):   # t : corde tirée de 0 à 1 ; tenu devant lui (-y)
 def fleche(y):
     A.cyl(.02,.95,(0,y-.475,0),m('#c98a4a'),(pi/2,0,0),0);P.coeur(.13,(0,y-1.0,0),'#d1405f',.09,(R(90),0,R(90)));[ext(rnd([(0,0),(.16,.05),(.2,.13),(.04,.09)],.01),.015,(0,y-.02,0),m(W),.003,(R(90),R(a),R(90))) for a in(0,180)]
 # Un bébé : grosse tête, une seule mèche, une tétine.
-def tetec(air='rond',blesse=0,penche=0,leve=0):
-    n=len(O);p=m(PE);h=m('#c98f3a');sph(.5,(0,0,1.62),p,(1.04,.97,1));[sph(.1,(s*.52,.02,1.6),p,(.6,.8,1)) for s in(1,-1)]
-    o=tube([(0,-.05,2.04),(.03,-.12,2.28),(.17,-.2,2.36),(.22,-.24,2.22),(.12,-.26,2.17)],1,h)
-    for q,k in zip(o.data.splines[0].bezier_points,(.12,.1,.08,.055,.015)):q.radius=k
-    if air!='lisse':sph(.06,(0,-.5,1.55),p)
-    if air not in('mal','lisse'):   # lisse : sans visage, comme les figurines des cartes
-        for s in(1,-1):sph(.085,(s*.19,-.445,1.64),A.BK(),(.9,.45,1.2))
-    if air in('rond','lisse'):A.cyl(.12,.05,(0,-.5,1.39),m('#5f86b5'),(pi/2,0,0),.02)
-    if air=='mal':
-        for s in(1,-1):tube([(s*.29,-.46,1.71),(s*.14,-.51,1.65),(s*.29,-.46,1.59)],.028,A.BK())
-        sph(.12,(0,-.46,1.37),m('#5c1f2a'),(1.1,.4,1.1))
-    if air=='fache':[tube([(s*.3,-.44,1.84),(s*.1,-.49,1.77)],.035,h) for s in(1,-1)];tube([(-.11,-.47,1.36),(0,-.5,1.4),(.11,-.47,1.36)],.026,m('#5c1f2a'))
+def tetec(air='rond',blesse=0,penche=0,leve=0):   # un vieux resté bébé : chauve, touffes, sourcils et moustache blancs, trois rides, et sa tétine
+    n=len(O);p=m(PE);h=m('#e4e0dc');rid=m('#b98a68');sph(.5,(0,0,1.62),p,(1.04,.97,1));[sph(.11,(s*.53,-.02,1.56),p,(.6,.8,1.15)) for s in(1,-1)]
+    for s in(1,-1):[sph(r,(s*x,y,z),h) for r,x,y,z in((.15,.45,.14,1.74),(.17,.46,.2,1.56),(.13,.4,.24,1.4))]
+    sph(.17,(0,.4,1.5),h,(1.7,.7,1.1))
+    o=tube([(0,-.02,2.06),(.03,-.1,2.25),(.14,-.18,2.33),(.2,-.22,2.22)],1,h)
+    for q,k in zip(o.data.splines[0].bezier_points,(.07,.06,.045,.015)):q.radius=k
+    mal=air=='mal';fa=air=='fache'
+    for s in(1,-1):
+        tube([(s*.31,-.42,1.79+(.05 if fa else -.03 if mal else 0)),(s*.2,-.475,1.83),(s*.07,-.5,1.79-(.05 if fa else -.05 if mal else 0))],.052,h)
+        tube([(s*.02,-.515,1.48),(s*.14,-.5,1.45),(s*.27,-.43,1.37)],.07,h)
+    sph(.085,(0,-.52,1.56),p,(1.1,1,1))
+    [tube([(-.16+.03*i,-.415+.045*i,1.95+.055*i),(0,-.44+.05*i,1.965+.055*i),(.16-.03*i,-.415+.045*i,1.95+.055*i)],.013,rid) for i in range(2)]
+    if mal:
+        for s in(1,-1):tube([(s*.29,-.45,1.7),(s*.14,-.5,1.645),(s*.29,-.45,1.59)],.028,A.BK())
+        sph(.1,(0,-.455,1.33),m('#5c1f2a'),(1.1,.4,.95))
+    else:
+        for s in(1,-1):sph(.08,(s*.19,-.45,1.65),A.BK(),(.9,.45,1.15))
+    if air=='rond':A.cyl(.11,.05,(0,-.51,1.33),m('#5f86b5'),(pi/2,0,0),.02)
+    if fa:tube([(-.1,-.46,1.3),(0,-.49,1.34),(.1,-.46,1.3)],.024,m('#5c1f2a'))
     if blesse:
         v=V.plat('#c9182f') if hasattr(V,'plat') else m('#c9182f');[tube([(-.4+.085*i,-.38-.035*i,1.56-.02*i),(-.36+.085*i,-.4-.035*i,1.46-.02*i),(-.34+.085*i,-.39-.035*i,1.34-.02*i)],.025,v) for i in range(3)]
         sph(.12,(.26,-.12,2.02),m('#c96a6a'),(1,1,1.1))
