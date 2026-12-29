@@ -1,6 +1,6 @@
 # Scènes d'accueil
 
-> 2026-12-29 : les films sont refaits un par un dans le style laque et or, sous le nom `<jeu>-laque`. Les anciens ont été retirés. Seuls les tanks ont leur nouveau film pour l'instant ; les autres jeux gardent leur photo.
+> 2026-12-29 : les 20 jeux ont leur film en laque et or sur téléphone, sous le nom `<jeu>-laque` (`dessin-laque3` et `qui-de-nous-laque2` : films changés après leur mise en ligne, donc nouveau nom). Les anciens ont été retirés. Sur grand écran, seuls les tanks ont leur film net ; les autres gardent leur photo (`tel: true`) en attendant.
 
 Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de jouet, puis **arrêt sur image en pleine action**. Technique : [[Objets 3D]].
 
@@ -16,11 +16,16 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Rafale | l'éclair frétille, mini-éclairs bleus | fait |
 | Le plus proche gagne | la cible recule, 3 fléchettes : une loin, une plus près, une au centre sur l'or, avec un « ting » | fait |
 | Qui de nous | le pion en or a l'air coupable, les autres se penchent pour l'observer ; l'or passe en cachette sur un de ceux qui cherchaient ; les deux autres sursautent ; ralenti comme le tank | fait |
-| Dessin | le crayon dessine deux gros cercles fermés avec un simple point décentré vers le bas dans chacun, sans sourire | fait |
+| Dessin | le crayon dessine deux gros cercles fermés avec un simple point décentré vers le bas dans chacun, sans sourire ; contour beige peau, points rose foncé | fait |
 | Petit bac | la vue recule ; les cubes roulent sur le côté, face par face ; A et B servent, C s'en va ; d'autres arrivent et écrivent LONG DU ZEUB, comme le nom de l'appli | fait |
 | Course | coup de volant à gauche, à droite, pneus qui crissent, puis gros choc : le volant part en arrière (vers le joueur) | fait |
 | Fugitif | la planque : une lumière cherche, l'épingle se cache dans le sol, ressort regarder, et la lumière revient sur elle ; gyrophares rouge et bleu en haut, sirène | fait |
 | Bon ordre | les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit | fait |
+| Le menteur | il fait oui de la tête, et son nez grandit d'un seul coup ; **pas de texte** | fait |
+| Dessin téléphoné | il sonne debout ; la partie noire est son visage ; son câble s'étend et il colle le crayon contre le côté de sa tête, tourné à 45° ; puis il se met de face, baisse le crayon et nous regarde | fait |
+| Longueur d'onde | le volet cache les zones, l'aiguille part à l'opposé, le volet s'ouvre : 0, et l'appareil s'affaisse, déçu | fait |
+| Tournoi | la coupe brille, l'étoile devient dorée et brille, des confettis sortent de la coupe | fait |
+| La bombe | la mèche raccourcit avec la flamme, « TIC TAC » trois fois derrière elle, façon dessin animé, puis ralenti | fait |
 
 **Sur iPhone** (signalé le 2026-12-28 : « elle marche pas sur téléphone ») : une vidéo n'est pas chargée avant `play()`, donc ne jamais attendre `loadeddata` pour la lancer. En économie d'énergie, elle part au premier toucher. Avec « Réduire les animations », seule la photo s'affiche. Correction testée en imitant l'iPhone, pas encore confirmée sur un vrai.
 
@@ -34,4 +39,6 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 
 **Nouveau style laque et or** (2026-12-28) : les photos des jeux ont changé de matière et de lumière. `scenes.py` et `tank_tire.py` passent maintenant par `styles.py` et donnent ce style. Essayé en petit : 14 scènes sur 15 tombent juste. Le loup est à refaire, sa tête a une autre forme et la gueule de la scène est faite pour l'ancienne. Tous les films sont à recalculer, avec un nouveau nom (`NOM-laque`). En attendant, à l'ouverture d'un jeu, on passe de la photo laque à un film de l'ancien style. Avec les styles verre ou marbre, pas de scène : la photo seule.
 
-Pas encore de scène : La bombe, Le menteur, Dessin téléphoné, Longueur d'onde, Tournoi.
+**Les cinq derniers jeux** : `source/objets-3d/scenes_nouveaux.py`. `ESSAI=1` calcule quelques images dans `out/essai-JEU` sans toucher au film.
+
+**À vérifier avant de publier** : la première image doit être identique à la photo du jeu (les pions de Qui de nous étaient plus clairs, leur matière était refaite à la main), et rien d'important ne doit passer sous les boutons du haut : la page agrandit l'image de 7 % et la remonte un peu.

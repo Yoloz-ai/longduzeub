@@ -299,10 +299,11 @@ class Proche:
 @scene("qui-de-nous", 2.8, 1.50, .11)
 class Qui:
     T = 1.50        # la surprise
-    def teinte(c, z):   # une matière mi-couleur mi-or : l'or occupe tout ce qui est sous la limite (ou au-dessus)
+    def teinte(pion, dore, z):   # une matière mi-couleur mi-or : l'or occupe tout ce qui est sous la limite (ou au-dessus)
         m = bpy.data.materials.new("or"); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]; b.name = "a"
-        def regle(b, h, ru, me, co): i = b.inputs; i["Base Color"].default_value = studio.lin(h); i["Roughness"].default_value = ru; i["Metallic"].default_value = me; i["Coat Weight"].default_value = co; i["Coat Roughness"].default_value = .08
-        g = n.new("ShaderNodeBsdfPrincipled"); regle(b, c, .3, 0, .5); regle(g, "#d9a55a", .22, 1, 0)
+        def regle(b, src):      # les mêmes réglages que sur la photo, quel que soit le style
+            for k in ("Base Color", "Roughness", "Metallic", "Coat Weight", "Coat Roughness"): b.inputs[k].default_value = noeud(src)[k].default_value
+        g = n.new("ShaderNodeBsdfPrincipled"); regle(b, pion); regle(g, dore)
         a = n.new("ShaderNodeAttribute"); a.attribute_name = "haut"; ra = n.new("ShaderNodeMapRange"); mi = n.new("ShaderNodeMixShader"); l.new(a.outputs["Fac"], ra.inputs[0])
         l.new(ra.outputs[0], mi.inputs[0]); l.new(b.outputs[0], mi.inputs[1]); l.new(g.outputs[0], mi.inputs[2])
         d = n.new("ShaderNodeMath"); d.operation = "MULTIPLY_ADD"; d.inputs[1].default_value = -2; d.inputs[2].default_value = 1; q = n.new("ShaderNodeMath"); q.operation = "POWER"; q.inputs[1].default_value = 2; k = n.new("ShaderNodeMath"); k.operation = "SUBTRACT"; k.inputs[0].default_value = 1; f = n.new("ShaderNodeMath"); f.operation = "MULTIPLY"
@@ -319,10 +320,10 @@ class Qui:
             h = vx * d[0] + vy * d[1]; t = -vx * d[1] + vy * d[0]; H = sx + h * cos(w); co += (H * d[0] - t * d[1], H * d[1] + t * d[0], sz - h * sin(w))
         o.data.vertices.foreach_set("co", co); o.data.update(); return Vector((sp[100][0] * d[0], sp[100][0] * d[1], sp[100][1])), A * d[0]   # le centre de la tête et son inclinaison
     def monte(c):
-        studio.qui(c); O = list(studio.O); P["E"] = O[-1]; P["pions"] = []
+        studio.qui(c); O = list(studio.O); P["E"] = O[-1]; P["pions"] = []; bleu, dore = O[0].data.materials[0], O[2].data.materials[0]
         for i, o in enumerate(O[:3]):
             r = [tuple(v.co) for v in o.data.vertices]; at = o.data.attributes.new("haut", "FLOAT", "POINT"); at.data.foreach_set("value", [v[2] for v in r])
-            m, lim = Qui.teinte(c, 2 if i == 2 else -1); o.data.materials.clear(); o.data.materials.append(m); P["pions"].append((o, r, o.location.copy(), lim))
+            m, lim = Qui.teinte(bleu, dore, 2 if i == 2 else -1); o.data.materials.clear(); o.data.materials.append(m); P["pions"].append((o, r, o.location.copy(), lim))
         P["q"] = O[3]; P["q0"] = O[3].location.copy(); studio.txt("!", 1.25, .17, (0, 0, 0), IV(), .04); P["x"] = O2 = studio.O.pop(); O2.parent = P["E"]
         m = mat("#fff3da", .4); lueur(m, "#fff3da", 1.2); P["traits"] = []
         for i in (0, 2):
@@ -358,10 +359,10 @@ class Dessin:
         c.materials.append(m); o = bpy.data.objects.new("t", c); bpy.context.collection.objects.link(o); montrer(o, False); return o
     def monte(c):
         studio.dessin(c); O = list(studio.O); P["E"], P["vieux"] = O[-2], O[-1]; P["loc"] = P["E"].location.copy(); P["rot"] = P["E"].rotation_euler.to_quaternion(); O[-1].data.bevel_factor_mapping_start = "SPLINE"
-        m = mat("#f3ece0", .4, 0, .2); lueur(m, "#f3ece0", .25)
+        m = styles.base_mat("#c98a5e", .4, 0, .5); lueur(m, "#c98a5e", .10)
         P["etapes"] = [(.46, .88, Dessin.rond(Dessin.YEUX[0], 0)), (1.20, 1.60, Dessin.rond(Dessin.YEUX[1], 2))]; P["traits"] = [Dessin.trait(p, m) for *_, p in P["etapes"]]
         P["points"] = []
-        for x, z in Dessin.YEUX: o = sph(.15, (x + Dessin.POINT[0], Dessin.Y - .02, z + Dessin.POINT[1]), mat("#f3ece0", .3, 0, .4), (1, .55, 1)); P["points"].append(o)
+        for x, z in Dessin.YEUX: o = sph(.15, (x + Dessin.POINT[0], Dessin.Y - .02, z + Dessin.POINT[1]), styles.base_mat("#b0125c", .28, 0, 1), (1, .55, 1)); P["points"].append(o)
     def pose(s, t):
         cles = [(0, P["loc"]), (.10, P["loc"])]     # le chemin de la pointe
         def v(x, z, y=Dessin.Y - .05): return Vector((x, y, z))
@@ -489,13 +490,15 @@ class Ordre:
         tangue = R(7) * sin((s - 1.10) * 17) * doux(s, 1.0, 1.14) * (1 - doux(s, 1.26, 1.40)); P["E"].rotation_euler = (P["rot"].x, P["rot"].y + tangue + R(1.6) * chocs, 0)
         l = monde(P["E"], (0, 0, b.z)); q = P["ray"]; c = bpy.context.scene.camera.location; q.location = l + (c - l).normalized() * -.1; k = exp(-f / .5) if f else 0; q.scale = (max(.001, (1 - exp(-f / .05)) * (.55 + .45 * k)),) * 3; [montrer(o, f > 0) for o in famille(q)]; P["halo"](.7 * k * (1 - exp(-f / .04)), l + Vector((0, .4, 0)), .9)
 
-if __name__ == "__main__":
-    large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
+def principal():     # sert aussi à scenes_nouveaux.py
+    large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next((x for x in studio.G if x[0] == nom), (nom, None, None, None)); S, duree, cle, lent = SCENES[nom]
     styles.rendre("photos", nom, 40, 87, 1, lambda: S.monte("#241a1e" if nom == "undercover" else g[3]))
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, s.cycles.samples = larg, round(larg * 1495 / 690), qual
     s.cycles.transparent_max_bounces = 24; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - BAS, 1
     if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("f") and o.name.startswith("f")).scale.x = 1.6
-    n = round(FPS * duree) + 1; d = studio.W + f"out/{'large' if large else 'scene'}-{nom}/"; os.makedirs(d, exist_ok=True)
+    n = round(FPS * duree) + 1; d = studio.W + f"out/{'essai' if os.environ.get('ESSAI') else 'large' if large else 'scene'}-{nom}/"; os.makedirs(d, exist_ok=True)
     for k in ([int(x) if int(x) >= 0 else n - 1 for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] != "large" else range(n)):
         if os.path.exists(f"{d}{k:03d}.png"): continue   # reprise après une coupure
         t = k / FPS; S.pose(temps(t, duree, cle, lent), t); r.filepath = f"{d}{k:03d}.png"; bpy.ops.render.render(write_still=True); print("IMAGE", nom, k, "/", n, flush=True)
+
+if __name__ == "__main__": principal()
