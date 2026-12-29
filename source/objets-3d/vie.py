@@ -42,7 +42,9 @@ def hibou():
     m=mat('#2a2a3a',.5);lathe([(.001,0),(.28,0),(.36,.2),(.38,.55),(.3,.85),(.001,.95)],(0,0,0),m,sub=2);sph(.32,(0,0,.95),m,(1.1,.95,.85));[lathe([(.1,-.03),(.05,.12),(.001,.22)],(s*.2,0,1.13),m,sub=2) for s in(1,-1)];[sph(.09,(s*.13,-.27,.98),mat('#ffd23a',.2,0,0,4),(1,.5,1)) for s in(1,-1)]
 # Ceux qui sortent quand on les appelle (source/decor-loup/7-appels.py). La sorcière tient ses fioles à part : elles sont dessinées par-dessus et bougent seules.
 def sorciere():P.corps('#4a3a78');P.col('#5f8f3a');P.tete('#a9c778',bouche='#3c4a1c');P.cheveux('#c2561f',1);P.bord('#3b2f68',1.8,.78,.37,pointe=.84);A.cyl(.39,.1,(0,0,1.88),mat('#c2561f',.5),bev=.02)
-T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou,sorciere=tourner(sorciere,-24)).items()}
+# La voyante, sans sa boule : elle lévite à part.
+def voyante():P.corps('#7a3aa6');P.col('#d9a55a');P.tete('#c98a62',bouche='#5c1f2a');P.cheveux('#a03a8c',1);tor(.43,.045,(0,.02,1.76),mat('#d9a55a',.3,1),(R(-12),0,0));sph(.075,(0,-.42,1.86),mat('#7ff0ff',.1,0,0,2))
+T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou,sorciere=tourner(sorciere,-24),voyante=tourner(voyante,-24)).items()}
 
 # ---- Rendu en aplats, comme le village dessiné : deux tons francs par matière, ni reflet ni dorure. La lumière vient du ciel, derrière.
 def plat(h,rough=.4,metal=0,coat=0,emit=0,trans=0):

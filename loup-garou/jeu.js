@@ -199,7 +199,7 @@
     app.className = "page jeu";
     p.haut = el("header", { class: "tour" }); p.recit = el("p", { class: "recit", "aria-live": "polite" }); p.zone = el("section", { class: "zone" }); p.fil = el("section", { class: "fil", hidden: true }); p.bas = el("footer", { class: "bas" });
     app.replaceChildren(p.haut, p.recit, p.zone, p.fil, p.bas); p.zone.append(el("p", { class: "attente" }, "Le village se prépare…"));
-    eveil(); Narrateur.preparer(); Sons.prevoir("toc elan glisse porte flash verre"); relierTV(p);
+    eveil(); Narrateur.preparer(); Sons.prevoir("toc elan glisse porte flash verre roule"); relierTV(p);
     const arbitrer = () => {
       if (!s.estHote) { p.arbitre?.arreter(); p.arbitre = null; return; }
       if (p.arbitre && !p.arbitre.fini) return;
@@ -245,12 +245,14 @@
     if (e === "fin") return Sons.fin(E.id, p.col || !E.joueurs.some(j => j.id === p.s.moi) ? undefined : (E.gagnants ?? []).includes(p.s.moi));
     if (parle(p)) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e], { force: true, volume: .7 });
   }
+  // La voyante choisit après la scène de sa boule ; tous les autres dès que la narratrice a fini.
+  const ouverture = e => Math.max(e.ouvert, window.Village?.pret(e) ?? 0);
   // Toutes les 150 ms : minuteur, sous-titres et voix, d'après l'heure commune.
   function battre(p) {
     const E = p.s.etat, e = E?.etape; if (!e) return;
     const t = p.s.maintenant();
     if (E.pause) { if (p.muet !== e.n) { p.muet = e.n; Narrateur.taire(); } return; }
-    p.muet = null; window.Village?.suivre(e, t, () => parle(p) && Sons.jouer("toc", { force: true, volume: .7 }));
+    p.muet = null; window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }));
     let d = e.debut, i = -1; const durees = e.narr.map(k => (NARRATION.durees[k] + .35) * 1000); d -= durees.reduce((a, b) => a + b, 0);
     for (let k = 0, x = d; k < durees.length; x += durees[k++]) if (t >= x) i = k;
     if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; }
@@ -259,7 +261,7 @@
       p.recit.textContent = NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
       if (parle(p) && !fini) Narrateur.dire(k);
     }
-    if (!p.ouvert && t >= e.ouvert) { p.ouvert = true; if (parle(p) && e.data?.morts?.length && t < e.ouvert + 1500) Sons.jouer("gong", { force: true }); afficher(p, true); }
+    if (!p.ouvert && t >= ouverture(e)) { p.ouvert = true; if (parle(p) && e.data?.morts?.length && t < e.ouvert + 1500) Sons.jouer("gong", { force: true }); afficher(p, true); }
     if (!p.s.estHote && e.fin && e.nom !== "fin" && p.retard !== e.n && t > Math.max(e.fin, e.ouvert) + 8000) { p.retard = e.n; p.recit.textContent = "Le téléphone de l'hôte ne répond plus. Garde cet écran allumé : un autre téléphone prend le relais dans une minute."; }
     const reste = e.fin && t >= e.ouvert ? Math.max(0, Math.ceil((e.fin - t) / 1000)) : null, montre = reste !== null && (e.acteurs || p.demande) && !["fin"].includes(e.nom);
     if (p.minuteur) { p.minuteur.hidden = !montre; if (montre) { const x = reste > 59 ? `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}` : String(reste); if (p.minuteur.textContent !== x) { p.minuteur.textContent = x; p.minuteur.classList.toggle("presse", reste <= 10); } } }
@@ -277,7 +279,7 @@
     const s = p.s, E = s.etat, e = E?.etape; if (!e) return;
     p.col = !!E.options.collectif;
     const acteur = p.col ? p.arbitre?.G.etape.acteurs[0] : s.moi, prive = p.col ? s.prives?.[acteur] : s.prive;
-    const ouvert = s.maintenant() >= e.ouvert - 50, canal = canalOuvert(p);
+    const ouvert = s.maintenant() >= ouverture(e) - 50, canal = canalOuvert(p);
     p.demande = prive?.demande?.n === e.n ? prive.demande : null;
     if (p.nEtape !== e.n) { p.nEtape = e.n; p.choix = []; p.potions = { vie: false }; p.passage = 0; if (!p.col) couche.replaceChildren(); lumiere(p); }
     // Tant que le narrateur n'a pas fini, on ne montre pas qui vient de mourir.
@@ -371,15 +373,15 @@
     const m = moiDans(p), piece = E.options.lieu === "piece";
     if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }, el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, "Ferme les yeux"));
     const r = e.nom === "vision" ? e.data.de : ACTIVE[e.nom];
-    if (r === "sorciere" && existe(E, r)) return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
+    if (["sorciere", "voyante"].includes(r) && existe(E, r)) return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
     return el("div", { class: "spectacle" }, r && (existe(E, r) || r === "loup") ? el("div", { class: "medaillon", html: Dessins.role(r) }) : el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, p.col ? (e.acteurs === null && r ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"));
   }
   // La carte entière de celui qu'on appelle. Elle attend qu'il ait toqué à la porte, puis elle se lève (une seule fois par appel).
   // Certains bougent dans leur carte (FILMS_CARTE, dans dessins.js) : la même carte sert pendant tout l'appel, pour que le film ne reparte pas à chaque toucher.
   function carteAppel(p, r) {
     const n = p.s.etat.etape.n, film = Dessins.film(r);
-    if (p.appel?.n !== n) p.appel = { n, c: el("div", { class: "carte-appel", html: Dessins.carte(r, ROLES[r].camp) + film }) };
-    const c = p.appel.c; c.style.setProperty("--attente", Math.max(-3000, (window.Village?.debutAppel(p.s.etat.etape) ?? 0) + 4200 - p.s.maintenant()) + "ms");
+    if (p.appel?.r !== r || p.appel.n !== n && p.s.etat.etape.nom !== "vision") p.appel = { n, r, c: el("div", { class: "carte-appel", html: Dessins.carte(r, ROLES[r].camp) + film }) };
+    const c = p.appel.c; const e = p.s.etat.etape, la = e.nom === "vision" ? 0 : window.Village?.pret(e) || (window.Village?.debutAppel(e) ?? 0) + 4200; c.style.setProperty("--attente", Math.max(-3000, la - p.s.maintenant()) + "ms");
     if (film) { const v = c.querySelector("video"); v.muted = true; setTimeout(() => v.play().catch(() => {}), 0); } // déplacé dans la page, un film se met en pause
     return c;
   }
@@ -403,7 +405,7 @@
       case "fin": return fin(p, E);
     }
     if (p.col && ["cartes", "amoureux"].includes(e.nom)) return ouvert ? passage(p, E, e) : el("div", { class: "eventail" }, [0, 1, 2].map(() => el("span", { html: Dessins.dos() + Dessins.contour("dos") })));
-    if (!ouvert) return E.jour ? grille(p, vivants(E)) : dormir(p, E, e);
+    if (!ouvert) return E.jour ? grille(p, vivants(E)) : d && e.nom === "voyante" && !p.col ? el("div", { class: "spectacle" }) : dormir(p, E, e); // la voyante regarde sa boule sur la colline, rien devant
     if (!d) return E.jour ? [e.acteurs && el("p", { class: "attente" }, e.nom === "chasseur" ? `${nomDe(p, e.acteurs[0])} choisit sa cible…` : e.nom === "succession" ? `${nomDe(p, e.acteurs[0])} choisit son successeur…` : E.peur === s.moi ? "Tu trembles encore : tu ne votes pas aujourd'hui." : "Tu ne participes plus, mais tu peux regarder."), grille(p, vivants(E), { marque: marqueFait(e) })] : dormir(p, E, e);
     if (d.type === "fait") {
       if (chasse(e)) return [el("p", { class: "attente" }, "La meute se met d'accord…"), meute(p)];
@@ -425,7 +427,7 @@
     }
     // Choisir un ou deux joueurs
     const col = p.col && QUESTIONS_COL[e.nom], assez = p.choix.length >= Math.max(1, d.min);
-    return [el("p", { class: "question" }, col || QUESTIONS[e.nom]),
+    return [e.nom === "voyante" && carteAppel(p, "voyante"), el("p", { class: "question" }, col || QUESTIONS[e.nom]),
       e.nom === "loups" && s.canaux.loups?.repere && !p.col && el("p", { class: "info alerte-info" }, `Tu as vu ${nomDe(p, s.canaux.loups.repere)} vous espionner !`),
       grille(p, d.cibles, { max: d.max, marque: chasse(e) && !p.col ? id => pointeurs(p, id) : null, sur: chasse(e) && !p.col ? () => { if (p.choix[0]) agir(p, { id: p.choix[0], essai: true }); } : null }),
       d.juge && bouton("Exiger un deuxième vote après celui-ci", () => agir(p, { juge: true }), "lien juge"),

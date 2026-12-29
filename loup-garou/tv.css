@@ -85,6 +85,6 @@ body{background:#0d111e}
 .tete-a-droite .duo .defunt{width:17rem;margin:0 .2rem}.tete-a-droite .duo .role{width:13rem;height:16.900rem}.tete-a-droite .duo .defunt:only-child{width:auto}.tete-a-droite .duo .defunt:only-child .role{width:16.200rem;height:21rem}
 .tete-a-droite .serre .defunt{width:11.500rem;margin:0 .1rem}.tete-a-droite .serre .role{width:9rem;height:11.700rem}.tete-a-droite .s4 .defunt,.tete-a-droite .s5 .defunt{width:17rem}
 /* Le texte descend pour laisser voir celle qui toque à la porte. */
-.s-sorciere~#tv #recit{bottom:1.4rem}
+.s-sorciere~#tv #recit,.s-voyante~#tv #recit{bottom:1.4rem}
 /* Le film d'une carte qui bouge remplit le même cadre que l'image. */
 .role video{height:94%;-o-object-fit:cover;object-fit:cover}

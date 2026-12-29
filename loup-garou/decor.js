@@ -6,7 +6,7 @@
   var ciel = document.getElementById("ciel") || document.getElementById("decor"); if (!ciel) return;
   var calme = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, toile, ombres, L = 0, H = 0, plan = "", faits = [], attentes = [];
   // Chaque image : largeur / hauteur, puis place du pied dans la largeur (table donnée par source/decor-loup/6-vie.py).
-  var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494], sorciere: [.589, .499] };
+  var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494], voyante: [.57, .498], sorciere: [.589, .499] };
 
   // h = hauteur en % de l'image pour quelqu'un tout devant. La taille se déduit de la hauteur des pieds (sol), comme une vraie perspective.
   // Marcheurs : un chemin [x, y]. "porte" en 3e : il entre et sort par la porte de ce rang. Fixes : x, y, un petit geste, et une taille imposée quand il n'est pas au sol.
@@ -46,6 +46,12 @@
       sang: {
         marche: [["loup-rouge", 10.6, 3400, [[118, 96], [84, 94], [68, 96]]], ["loup-rouge", 10.6, 3700, [[-18, 97], [14, 95], [30, 97]]], ["loup-rouge", 10.4, 2900, [[48.8, 57.9], [54.2, 60.8], [48, 64.4], [54.4, 68], [53.6, 72.6], [44, 75.4], [34, 78], [29, 84]]]],
         fixe: [["hurle-rouge", 1.7, 48.5, 49.2, "hurle", 1], ["hurle-rouge", 10, 73, 80.5, "hurle"]] } }
+  };
+
+  // La voyante, sur la colline. "k" : sa taille au début et à la fin du chemin ; "roule" : le trajet de sa boule jusqu'au puits, quand elle tombe ; "eau" : l'ouverture du puits (centre, rayons) ; "saut" : le haut du dernier bond ; "boule" : son diamètre en arrivant ; "nuit" : le rond de lumière.
+  var COLLINE = {
+    tv: { h: 19, k: [.44, .66], cote: 1, chemin: [[45.5, 71.4], [41.5, 71.2], [36.6, 74.6]], roule: [[39.6, 74.8], [43, 74], [48, 77.4], [54, 79.4], [58.8, 80.6]], eau: [66.3, 73.9, 5, 1.2], saut: 68.5, boule: 2.7, nuit: [51, 73, .36, .42] },
+    tel: { h: 13.4, k: [.24, .68], cote: -1, chemin: [[49, 52], [57.2, 54.7], [50.5, 57.9], [61, 62.6]], roule: [[53, 62.8], [48.4, 64.8], [54.4, 68], [55, 72.6], [66, 76.6], [71, 81.4], [68, 85.6]], eau: [51.1, 83.9, 8.3, 1.25], saut: 81.6, boule: 6, nuit: [54, 71, .85, .32] }
   };
 
   // La porte ajoutée à la maison de gauche du téléphone.
@@ -157,13 +163,17 @@
   }
   // À rappeler souvent avec l'étape en cours : fait sortir et rentrer chacun à son heure.
   function suivre(e, t, bruit) {
-    var oui = e && plan && APPELS[plan][e.nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit;
-    appeler(oui && t >= d ? e.nom : null, t > d + 5000);
+    var nom = e && (e.nom === "vision" && e.data ? e.data.de : e.nom), oui = nom === "voyante" || nom && plan && APPELS[plan][nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit;
+    appeler(oui && t >= d ? nom : null, e && e.nom === "vision" || t > d + (nom === "voyante" ? 1500 : 5000), nom === "voyante" && tombe(e));
   }
+  // Une nuit sur deux, au hasard, la boule de la voyante tombe. Le hasard vient de l'heure de l'étape : tous les écrans voient la même chose.
+  function tombe(e) { return API.boule ? API.boule === "tombe" : Math.floor(e.debut / 7) % 2 === 0; }
+  // L'heure où le choix peut apparaître : la scène de la voyante passe d'abord.
+  function pret(e) { return e && e.nom === "voyante" && !calme ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : 0; }
   // La nuit se resserre autour de lui et les passants disparaissent. "vite" : il est déjà là, sans marcher.
-  function appeler(nom, vite) {
-    nom = plan && APPELS[plan][nom] ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
-    if (sortie) rentrer(); if (!nom) return;
+  function appeler(nom, vite, chute) {
+    nom = plan && (nom === "voyante" || APPELS[plan][nom]) ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
+    if (sortie) rentrer(); if (!nom) return; if (nom === "voyante") return colline(vite, chute);
     var A = APPELS[plan][nom], C = A.chemin, fin = C[C.length - 1], g = boite("appel", ombres), sombre = boite("penombre", g), scene = boite("sc", g), sort = A.sort === undefined ? null : ouvertures(scene, [PLANS[plan].portes[A.sort]])[0], s = dessin(scene, "portes seuil"), q = A.porte,
       a = A.cote ? .5 : 0, b = A.cote ? 1 : .5, fente = [entre(q[0], q[1], a), entre(q[0], q[1], b), entre(q[3], q[2], b), entre(q[3], q[2], a)], p = pion(nom, A.h, scene, "repos", true), i = 0, S, c = [fin[0], fin[1] - 6];
     S = sortie = { g: g, scene: scene, p: p, A: A, x: fin[0], y: fin[1], lueur: trace(s, "entrouverte", fente), vert: trace(s, "entrouverte verte", fente), rouge: trace(s, "entrouverte rouge", fente), trou: entre(entre(fente[0], fente[1], .5), entre(fente[2], fente[3], .5), .55), main: entre(entre(q[0], q[1], A.cote), entre(q[3], q[2], A.cote), .45) };
@@ -181,6 +191,75 @@
     }
     plustard(function () { if (sortie === S) g.className = "appel la"; }, 60);
     plustard(function () { if (sortie !== S) return; if (sort) { sort.setAttribute("class", "porte ouverte"); plustard(function () { p.d.style.opacity = 1; }, 250); plustard(function () { sort.setAttribute("class", "porte"); }, 2200); } plustard(pas, sort ? 500 : 0); }, 400);
+  }
+  // La boule de cristal : la brume tourne à l'intérieur, le reflet du verre reste en place.
+  function cristal(d) { var r = boite("tourne", d); image("boule.svg", r); image("boule-reflet.svg", d); return r; }
+  // Des grains qui partent d'un point et retombent : poussière, gouttes, étincelles. l : largeur du jet, h : sa hauteur, c : taille, tous en pixels.
+  function gerbe(S, classe, n, x, y, l, h, c, ms) {
+    for (var i = 0, e, u, v; i < n; i++) {
+      e = boite(classe, S.scene); u = (i * 5 % n - (n - 1) / 2) / n * 2; v = .35 + .65 * Math.abs(Math.sin(i * 12.9 + 1)) * (1.15 - Math.abs(u) * .5); e.style.width = e.style.height = c * (.7 + i % 3 * .35) + "px"; e.style.left = x + "px"; e.style.top = y + "px";
+      anime(e, [{ transform: "translate(-50%,-50%)", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: "translate(-50%,-50%) translate(" + u * l * .7 + "px," + -h * v + "px)", opacity: .9, offset: .45, easing: "ease-in" }, { transform: "translate(-50%,-50%) translate(" + u * l + "px," + (classe === "poussiere" ? -h * v * .8 : 0) + "px) scale(" + (classe === "poussiere" ? 2 : .5) + ")", opacity: 0 }], ms + i % 3 * 90); menage(e, ms + 400);
+    }
+  }
+  // La voyante monte sur la colline, sa boule flotte à côté d'elle. Parfois la boule s'éteint d'un coup, tombe, roule jusqu'au village, saute dans le puits, et un flash violet en sort.
+  function colline(vite, chute) {
+    var A = COLLINE[plan], C = A.chemin, fin = C[C.length - 1], N = A.nuit, g = boite("appel", ombres), sombre = boite("penombre", g), scene = boite("sc", g), p = pion("voyante", A.h, scene, "repos", true), b = boite("boule", p.i), i = 0, S = sortie = { g: g, scene: scene, p: p };
+    faits.push(g); g.style.width = L + "px"; g.style.height = H + "px"; ombres.className = "secret"; p.d.style.zIndex = Math.round(fin[1]); p.v.style.display = "none"; boite("eclat", b); cristal(b);
+    sombre.style.background = "radial-gradient(" + L * N[2] + "px " + H * N[3] + "px at " + N[0] + "% " + N[1] + "%,rgba(9,7,32,0) 40%,rgba(9,7,32,.45) 75%,rgba(9,7,32,.7))";
+    function k(y) { return A.k[0] + (A.k[1] - A.k[0]) * (y - C[0][1]) / (fin[1] - C[0][1]); }
+    function a(ms, fn) { plustard(function () { if (sortie === S) fn(); }, ms); }
+    if (calme || vite) { poser(p, fin[0], fin[1], A.k[1]); bouger(p.s, A.cote > 0 ? "scaleX(-1)" : "none"); g.className = "appel la"; return; }
+    poser(p, C[0][0], C[0][1], A.k[0]); a(60, function () { g.className = "appel la"; });
+    function pas() {
+      var u = C[i], v = C[i + 1], t; if (!v) { p.i.className = "geste repos"; bouger(p.s, A.cote > 0 ? "scaleX(-1)" : "none"); return; }
+      t = 330 + Math.abs(v[0] - u[0]) * (plan === "tv" ? 55 : 30); duree(p.d, t); duree(p.o, t); bouger(p.s, v[0] > u[0] ? "scaleX(-1)" : "none"); p.i.className = "geste saute"; poser(p, v[0], v[1], k(v[1])); i++; a(t, pas);
+    }
+    a(350, pas); if (!g.animate) return;
+    if (!chute) return a(3300, function () { 
+      var haut = A.h * H / 100 * A.k[1], x = fin[0] * L / 100 + A.cote * haut * .43, y = fin[1] * H / 100 - haut * .55, m; anime(b.firstChild, [{ transform: "scale(1)" }, { transform: "scale(2.3)", offset: .4 }, { transform: "scale(1)" }], 1300, { fill: "none" });
+      for (m = 0; m < 3; m++) { var w = boite("onde violette", scene); w.style.width = w.style.height = haut * 1.5 + "px"; w.style.left = x + "px"; w.style.top = y + "px"; anime(w, [{ transform: "translate(-50%,-50%) scale(.15)", opacity: .9 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 1000, { delay: m * 240, easing: "ease-out" }); menage(w, 1800); }
+      gerbe(S, "etincelle", 12, x, y, haut * .8, haut * .7, haut * .05, 1100);
+    });
+    a(3300, function () {
+      var haut = A.h * H / 100 * A.k[1], gros = A.boule * L / 100, c0 = haut * .3 / gros, R = A.roule, l = [0], o = boite("goulot", scene), f = boite("boule libre", o), e = boite("eclat", f), r = cristal(f), P = [], Q = [], O = [], G = [], n, m, u, x, y, z, q, s, total = 0, E = A.eau, ex = E[0] * L / 100, ey = E[1] * H / 100, T = 2780;
+      f.style.width = f.style.height = gros + "px"; o.style.zIndex = 95; b.style.opacity = 0; if (toquerFort) toquerFort("roule"); anime(e, [{ opacity: 1 }, { opacity: .1, offset: .05 }, { opacity: .1, offset: .13 }, { opacity: .75, offset: .3 }, { opacity: 1 }], T); // elle s'éteint d'un coup, puis se ranime en roulant
+      for (n = 1; n < R.length; n++) { x = (R[n][0] - R[n - 1][0]) * L / 100; y = (R[n][1] - R[n - 1][1]) * H / 100; l.push(total += Math.sqrt(x * x + y * y)); }
+      // x, y : le point où elle touche le sol ; h : sa hauteur au-dessus ; z : sa taille
+      function image1(t, x, y, h, z, tour, op) { P.push({ transform: "translate(" + (x - gros / 2) + "px," + (y - h - gros * (1 + z) / 2) + "px) scale(" + z + ")", opacity: op === undefined ? 1 : op, offset: t / T }); O.push({ transform: "translate(" + (x - gros / 2) + "px," + (y - gros * .16) + "px) scale(" + z * (1 - Math.min(.5, h / haut)) + ")", opacity: t > 2020 ? 0 : .5, offset: t / T }); G.push({ transform: "translate(" + (x - gros * 2) + "px," + (y - gros * .6) + "px) scale(" + z + ")", opacity: t > 2400 ? 0 : t < 370 ? .15 : .7, offset: t / T }); Q.push({ transform: "rotate(" + tour + "deg)", offset: t / T }); }
+      x = R[0][0] * L / 100; y = R[0][1] * H / 100; s = haut * .42; image1(0, x, y, s, c0, 0); image1(110, x, y, s, c0, 0); for (n = 1; n <= 4; n++) image1(110 + 65 * n, x, y, s * (1 - n * n / 16), c0, 0);
+      for (n = 1; n <= 44; n++) {
+        u = n / 44; q = total * Math.pow(u, 1.45); for (m = 1; m < l.length - 1 && l[m] < q; m++); z = (q - l[m - 1]) / (l[m] - l[m - 1]); x = (R[m - 1][0] + (R[m][0] - R[m - 1][0]) * z) * L / 100; y = (R[m - 1][1] + (R[m][1] - R[m - 1][1]) * z) * H / 100;
+        z = c0 + (1 - c0) * q / total; image1(370 + 1650 * u, x, y, Math.abs(Math.sin(u * Math.PI * 6)) * haut * .26 * (1 - u * .75) + (n === 44 ? 0 : gros * .03), z, q / gros * 115);
+      }
+      for (n = 1; n <= 10; n++) { u = n / 10; image1(2020 + 480 * u, x + (ex - x) * u, y + (ey - y) * u, 4 * u * (1 - u) * Math.max(0, (y + ey) / 2 - A.saut * H / 100), 1 - .12 * u, total / gros * 115 + 200 * u * (ex > x ? 1 : -1)); }
+      image1(2780, ex, ey + gros * 1.7, 0, .84, total / gros * 115 + 260);
+      anime(f, P, T, { easing: "linear" }); anime(r, Q, T, { easing: "linear" });
+      // au sol : son ombre et la flaque de lumière ; derrière elle : une traînée
+      m = boite("flaque", scene); m.style.width = gros * 4 + "px"; m.style.height = gros * 1.2 + "px"; anime(m, G, T, { easing: "linear" }); menage(m, T); m = boite("ombre-boule", scene); m.style.width = gros + "px"; m.style.height = gros * .32 + "px"; anime(m, O, T, { easing: "linear" }); menage(m, T);
+      for (n = 1; n <= 7; n++) { m = boite("trainee", o); m.style.width = m.style.height = gros + "px"; q = boite("fil", m); q.style.opacity = .5 - n * .06; bouger(q, "scale(" + (1 - n * .09) + ")"); o.insertBefore(m, f); anime(m, P, T, { easing: "linear", delay: n * 26 }); }
+      // la poussière à chaque rebond, puis les gouttes et les ronds dans le puits
+      for (n = 0; n < 6; n++) (function (t) { a(t, function () { var i = 0; while (i < O.length - 1 && O[i].offset * T < t) i++; var z = /translate\(([-\d.e]+)px,([-\d.e]+)px/.exec(O[i].transform); gerbe(S, "poussiere", 6, +z[1] + gros / 2, +z[2] + gros * .16, gros * 1.3, gros * .5, gros * .28, 420); }); })(370 + 275 * n);
+      a(2640, function () { gerbe(S, "goutte", 12, ex, ey, E[2] * L / 100 * 1.3, E[2] * L / 100 * 1.1, gros * .2, 520); for (var i = 0; i < 2; i++) { var w = boite("onde eau", scene); w.style.width = E[2] * L / 50 + "px"; w.style.height = E[3] * H / 50 + "px"; w.style.left = E[0] + "%"; w.style.top = E[1] + "%"; anime(w, [{ transform: "translate(-50%,-50%) scale(.1)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(.95)", opacity: 0 }], 520, { delay: i * 130, easing: "ease-out" }); menage(w, 900); } });
+      // au-dessus du puits, seul ce qui dépasse du bord avant reste visible
+      a(2480, function () { var s = "0 0,100% 0,100% " + E[1] + "%", w; for (w = 0; w <= 12; w++) s += "," + (E[0] + E[2] * Math.cos(w * Math.PI / 12)) + "% " + (E[1] + E[3] * Math.sin(w * Math.PI / 12)) + "%"; s = "polygon(" + s + ",0 " + E[1] + "%)"; o.style.webkitClipPath = o.style.clipPath = s; });
+      menage(o, T);
+      // elle sursaute, puis se penche pour la voir filer
+      anime(p.i, [{ transform: "none" }, { transform: "none", offset: .13 }, { transform: "translateY(-16%) rotate(5deg)", offset: .24 }, { transform: "none", offset: .34 }, { transform: "rotate(-13deg)", offset: .5 }, { transform: "rotate(-9deg)", offset: .85 }, { transform: "none" }], 2900, { fill: "none" });
+      a(3080, function () { jaillir(S, A); });
+    });
+  }
+  // Le flash violet qui sort du puits : le trou s'allume, des rayons montent, la nuit entière devient violette un instant, puis il reste une lueur.
+  function jaillir(S, A) {
+    var E = A.eau, x = E[0] * L / 100, y = E[1] * H / 100, w = E[2] * L / 100, s = dessin(S.scene, "portes jet"), k, o, h, n = document.createElementNS("http://www.w3.org/2000/svg", "ellipse"), P = [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: .85, offset: .3 }, { opacity: 0 }], v = boite("voile-violet", S.scene);
+    s.style.zIndex = 93; s.insertAdjacentHTML("afterbegin", "<defs><linearGradient id=\"jet\" x1=\"0\" x2=\"0\" y1=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#f0c8ff\" stop-opacity=\".95\"/><stop offset=\".35\" stop-color=\"#b45cff\" stop-opacity=\".6\"/><stop offset=\"1\" stop-color=\"#8a3dff\" stop-opacity=\"0\"/></linearGradient></defs>");
+    for (k = -2; k <= 2; k++) { h = E[2]; o = trace(s, "", [[E[0] + h * (k * .36 - .22), E[1]], [E[0] + h * (k * 1.5 - .75), E[1] - (plan === "tv" ? 46 : 30) + Math.abs(k) * 5], [E[0] + h * (k * 1.5 + .75), E[1] - (plan === "tv" ? 46 : 30) + Math.abs(k) * 5], [E[0] + h * (k * .36 + .22), E[1]]]); o.setAttribute("fill", "url(#jet)"); }
+    n.setAttribute("cx", x); n.setAttribute("cy", y); n.setAttribute("rx", w); n.setAttribute("ry", E[3] * H / 100); n.setAttribute("fill", "#f3d4ff"); s.appendChild(n);
+    s.style.transformOrigin = x + "px " + y + "px"; anime(s, [{ opacity: 0, transform: "scale(.7,.1)" }, { opacity: 1, transform: "none", offset: .1 }, { opacity: .8, transform: "none", offset: .35 }, { opacity: 0, transform: "scale(1.06,1.05)" }], 1300, { easing: "ease-out" });
+    v.style.zIndex = 91; anime(v, P, 1000);
+    for (k = 0; k < 2; k++) { o = boite("halo-sol violet", S.scene); h = w * (k ? 3.4 : 9); o.style.zIndex = 92; o.style.width = o.style.height = h + "px"; o.style.left = x - h / 2 + "px"; o.style.top = y - h / 2 + "px"; anime(o, k ? [{ opacity: 0 }, { opacity: .8 }] : P, k ? 900 : 1200); }
+    for (k = 0; k < 2; k++) { o = boite("onde violette", S.scene); o.style.width = w * 9 + "px"; o.style.height = w * 3 + "px"; o.style.left = x + "px"; o.style.top = y + "px"; anime(o, [{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 900, { delay: k * 160, easing: "ease-out" }); menage(o, 1400); }
+    gerbe(S, "etincelle", 16, x, y, w * 3.4, w * 5, w * .09, 1500);
+    for (k = 0; k < 14; k++) { o = boite("etincelle", S.scene); h = w * (.07 + k % 3 * .04); o.style.zIndex = 94; o.style.width = o.style.height = h + "px"; o.style.left = x + "px"; o.style.top = y + "px"; n = (k * 5 % 14 - 6.5) / 6.5; anime(o, [{ transform: "none", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: "translate(" + n * w * 2 + "px," + -w * (2.6 + k * 7 % 5 * .8) + "px)", opacity: 1, offset: .5, easing: "ease-in" }, { transform: "translate(" + n * w * 2.7 + "px," + -w * (1 + k % 4 * .5) + "px) scale(.3)", opacity: 0 }], 1300 + k % 4 * 160); menage(o, 2000); }
   }
   function rentrer() { var S = sortie; sortie = null; ombres.className = ""; S.g.className = "appel"; plustard(function () { if (S.g.parentNode) S.g.parentNode.removeChild(S.g); }, 1300); }
   // Trois petits coups : il se penche vers la porte, et le bois résonne. (Une vieille TV sans Element.animate garde le son seul.)
@@ -270,7 +349,8 @@
       });
     }
   }
-  window.Village = { suivre: suivre, debutAppel: debutAppel, appeler: appeler, verser: verser };
+  // boule : "tombe" ou "flotte" pour choisir (essais), sinon le hasard.
+  var API = window.Village = { suivre: suivre, debutAppel: debutAppel, pret: pret, appeler: appeler, verser: verser, boule: null };
 
   toile = document.createElement("div"); toile.id = "vivant"; ciel.insertBefore(toile, ciel.querySelector(".soir")); ombres = document.createElement("div"); ombres.id = "ombres"; ciel.appendChild(ombres); dresser();
   var bientot = 0; window.addEventListener("resize", function () { clearTimeout(bientot); bientot = setTimeout(dresser, 250); });
