@@ -99,7 +99,7 @@
   function dessiner() {
     if (!t) return; var E = t.etat, e = E && E.etape, visible, morts, i, cle, jour;
     if (t.phase !== "jeu" || !e) {
-      cle = "attente" + JSON.stringify(t.gens); if (cle === vu) return; vu = cle; lu = -1; changerMoment("nuit"); Voix.taire();
+      cle = "attente" + JSON.stringify(t.gens); if (cle === vu) return; vu = cle; lu = -1; changerMoment("nuit"); if (window.Village) Village.appeler(null); Voix.taire();
       fondre("quand", ""); fondre("titre", "Loup-garou"); texte("minuteur", ""); texte("recit", ""); poser("attente", attente()); return;
     }
     visible = t.maintenant() >= e.ouvert - 50; morts = e.data && e.data.morts || []; E.masque = [];
@@ -176,6 +176,7 @@
   function battre() {
     if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
+    if (window.Village) Village.suivre(e, h, function () { if (ici && Voix.marche()) Sons.jouer("toc", { volume: .7 }); }); // elle toque à la porte ; ce qu'elle y fait ne se voit jamais ici
     if (lu !== e.n) {
       lu = e.n; ligne = -1; ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
       if (e.nom === "fin") Sons.fin(E.id); else if (ici && Voix.marche()) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e.nom], { volume: .7 });
@@ -201,5 +202,5 @@
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
     lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
-  Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
+  Sons.prevoir("toc"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();

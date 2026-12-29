@@ -6,7 +6,7 @@
   var ciel = document.getElementById("ciel") || document.getElementById("decor"); if (!ciel) return;
   var calme = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, toile, ombres, L = 0, H = 0, plan = "", faits = [], attentes = [];
   // Chaque image : largeur / hauteur, puis place du pied dans la largeur (table donnée par source/decor-loup/6-vie.py).
-  var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494] };
+  var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494], sorciere: [.589, .499] };
 
   // h = hauteur en % de l'image pour quelqu'un tout devant. La taille se déduit de la hauteur des pieds (sol), comme une vraie perspective.
   // Marcheurs : un chemin [x, y]. "porte" en 3e : il entre et sort par la porte de ce rang. Fixes : x, y, un petit geste, et une taille imposée quand il n'est pas au sol.
@@ -48,6 +48,16 @@
         fixe: [["hurle-rouge", 1.7, 48.5, 49.2, "hurle", 1], ["hurle-rouge", 10, 73, 80.5, "hurle"]] } }
   };
 
+  // La porte ajoutée à la maison de gauche du téléphone.
+  var PORTE_TEL = [[14, 73.1], [20.05, 72.25], [17.6, 83.7], [11.3, 85.7]];
+  // Ceux qui sortent quand la narratrice les appelle, et la porte où ils vont toquer. "sort" : la porte d'où ils viennent ; "mur" : la partie visible tant qu'ils n'ont pas dépassé le coin de la maison ;
+  // "porte" : ses quatre coins ; "cote" : le bord qui s'entrouvre (0 gauche, 1 droit) ; "fenetres" : celles de la même maison, d'où sortent les flashs. Tout le monde voit la même scène, chaque nuit, fioles pleines, qu'elles servent ou non : on ne sait jamais ce qui se passe derrière la porte.
+  var APPELS = {
+    tv: { sorciere: { h: 19, vite: 85, sort: 0, porte: PLANS.tv.portes[1], cote: 0, fenetres: [[[76.4, 50.8], [78.4, 49.5], [78.7, 54.9], [76.7, 55.9]], [[74.8, 65.3], [75.7, 65.1], [75.9, 69.6], [75, 69.6]], [[82.1, 64.5], [83.4, 64.2], [83.9, 71.2], [82.4, 71.2]]], chemin: [[29.6, 77.6], [34, 80], [46, 83.6], [58, 86.6], [68, 86.6], [75, 82.6]] } },
+    tel: { sorciere: { h: 13.4, vite: 95, mur: "polygon(25.2% 0,100% 0,100% 100%,0 100%,0 90%,21.9% 82.4%,25.2% 64%)", porte: PORTE_TEL, cote: 1, fenetres: [[[-1, 44], [1.9, 46.6], [.2, 50], [-1, 50]], [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], [[23.4, 53.2], [25.6, 54.1], [24.6, 57.3], [22.6, 56.8]], [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]], [[3.6, 74], [8.1, 73.5], [6.9, 78.4], [2, 79.3]]], chemin: [[15, 79], [27.5, 80], [31, 83.4], [25.6, 87.2]] } }
+  };
+  var appele = null, sortie = null, magie = false, toquerFort = null;
+
   function boite(classe, parent) { var d = document.createElement("div"); d.className = classe; parent.appendChild(d); return d; }
   function image(nom, parent, classe) { var i = document.createElement("img"); i.alt = ""; i.src = "decor/vie/" + nom; if (classe) i.className = classe; parent.appendChild(i); return i; }
   function placer(d, x, y, l, h) { var s = d.style; s.left = x + "%"; s.top = y + "%"; if (l) s.width = l + "%"; if (h) s.height = h + "%"; }
@@ -58,7 +68,7 @@
 
   // Un pion : le cadre porte la place et la taille, « sens » le retourne, l'image fait le geste. Dessous son ombre, dessus le voile du lointain.
   function pion(nom, h, parent, geste, nuit) {
-    var T = TAILLE[nom.replace("-rouge", "")], d = boite("pion", parent), o = image(nuit ? "ombre-nuit.svg" : "ombre.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste " + geste, s), px = h * H / 100, l = px * T[0], large = nom === "poule" ? px * .42 : Math.min(l, px * .56);
+    var T = TAILLE[nom.replace("-rouge", "")], d = boite("pion p-" + nom, parent), o = image(nuit ? "ombre-nuit.svg" : "ombre.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste " + geste, s), px = h * H / 100, l = px * T[0], large = nom === "poule" ? px * .42 : Math.min(l, px * .56);
     image(nom + ".png", g); var v = image("voile-" + nom + ".png", g, "voile");
     d.style.height = px + "px"; d.style.width = l + "px"; d.style.marginLeft = -l * T[1] + "px"; d.style.marginTop = -px + "px"; d.style.webkitTransformOrigin = d.style.transformOrigin = s.style.webkitTransformOrigin = s.style.transformOrigin = g.style.webkitTransformOrigin = g.style.transformOrigin = T[1] * 100 + "% 100%";
     o.style.width = large + "px"; o.style.height = px * .5 + "px"; o.style.left = l * T[1] - large / 2 + "px"; o.style.top = px * .92 + "px"; return { d: d, s: s, i: g, o: o, v: v, geste: geste };
@@ -123,7 +133,107 @@
     g = groupe("jour", P.jour); volee("oiseau.svg", "oiseau", 3, g);
     g = groupe("nuit", P.nuit); volee("chauve-souris.svg", "souris", 3, g);
     groupe("sang", P.sang);
+    if (plan === "tel") porteTel(ombres);
+    if (appele) { sortie = null; ombres.className = ""; var qui = appele; appele = null; magie = false; appeler(qui, true); }
   }
+
+  // ---- Les appels de la nuit
+  function fiole(nom, parent) { var f = boite("fiole " + nom, parent); boite("eclat", f); image(nom + ".svg", f); return f; }
+  function entre(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+  function trace(parent, classe, l) { var p = document.createElementNS("http://www.w3.org/2000/svg", "polygon"), s = [], i; for (i = 0; i < l.length; i++) s.push(l[i][0] * L / 100 + "," + l[i][1] * H / 100); p.setAttribute("class", classe); p.setAttribute("points", s.join(" ")); parent.appendChild(p); return p; }
+  function dessin(parent, classe) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 " + L + " " + H); s.setAttribute("class", classe); s.style.width = L + "px"; s.style.height = H + "px"; parent.appendChild(s); return s; }
+  // La maison du téléphone n'avait pas de porte : cadre, planches, poignée.
+  function porteTel(parent) {
+    var s = dessin(parent, "portes fixe"), q = PORTE_TEL, k, c = entre(entre(q[0], q[1], .82), entre(q[3], q[2], .82), .55), p;
+    trace(s, "cadre", [[q[0][0] - .9, q[0][1] - .35], [q[1][0] + .8, q[1][1] - .55], [q[2][0] + .75, q[2][1] - .3], [q[3][0] - .95, q[3][1] + .45]]); trace(s, "bois", q);
+    for (k = 1; k < 4; k++) trace(s, "fente", [entre(q[0], q[1], k / 4), entre(q[0], q[1], k / 4 + .03), entre(q[3], q[2], k / 4 + .03), entre(q[3], q[2], k / 4)]);
+    for (k = .16; k < .9; k += .6) trace(s, "ferrure", [entre(q[0], q[3], k), entre(entre(q[0], q[3], k), entre(q[1], q[2], k), .6), entre(entre(q[0], q[3], k + .035), entre(q[1], q[2], k + .035), .6), entre(q[0], q[3], k + .035)]);
+    p = document.createElementNS("http://www.w3.org/2000/svg", "circle"); p.setAttribute("class", "poignee"); p.setAttribute("cx", c[0] * L / 100); p.setAttribute("cy", c[1] * H / 100); p.setAttribute("r", L * .006); s.appendChild(p);
+  }
+  // Le début de la phrase qui l'appelle (la narratrice finit d'abord celle d'avant), à l'heure commune.
+  function debutAppel(e) {
+    var D = typeof NARRATION === "undefined" ? {} : NARRATION.durees, n = e.narr || [], k = n.length - 1, t = e.debut;
+    for (; k >= 0; k--) { t -= ((D[n[k]] || 0) + .35) * 1000; if (n[k] === e.nom) return t; } return e.debut;
+  }
+  // À rappeler souvent avec l'étape en cours : fait sortir et rentrer chacun à son heure.
+  function suivre(e, t, bruit) {
+    var oui = e && plan && APPELS[plan][e.nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit;
+    appeler(oui && t >= d ? e.nom : null, t > d + 5000);
+  }
+  // La nuit se resserre autour de lui et les passants disparaissent. "vite" : il est déjà là, sans marcher.
+  function appeler(nom, vite) {
+    nom = plan && APPELS[plan][nom] ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
+    if (sortie) rentrer(); if (!nom) return;
+    var A = APPELS[plan][nom], C = A.chemin, fin = C[C.length - 1], g = boite("appel", ombres), sombre = boite("penombre", g), scene = boite("sc", g), sort = A.sort === undefined ? null : ouvertures(scene, [PLANS[plan].portes[A.sort]])[0], s = dessin(scene, "portes seuil"), q = A.porte,
+      a = A.cote ? .5 : 0, b = A.cote ? 1 : .5, fente = [entre(q[0], q[1], a), entre(q[0], q[1], b), entre(q[3], q[2], b), entre(q[3], q[2], a)], p = pion(nom, A.h, scene, "repos", true), i = 0, S, c = [fin[0], fin[1] - 6];
+    S = sortie = { g: g, scene: scene, p: p, A: A, x: fin[0], y: fin[1], lueur: trace(s, "entrouverte", fente), vert: trace(s, "entrouverte verte", fente), rouge: trace(s, "entrouverte rouge", fente), trou: entre(entre(fente[0], fente[1], .5), entre(fente[2], fente[3], .5), .55), main: entre(entre(q[0], q[1], A.cote), entre(q[3], q[2], A.cote), .45) };
+    faits.push(g); g.style.width = L + "px"; g.style.height = H + "px"; sombre.style.background = "radial-gradient(" + L * (plan === "tv" ? .30 : .62) + "px " + H * (plan === "tv" ? .40 : .26) + "px at " + c[0] + "% " + c[1] + "%,rgba(9,7,32,0) 30%,rgba(9,7,32,.5) 70%,rgba(9,7,32,.74))";
+    S.vie = fiole("fiole-vie", p.i); S.mort = fiole("fiole-mort", p.i); ombres.className = "secret"; p.d.style.zIndex = Math.round(fin[1]);
+    function tourne() { bouger(p.s, A.cote ? "none" : "scaleX(-1)"); }
+    function attendre() { plustard(function () { if (sortie !== S) return; if (!magie) toquer(S); attendre(); }, 9000); }
+    if (calme || vite) { poser(p, fin[0], fin[1]); tourne(); g.className = "appel la"; if (!calme) attendre(); return; }
+    if (A.mur) scene.style.webkitClipPath = scene.style.clipPath = A.mur;
+    poser(p, C[0][0], C[0][1]); if (sort) p.d.style.opacity = 0;
+    function pas() {
+      if (sortie !== S) return; var a = C[i], b = C[i + 1], t; if (!b) { p.i.className = "geste repos"; tourne(); plustard(function () { if (sortie === S && !magie) { toquer(S); if (toquerFort) toquerFort("toc"); } }, 350); return attendre(); }
+      t = 420 + Math.abs(b[0] - a[0]) * A.vite + Math.abs(b[1] - a[1]) * 80; if (i === C.length - 2) scene.style.webkitClipPath = scene.style.clipPath = "none";
+      duree(p.d, t); duree(p.o, t); p.v.style.webkitTransition = p.v.style.transition = "opacity " + t + "ms linear"; bouger(p.s, b[0] > a[0] ? "scaleX(-1)" : "none"); p.i.className = "geste saute"; poser(p, b[0], b[1]); i++; plustard(pas, t);
+    }
+    plustard(function () { if (sortie === S) g.className = "appel la"; }, 60);
+    plustard(function () { if (sortie !== S) return; if (sort) { sort.setAttribute("class", "porte ouverte"); plustard(function () { p.d.style.opacity = 1; }, 250); plustard(function () { sort.setAttribute("class", "porte"); }, 2200); } plustard(pas, sort ? 500 : 0); }, 400);
+  }
+  function rentrer() { var S = sortie; sortie = null; ombres.className = ""; S.g.className = "appel"; plustard(function () { if (S.g.parentNode) S.g.parentNode.removeChild(S.g); }, 1300); }
+  // Trois petits coups : il se penche vers la porte, et le bois résonne. (Une vieille TV sans Element.animate garde le son seul.)
+  function toquer(S) {
+    if (calme || !S.g.animate) return; var k, o, sens = -1, t = L * (plan === "tv" ? .02 : .055), P = [{ transform: "none" }];
+    for (k = 0; k < 3; k++) { P.push({ transform: "translateX(" + sens * 9 + "%) rotate(" + sens * 9 + "deg)", offset: .16 + k * .26 }); P.push({ transform: "translateX(" + sens * 2 + "%) rotate(" + sens * 2 + "deg)", offset: .29 + k * .26 }); }
+    P.push({ transform: "none" }); anime(S.p.i, P, 1100, { fill: "none" });
+    for (k = 0; k < 3; k++) { o = boite("onde", S.scene); o.style.width = o.style.height = t + "px"; o.style.left = S.main[0] + "%"; o.style.top = S.main[1] + "%"; anime(o, [{ transform: "translate(-50%,-50%) scale(.2)", opacity: .9 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 520, { delay: 150 + k * 285, easing: "ease-out" }); menage(o, 1700); }
+  }
+  function menage(e, ms) { setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, ms); }
+  function anime(e, pas, ms, plus) { var o = { duration: ms, fill: "both", easing: "ease-in-out" }, k; for (k in plus || {}) o[k] = plus[k]; return e.animate(pas, o); }
+
+  // Les fioles servent : elle toque, la porte s'entrouvre, chaque fiole glisse à l'intérieur, la porte se referme, un silence, puis les fenêtres lancent des flashs de la couleur de la fiole. On ne voit ni qui, ni quoi.
+  // l = ["vie", "mort"] ou une seule des deux. Seulement sur le téléphone de celui qui joue, jamais sur la TV.
+  function verser(l, bruit, apres) {
+    var S = sortie, t = 1250, k; if (!S || calme || !l.length || !S.g.animate) return apres && apres();
+    function a(ms, fn) { setTimeout(function () { if (S.g.parentNode) fn(); }, ms); }
+    function son(x) { if (bruit) bruit(x); }
+    magie = true; duree(S.p.d, 300); duree(S.p.o, 300); S.p.i.className = "geste repos"; S.scene.style.webkitClipPath = S.scene.style.clipPath = "none"; bouger(S.p.s, S.A.cote ? "none" : "scaleX(-1)"); poser(S.p, S.x, S.y);
+    toquer(S); son("toc");
+    a(t, function () { S.lueur.style.opacity = 1; son("porte"); }); t += 650;
+    for (k = 0; k < l.length; k++) { glisser(l[k], t); t += 1150; }
+    t += 150; a(t, function () { S.lueur.style.opacity = 0; son("porte"); }); t += 950;
+    for (k = 0; k < l.length; k++) { eclairs(l[k], t); t += 1650; }
+    setTimeout(function () { magie = false; if (appele !== "sorciere" && sortie === S) { var qui = appele; appele = null; rentrer(); if (qui) appeler(qui); } if (apres) apres(); }, t + 200);
+    // Trois éclats qui faiblissent : la vitre, son halo, et un rayon qui file dehors.
+    function eclairs(quoi, quand) {
+      a(quand, function () {
+        var vie = quoi === "vie", s = dessin(S.scene, "portes flash " + (vie ? "f-vert" : "f-rouge")), F = S.A.fenetres, z = S.A.cote ? 1 : -1, i, q, v, h, r, dx = plan === "tv" ? 13 : 34, P = [{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: .25, offset: .27 }, { opacity: .9, offset: .36 }, { opacity: .2, offset: .58 }, { opacity: .6, offset: .66 }, { opacity: 0 }];
+        s.style.zIndex = 85; son(vie ? "bonus" : "pop");
+        s.insertAdjacentHTML("afterbegin", "<defs><linearGradient id=\"rayon\" x1=\"" + (z > 0 ? 0 : 1) + "\" x2=\"" + (z > 0 ? 1 : 0) + "\" y1=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"" + (vie ? "#5dea8c" : "#ff4766") + "\" stop-opacity=\".6\"/><stop offset=\"1\" stop-color=\"" + (vie ? "#5dea8c" : "#ff4766") + "\" stop-opacity=\"0\"/></linearGradient></defs>");
+        for (i = 0; i < F.length; i++) {
+          q = F[i]; v = z > 0 ? [q[1], q[2]] : [q[0], q[3]]; h = q[2][1] - q[1][1];
+          r = trace(s, "rayon", [v[0], [v[0][0] + z * dx, v[0][1] + h * .3], [v[1][0] + z * dx, v[1][1] + h * 1.9], v[1]]); r.setAttribute("fill", "url(#rayon)"); trace(s, "vitre", q);
+          h = boite("halo-sol " + (vie ? "vert" : "rouge"), S.scene); h.style.left = (q[0][0] + q[2][0]) / 2 + "%"; h.style.top = (q[0][1] + q[2][1]) / 2 + "%"; h.style.width = h.style.height = (plan === "tv" ? .11 : .34) * L + "px"; h.style.webkitTransform = h.style.transform = "translate(-50%,-50%)"; h.style.opacity = 0; anime(h, P, 1500, { delay: i * 45, easing: "linear" }); menage(h, 1800);
+        }
+        anime(s, P, 1500, { easing: "linear" }); menage(s, 1700);
+        h = boite("halo-sol " + (vie ? "vert" : "rouge"), S.scene); h.style.left = S.x + "%"; h.style.top = S.y + "%"; h.style.width = L * (plan === "tv" ? .4 : .95) + "px"; h.style.height = H * .16 + "px"; h.style.webkitTransform = h.style.transform = "translate(-50%,-50%)"; h.style.opacity = 0; anime(h, P, 1500, { easing: "linear" }); menage(h, 1700);
+      });
+    }
+    function glisser(quoi, quand) {
+      a(quand, function () {
+        var haut = S.A.h * H / 100 * taille(S.y), c = haut * .3, x = S.x * L / 100, y = S.y * H / 100, w = haut * TAILLE.sorciere[0], f = fiole("fiole-" + quoi, S.scene), cote = quoi === "vie" === !!S.A.cote ? -1 : 1, d = [x + cote * w * .6 - c / 2, y - haut * .5], b = [S.trou[0] * L / 100 - c / 2, S.trou[1] * H / 100 - c * .67];
+        function en(p, r, z) { return "translate(" + p[0] + "px," + p[1] + "px) rotate(" + r + "deg) scale(" + z + ")"; }
+        f.style.width = c + "px"; f.style.height = c * 1.333 + "px"; f.style.zIndex = 95; S[quoi].style.opacity = 0; son("elan");
+        anime(f, [{ transform: en(d, 0, .8), opacity: 1 }, { transform: en([d[0] * .7 + b[0] * .3, Math.min(d[1], b[1]) - haut * .34], -10, 1.15), opacity: 1, offset: .45 }, { transform: en(b, 8, .8), opacity: 1, offset: .86 }, { transform: en(b, 8, .5), opacity: 0 }], 1050); menage(f, 1100);
+        a(900, function () {
+          son("glisse"); anime(quoi === "vie" ? S.vert : S.rouge, [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], 700, { fill: "none" });
+        });
+      });
+    }
+  }
+  window.Village = { suivre: suivre, debutAppel: debutAppel, appeler: appeler, verser: verser };
 
   toile = document.createElement("div"); toile.id = "vivant"; ciel.insertBefore(toile, ciel.querySelector(".soir")); ombres = document.createElement("div"); ombres.id = "ombres"; ciel.appendChild(ombres); dresser();
   var bientot = 0; window.addEventListener("resize", function () { clearTimeout(bientot); bientot = setTimeout(dresser, 250); });

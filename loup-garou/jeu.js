@@ -135,7 +135,7 @@
     Object.assign(f.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); f.append(...p.zone.childNodes); app.append(f); setTimeout(() => f.remove(), 320);
   }
   function accueil() {
-    moment("nuit"); arreter(); Sons.musique("loup-nuit");
+    moment("nuit"); window.Village?.appeler(null); arreter(); Sons.musique("loup-nuit");
     ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#1c2647", photo: "../commun/photos/loup-garou.jpg", film: { src: "../commun/scenes/loup-garou-laque", net: true, bruits: [[.75, "loup"]] }, nom: "Loup-garou", phrase: "Le village s'endort. Les loups, non.", detail: `De ${HUMAINS} à ${MAX} joueurs`,
       boutons: [{ icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: enLigne, fort: true }, { icone: "seul", texte: "Un seul téléphone", detail: "Posé au milieu de la table", action: unSeul }, { icone: "robot", texte: "Essayer avec des bots", detail: "Seul, rien n'est compté", action: robots }],
       liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les cartes", action: () => lesCartes() }, { texte: "Crédits", action: () => { location.href = "credits.html"; } }] }));
@@ -199,7 +199,7 @@
     app.className = "page jeu";
     p.haut = el("header", { class: "tour" }); p.recit = el("p", { class: "recit", "aria-live": "polite" }); p.zone = el("section", { class: "zone" }); p.fil = el("section", { class: "fil", hidden: true }); p.bas = el("footer", { class: "bas" });
     app.replaceChildren(p.haut, p.recit, p.zone, p.fil, p.bas); p.zone.append(el("p", { class: "attente" }, "Le village se prépare…"));
-    eveil(); Narrateur.preparer(); relierTV(p);
+    eveil(); Narrateur.preparer(); Sons.prevoir("toc elan glisse porte bonus pop"); relierTV(p);
     const arbitrer = () => {
       if (!s.estHote) { p.arbitre?.arreter(); p.arbitre = null; return; }
       if (p.arbitre && !p.arbitre.fini) return;
@@ -250,7 +250,7 @@
     const E = p.s.etat, e = E?.etape; if (!e) return;
     const t = p.s.maintenant();
     if (E.pause) { if (p.muet !== e.n) { p.muet = e.n; Narrateur.taire(); } return; }
-    p.muet = null;
+    p.muet = null; window.Village?.suivre(e, t, () => parle(p) && Sons.jouer("toc", { force: true, volume: .7 }));
     let d = e.debut, i = -1; const durees = e.narr.map(k => (NARRATION.durees[k] + .35) * 1000); d -= durees.reduce((a, b) => a + b, 0);
     for (let k = 0, x = d; k < durees.length; x += durees[k++]) if (t >= x) i = k;
     if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; }
@@ -286,7 +286,7 @@
     const br = E.id + "." + (E.bruit?.n ?? 0); if (p.bruit !== undefined && p.bruit !== br && E.bruit) { if (parle(p)) Sons.jouer(E.bruit.nom, { force: true }); if (e.nom === "fin" || !m0(p)?.vivant || E.options.lieu === "distance") alerter("Un fantôme rôde dans le village…"); } p.bruit = br;
     const m = moiDans(p); dessinerHaut(p); dessinerBas(p, m, prive);
     const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, E.noms, s.estHote, p.col && p.passage, prive?.mort]);
-    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY, plan = e.n + "" + ouvert + E.pause + p.passage, neuf = plan !== p.plan; p.plan = plan; if (neuf) effacer(p); p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; if (neuf) venir(p.zone); scrollTo(0, y); }
+    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY, plan = e.n + "" + (e.nom === "sorciere" && !p.demande ? "dort" : ouvert) + E.pause + p.passage, neuf = plan !== p.plan; p.plan = plan; if (neuf) effacer(p); p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; if (neuf) venir(p.zone); scrollTo(0, y); }
     dessinerFil(p, canal);
     if (e.nom === "fin") cloturer(p);
   }
@@ -371,8 +371,11 @@
     const m = moiDans(p), piece = E.options.lieu === "piece";
     if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }, el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, "Ferme les yeux"));
     const r = e.nom === "vision" ? e.data.de : ACTIVE[e.nom];
+    if (r === "sorciere" && existe(E, r)) return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
     return el("div", { class: "spectacle" }, r && (existe(E, r) || r === "loup") ? el("div", { class: "medaillon", html: Dessins.role(r) }) : el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, p.col ? (e.acteurs === null && r ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"));
   }
+  // La carte entière de celui qu'on appelle. Elle attend qu'il ait toqué à la porte, puis elle se lève (une seule fois par appel).
+  const carteAppel = (p, r) => el("div", { class: "carte-appel", style: `--attente:${Math.max(-3000, (window.Village?.debutAppel(p.s.etat.etape) ?? 0) + 4200 - p.s.maintenant())}ms`, html: Dessins.carte(r, ROLES[r].camp) });
   const existe = (E, r) => E.composition.includes(r);
 
   const chasse = e => e.nom === "loups" || e.nom === "colere";
@@ -428,17 +431,25 @@
   const meute = p => { const c = p.s.canaux.loups?.choix ?? {}, ids = [...new Set(Object.values(c))]; return grille(p, ids, { marque: id => el("span", { class: "pointeurs" }, Object.keys(c).filter(k => c[k] === id).map(k => avatar(p, k))) }); };
   function carteRetournee(role, j, camp) { const c = carte(role, { visible: false, joueur: j, camp }); setTimeout(() => c.classList.add("visible"), 350); return c; }
 
+  // La sorcière : sa carte entière, une fiole de chaque côté. Toucher une fiole la choisit, « Verser » la porte derrière une porte du village, sur ce téléphone seulement.
   function sorciere(p, d) {
     const P = p.potions, enPoison = P.poison;
-    return el("div", { class: "vision" },
-      d.vie ? d.victime ? [el("p", { class: "question" }, `${nomDe(p, d.victime)} va mourir`), avatar(p, d.victime)] : el("p", { class: "question" }, "Les loups n'ont tué personne") : el("p", { class: "question" }, "Il te reste la potion de mort"),
-      el("div", { class: "potions" },
-        el("button", { type: "button", class: "potion" + (P.vie ? " choisie" : ""), disabled: !d.vie || !d.victime, "aria-pressed": String(P.vie), onclick: () => { P.vie = !P.vie; afficher(p, "choix"); } }, el("span", { html: Dessins.potion(true, !d.vie) }), el("b", {}, d.vie ? "Sauver" : "Vide")),
-        el("button", { type: "button", class: "potion" + (enPoison ? " choisie" : ""), disabled: !d.mort, "aria-pressed": String(!!enPoison), onclick: () => { P.poison = !P.poison; p.choix = []; afficher(p, "choix"); } }, el("span", { html: Dessins.potion(false, !d.mort) }), el("b", {}, d.mort ? "Empoisonner" : "Vide"))),
+    const fiole = (vie, reste, possible, prise, toucher) => el("button", { type: "button", class: "fiole-carte " + (vie ? "vie" : "mort") + (prise ? " choisie" : ""), disabled: !possible, "aria-pressed": String(!!prise), onclick: toucher }, el("span", { html: Dessins.potion(vie, !reste) }), el("b", {}, !reste ? "Vide" : vie ? "Sauver" : "Tuer"));
+    return el("div", { class: "vision sorciere" + (enPoison ? " serre" : "") },
+      d.vie ? d.victime ? el("p", { class: "question mourant" }, avatar(p, d.victime), `${nomDe(p, d.victime)} va mourir`) : el("p", { class: "question" }, "Les loups n'ont tué personne") : el("p", { class: "question" }, "Il te reste la potion de mort"),
+      el("div", { class: "etal" },
+        fiole(true, d.vie, d.vie && d.victime, P.vie, () => { P.vie = !P.vie; afficher(p, "choix"); }), carteAppel(p, "sorciere"),
+        fiole(false, d.mort, d.mort, enPoison, () => { P.poison = !P.poison; p.choix = []; afficher(p, "choix"); })),
       enPoison && [el("p", { class: "note" }, "Qui veux-tu empoisonner ?"), grille(p, d.cibles, { max: 1 })],
-      bouton(P.vie || p.choix[0] ? "Verser" : "Ne rien faire", () => { agir(p, { vie: P.vie, mort: p.choix[0] ?? null }); }, "fort", { disabled: enPoison && !p.choix[0] }));
+      bouton(P.vie || p.choix[0] ? "Verser" : "Ne rien faire", () => {
+        if (P.verse) return; P.verse = true; const E = p.s.etat, e = E.etape, l = [P.vie && "vie", p.choix[0] && "mort"].filter(Boolean), d = { vie: P.vie, mort: p.choix[0] ?? null }; let parti = false;
+        // La nuit attend la fin de l'animation, sauf si le temps presse ou si l'on quitte l'écran.
+        const envoyer = () => { if (parti) return; parti = true; document.removeEventListener("visibilitychange", envoyer); if (partie === p && p.s.etat.etape.n === e.n) agir(p, d); };
+        if (!l.length || !window.Village) return envoyer();
+        document.addEventListener("visibilitychange", envoyer); document.body.classList.add("magie"); if (e.fin && e.fin - p.s.maintenant() < 10000) envoyer();
+        Village.verser(l, b => Sons.jouer(b), () => { document.body.classList.remove("magie"); envoyer(); });
+      }, "fort", { disabled: enPoison && !p.choix[0] }));
   }
-
   // Un seul téléphone : chacun regarde sa carte à son tour.
   function passage(p, E, e) {
     const ids = vivants(E), i = Math.floor(p.passage / 2), id = ids[i];

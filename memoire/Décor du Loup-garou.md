@@ -31,7 +31,7 @@ Demande : faire vivre l'image, en style pion. `decor.js` et `decor.css` servent 
 - Jour : fermier, boulangère, forgeron, porteuse d'eau, enfant qui court après sa poule, moutons, oiseaux.
 - Nuit : ombres de loups, veilleur à la lanterne, chat, hibou, chauves-souris, ombre à une fenêtre.
 - Attaque : des loups arrivent des deux côtés, d'autres hurlent.
-- Les habitants sont toujours les mêmes et ne dépendent jamais des rôles : le décor ne trahit personne.
+- Les habitants sont toujours les mêmes et ne dépendent jamais des rôles : le décor ne trahit personne. Seule exception : celui que la voix appelle, voir plus bas.
 - Modèles : `source/objets-3d/vie.py`, puis `source/decor-loup/6-vie.py`. Les places sont en % de l'image, dans `PLANS`.
 - 60 images par seconde sur TV et téléphone simulés ralentis 4 fois. Pas essayé sur un vrai appareil.
 
@@ -44,3 +44,13 @@ Les premiers pions, brillants et dorés, ne se faisaient pas au décor : refusé
 - Une ombre au sol, tournée à l'opposé de la lune ou du soleil, et un voile de la couleur du lointain, plus fort quand il est loin.
 - Personne n'apparaît au milieu de l'image : on vient d'un bord, du bout du chemin ou d'une porte qui s'ouvre (`portes`).
 - La nuit, bleu sombre comme les sapins ; à l'attaque, rouge sombre. Seuls les yeux et la lanterne brillent.
+
+## Les appels de la nuit
+
+Demande : plus de rond pour le rôle appelé, sa carte entière, et on le voit sortir dans la pénombre du village. La sorcière est la première.
+
+- `APPELS` dans `decor.js` : le chemin, la porte où elle toque, les fenêtres de la maison. Elle sort quand la voix dit sa phrase (`debutAppel`), les passants disparaissent, la nuit se resserre autour d'elle, puis sa carte se lève.
+- Tout le monde voit la même sortie, chaque nuit, avec les deux fioles pleines : elle toque, qu'elle serve une potion ou non. La TV et les autres téléphones n'en montrent jamais plus.
+- Sur son téléphone seulement : une fiole de chaque côté de sa carte. « Verser » : elle toque, la porte s'entrouvre, la fiole glisse dedans, la porte se referme, puis les fenêtres lancent des flashs verts ou rouges (`Village.verser`). On ne voit pas qui est derrière, pour le suspense. L'action part à la fin de l'animation, ou tout de suite s'il reste moins de 10 secondes ou si l'on quitte l'écran.
+- La maison de gauche du téléphone n'avait pas de porte : elle est dessinée par `porteTel`.
+- Images : `source/objets-3d/vie.py`, puis `source/decor-loup/7-appels.py`. Son des trois coups : `8-toc.py`.

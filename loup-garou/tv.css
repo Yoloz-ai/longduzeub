@@ -84,3 +84,5 @@ body{background:#0d111e}
 .serre .defunt{margin:0 .3rem;width:28rem}.s4 .defunt{width:21.500rem}.s5 .defunt{width:17rem}.s5 .role{width:10rem;height:13rem}
 .tete-a-droite .duo .defunt{width:17rem;margin:0 .2rem}.tete-a-droite .duo .role{width:13rem;height:16.900rem}.tete-a-droite .duo .defunt:only-child{width:auto}.tete-a-droite .duo .defunt:only-child .role{width:16.200rem;height:21rem}
 .tete-a-droite .serre .defunt{width:11.500rem;margin:0 .1rem}.tete-a-droite .serre .role{width:9rem;height:11.700rem}.tete-a-droite .s4 .defunt,.tete-a-droite .s5 .defunt{width:17rem}
+/* Le texte descend pour laisser voir celle qui toque à la porte. */
+.s-sorciere~#tv #recit{bottom:1.4rem}
