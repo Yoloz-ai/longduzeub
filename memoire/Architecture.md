@@ -8,4 +8,4 @@
 - `commun/sons.js` : tous les sons. Ajouter un bruitage : un mp3 dans `commun/sons/bruits/`, son nom dans la liste `BRUITS` de la page, puis `Sons.jouer("nom")`. Pour changer un son, changer son nom de fichier : l'appareil garde les anciens mp3. Le navigateur bloque tout son avant le premier clic.
 - Personnages : `loup-garou/dessins.js` et `undercover/dessins.js` affichent les images 3D de `cartes/` et `personnages/`. `loup-garou/cartes/generer.js` ne refait plus que `roles.js`. L'objet de chaque jeu, sans fond, est dans `commun/objets/`.
 
-Pour chercher dans le code : Graphify, voir `CLAUDE.md`. Style : [[Style studio]].
+Pour chercher dans le code : `source/outils/plan.mjs`, voir `CLAUDE.md`. Style : [[Style studio]].

@@ -1,0 +1,8 @@
+# Lu par les recherches de Claude (ripgrep), jamais par l'app : fichiers fabriqués ou énormes, inutiles à fouiller.
+/partage.js
+/commun/jsqr.js
+/tele/qrcode.js
+/fugitif/leaflet/
+credits.html
+CREDITS.txt
+/source/objets-3d/loup.json

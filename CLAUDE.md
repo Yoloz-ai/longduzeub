@@ -2,25 +2,38 @@
 
 Des jeux entre amis : les téléphones servent de manettes, une TV peut servir d'écran. HTML, CSS et JavaScript simples, sans étape de construction. Les parties à plusieurs passent par Firestore. Réponds en français, avec des mots simples.
 
-## Mémoire
+## Lire peu
 
-- **Avant de travailler** : lis `memoire/Accueil.md`, puis les notes liées qui concernent la demande.
-- **Après un changement important ou une décision** : mets à jour la note concernée et ajoute une ligne datée dans `memoire/Journal.md`. Les notes sont au format Obsidian (`[[liens]]`).
-- Le dépôt est public : jamais de nom, d'adresse, de clé ni de code de partie dans les notes.
+- **Jamais un gros fichier en entier.** D'abord son plan, puis seulement le bloc utile :
+  `node source/outils/plan.mjs fugitif/jeu.js` puis `node source/outils/plan.mjs fugitif/jeu.js afficher`
+- N'ouvre pas `partage.js` (fabriqué depuis `source/partage.js`), `commun/jsqr.js`, `tele/qrcode.js`, `fugitif/leaflet/`, ni les crédits : `.ignore` les cache aux recherches.
+- Lignes très longues : ajoute `| cut -c1-300` aux recherches dans le terminal.
+- Captures : une seule planche réduite plutôt que dix images. Ne relis pas une image déjà vue.
+- Notes : seulement celle de la demande (carte ci-dessous). `memoire/Journal.md` ne se lit pas en entier : on ajoute une ligne sous la date du jour, en haut (`head -5` suffit).
 
-## Carte du code
+## Carte
 
-`graphify-out/` n'est pas dans le dépôt : elle se refait en 5 secondes, sans rien envoyer sur Internet.
+Chaque jeu a son dossier : `jeu.js` (écrans du téléphone), `moteur.js` (règles), `style.css`, `bots.js`, et pour la TV `tv.html`, `tv.js` ou `ecran.js`, `tv.css` ou `ecran.css`.
 
-```bash
-uv tool install graphifyy
-graphify extract . --code-only        # après un changement : graphify update .
-graphify query "comment Undercover distribue les mots"
-graphify callers NOM                  # ou def, callees, importers FICHIER
-```
+| Dossier | Note dans `memoire/` |
+|---|---|
+| `loup-garou` `undercover` `qui-de-nous` `menteur` | Jeux de bluff (+ Décor du Loup-garou) |
+| `fugitif` `tueur` `mission-secrete` `chasse-photo` | Jeux d'extérieur |
+| `braquage` `rafale` `tanks` `course` | Jeux d'action |
+| `petit-bac` `bon-ordre` `plus-proche` `dessin` | Jeux de questions |
+| `la-bombe` `longueur-onde` `dessin-telephone` `tournoi` | une note du même nom |
+| `index.html` `jeux.js` `sw.js` `commun/` | Architecture (menu, hors ligne, sons) |
+| `commun/salon.js` `commun/soiree.js` `compte.js` `classement/` | Soirée |
+| `tv/` (code TV) `tele/` (commun aux écrans TV) | Formes simples |
+| images 3D, `styles/`, `source/objets-3d` | Objets 3D, Style studio |
+| `commun/scenes` | Scènes d'accueil |
+
+Avant un changement d'apparence : `Préférences`. Autre sujet : `memoire/Accueil.md`.
 
 ## Règles
 
 - Travaille sur une branche. `main` est la version en ligne : n'y fusionne qu'avec un accord clair.
-- `commun/` sert à tous les jeux : après y avoir touché, ouvre les 15 jeux.
-- Pour voir l'app : `python3 -m http.server`, puis une page de 390 × 844.
+- `commun/` sert à tous les jeux : après y avoir touché, ouvre les 20 jeux.
+- Après un changement important ou une décision : mets à jour la note concernée (format Obsidian, `[[liens]]`) et le Journal.
+- Le dépôt est public : jamais de nom, d'adresse, de clé ni de code de partie dans les notes.
+- Pour voir l'app : un petit serveur local (Node ; Python n'est pas toujours installé), puis une page de 390 × 844.

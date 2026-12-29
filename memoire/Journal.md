@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-29
+- Travail de Claude allégé, sans rien changer à l'app : `CLAUDE.md` avec une carte des dossiers, `source/outils/plan.mjs` pour ne lire que le bloc utile d'un gros fichier, `.ignore` pour les recherches. Découper les gros fichiers a été écarté : le plan suffit, sans risque pour les joueurs.
 - Course de fous : voitures et sept circuits refaits avec Blender, tout vu du dessus avec la même lumière. En ligne. Essayé avec des bots et une TV simulée dans un navigateur, pas sur un vrai téléphone ni une vraie TV. Voir [[Objets 3D]].
 - [[Formes simples]] : toute la page du menu (jeux, Classement, Passe, Profil et leurs fenêtres) revient au thème noir, à la demande. Les jeux et la TV gardent le nouveau. En ligne.
 - [[Formes simples]] : menu de l'app, écran du code TV et menu de la TV (en ligne). Le carré se lit toujours. Pas essayé sur un vrai téléphone ni une vraie TV.
