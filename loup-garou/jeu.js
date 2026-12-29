@@ -375,7 +375,14 @@
     return el("div", { class: "spectacle" }, r && (existe(E, r) || r === "loup") ? el("div", { class: "medaillon", html: Dessins.role(r) }) : el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, p.col ? (e.acteurs === null && r ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"));
   }
   // La carte entière de celui qu'on appelle. Elle attend qu'il ait toqué à la porte, puis elle se lève (une seule fois par appel).
-  const carteAppel = (p, r) => el("div", { class: "carte-appel", style: `--attente:${Math.max(-3000, (window.Village?.debutAppel(p.s.etat.etape) ?? 0) + 4200 - p.s.maintenant())}ms`, html: Dessins.carte(r, ROLES[r].camp) });
+  // Certains bougent dans leur carte (FILMS_CARTE, dans dessins.js) : la même carte sert pendant tout l'appel, pour que le film ne reparte pas à chaque toucher.
+  function carteAppel(p, r) {
+    const n = p.s.etat.etape.n, film = Dessins.film(r);
+    if (p.appel?.n !== n) p.appel = { n, c: el("div", { class: "carte-appel", html: Dessins.carte(r, ROLES[r].camp) + film }) };
+    const c = p.appel.c; c.style.setProperty("--attente", Math.max(-3000, (window.Village?.debutAppel(p.s.etat.etape) ?? 0) + 4200 - p.s.maintenant()) + "ms");
+    if (film) { const v = c.querySelector("video"); v.muted = true; setTimeout(() => v.play().catch(() => {}), 0); } // déplacé dans la page, un film se met en pause
+    return c;
+  }
   const existe = (E, r) => E.composition.includes(r);
 
   const chasse = e => e.nom === "loups" || e.nom === "colere";

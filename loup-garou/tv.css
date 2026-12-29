@@ -45,7 +45,7 @@ body{background:#0d111e}
 #titre.vient,#quand.vient{animation:fondu .8s ease-in-out both}
 @keyframes vient{0%{opacity:0;transform:translateY(1.2rem) scale(.985)}100%{opacity:1;transform:none}}@keyframes part{0%{opacity:1}100%{opacity:0}}@keyframes fondu{0%{opacity:0}100%{opacity:1}}
 .milieu{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
-.role img{position:absolute;top:3%;left:4%;width:92%;height:94%;border-radius:0}.role .contour{top:0;left:0;width:100%;height:100%}
+.role img,.role video{position:absolute;top:3%;left:4%;width:92%;height:94%;border-radius:0}.role .contour{top:0;left:0;width:100%;height:100%}
 .role{position:relative;overflow:hidden;display:inline-block;width:20rem;height:26rem;border-radius:1.6rem;box-shadow:0 1rem 3rem rgba(0,0,0,.5)}
 .dort{font-size:3.4rem;margin:0}
 .gens{line-height:0;font-size:0}
@@ -86,3 +86,5 @@ body{background:#0d111e}
 .tete-a-droite .serre .defunt{width:11.500rem;margin:0 .1rem}.tete-a-droite .serre .role{width:9rem;height:11.700rem}.tete-a-droite .s4 .defunt,.tete-a-droite .s5 .defunt{width:17rem}
 /* Le texte descend pour laisser voir celle qui toque à la porte. */
 .s-sorciere~#tv #recit{bottom:1.4rem}
+/* Le film d'une carte qui bouge remplit le même cadre que l'image. */
+.role video{height:94%;-o-object-fit:cover;object-fit:cover}
