@@ -40,7 +40,50 @@ def chat():
     m=mat('#2a2a3a',.5);lathe([(.001,0),(.4,0),(.42,.08),(.3,.16),(.3,.5),(.2,.85),(.001,.95)],(0,0,0),m,sub=2);sph(.3,(-.06,0,1.08),m,(1.05,1,.9));[lathe([(.12,-.03),(.07,.14),(.001,.26)],(-.06+s*.17,0,1.28),m,sub=2) for s in(1,-1)];tube([(.3,0,.12),(.7,0,.2),(.8,0,.65),(.66,0,.95)],.06,m);[sph(.05,(-.06+s*.12,-.27,1.12),mat('#9dff6a',.2,0,0,4),(.8,.6,1.1)) for s in(1,-1)]
 def hibou():
     m=mat('#2a2a3a',.5);lathe([(.001,0),(.28,0),(.36,.2),(.38,.55),(.3,.85),(.001,.95)],(0,0,0),m,sub=2);sph(.32,(0,0,.95),m,(1.1,.95,.85));[lathe([(.1,-.03),(.05,.12),(.001,.22)],(s*.2,0,1.13),m,sub=2) for s in(1,-1)];[sph(.09,(s*.13,-.27,.98),mat('#ffd23a',.2,0,0,4),(1,.5,1)) for s in(1,-1)]
-T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou).items()}
+# Ceux qui sortent quand on les appelle (source/decor-loup/7-appels.py). La sorcière tient ses fioles à part : elles sont dessinées par-dessus et bougent seules.
+def sorciere():P.corps('#4a3a78');P.col('#5f8f3a');P.tete('#a9c778',bouche='#3c4a1c');P.cheveux('#c2561f',1);P.bord('#3b2f68',1.8,.78,.37,pointe=.84);A.cyl(.39,.1,(0,0,1.88),mat('#c2561f',.5),bev=.02)
+# La voyante, sans sa boule : elle lévite à part.
+def voyante():P.corps('#7a3aa6');P.col('#d9a55a');P.tete('#c98a62',bouche='#5c1f2a');P.cheveux('#a03a8c',1);tor(.43,.045,(0,.02,1.76),mat('#d9a55a',.3,1),(R(-12),0,0));sph(.075,(0,-.42,1.86),mat('#7ff0ff',.1,0,0,2))
+# Le chasseur en trois morceaux, même cadrage : le corps, le chapeau qui s'envole, le fusil couché vers la gauche.
+def chasseur():
+    v=mat('#c9182f');morsure(joue,30,8,11,.022);tube([joue(-6,30),joue(-8,18),joue(-6,6)],.024,v)
+    def flanc(a,z):
+        for (z0,r0),(z1,r1) in zip(((0,.6),(.14,.57),(.35,.46),(.6,.37),(.9,.3)),((.14,.57),(.35,.46),(.6,.37),(.9,.3),(1.3,.25))):
+            if z<=z1:break
+        r=r0+(r1-r0)*(z-z0)/(z1-z0)+.012;return(r*sin(R(a)),-r*cos(R(a)),z)
+    for i in range(3):tube([flanc(-28+22*i,1.02-.03*i),flanc(-8+20*i,.86-.03*i),flanc(6+18*i,.68-.03*i)],.03,v)
+    for a,z,l in((8,.68,.3),(24,.65,.42),(42,.62,.26)):tube([flanc(a,z),flanc(a,z-l/2),flanc(a,z-l)],.02,v);sph(.03,flanc(a,z-l),v)
+    P.corps('#7a4e2c');P.col('#c23b32');P.tete('#e0a67c');P.cheveux('#7d4420');sph(.36,(0,-.09,1.36),mat('#7d4420',.8),(1,.95,.8))
+def chapeau():P.bord('#4d7040',1.82,.62);A.cyl(.375,.07,(0,0,1.9),mat('#2f4a28',.5),bev=.02);tube([(.3,-.1,1.95),(.45,-.05,2.25),(.62,.05,2.42)],.05,mat('#d8453a',.6))
+def fusil():
+    w=mat('#8a4a22',.5);s=mat('#8f97a8',.4);ext(rnd([(-.04,.07),(.2,.07),(.34,.03),(.86,-.1),(.88,-.36),(.78,-.38),(.36,-.13),(.2,-.09),(-.04,-.08)],.03),.13,(0,0,1.2),w,.03);A.box((.26,.15,.17),(.06,0,1.2),mat('#6c7386',.4),.03);A.cyl(.055,1.2,(-.62,0,1.235),s,(0,pi/2,0),.008);A.cyl(.04,1.16,(-.6,0,1.16),mat('#6c7386',.4),(0,pi/2,0),.008);A.box((.5,.16,.1),(-.33,0,1.14),w,.03);tor(.07,.014,(.17,0,1.06),mat('#c79a5c',.4),(pi/2,0,0))
+# Le même, affalé contre le puits, en vraie 3D : couché en arrière de PENTE degrés, on voit le dessous du pion ; sa tête, relevée, nous regarde. Tout est à part, dans le même cadre.
+PENTE=50;NUQUE=(0,1.22*sin(R(PENTE))-.06,1.22*cos(R(PENTE))+.46)
+# Le sang : une morsure est faite de deux arcs de trous, avec des coulures. s(a,b) donne un point de la surface.
+def morsure(s,a,b,r,g):
+    c=mat("#8e0f22");v=mat("#c9182f")
+    for k in range(5):q=R(20+35*k);sph(g*(1.25 if k in(1,3) else .95),s(a+r*cos(q),b+r*.8*sin(q)),c);sph(g*(1.2 if k in(1,3) else .9),s(a+r*cos(q),b-r*.8*sin(q)),c)
+    [(tube([s(a+x,b-r*.7),s(a+x*1.1,b-r*(.9+l*.5)),s(a+x*1.05,b-r*(.9+l))],g*.75,v),sph(g*1.05,s(a+x*1.05,b-r*(.9+l)),v)) for x,l in((-r*.55,.9),(r*.1,1.5),(r*.6,.6))]
+def joue(a,b):a,b=R(a),R(b);return(.425*sin(a)*cos(b),-.425*cos(a)*cos(b),1.66+.425*sin(b))
+def facecorps():
+    n=len(O);v=mat("#c9182f");[(tube([(x,-.6,.1),(x,-.55,-.05),(x*1.02,-.55+l*.6,-.05),(x*1.02,-.55+l,-.05)],g,v),sph(g*1.35,(x*1.02,-.55+l,-.045),v)) for x,l,g in((-.3,.42,.03),(-.2,.24,.024),(-.38,.2,.022),(.16,.3,.024))];P.corps('#7a4e2c');P.col('#c23b32');[sph(.05,(0,-.47+.1*i,.62+.24*i),mat('#e0b45c'),(1,.6,1)) for i in range(3)]
+    A.cyl(.5,.03,(0,0,-.012),mat('#3d6b45'),bev=.01);tor(.5,.028,(0,0,-.015),mat('#e0b45c'));A.cyl(.12,.03,(0,0,-.03),mat('#e0b45c'),bev=.01);group((R(-PENTE),0,0),(0,0,.46),1,O[n:])
+# t : où il regarde ; m : de 0 (vivant) à 1 (la tête est tombée sur l'épaule)
+def nuque(f,t=0,m=0):
+    def g():
+        n=len(O);f();group((0,0,0),(0,0,-1.2),1,O[n:]);group((R(-8+34*m),R(50*m),R(t*.55+16*m)),NUQUE,1,O[n:])
+    return g
+def tete(mort=0):
+    morsure(joue,37,6,11,.02);[tube([joue(-46+9*i,12),joue(-40+9*i,3),joue(-36+9*i,-7)],.016,mat('#c9182f')) for i in range(3)];tube([joue(-14,30),joue(-15,20),joue(-13,10)],.022,mat('#c9182f'));P.tete('#e0a67c');h=mat('#7d4420',.8);sph(.43,(0,.1,1.74),h,(1.02,.9,1.02));sph(.34,(0,-.13,1.4),h,(1.02,.86,.8));[sph(.13,(s*.13,-.4,1.52),h,(1.35,.6,.6)) for s in(1,-1)];sph(.075,(0,-.45,1.62),mat('#c9855f'))
+    [tube([(s*.23,-.4,1.68),(s*.155,-.45,1.65),(s*.08,-.45,1.68)],.02,A.BK()) if mort else sph(.052,(s*.155,-.42,1.7),A.BK(),(1,.5,1.15)) for s in(1,-1)]
+# Son fusil tendu vers nous : t degrés vers la droite, b degrés vers le bas. Les bras partent des épaules et suivent.
+def tendu(t,b=0):
+    def g():
+        n=len(O);e=(0,.4,1.3);fusil();group((0,0,0),(-.88,0,-1.2),1,O[n:]);t2,b2=R(t),R(b);group((0,-b2,0),(0,0,0),1,O[n:]);group((0,0,pi/2+t2),e,.8,O[n:]);p=mat('#e0a67c');m=mat('#7a4e2c')
+        for s,x in((-1,1.04),(1,.46)):
+            q=(e[0]+x*cos(b2)*sin(t2),e[1]-x*cos(b2)*cos(t2),e[2]-.1-x*sin(b2));a=(s*.27,.68,1.2);c=((a[0]+q[0])/2+s*.13,(a[1]+q[1])/2,(a[2]+q[2])/2-.12);tube([a,c,q],.1,m);sph(.125,q,p);[sph(r,(c[0]+s*.02+i,c[1]-.09,c[2]+j),mat("#c9182f"),(1,.5,1)) for i,j,r in((0,.02,.05),(.05,.06,.028),(-.05,-.03,.032),(.02,-.07,.024))]
+    return g
+T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou,sorciere=tourner(sorciere,-24),voyante=tourner(voyante,-24),chasseur=tourner(chasseur,-24),chapeau=tourner(chapeau,-24),fusil=fusil,facecorps=facecorps,**{'fusil%d'%i:tendu(-60+5*i) for i in range(25)},**{'fusil%d'%(25+i):tendu(-20-6*i,6+7*i) for i in range(5)},**{'tete%d'%i:nuque(tete,-60+5*i) for i in range(25)},**{'tete%d'%(25+i):nuque(lambda i=i:tete(i>1),0,(i+1)/5) for i in range(5)},**{'coiffe%d'%i:nuque(chapeau,-60+5*i) for i in range(25)},**{'dos-'+n:tourner(g,-152) for n,g in dict(fermier=fermier,boulangere=boulangere,forgeron=forgeron,porteuse=porteuse,enfant=enfant).items()}).items()}
 
 # ---- Rendu en aplats, comme le village dessiné : deux tons francs par matière, ni reflet ni dorure. La lumière vient du ciel, derrière.
 def plat(h,rough=.4,metal=0,coat=0,emit=0,trans=0):

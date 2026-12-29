@@ -115,7 +115,19 @@ button.tete:active{transform:scale(.96)}
 .vedette .rond{width:120px;height:120px;font-size:48px}.vedette b{font-size:24px}.vedette p{margin:0}.couronne{width:64px;height:64px;margin:-52px 0 -8px;order:-1;z-index:1;transform:translateY(26px)}
 .potions{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:340px}
 .potion{display:grid;justify-items:center;gap:8px;padding:14px 8px 12px;border:2px solid #0000;border-radius:22px;background:color-mix(in srgb,var(--carte) 88%,#0000);cursor:pointer}.potion img{display:block;width:96px;height:96px}.potion:disabled{opacity:.45}.potion.choisie{border-color:#fff;background:var(--actif)}.potion.choisie img{animation:remue .8s}
-@keyframes remue{25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
+/* L'appel de la sorcière : la carte entière, puis les fioles à ses côtés. Pendant la magie, l'écran s'efface pour laisser voir le village. */
+.carte-appel{width:min(44vw,24vh,190px);aspect-ratio:200/260;filter:drop-shadow(0 12px 22px #06041a);animation:se-leve .9s var(--attente,0ms) cubic-bezier(.2,.8,.2,1) both}.carte-appel{position:relative}.carte-appel video{position:absolute;left:4%;top:3.077%;width:92%;height:93.846%;object-fit:cover;object-position:50% 0;pointer-events:none}.carte-appel video::-webkit-media-controls-start-playback-button{display:none}.carte-appel svg{display:block;width:100%;height:100%;border-radius:14px}
+body[data-scene="tir"] .bas{opacity:0;pointer-events:none}
+.z-voyante .carte-appel,.z-chasseur>.carte-appel{width:min(34vw,19vh,150px);margin:0 auto}
+@keyframes se-leve{from{opacity:0;transform:translateY(34px) scale(.9)}}
+.etal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:100%;max-width:420px}
+.fiole-carte{display:grid;justify-items:center;gap:4px;padding:8px 0;border:0;background:none;color:#fff;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.fiole-carte b{font-size:17px;text-shadow:0 1px 6px #0f0d2d}
+.fiole-carte span{display:block;border-radius:50%;transition:background-color .3s,box-shadow .3s}.fiole-carte img{display:block;width:min(24vw,96px);height:auto;animation:souffle 4s infinite}.fiole-carte.mort img{animation-delay:-2s}
+.fiole-carte:disabled{opacity:.4;cursor:default}.fiole-carte:disabled img{animation:none}
+.fiole-carte.choisie{transform:scale(1.14)}.fiole-carte.vie.choisie span{background:#5dea8c40;box-shadow:0 0 26px 8px #5dea8c80}.fiole-carte.mort.choisie span{background:#ff547040;box-shadow:0 0 26px 8px #ff547080}
+.mourant{display:flex;align-items:center;justify-content:center;gap:10px}.mourant .rond{width:44px;height:44px;font-size:19px}
+.serre .carte-appel{width:min(27vw,15vh,120px)}.serre .fiole-carte img{width:min(18vw,72px)}
+main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie main .recit,.magie main .bas{opacity:0!important;pointer-events:none;animation:none!important}@keyframes remue{25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
 
 /* Cartes */
 .carte3d{width:min(56vw,30vh,220px);min-width:150px;aspect-ratio:5/7;perspective:900px;-webkit-touch-callout:none;touch-action:manipulation}

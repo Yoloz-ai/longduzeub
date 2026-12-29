@@ -18,7 +18,7 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 - Les tanks sont des images (`tanks/`), animées par `dessin.js`. La photo du joueur se met dans la vitre.
 - L'image d'accueil, l'objet et le logo sont faits avec ces tanks.
 
-## Version 3D (branche `claude/casse-boulons-3d`, pas en ligne)
+## Version 3D (en ligne depuis le 2026-12-29)
 - Les six décors, les caisses et les cinq tanks sont refaits avec Blender. Photo d'accueil, objet du menu et logo aussi.
 - Mouvements : chenilles qui tournent, fourrure et glaçons de Givral, pattes et cristaux de Néant, gorge, pattes et fioles de Crapule, pistons et tête de Bourrin.
 - Un tank : `tanks/NOM-3d.png` (8 images du corps, 8 du bas, 4 de la tête pour Bourrin) et `tanks/NOM-3d-canon.png`, 350 Ko au plus. Un décor : `decors/NOM-sol.jpg`, `-masque.png` et `-fond.jpg`, 500 Ko au plus.

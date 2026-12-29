@@ -45,7 +45,7 @@ body{background:#0d111e}
 #titre.vient,#quand.vient{animation:fondu .8s ease-in-out both}
 @keyframes vient{0%{opacity:0;transform:translateY(1.2rem) scale(.985)}100%{opacity:1;transform:none}}@keyframes part{0%{opacity:1}100%{opacity:0}}@keyframes fondu{0%{opacity:0}100%{opacity:1}}
 .milieu{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
-.role img{position:absolute;top:3%;left:4%;width:92%;height:94%;border-radius:0}.role .contour{top:0;left:0;width:100%;height:100%}
+.role img,.role video{position:absolute;top:3%;left:4%;width:92%;height:94%;border-radius:0}.role .contour{top:0;left:0;width:100%;height:100%}
 .role{position:relative;overflow:hidden;display:inline-block;width:20rem;height:26rem;border-radius:1.6rem;box-shadow:0 1rem 3rem rgba(0,0,0,.5)}
 .dort{font-size:3.4rem;margin:0}
 .gens{line-height:0;font-size:0}
@@ -84,3 +84,9 @@ body{background:#0d111e}
 .serre .defunt{margin:0 .3rem;width:28rem}.s4 .defunt{width:21.500rem}.s5 .defunt{width:17rem}.s5 .role{width:10rem;height:13rem}
 .tete-a-droite .duo .defunt{width:17rem;margin:0 .2rem}.tete-a-droite .duo .role{width:13rem;height:16.900rem}.tete-a-droite .duo .defunt:only-child{width:auto}.tete-a-droite .duo .defunt:only-child .role{width:16.200rem;height:21rem}
 .tete-a-droite .serre .defunt{width:11.500rem;margin:0 .1rem}.tete-a-droite .serre .role{width:9rem;height:11.700rem}.tete-a-droite .s4 .defunt,.tete-a-droite .s5 .defunt{width:17rem}
+/* Le texte descend pour laisser voir celle qui toque à la porte. */
+.s-sorciere~#tv #recit,.s-voyante~#tv #recit{bottom:1.4rem}
+/* Le chasseur est en bas, près du puits : sa carte passe à gauche et le texte en haut. */
+.s-chasseur~#tv #recit,.s-tir~#tv #recit{top:14rem;bottom:auto}.s-chasseur~#tv #recit,.s-tir~#tv #recit{left:44%;right:5rem}.s-chasseur~#tv .vedette{right:56%}.s-tir~#tv .milieu{right:56%;text-align:center}.s-tir~#tv .duo .defunt{width:20.5rem;margin:0 .4rem}.s-tir~#tv .duo .defunt:only-child{width:36rem}.s-tir~#tv .serre .defunt{width:13.6rem}
+/* Le film d'une carte qui bouge remplit le même cadre que l'image. */
+.role video{height:94%;-o-object-fit:cover;object-fit:cover}
