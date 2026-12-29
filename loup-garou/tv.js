@@ -31,14 +31,14 @@
       id = ids[i]; j = trouver(E.joueurs, id);
       s += '<span class="tete' + (j.vivant || masque.indexOf(id) >= 0 ? "" : " mort") + '">' + rond(id) + (E.capitaine === id ? '<i class="badge">' + ICONES.capitaine + "</i>" : "") + (E.corbeau === id ? '<i class="badge gauche">' + ICONES.corbeau + "</i>" : "") + (E.peur === id ? '<i class="badge gauche bas">' + ICONES.muet + "</i>" : "") + (faits && faits.indexOf(id) >= 0 ? '<i class="badge bas">' + ICONES.fait + "</i>" : "") + '<span class="nom">' + esc(nom(id)) + "</span></span>";
     }
-    return '<div class="milieu gens' + (ids.length <= 10 ? " peu" : "") + '">' + s + "</div>";
+    return '<div class="milieu gens' + (ids.length <= 10 ? " peu" : ids.length > 16 ? " foule" : "") + '">' + s + "</div>";
   }
   function trouver(l, id) { for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return {}; }
   function tous(E, vivants) { var l = [], i; for (i = 0; i < E.joueurs.length; i++) if (!vivants || E.joueurs[i].vivant) l.push(E.joueurs[i].id); return l; }
   function deces(E, morts, sinon) {
     var s = "", i, m, j; if (!morts.length) return '<p class="dort">' + sinon + "</p>";
     for (i = 0; i < morts.length; i++) { m = morts[i]; j = trouver(E.joueurs, m.id); s += '<div class="defunt">' + (j.role ? image(j.role) : rond(m.id)) + "<b>" + esc(nom(m.id)) + "</b><small>" + (j.role ? ROLES_TV[j.role].nom + ". " : "") + (m.cause === "chagrin" || m.cause === "vote" || E.options.reveler ? CAUSES[m.cause] || "" : "") + "</small></div>"; }
-    return '<div class="' + (morts.length > 3 ? "serre" : "") + '">' + s + "</div>";
+    return '<div class="' + (morts.length > 2 ? "serre s" + Math.min(5, morts.length) : "duo") + '">' + s + "</div>";
   }
   function vedette(id, texte) { return '<div class="milieu vedette">' + rond(id) + "<b>" + esc(nom(id)) + "</b><small>" + (texte || "") + "</small></div>"; }
 

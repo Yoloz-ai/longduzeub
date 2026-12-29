@@ -14,3 +14,5 @@ body{background:#15133a;font-family:Outfit,Arial,sans-serif}
 /* Chaque joueur sur sa plaque, pour lire son nom devant les maisons */
 .milieu.gens .tete{margin:.5rem .5rem;padding:.9rem .4rem .5rem;border-radius:1.2rem;background:#2d2a69;background:linear-gradient(107deg,rgba(45,42,105,.92) 66%,rgba(37,34,90,.92) 66.3%)}
 .milieu.gens.peu .tete{margin:.6rem .7rem;padding:1.1rem .6rem .6rem}.milieu.gens .mort{opacity:.62}.nom{text-shadow:none}.milieu.gens .badge{top:.1rem}
+/* De 17 à 18 joueurs : neuf par ligne, deux lignes, sinon la troisième touche le récit */
+.milieu.gens.foule .tete{width:9.8rem;margin:.5rem .15rem;padding-left:.2rem;padding-right:.2rem}
