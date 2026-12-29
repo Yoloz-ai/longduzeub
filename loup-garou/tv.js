@@ -187,7 +187,7 @@
     if (window.Village) Village.suivre(e, h, function (b) { if (ici && Voix.marche()) Sons.jouer(b, { volume: .7 }); }, E.joueurs); // elle toque à la porte ; ce qu'elle y fait ne se voit jamais ici
     if (lu !== e.n) {
       lu = e.n; ligne = -1; if (window.Village && Village.silence(e, h)) texte("recit", ""); ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
-      if (e.nom === "fin") Sons.fin(E.id); else if (ici && Voix.marche()) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e.nom], { volume: .7 });
+      if (e.nom === "fin") Sons.fin(E.id); else if (ici && Voix.marche()) Sons.jouer({ cartes: "cartes", nuit: "hurle", aube: "coq", capitaine: "cloche", vote: "cloche" }[e.nom], { volume: .7 });
     }
     if (window.Village) debut += Village.retard(e); for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
     for (k = 0, x = debut, i = -1; k < e.narr.length; x += (NARRATION.durees[e.narr[k]] + .35) * 1000, k++) if (h >= x) i = k;
@@ -210,5 +210,5 @@
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
     lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
-  Sons.prevoir("toc loup elan fouh roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
+  Sons.prevoir("toc hurle hurlement elan fouh roule fusil recharge enraye secoue tape"); Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();

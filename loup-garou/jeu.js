@@ -201,7 +201,7 @@
     app.className = "page jeu";
     p.haut = el("header", { class: "tour" }); p.recit = el("p", { class: "recit", "aria-live": "polite" }); p.zone = el("section", { class: "zone" }); p.fil = el("section", { class: "fil", hidden: true }); p.bas = el("footer", { class: "bas" });
     app.replaceChildren(p.haut, p.recit, p.zone, p.fil, p.bas); p.zone.append(el("p", { class: "attente" }, "Le village se prépare…"));
-    eveil(); Narrateur.preparer(); Sons.prevoir("toc loup elan glisse porte flash fouh verre roule fusil recharge enraye secoue tape"); relierTV(p);
+    eveil(); Narrateur.preparer(); Sons.prevoir("toc hurle hurlement elan glisse porte flash fouh verre roule fusil recharge enraye secoue tape"); relierTV(p);
     const arbitrer = () => {
       if (!s.estHote) { p.arbitre?.arreter(); p.arbitre = null; return; }
       if (p.arbitre && !p.arbitre.fini) return;
@@ -245,7 +245,7 @@
     const jour = e === "fin" ? E.vainqueur !== "loups" : E.jour && e !== "cartes", table = E.options.lieu === "piece" && !p.s.robots;
     Sons.partout(E.options.lieu === "distance"); Sons.silence(table && !jour && e !== "fin"); Sons.musique(jour ? "loup-jour" : "loup-nuit");
     if (e === "fin") return Sons.fin(E.id, p.col || !E.joueurs.some(j => j.id === p.s.moi) ? undefined : (E.gagnants ?? []).includes(p.s.moi));
-    if (parle(p)) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e], { force: true, volume: .7 });
+    if (parle(p)) Sons.jouer({ cartes: "cartes", nuit: "hurle", aube: "coq", capitaine: "cloche", vote: "cloche" }[e], { force: true, volume: .7 });
   }
   // La voyante choisit après la scène de sa boule ; tous les autres dès que la narratrice a fini.
   const ouverture = e => Math.max(e.ouvert, window.Village?.pret(e) ?? 0);

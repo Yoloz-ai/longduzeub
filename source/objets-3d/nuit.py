@@ -1,6 +1,6 @@
 # Le garde et Cupidon du village, en aplats comme vie.py : python nuit.py 640 760 32 [noms]  -> out/plat/<nom>.png. Rangés en planches par source/decor-loup/16-nuit.py.
 # garde0-12 : il tourne sur lui-même, de profil gauche (0) à face (6) à profil droit (12) ; 13 : la main levée, il regarde en l'air ; 14 : le casque sur les yeux.
-# cupidon0-4 : de profil gauche, les ailes battent ; 5-8 : il bande son arc vers le bas ; 9 : la flèche est partie ; 10 : il tombe ; 11-12 : blessé à la joue, il court vers nous ; 13 : sonné ; 14 : vexé, les ailes froissées.
+# cupidon0-4 : de profil gauche, les ailes battent ; 5-9 : il vise, la tête droite, levée, très levée, baissée, très baissée (l'arc est à part, dans decor.js) ; 10 : il tombe ; 11-12 : blessé à la joue, il court vers nous ; 13 : sonné ; 14 : vexé, les ailes froissées.
 import vie as V,styles as T,studio as A,personnages as P
 from studio import *
 V.SIMPLE=1;m=lambda c:V.plat(c)
@@ -34,10 +34,6 @@ def aile(s,bat,froisse=0):
     n=len(O);Q=rnd([(.0,.0),(.35,.5),(.95,.78),(.98,.45),(.84,.36),(.84,.12),(.66,.05),(.6,-.18),(.4,-.16),(.22,-.26)],.08)
     ext([(s*x,y) for x,y in Q][::s],.08,(0,0,0),uni(W),.03)
     return group((0,R(s*(-bat+(38 if froisse else 0))),R(s*(14+(26 if froisse and s>0 else 0)))),(s*.14,.42,1.02),.62-.06*froisse,O[n:])
-def arc(t,haut):   # t : corde tirée de 0 à 1 ; tenu devant lui (-y)
-    n=len(O);g=m('#8a5a30');tube([(0,.18,.62),(0,-.02,.5),(0,-.16,.22),(0,-.2,0),(0,-.16,-.22),(0,-.02,-.5),(0,.18,-.62)],.035,g);y=.18+.52*t;tube([(0,.18,.6),(0,y-.004,.005),(0,y,0)],.012,m(W));tube([(0,y,0),(0,y-.004,-.005),(0,.18,-.6)],.012,m(W))
-    if haut and t>.2:fleche(y)
-    return O[n:],y
 def fleche(y):
     A.cyl(.02,.82,(0,y-.41,0),m('#c98a4a'),(pi/2,0,0),0);P.coeur(.17,(0,y-.89,0),'#d1405f',.09,(0,R(90),0));[ext(rnd([(0,0),(.16,.05),(.2,.13),(.04,.09)],.01),.015,(0,y-.02,0),m(W),.003,(R(90),R(a),R(90))) for a in(0,180)]
 # Le pion rose de sa carte : robe rose, boucles blondes, et pas de bras, son arc flotte devant lui. En mat, avec le visage simple du garde.
@@ -63,11 +59,10 @@ def penche(f,x=0,y=0):   # tout le pion s'incline sur son socle
     def g():n=len(O);f();group((R(x),R(y),0),(0,0,0),1,O[n:])
     return g
 def vol(bat):
-    def g():base();tetec();[aile(s,bat) for s in(1,-1)];k,_=arc(0,0);group((R(-20),0,0),(-.16,-.8,.95),.8,k)
+    def g():base();tetec();[aile(s,bat) for s in(1,-1)]
     return tourne(g,-58)
-def tire(t,part=0):
-    def g():
-        base();tetec();[aile(s,18+14*t) for s in(1,-1)];n=len(O);k,y=arc(t,not part);group((0,0,0),(-.06,-.56,1.08),.8,k);group((R(16),0,0),(0,.02,.3),1,O[n:])
+def vise(leve):   # la tête suit la flèche ; l'arc est dessiné à part, par arc() dans decor.js, pour viser n'importe où
+    def g():base();tetec(leve=leve);[aile(s,24) for s in(1,-1)]
     return tourne(g,-66)
 def chute():base();tetec('mal');[aile(s,40) for s in(1,-1)]
 def court(s0):
@@ -78,8 +73,8 @@ def vexe():base();tetec('fache',1);[aile(s,-14,1) for s in(1,-1)]
 def seule():n=len(O);fleche(0);group((0,0,-pi/2),(.5,0,1.2),1,O[n:])
 J={'garde%d'%i:tourne(garde,-90+15*i) for i in range(13)}
 J.update(garde13=lambda:garde(1),garde14=lambda:garde(0,1),lanterne=lanterne,fleche=seule)
-J.update({'cupidon%d'%i:vol(b) for i,b in enumerate((34,16,-4,-24,-38))});J.update({'cupidon%d'%(5+i):tire(t) for i,t in enumerate((.05,.4,.75,1))})
-J.update(cupidon9=tire(0,1),cupidon10=chute,cupidon11=court(1),cupidon12=court(-1),cupidon13=sonne,cupidon14=vexe)
+J.update({'cupidon%d'%i:vol(b) for i,b in enumerate((34,16,-4,-24,-38))});J.update({'cupidon%d'%(5+i):vise(t) for i,t in enumerate((0,15,30,-12,-24))})
+J.update(cupidon10=chute,cupidon11=court(1),cupidon12=court(-1),cupidon13=sonne,cupidon14=vexe)
 T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])
