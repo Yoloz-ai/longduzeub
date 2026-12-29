@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-30
+- [[Décor du Loup-garou]] : Cupidon n'apparaît plus d'un coup, il sort petit à petit de derrière la maison, dans ses deux scènes. Pas encore en ligne. Essayé avec des bots.
+
 ## 2026-12-29
 - [[Décor du Loup-garou]] : Cupidon plus vivant (30 poses, mimiques, ailes) ; tombé du toit, il ressort par le coin de la même maison, sans coupure. Pas encore en ligne. Essayé avec des bots et une TV simulée.
 - [[Décor du Loup-garou]] : de vrais hurlements de loups (Yellowstone, domaine public) ; Cupidon tourne son arc et sa tête vers la fenêtre visée. Mis en ligne. Essayé avec des bots et une TV simulée.
