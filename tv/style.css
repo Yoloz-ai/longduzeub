@@ -22,3 +22,18 @@ button:focus{outline:.4rem solid #fff;outline-offset:.3rem}
 #touches{width:84rem;margin:0 auto;font-size:0}
 #touches button{width:8.9rem;height:6.4rem;margin:.6rem;padding:0;font-size:3.2rem}
 #touches .large{width:19rem;font-size:2.3rem}
+/* Formes simples : indigo du village, plaques unies au pan coupé, choix en crème (voir ../tele/formes.css). Couleurs en dur pour les TV anciennes. */
+html,body{background:#15133a}
+h1{color:#fdf0d5}
+#gauche p,#droite p{color:#c6c3e8}
+#gauche #mot{color:#ffc96b}
+#code span{border-radius:1.1rem;background:#443b8f;background:linear-gradient(107deg,#443b8f 66%,#3a327c 66.3%);color:#fdf0d5}
+#carre{border-radius:1.1rem}
+button,#son{border-radius:1.1rem;background:#312d70;background:linear-gradient(107deg,#312d70 66%,#29265f 66.3%);font-family:Outfit,Arial,sans-serif}
+#gauche #son{background:#d8366b;background:linear-gradient(107deg,#d8366b 66%,#be305e 66.3%)}
+button:focus{outline-color:#fdf0d5}
+#touches button{border-radius:.9rem}
+#touches button:focus{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1b1842}
+#lettres span{border-color:#6a61bd;color:#fdf0d5}
+#lettres .ici{border-color:#fdf0d5}
+iframe{background:#15133a}
