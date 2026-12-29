@@ -24,7 +24,7 @@
     var f = fiche(id), n = pseudo || nom(id), h = 0, i; if (f && /^data:image\/|^https:\/\//.test(f.photo || "")) return '<span class="rond" style="background-image:url(&quot;' + esc(f.photo) + '&quot;)"></span>';
     for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return '<span class="rond" style="background-color:hsl(' + h + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
-  function image(role) { return '<img class="role" src="cartes/' + (ROLES_TV[role] ? role : "villageois") + '.jpg" alt="">'; }
+  function image(role) { var r = ROLES_TV[role] ? role : "villageois"; return '<span class="role"><img src="cartes/' + r + '.jpg" alt=""><img class="contour" src="cartes/cadre-' + ROLES_TV[r].camp + '-tv.svg" alt=""></span>'; }
   function grille(E, ids, faits) {
     var s = "", i, id, j, masque = E.masque;
     for (i = 0; i < ids.length; i++) {

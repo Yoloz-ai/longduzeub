@@ -23,6 +23,8 @@ bash ranger.sh out/verre ../../styles/verre
 - L'objet d'une photo est dans la moitié haute ; le sol vide en bas laisse la place au texte.
 - Garder les noms et les fonds transparents : `commun/objets/` et `undercover/personnages/` servent aussi de photos de profil et de médailles.
 
+- Loup-garou : les images des rôles n'ont pas de contour. Il est posé par-dessus, dessiné par `node loup-garou/cartes/cadres.js`.
+
 ## Où vont les images
 `commun/photos`, `commun/objets`, `undercover/personnages`, `loup-garou/cartes`, et `images/` dans `fugitif`, `course`, `rafale`, `plus-proche`, `tanks` et `classement`. Mêmes chemins dans `styles/verre/` et `styles/matiere/`.
 

@@ -18,13 +18,13 @@
   };
 
   // ---------- Cartes
-  const dosDe = j => { let s = null; try { s = typeof Passe !== "undefined" ? Passe.skin("loup-garou", j) : null; } catch {} return s?.image ? el("div", { class: "face dos" }, el("img", { src: s.image, alt: "" })) : el("div", { class: "face dos", html: Dessins.dos() }); };
+  const dosDe = j => { let s = null; try { s = typeof Passe !== "undefined" ? Passe.skin("loup-garou", j) : null; } catch {} return s?.image ? el("div", { class: "face dos" }, el("img", { src: s.image, alt: "" }), el("span", { html: Dessins.contour("dos") })) : el("div", { class: "face dos", html: Dessins.dos() + Dessins.contour("dos") }); };
   function carte(role, { visible = true, joueur, camp } = {}) {
     const R = ROLES[role];
     return el("div", { class: "carte3d" + (visible ? " visible" : "") }, el("div", { class: "tourne" }, dosDe(joueur),
-      el("div", { class: "face avant camp-" + (camp ?? R.camp) }, el("div", { class: "image", html: Dessins.role(role) }), el("div", { class: "nom" }, el("b", {}, R.nom), el("small", {}, CAMPS[camp ?? R.camp])))));
+      el("div", { class: "face avant camp-" + (camp ?? R.camp) }, el("div", { class: "image", html: Dessins.carte(role, camp ?? R.camp, true) }), el("div", { class: "nom" }, el("b", { class: R.nom.length > 15 ? "long" : "" }, R.nom), el("small", {}, CAMPS[camp ?? R.camp])))));
   }
-  const vignette = role => el("span", { class: "vignette", html: Dessins.role(role) });
+  const vignette = role => el("span", { class: "vignette", html: Dessins.carte(role, ROLES[role].camp) });
 
   function feuille(titre, contenu, { fermer = true } = {}) {
     const f = el("div", { class: "feuille", role: "dialog", "aria-modal": "true", "aria-label": titre }), sortir = () => f.remove();
@@ -384,7 +384,7 @@
       case "verdict": return verdict(p, E, e, ouvert);
       case "fin": return fin(p, E);
     }
-    if (p.col && ["cartes", "amoureux"].includes(e.nom)) return ouvert ? passage(p, E, e) : el("div", { class: "eventail" }, [0, 1, 2].map(() => el("span", { html: Dessins.dos() })));
+    if (p.col && ["cartes", "amoureux"].includes(e.nom)) return ouvert ? passage(p, E, e) : el("div", { class: "eventail" }, [0, 1, 2].map(() => el("span", { html: Dessins.dos() + Dessins.contour("dos") })));
     if (!ouvert) return E.jour ? grille(p, vivants(E)) : dormir(p, E, e);
     if (!d) return E.jour ? [e.acteurs && el("p", { class: "attente" }, e.nom === "chasseur" ? `${nomDe(p, e.acteurs[0])} choisit sa cible…` : e.nom === "succession" ? `${nomDe(p, e.acteurs[0])} choisit son successeur…` : E.peur === s.moi ? "Tu trembles encore : tu ne votes pas aujourd'hui." : "Tu ne participes plus, mais tu peux regarder."), grille(p, vivants(E), { marque: marqueFait(e) })] : dormir(p, E, e);
     if (d.type === "fait") {
