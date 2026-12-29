@@ -38,10 +38,10 @@ var Moteur = (function () {
     tartine: { nom: "Tartine", objet: "le grille-pain", pv: 100, poids: 1, precision: 26, armes: ["toasts", "brule"] },
     givre: { nom: "Givré", objet: "le frigo", pv: 130, poids: 1.45, precision: 17, armes: ["glacon", "porte"] },
     siphon: { nom: "Siphon", objet: "l'aspirateur", pv: 100, poids: .95, precision: 28, armes: ["trou", "refoule"] },
-    sifflette: { nom: "Sifflette", objet: "la bouilloire", pv: 100, poids: .92, precision: 32, armes: ["jet", "the"] },
-    essor: { nom: "Essor", objet: "la machine à laver", pv: 125, poids: 1.35, precision: 19, armes: ["essorage", "chaussettes"] },
+    sifflette: { nom: "Sifflette", objet: "la bouilloire", pv: 108, poids: .92, precision: 32, armes: ["jet", "the"] },
+    essor: { nom: "Essor", objet: "la machine à laver", pv: 115, poids: 1.35, precision: 19, armes: ["essorage", "chaussettes"] },
     mistral: { nom: "Mistral", objet: "le ventilateur", pv: 110, poids: .92, precision: 38, armes: ["rafale", "envol"] },
-    bip: { nom: "Bip", objet: "le réveil", pv: 95, poids: .88, precision: 30, armes: ["tetu", "mine"] },
+    bip: { nom: "Bip", objet: "le réveil", pv: 106, poids: .88, precision: 30, armes: ["tetu", "mine"] },
     ding: { nom: "Ding", objet: "le micro-ondes", pv: 100, poids: 1.08, precision: 23, armes: ["ondes", "popcorn"] }
   };
   var BONUS = { soin: "Trousse de soin", recharge: "Recharge", punch: "Dégâts +50 %", armure: "Armure", poison: "Fiole de poison", glace: "Fiole de glace" }, SORTES = ["soin", "soin", "recharge", "punch", "armure", "poison", "glace"];
@@ -118,13 +118,15 @@ var Moteur = (function () {
     var a; if (!b.vif || deg <= 0) return; if (b.bouclier) deg *= .2; if (b.armure) deg *= .5; deg = Math.max(1, Math.round(deg)); if (de && de !== b.id) b.par = de; b.pv = Math.max(0, b.pv - deg); a = de && trouver(S.E, de); if (a && a !== b) a.deg += deg;
     S.ev.push({ t: "aie", id: b.id, deg: deg, x: b.x, y: b.y }); if (b.pv <= 0 && !b.fin) { b.fin = 26; b.dort = false; }
   }
+  // Les deux premiers tours poussent moins fort : personne ne doit tomber avant d'avoir joué.
+  function doux(E) { return E.tour < 2 ? .3 : E.tour < 3 ? .6 : 1; }
   function boum(S, x, y, nom, de, o) {
     var A = ARMES[nom], E = S.E, i, b, dx, dy, d, f, a = de && trouver(E, de), fort = a && a.punch ? 1.5 : 1, C = Cartes[E.carte].sols, c, effet = A.effet || (o && o.fiole) || ""; o = o || {};
     S.ev.push({ t: "boum", x: x, y: y, ray: A.ray, arme: nom, effet: effet });
     for (i = 0; i < E.bots.length; i++) {
       b = E.bots[i]; if (!b.vif || b.id === o.sauf) continue; dx = b.x - x; dy = b.y - y; d = sq(dx * dx + dy * dy); if (d - R * .6 > A.ray) continue;
       f = 1 - .55 * Math.max(0, d - R * .6) / A.ray; if (de && b.id !== de) b.par = de;
-      dy -= 14; d = sq(dx * dx + dy * dy) || 1; var p = A.pousse * (S.E.tour < 2 ? .4 : S.E.tour < 3 ? .56 : RECUL) * f * (b.bouclier ? .15 : 1) / ROBOTS[b.type].poids; b.vx += dx / d * p; b.vy += dy / d * p - (b.bouclier ? 0 : 1.2); b.dort = false; b.repos = 0; b.envol = 0;
+      dy -= 14; d = sq(dx * dx + dy * dy) || 1; var p = A.pousse * RECUL * doux(S.E) * f * (b.bouclier ? .15 : 1) / ROBOTS[b.type].poids; b.vx += dx / d * p; b.vy += dy / d * p - (b.bouclier ? 0 : 1.2); b.dort = false; b.repos = 0; b.envol = 0;
       blesser(S, b, A.deg * f * fort * (b.id === de ? .7 : 1), de);
       if (effet === "poison" && b.vif && !b.bouclier) { b.poison = 3; b.emp = de; } if (effet === "glace" && b.vif && !b.bouclier) b.gel = 2;
     }
@@ -157,7 +159,7 @@ var Moteur = (function () {
       if (v > 9 && !a.charge && !b.charge) { A = a.vy > b.vy ? b : a; blesser(S, A, 10, A === a ? b.id : a.id); S.ev.push({ t: "choc", id: A.id, x: A.x, y: A.y - R, f: v }); }
     }
   }
-  function percuter(S, a, b, dx, dy) { var A = ARMES.essorage; if (!a.charge || a.vus[b.id]) return; a.vus[b.id] = 1; b.par = a.id; b.vx += dx * A.pousse / ROBOTS[b.type].poids; b.vy += dy * A.pousse / ROBOTS[b.type].poids - 4; b.dort = false; if (a.fiole) { if (a.fiole === "poison") { b.poison = 3; b.emp = a.id; } else b.gel = 2; a.fiole = ""; } blesser(S, b, A.deg * (a.punch ? 1.5 : 1), a.id); S.ev.push({ t: "percute", x: b.x, y: b.y }); }
+  function percuter(S, a, b, dx, dy) { var A = ARMES.essorage, D = doux(S.E); if (!a.charge || a.vus[b.id]) return; a.vus[b.id] = 1; b.par = a.id; b.vx += dx * A.pousse * D / ROBOTS[b.type].poids; b.vy += dy * A.pousse * D / ROBOTS[b.type].poids - 4; b.dort = false; if (a.fiole) { if (a.fiole === "poison") { b.poison = 3; b.emp = a.id; } else b.gel = 2; a.fiole = ""; } blesser(S, b, A.deg * (a.punch ? 1.5 : 1), a.id); S.ev.push({ t: "percute", x: b.x, y: b.y }); }
 
   function voler(S, t) {
     var E = S.E, A = ARMES[t.arme], k, i, b, dx, dy, d, c, vn, m; t.age++;
@@ -189,7 +191,7 @@ var Moteur = (function () {
     for (i = 0; i < S.file.length; i++) { t = S.file[i]; if (--t.n <= 0) { S.file.splice(i--, 1); if (t.sauf) { if (trouver(E, t.de).vif) boum(S, t.x, t.y, t.arme, t.de, { sauf: t.sauf }); } else if (t.chute) { S.tirs.push({ x: t.x, y: -60, vx: 0, vy: 11, arme: "bombe", de: t.de, age: 30, meche: 0 }); } else tirer(S, t); } }
     for (l = S.tirs, S.tirs = [], i = 0; i < l.length; i++) if (voler(S, l[i])) S.tirs.push(l[i]);
     for (i = S.trous.length - 1; i >= 0; i--) {
-      t = S.trous[i]; for (k = 0; k < E.bots.length; k++) { b = E.bots[k]; if (!b.vif || b.bouclier) continue; dx = t.x - b.x; dy = t.y - b.y; d = sq(dx * dx + dy * dy); if (d > 290 || d < 1) continue; b.dort = false; b.repos = 0; if (b.id !== t.de) b.par = t.de; b.vx = (b.vx + dx / d * .62 / ROBOTS[b.type].poids) * .985; b.vy = (b.vy + dy / d * .75 / ROBOTS[b.type].poids - .12) * .985; }
+      t = S.trous[i]; for (k = 0; k < E.bots.length; k++) { b = E.bots[k]; if (!b.vif || b.bouclier) continue; dx = t.x - b.x; dy = t.y - b.y; d = sq(dx * dx + dy * dy); if (d > 260 || d < 1) continue; b.dort = false; b.repos = 0; if (b.id !== t.de) b.par = t.de; b.vx = (b.vx + dx / d * .62 * doux(E) / ROBOTS[b.type].poids) * .985; b.vy = (b.vy + dy / d * .75 * doux(E) / ROBOTS[b.type].poids - .12) * .985; }
       if (--t.n <= 0) { S.trous.splice(i, 1); boum(S, t.x, t.y, "trou", t.de, { fiole: t.fiole }); }
     }
     for (i = 0; i < E.bots.length; i++) bouger(S, E.bots[i]); cogner(S);

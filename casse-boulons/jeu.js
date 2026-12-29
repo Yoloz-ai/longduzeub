@@ -145,7 +145,7 @@ const elimine = () => { const b = moi(); return !!b && !b.vif; }, termine = () =
 function image_(t) {
   if (!film || !s) return; boucle = requestAnimationFrame(image_); const dt = Math.min(.1, (t - avantImage) / 1000); avantImage = t; const e = E(); if (e.phase !== "tour") return; const b = moi(), choix = enChoix(), haut = innerHeight > innerWidth, a = action ?? envoye;
   const seul = surTV() && !choix && !!b; ecran.classList.toggle("tele", seul); // le combat est sur la TV
-  if (!seul) {
+  if (seul) film.tic(); else {
     const v = choix && b?.vif && a && a.a >= 0 ? { id: b.id, x: a.x, y: a.y, bx: b.x, by: b.y, arme: Moteur.ARMES[Moteur.armeDe(b, a.a)], pts: Moteur.apercu(e.apres, b.id, a), couleur: envoye ? "#7fdda5" : "#fff3dc" } : null;
     film.image(dt, { cadre: choix && b?.vif && !large ? "moi" : choix || !e.avant ? "tout" : "action", decale: haut ? .1 : .04, coul: couleurs(), noms: Object.fromEntries(e.gens.map(g => [g.id, g.id === s.moi ? "Toi" : g.pseudo])), moi: s.moi, repere: choix, faits: choix ? Object.fromEntries(e.faits.map(id => [id, 1])) : null, visee: v, zone: choix && b && !b.vif && a?.frappe });
     if (choix && b?.vif && !large) reperes(e, b);

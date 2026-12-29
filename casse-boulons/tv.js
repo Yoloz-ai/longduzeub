@@ -47,7 +47,7 @@
   function prix(t, g, d) { return "<div><small>" + t + "</small><b>" + propre(g.pseudo) + "</b><span>" + d + "</span></div>"; }
 
   function suivre() {
-    var c = e.n + e.phase + e.m, i, l; montre("pause", !!e.pause); if (demo) { demo = null; film.dessin.vider(); montre("attente", false); }
+    var c = e.n + e.phase + e.m, i, l; montre("pause", !!e.pause); if (demo) { demo = null; film.etat({}); film.dessin.vider(); $("annonce").style.display = "none"; montre("attente", false); }
     if (e.phase === "robots") { if (vue !== c) { vue = c; tours++; fermer(); if (generique !== "vu") { generique = "vu"; Scene.generique({ titre: "Casse-boulons", sous: "Tout le monde vise, puis tout part d'un coup", image: "../commun/photos/casse-boulons.jpg" }); } } choixRobots(); chips(); return; }
     if (e.phase === "tour") {
       if (vue !== c) { vue = c; tours++; premier = false; l = Cartes[e.apres.carte].nom; if (!e.avant) { Scene.rideau(function () { fermer(); film.etat(e); chips(); }, function () { Scene.bande("Combat " + e.m + (e.manches > 1 ? " sur " + e.manches : ""), l); Sons.jouer("depart"); }); return; } fermer(); }

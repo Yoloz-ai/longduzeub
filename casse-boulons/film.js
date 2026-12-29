@@ -26,13 +26,15 @@ var Film = (function () {
     };
     function avancer(muet) { var p = pasVoulu(o.maintenant() - debut, e.ko), k = 0, i, r; while (S && S.n < p && (muet || k++ < 12)) { r = Moteur.pas(S); if (!muet) for (i = 0; i < S.ev.length; i++) { d.reagir(S.ev[i], o.coul ? o.coul() : null); bruit(S.ev[i]); if (o.evenement) o.evenement(S.ev[i], e); } if (!r) return finir(); } }
     function cadrer(quoi, dt, o2) {
-      var A = toile.height / toile.width, E = F.E, l = Math.max(Moteur.W, Math.min(A < 1 ? 1840 : 1e9, Moteur.H / A)), c = { x: 800, y: 450, l: l }, i, b, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 0, k; if (quoi === "large" && A > 1) c.y = 450;
+      var A = toile.height / toile.width, E = F.E, l = Math.max(Moteur.W + (A < 1 ? 70 : 0), Math.min(A < 1 ? 1840 : 1e9, Moteur.H / A)), c = { x: 800, y: 450, l: l }, i, b, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 0, k; if (quoi === "large" && A > 1) c.y = 450;
       function voir(a) { if (a.y < -400) return; x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); y0 = Math.min(y0, a.y); y1 = Math.max(y1, a.y); n++; }
       if (quoi === "moi" && (b = Moteur.trouver(E, o2.moi)) && b.vif) { k = Math.min(l, A > 1 ? 620 : Math.max(900, toile.width / (window.devicePixelRatio || 1))); if (k < l) c = { x: b.x, y: b.y + (o2.decale || 0) * k * A, l: k }; }
       else if (quoi === "action" && A > .8) { if (S) { for (i = 0; i < S.tirs.length; i++) voir(S.tirs[i]); for (i = 0; i < E.bots.length; i++) if (E.bots[i].vif && !E.bots[i].dort) voir(E.bots[i]); for (i = 0; i < S.trous.length; i++) voir(S.trous[i]); } if (!n) for (i = 0; i < E.bots.length; i++) if (E.bots[i].vif) voir(E.bots[i]); if (n || x1 > x0) { k = Math.max(620, x1 - x0 + 260, (y1 - y0 + 360) / A); c = { x: (x0 + x1) / 2, y: Math.min(720, (y0 + y1) / 2), l: Math.min(l, k) }; } }
       // Ne jamais montrer trop de vide sur les côtés.
-      k = c.l / 2; if (c.l >= 1700) c.x = 800; else c.x = Math.max(k - 70, Math.min(1670 - k, c.x)); if (!F.cam || o2.net) F.cam = c; else { k = 1 - Math.pow(quoi === "action" ? .06 : .004, dt); F.cam.x += (c.x - F.cam.x) * k; F.cam.y += (c.y - F.cam.y) * k; F.cam.l += (c.l - F.cam.l) * k; }
+      k = c.l / 2; if (c.l >= 1660) c.x = 800; else c.x = Math.max(k - 70, Math.min(1670 - k, c.x)); if (!F.cam || o2.net) F.cam = c; else { k = 1 - Math.pow(quoi === "action" ? .06 : .004, dt); F.cam.x += (c.x - F.cam.x) * k; F.cam.y += (c.y - F.cam.y) * k; F.cam.l += (c.l - F.cam.l) * k; }
     }
+    // Le combat est sur la TV : avancer sans rien dessiner.
+    F.tic = function () { if (S && o.maintenant() >= debut) { avancer(false); if (!S) d.vider(); } };
     F.image = function (dt, p) { if (S && o.maintenant() >= debut) avancer(false); if (!F.E) return; p = p || {}; cadrer(p.cadre || "tout", dt, p); p.E = F.E; p.tirs = S ? S.tirs : null; p.trous = S ? S.trous : null; p.cam = F.cam; p.dt = dt; d.peindre(p); };
     F.versMonde = function (a, b) { var z = toile.width / F.cam.l; return [(a - toile.width / 2) / z + F.cam.x, (b - toile.height / 2) / z + F.cam.y]; };
     F.versEcran = function (a, b) { var z = toile.width / F.cam.l; return [(a - F.cam.x) * z + toile.width / 2, (b - F.cam.y) * z + toile.height / 2]; }; F.ctx = vx; F.dessin = d; return F;
