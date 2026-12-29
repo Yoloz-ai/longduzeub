@@ -8,6 +8,7 @@ tags: [index]
 - [[La bombe]] : règles et choix du jeu
 - [[Longueur d'onde]] : règles et choix du jeu
 - [[Objets 3D]] : comment les images des jeux sont faites
+- [[Scènes d'accueil]] : la petite animation de chaque jeu, demandes et état
 - [[Architecture]] : comment le menu et les jeux s'emboîtent
 - [[Soirée]] : le salon unique, Rejoindre, retrouver son compte
 - [[Jeux d'action]] : Braquage, Rafale, Tanks, Course, règles et choix
