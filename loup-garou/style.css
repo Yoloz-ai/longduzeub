@@ -5,14 +5,15 @@ html{background:var(--nuit)}
 body{background:none;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
 #decor{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--nuit)}
-.ciel{position:absolute;inset:0;background:center bottom/cover no-repeat;transition:opacity 3.5s cubic-bezier(.45,0,.4,1)}
-/* Le même village dessiné, sous trois lumières (source/decor-loup/). Il suit la partie : nuit, lune rouge quand les loups attaquent, jour, fin d'après-midi au vote. */
+.ciel{position:absolute;inset:0;background:center bottom/cover no-repeat;transition:opacity 4s cubic-bezier(.37,0,.63,1)}
+/* Trois fois le même dessin, seules les couleurs changent (source/decor-loup/). La lumière part de la lune ou du soleil (.halo), puis gagne tout le village en dégradé. Il suit la partie : nuit, lune rouge quand les loups attaquent, jour, fin d'après-midi au vote. */
 .ciel.nuit{background-image:url("decor/nuit.jpg")}
 .ciel.sang{opacity:.001;will-change:opacity;background-image:url("decor/rouge.jpg")}
 .ciel.jour{opacity:.001;will-change:opacity;background-image:url("decor/jour.jpg")}
-[data-moment=sang] .ciel.sang,[data-moment=jour] .ciel.jour{opacity:1}
+.ciel.halo{transition-delay:1.4s;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 16%,#000 6%,rgba(0,0,0,.8) 26%,rgba(0,0,0,.42) 52%,rgba(0,0,0,.13) 78%,rgba(0,0,0,0));mask-image:radial-gradient(ellipse 95% 85% at 50% 16%,#000 6%,rgba(0,0,0,.8) 26%,rgba(0,0,0,.42) 52%,rgba(0,0,0,.13) 78%,rgba(0,0,0,0))}
+[data-moment=sang] .ciel.sang,[data-moment=jour] .ciel.jour{opacity:1;transition:opacity 4.4s 1.4s cubic-bezier(.37,0,.63,1)}[data-moment=sang] .ciel.sang.halo,[data-moment=jour] .ciel.jour.halo{transition:opacity 3.6s cubic-bezier(.37,0,.63,1)}
 #decor::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f0b23cc,#0f0b2399 14%,#0f0b2340 30%,#0f0b2340 60%,#0f0b23b0)}
-#decor>.soir,#decor>.aurore,#decor>.brume,#decor>.yeux{position:absolute;inset:0;opacity:0;transition:opacity 3.5s cubic-bezier(.45,0,.4,1)}
+#decor>.soir,#decor>.aurore,#decor>.brume,#decor>.yeux{position:absolute;inset:0;opacity:0;transition:opacity 5s cubic-bezier(.37,0,.63,1)}
 #decor>.soir{background:linear-gradient(#5b1f5ab0,#e8662f8c 45%,#7a2f3aa0)}
 [data-moment=jour][data-scene=vote] .soir,[data-moment=jour][data-scene=verdict] .soir{opacity:1!important}
 #decor>.aurore{background:linear-gradient(#ff9a5c00 20%,#ffb066 48%,#ff7a5c80 70%,#ff9a5c00)}
@@ -141,7 +142,7 @@ button.tete:active{transform:scale(.96)}
 .ma-carte{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:18px;background:color-mix(in srgb,var(--nuit) 85%,#0000);text-align:left;cursor:pointer}.ma-carte .vignette{width:34px;height:47px;border-radius:7px}.ma-carte b{display:block}.ma-carte small{color:var(--doux);font-size:14px}
 .fil{margin-bottom:10px;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--nuit) 85%,#0000)}.messages{max-height:22vh;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.messages:not(:empty){margin-bottom:8px}.messages p{max-width:86%;margin:0;padding:7px 12px;border-radius:14px;background:var(--carte);font-size:16px;line-height:1.3;overflow-wrap:anywhere}.messages b{display:block;font-size:13px;color:var(--or)}.messages .moi{align-self:flex-end;background:var(--actif)}
 .fil form{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.fil .champ{height:46px;font-size:16px}.fil .btn{min-height:46px;padding:0}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.fantome{display:none!important}.ciel,.tourne{transition:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.fantome{display:none!important}.ciel,.tourne,#decor>*{transition:none!important}}
 
 .petits{display:flex;gap:8px}
 .catalogue .famille{min-height:0;padding:14px 4px 0;background:none;font-size:19px;font-weight:600}

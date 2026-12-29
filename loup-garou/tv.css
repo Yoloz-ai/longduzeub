@@ -3,12 +3,15 @@ body{background:#0d111e}
 #ciel,#ciel div{position:absolute;left:0;top:0;right:0;bottom:0}
 /* Le village dessiné suit la partie : nuit, lune rouge quand les loups attaquent, jour, fin d'après-midi au vote. */
 #ciel{background:#241a52 url("decor/nuit-tv.jpg") center/cover no-repeat;overflow:hidden}
-#ciel div{opacity:0;transition:opacity 3.5s cubic-bezier(.45,0,.4,1)}
+#ciel div{opacity:0;transition:opacity 5s cubic-bezier(.37,0,.63,1)}
 /* Presque invisibles plutôt qu'à zéro : la TV prépare ces images d'avance, sans à-coup au moment du fondu. */
 #ciel .jour,#ciel .sang{opacity:.001;will-change:opacity}
 #ciel .jour{background:#7fb6e6 url("decor/jour-tv.jpg") center/cover no-repeat}
 #ciel .sang{background:#3a0f14 url("decor/rouge-tv.jpg") center/cover no-repeat}
-.jour #ciel .jour,.sang #ciel .sang{opacity:1}
+/* Trois fois le même dessin, seules les couleurs changent. La lumière part de la lune ou du soleil (.halo), puis gagne tout le village en dégradé ; elle se retire dans l'autre sens. */
+#ciel .halo{-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 20%,#000 6%,rgba(0,0,0,.8) 26%,rgba(0,0,0,.42) 52%,rgba(0,0,0,.13) 78%,rgba(0,0,0,0));mask-image:radial-gradient(ellipse 95% 85% at 50% 20%,#000 6%,rgba(0,0,0,.8) 26%,rgba(0,0,0,.42) 52%,rgba(0,0,0,.13) 78%,rgba(0,0,0,0))}
+#ciel .jour,#ciel .sang{transition:opacity 4s cubic-bezier(.37,0,.63,1)}#ciel .halo{transition:opacity 4s 1.4s cubic-bezier(.37,0,.63,1)}
+.jour #ciel .jour,.sang #ciel .sang{opacity:1;transition:opacity 4.4s 1.4s cubic-bezier(.37,0,.63,1)}.jour #ciel .jour.halo,.sang #ciel .sang.halo{transition:opacity 3.6s cubic-bezier(.37,0,.63,1)}
 #ciel .soir{background:linear-gradient(to bottom,rgba(91,31,90,.62),rgba(232,102,47,.5) 48%,rgba(122,47,58,.6))}
 .jour #ciel.s-vote .soir,.jour #ciel.s-verdict .soir{opacity:1}
 #ciel .aurore{background:linear-gradient(to bottom,rgba(255,154,92,0) 15%,rgba(255,176,102,.95) 50%,rgba(255,122,92,.5) 72%,rgba(255,154,92,0))}

@@ -17,4 +17,8 @@ Voir [[Style studio]] et [[Jeux de bluff]].
 
 ## Transitions
 
-Demande : des transitions douces. Le décor change en 3,5 s, l'aurore se fond au lieu de se couper. Sur la TV, `poser` (tv.js) efface l'ancienne scène pendant que la nouvelle arrive, et ne redessine rien si rien n'a changé. Sur le téléphone, `effacer` et `venir` (jeu.js) font pareil ; pas d'ancienne scène qui s'efface sur un téléphone partagé, pour ne rien montrer de secret.
+Demande : rien ne bouge, seules les lumières et le ciel changent, en dégradé et en douceur.
+
+- Les trois images ont exactement le même dessin, celui de la nuit. `source/decor-loup/4-meme-dessin.py` reporte dessus les couleurs de l'attaque et du matin. Refaire une lumière : repasser par ce script, jamais une image dessinée à part.
+- La lumière part de la lune ou du soleil (calque `.halo`), puis gagne tout le village, en 6 secondes environ.
+- Sur la TV, `poser` (tv.js) efface l'ancienne scène pendant que la nouvelle arrive, et ne redessine rien si rien n'a changé. Sur le téléphone, `effacer` et `venir` (jeu.js) font pareil ; pas d'ancienne scène qui s'efface sur un téléphone partagé, pour ne rien montrer de secret.
