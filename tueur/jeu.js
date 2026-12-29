@@ -45,7 +45,7 @@ function signaler(t) { bulle?.remove(); const b = bulle = document.createElement
 
 function accueil() {
   montrer("");
-  scene.append(Accueil.creer({ teinte: "#26262b", photo: "../commun/photos/tueur.jpg", nom: "Tueur", phrase: "Tu as une cible. Quelqu'un d'autre t'a pour cible.", detail: `De ${MIN} à ${MAX} joueurs, une soirée ou un week‑end`,
+  scene.append(Accueil.creer({ teinte: "#26262b", photo: "../commun/photos/tueur.jpg", film: { src: "../commun/scenes/tueur-laque", tel: true, bruits: [[.98, "lame"], [1.02, "impact"]] }, nom: "Tueur", phrase: "Tu as une cible. Quelqu'un d'autre t'a pour cible.", detail: `De ${MIN} à ${MAX} joueurs, une soirée ou un week‑end`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: enligne, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos façons", action: maison }] }));
 }
