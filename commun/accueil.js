@@ -61,6 +61,7 @@ const Accueil = (() => {
   function studio({ teinte, photo, film, nom, phrase, detail, boutons = [], liens = [] }) {
     // Les scènes sont calculées dans le style de départ : avec un autre style 3D (Profil), la photo reste seule.
     try { const s = localStorage.getItem("longduzeub.style3d"); if (s && s !== "laque") film = null; } catch {}
+    if (film?.tel && matchMedia("(min-aspect-ratio:3/4)").matches) film = null; // "tel" : pas encore de film pour grand écran, la photo reste seule
     // Sur un écran large, une scène a sa propre image, qui remplit tout l'écran : aucun bord ne se voit.
     const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + (film.net ? "-debut.jpg" : ".jpg"); } else if (film) film = { ...film, net: false };
     const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;
