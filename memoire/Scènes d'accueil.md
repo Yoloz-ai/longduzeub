@@ -1,5 +1,7 @@
 # Scènes d'accueil
 
+> 2026-12-29 : les films sont refaits un par un dans le style laque et or, sous le nom `<jeu>-laque`. Les anciens ont été retirés. Seuls les tanks ont leur nouveau film pour l'instant ; les autres jeux gardent leur photo.
+
 Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de jouet, puis **arrêt sur image en pleine action**. Technique : [[Objets 3D]].
 
 | Jeu | Scène demandée | État |
