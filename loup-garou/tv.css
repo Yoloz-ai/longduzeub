@@ -87,6 +87,6 @@ body{background:#0d111e}
 /* Le texte descend pour laisser voir celle qui toque à la porte. */
 .s-sorciere~#tv #recit,.s-voyante~#tv #recit{bottom:1.4rem}
 /* Le chasseur est en bas, près du puits : sa carte passe à gauche et le texte en haut. */
-.s-chasseur~#tv #recit,.s-tir~#tv #recit{top:14rem;bottom:auto}.s-chasseur~#tv #recit{left:44%;right:5rem}.s-chasseur~#tv .vedette{right:56%}
+.s-chasseur~#tv #recit,.s-tir~#tv #recit{top:14rem;bottom:auto}.s-chasseur~#tv #recit,.s-tir~#tv #recit{left:44%;right:5rem}.s-chasseur~#tv .vedette,.s-tir~#tv .vedette{right:56%}
 /* Le film d'une carte qui bouge remplit le même cadre que l'image. */
 .role video{height:94%;-o-object-fit:cover;object-fit:cover}

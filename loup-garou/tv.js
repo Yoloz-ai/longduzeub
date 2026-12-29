@@ -104,19 +104,19 @@
   function texte(id, x) { var e = $(id); if (e.textContent !== x) e.textContent = x; }
 
   function dessiner() {
-    if (!t) return; var E = t.etat, e = E && E.etape, visible, morts, i, cle, jour;
+    if (!t) return; var E = t.etat, e = E && E.etape, visible, morts, i, cle, jour, tu;
     if (t.phase !== "jeu" || !e) {
       cle = "attente" + JSON.stringify(t.gens); if (cle === vu) return; vu = cle; lu = -1; changerMoment("nuit"); if (window.Village) Village.appeler(null); Voix.taire();
       fondre("quand", ""); fondre("titre", "Loup-garou"); texte("minuteur", ""); texte("recit", ""); poser("attente", attente()); return;
     }
-    visible = t.maintenant() >= ouverture(e) - 50; morts = e.data && e.data.morts || []; E.masque = [];
+    visible = t.maintenant() >= ouverture(e) - 50; tu = !!window.Village && Village.silence(e, t.maintenant()); morts = e.data && e.data.morts || []; E.masque = [];
     // Tant que la narratrice n'a pas fini, on ne montre pas qui vient de mourir.
     if (!visible && /^(aube|tir|verdict|coup)$/.test(e.nom)) for (i = 0; i < morts.length; i++) E.masque.push(morts[i].id); if (e.data && e.data.tait) E.masque.push(e.data.tait);
-    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, E.noms, t.gens]); if (cle === vu) return; vu = cle;
+    cle = JSON.stringify([e.n, visible, tu, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, E.noms, t.gens]); if (cle === vu) return; vu = cle;
     jour = E.jour && e.nom !== "cartes";
     $("ciel").className = "s-" + e.nom;
     changerMoment(e.nom === "fin" ? (/^(village|amoureux|ange)$/.test(E.vainqueur) ? "jour" : "sang") : NUIT_ROUGE[e.nom] ? "sang" : jour ? "jour" : "nuit");
-    fondre("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); fondre("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
+    fondre("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); fondre("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[tu ? "chasseur" : e.nom] || "");
     poser(e.n + (visible ? "v" : ""), contenu(E, e, visible));
   }
 
@@ -183,12 +183,12 @@
   function battre() {
     if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
-    if (window.Village) Village.suivre(e, h, function (b) { if (ici && Voix.marche()) Sons.jouer(b, { volume: .7 }); }, tous(E, true).length); // elle toque à la porte ; ce qu'elle y fait ne se voit jamais ici
+    if (window.Village) Village.suivre(e, h, function (b) { if (ici && Voix.marche()) Sons.jouer(b, { volume: .7 }); }, E.joueurs); // elle toque à la porte ; ce qu'elle y fait ne se voit jamais ici
     if (lu !== e.n) {
-      lu = e.n; ligne = -1; ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
+      lu = e.n; ligne = -1; if (window.Village && Village.silence(e, h)) texte("recit", ""); ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
       if (e.nom === "fin") Sons.fin(E.id); else if (ici && Voix.marche()) Sons.jouer({ cartes: "cartes", nuit: "loup", aube: "coq", capitaine: "cloche", vote: "cloche" }[e.nom], { volume: .7 });
     }
-    for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
+    if (window.Village) debut += Village.retard(e); for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
     for (k = 0, x = debut, i = -1; k < e.narr.length; x += (NARRATION.durees[e.narr[k]] + .35) * 1000, k++) if (h >= x) i = k;
     while (ligne < i) { // sur un réseau lent, deux phrases peuvent arriver ensemble : elles se suivent
       ligne++; k = e.narr[ligne]; texte("recit", NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1")); $("recit").className = ""; void $("recit").offsetWidth; $("recit").className = "entre";

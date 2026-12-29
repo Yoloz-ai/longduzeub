@@ -71,9 +71,11 @@
     tv: { sorciere: { h: 19, vite: 85, sort: 0, porte: PLANS.tv.portes[1], cote: 0, hautes: [0, 0], basse: 1, fenetres: [[[76.4, 50.8], [78.4, 49.5], [78.7, 54.9], [76.7, 55.9]], [[74.8, 65.3], [75.7, 65.1], [75.9, 69.6], [75, 69.6]], [[82.1, 64.5], [83.4, 64.2], [83.9, 71.2], [82.4, 71.2]]], chemin: [[29.6, 77.6], [34, 80], [46, 83.6], [58, 86.6], [68, 86.6], [75, 82.6]] } },
     tel: { sorciere: { h: 13.4, vite: 95, mur: "polygon(25.2% 0,100% 0,100% 100%,0 100%,0 90%,21.9% 82.4%,25.2% 64%)", porte: PORTE_TEL, cote: 1, hautes: [1, 2], basse: 4, fenetres: [[[-1, 44], [1.9, 46.6], [.2, 50], [-1, 50]], [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], [[23.4, 53.2], [25.6, 54.1], [24.6, 57.3], [22.6, 56.8]], [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]], [[3.6, 74], [8.1, 73.5], [6.9, 78.4], [2, 79.3]]], chemin: [[15, 79], [27.5, 80], [31, 83.4], [25.6, 87.2]] } }
   };
-  var appele = null, sortie = null, magie = false, toquerFort = null, foule = 7;
+  var appele = null, sortie = null, magie = false, toquerFort = null, foule = [], touche = -1;
 
   function boite(classe, parent) { var d = document.createElement("div"); d.className = classe; parent.appendChild(d); return d; }
+  // dos-fermier-2 : le même pion que dos-fermier, avec une autre robe (source/decor-loup/14-villageois.py).
+  function modele(nom) { return nom.replace(/-(rouge|\d)$/, ""); }
   function image(nom, parent, classe) { var i = document.createElement("img"); i.alt = ""; i.src = "decor/vie/" + nom; if (classe) i.className = classe; parent.appendChild(i); return i; }
   function placer(d, x, y, l, h) { var s = d.style; s.left = x + "%"; s.top = y + "%"; if (l) s.width = l + "%"; if (h) s.height = h + "%"; }
   function bouger(d, t) { d.style.webkitTransform = t; d.style.transform = t; }
@@ -83,8 +85,8 @@
 
   // Un pion : le cadre porte la place et la taille, « sens » le retourne, l'image fait le geste. Dessous son ombre, dessus le voile du lointain.
   function pion(nom, h, parent, geste, nuit) {
-    var T = TAILLE[nom.replace("-rouge", "")], d = boite("pion p-" + nom, parent), o = image(nuit ? "ombre-nuit.svg" : "ombre.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste " + geste, s), px = h * H / 100, l = px * T[0], large = nom === "poule" ? px * .42 : Math.min(l, px * .56);
-    image(nom + ".png", g); var v = image("voile-" + nom + ".png", g, "voile");
+    var T = TAILLE[modele(nom)], d = boite("pion p-" + nom, parent), o = image(nuit ? "ombre-nuit.svg" : "ombre.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste " + geste, s), px = h * H / 100, l = px * T[0], large = nom === "poule" ? px * .42 : Math.min(l, px * .56);
+    image(nom + ".png", g); var v = image("voile-" + nom.replace(/-\d$/, "") + ".png", g, "voile");
     d.style.height = px + "px"; d.style.width = l + "px"; d.style.marginLeft = -l * T[1] + "px"; d.style.marginTop = -px + "px"; d.style.webkitTransformOrigin = d.style.transformOrigin = s.style.webkitTransformOrigin = s.style.transformOrigin = g.style.webkitTransformOrigin = g.style.transformOrigin = T[1] * 100 + "% 100%";
     o.style.width = large + "px"; o.style.height = px * .5 + "px"; o.style.left = l * T[1] - large / 2 + "px"; o.style.top = px * .92 + "px"; return { d: d, s: s, i: g, o: o, v: v, geste: geste };
   }
@@ -171,17 +173,27 @@
     for (; k >= 0; k--) { t -= ((D[n[k]] || 0) + .35) * 1000; if (n[k] === e.nom) return t; } return e.debut;
   }
   // À rappeler souvent avec l'étape en cours : fait sortir et rentrer chacun à son heure.
-  function suivre(e, t, bruit, vivants) {
-    var tir = e && e.nom === "tir", nom = e && (tir ? "chasseur" : e.nom === "vision" && e.data ? e.data.de : e.nom), oui = nom === "voyante" || nom === "chasseur" || nom && plan && APPELS[plan][nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit; if (nom === "chasseur" && !sortie) foule = Math.max(3, Math.min(10, (vivants || 7) + (tir && e.data && e.data.morts ? e.data.morts.length : 0)));
+  function suivre(e, t, bruit, joueurs) {
+    var tir = e && e.nom === "tir", nom = e && (tir ? "chasseur" : e.nom === "vision" && e.data ? e.data.de : e.nom), oui = nom === "voyante" || nom === "chasseur" || nom && plan && APPELS[plan][nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit; if (nom === "chasseur") peupler(joueurs || [], tir && e.data && e.data.morts || []);
     appeler(oui && (tir || t >= d) ? nom : null, tir || e && e.nom === "vision" || t > d + (nom === "voyante" || nom === "chasseur" ? 1500 : 5000), nom === "voyante" && tombe(e));
     if (tir && sortie && sortie.fusil && !sortie.tire && t >= d) { sortie.tire = true; tirer(sortie, rate(e), t > d + 1500); }
   }
+  // Chaque joueur a son villageois, le même toute la partie (sa place dans la liste). "foule" : ceux qui sont encore en vie ; "touche" : celui que le chasseur vient d'emporter. Aucun nom n'est affiché.
+  function peupler(joueurs, morts) {
+    var ids = {}, l = [], i; for (i = 0; i < morts.length; i++) ids[morts[i].id] = 1; touche = -1;
+    for (i = 0; i < joueurs.length; i++) { if (joueurs[i].vivant || ids[joueurs[i].id]) l.push(i); if (morts.length && joueurs[i].id === morts[0].id) touche = i; }
+    if (!sortie) { foule = l.slice(0, 10); if (touche >= 0 && foule.indexOf(touche) < 0) foule[foule.length - 1] = touche; }
+  }
+  function habit(n) { var g = GENS[n % 5], c = Math.floor(n / 5) % 3; return [g[0] + (c ? "-" + c : ""), g[1], g[2]]; }
   // Une nuit sur deux, au hasard, la boule de la voyante tombe. Le hasard vient de l'heure de l'étape : tous les écrans voient la même chose.
   function tombe(e) { return API.boule ? API.boule === "tombe" : Math.floor(e.debut / 7) % 2 === 0; }
   // Une fois sur deux, le fusil du chasseur s'enraye d'abord. Même hasard partagé.
   function rate(e) { return API.tir ? API.tir === "rate" : Math.floor(e.debut / 7) % 2 === 0; }
   // L'heure où le choix (voyante) ou la carte de la victime (chasseur) peut apparaître : la scène passe d'abord.
-  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 6750 : 4500) : 0; }
+  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
+  // Le titre et la phrase du coup de feu attendent que le coup parte : de combien ils sont retardés, et s'ils doivent encore se taire.
+  function retard(e) { return !e || calme || e.nom !== "tir" ? 0 : rate(e) ? 3540 : 1300; }
+  function silence(e, t) { var r = retard(e); return r > 0 && t < debutAppel(e) + r; }
   // La nuit se resserre autour de lui et les passants disparaissent. "vite" : il est déjà là, sans marcher.
   function appeler(nom, vite, chute) {
     nom = plan && (nom === "voyante" || nom === "chasseur" || APPELS[plan][nom]) ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
@@ -278,7 +290,7 @@
   function souple(p, nom, J) {
     var par = p.i, h = parseFloat(p.d.style.height), l = parseFloat(p.d.style.width), k, o, f, m; p.i.firstChild.style.display = p.v.style.display = "none"; p.plis = [];
     for (k = 0; k < J.length; k++) {
-      o = boite("pli", par); o.style.webkitTransformOrigin = o.style.transformOrigin = TAILLE[nom][1] * 100 + "% " + J[k][1] * 100 + "%"; f = boite("tranche", o); m = J[k][0] - (k < J.length - 1 ? .02 : 0); f.style.top = m * h + "px"; f.style.height = (J[k][1] - m) * h + "px"; f.style.left = -l * .3 + "px"; f.style.width = l * 1.6 + "px";
+      o = boite("pli", par); o.style.webkitTransformOrigin = o.style.transformOrigin = TAILLE[modele(nom)][1] * 100 + "% " + J[k][1] * 100 + "%"; f = boite("tranche", o); m = J[k][0] - (k < J.length - 1 ? .02 : 0); f.style.top = m * h + "px"; f.style.height = (J[k][1] - m) * h + "px"; f.style.left = -l * .3 + "px"; f.style.width = l * 1.6 + "px";
       f = image(nom + ".png", f); f.style.width = l + "px"; f.style.height = h + "px"; f.style.left = l * .3 + "px"; f.style.top = -m * h + "px"; o.part = J[k][2]; p.plis.push(o); par = o;
     }
     return par;
@@ -302,23 +314,23 @@
   function chasse(vite) {
     var A = TIREUR[plan], C = A.chemin, fin = C[C.length - 1], N = A.nuit, g = boite("appel", ombres), sombre = boite("crepuscule", g), scene = boite("sc", g), m, p, f, i = 0, k, q, v, G, S = sortie = { g: g, scene: scene, A: A, x: fin[0], y: fin[1], gens: [], fusil: true }, haut = A.h * H / 100 * taille(S.y);
     faits.push(g); g.style.width = L + "px"; g.style.height = H + "px"; ombres.className = "secret"; toile.className = "desert";
-    for (k = 0; k < foule; k++) { v = A.foule[k]; G = GENS[(k * 3 + 1) % 5]; q = pion(G[0], v[2] * G[1], scene, "", false); q.d.style.zIndex = Math.round(v[1]); q.p = v; q.h = v[2] * G[1] * H / 100; q.amp = G[2]; poser(q, v[0], v[1], 1); souple(q, G[0], SOUPLE); if (v[0] < fin[0]) bouger(q.s, "scaleX(-1)"); S.gens.push(q); }
+    for (k = 0; k < foule.length; k++) S.gens.push(villageois(k, foule[k])); function villageois(k, n) { v = A.foule[k]; G = habit(n); q = pion(G[0], v[2] * G[1], scene, "", false); q.d.style.zIndex = Math.round(v[1]); q.p = v; q.h = v[2] * G[1] * H / 100; q.amp = G[2]; q.n = n; poser(q, v[0], v[1], 1); souple(q, G[0], SOUPLE); if (v[0] < fin[0]) bouger(q.s, "scaleX(-1)"); return q; }
     m = pion("chasseur", A.h * 1.12, scene, "", false); m.d.style.zIndex = 93; f = souple(m, "chasseur", SOUPLE); image("chasseur-chapeau.png", f); f = boite("fusil", m.i); image("fusil.png", f); bouger(f, "rotate(74deg)");
     p = S.p = pion("chasseur-face", A.h, scene, "", false); p.v.style.display = "none"; p.d.style.zIndex = 93; p.d.style.visibility = "hidden"; poser(p, fin[0], fin[1]);
     S.cou = boite("pli cou", p.i); S.tete = planche("face-tete.png", S.cou, FACE.tete, 6); S.coiffe = planche("face-chapeau.png", S.cou, FACE.coiffe, 5); S.canon = planche("face-fusil.png", p.i, FACE.fusil, 6); S.canon.d.className += " canon"; regarder(S, 12);
-    sombre.style.background = "radial-gradient(" + L * N[2] + "px " + H * N[3] + "px at " + N[0] + "% " + N[1] + "%,rgba(60,16,24,0) 30%,rgba(60,16,30,.26) 68%,rgba(36,10,34,.48))";
+    sombre.style.background = "radial-gradient(" + L * N[2] + "px " + H * N[3] + "px at " + N[0] + "% " + N[1] + "%,rgba(60,16,24,0) 30%,rgba(60,16,30,.14) 68%,rgba(36,10,34,.28))";
     function a(ms, fn) { plustard(function () { if (sortie === S && !S.tire) fn(); }, ms); }
     function tache(nom, x, y, w, ms, de) { var e = boite("tache", scene); e.style.width = w + "px"; e.style.height = w * (nom === "flaque" ? .325 : .333) + "px"; e.style.left = x + "px"; e.style.top = y + "px"; e.style.marginLeft = -w / 2 + "px"; e.style.marginTop = -w * .165 + "px"; image(nom + ".svg", e); if (ms && g.animate) anime(e, [{ transform: "scale(" + de + ")", opacity: 0 }, { transform: "scale(" + (de + .25) + ")", opacity: 1, offset: .08 }, { transform: "none", opacity: 1 }], ms, { easing: "ease-out" }); }
     // chacun remue, se penche, se redresse : personne n'est raide
     function remuer(q, k, n) { if (!q.vise) plier(q, Math.sin(k * 2.1 + n * 1.9) * q.amp, 620); q.vise = false; if (g.animate && n < 60) a(700 + (k * 170 + n * 230) % 520, function () { remuer(q, k, n + 1); }); }
     function viser() {
       for (k = 0; k < S.gens.length; k++) S.gens[k].i.className = "geste tremble"; if (!g.animate) return;
-      var n = Math.min(4, foule), ordre = n < 4 ? [0, 2, 1] : [0, 2, 3, 1], c;
-      for (c = 0; c < 6; c++) for (k = 0; k < n; k++) (function (q, ms) { a(ms, function () { orienter(S, vers(S, q.p[0], q.p[1]), 700); }); a(ms + 560, function () { q.vise = true; plier(q, q.amp * 1.7, 240); }); })(S.gens[ordre[k]], 450 + (c * n + k) * 1500 - (c + k ? 740 : 440)); // le canon arrive sur lui : il se cambre
+      var n = Math.min(4, foule.length), ordre = [[], [0], [0, 1], [0, 2, 1], [0, 2, 3, 1]][n], c;
+      for (c = 0; c * n < 24 && n; c++) for (k = 0; k < n; k++) (function (q, ms) { a(ms, function () { orienter(S, vers(S, q.p[0], q.p[1]), 700); }); a(ms + 560, function () { q.vise = true; plier(q, q.amp * 1.7, 240); }); })(S.gens[ordre[k]], 450 + (c * n + k) * 1500 - (c + k ? 740 : 440)); // le canon arrive sur lui : il se cambre
     }
     function affale() { m.d.style.display = "none"; p.d.style.visibility = ""; }
-    S.asseoir = function () { affale(); lever(S, 0, 0); if (!S.sang) tache("flaque", S.x * L / 100, S.y * H / 100, haut * 1.05); };
-    if (g.animate && !calme) for (k = 0; k < foule; k++) remuer(S.gens[k], k, 0);
+    S.villageois = villageois; S.asseoir = function () { affale(); lever(S, 0, 0); if (!S.sang) tache("flaque", S.x * L / 100, S.y * H / 100, haut * 1.05); };
+    if (g.animate && !calme) for (k = 0; k < foule.length; k++) remuer(S.gens[k], k, 0);
     if (calme || vite) { S.asseoir(); S.sang = true; p.i.className = "geste essouffle"; g.className = "appel la"; if (!calme) viser(); return; }
     poser(m, C[0][0], C[0][1]); a(60, function () { g.className = "appel la"; });
     // à chaque pas il penche, et une goutte tombe
@@ -345,7 +357,10 @@
   }
   // Le tir : le coup part, son chapeau tombe, un villageois s'écroule, puis lui. "rateDabord" : son fusil s'enraye d'abord, puis part tout seul quand il tape dessus. "tard" : écran arrivé après, tout est fini.
   function tirer(S, rateDabord, tard) {
-    var A = S.A, p = S.p, haut = A.h * H / 100 * taille(S.y), t = 1150, mort = S.gens[0], W = vers(S, mort.p[0], mort.p[1]), k;
+    var A = S.A, p = S.p, haut = A.h * H / 100 * taille(S.y), t = 1150, mort = null, W, k, sens, bas;
+    for (k = 0; k < S.gens.length; k++) if (S.gens[k].n === touche) mort = S.gens[k];
+    if (!mort) { if (!S.gens.length) return; k = S.gens.length - 1; if (touche >= 0) { S.gens[k].d.style.display = "none"; S.gens[k] = S.villageois(k, touche); } mort = S.gens[k]; } // plus de dix en vie : il prend la dernière place
+    W = vers(S, mort.p[0], mort.p[1]); sens = mort.p[0] < S.x ? 1 : -1; bas = Math.min(0, (97 - mort.p[1]) * H / 100); // ceux du premier rang retombent dans l'écran
     function a(ms, fn) { plustard(function () { if (sortie === S) fn(); }, ms); }
     function son(x) { if (toquerFort) toquerFort(x); }
     S.tour = (S.tour || 0) + 1; S.asseoir(); p.i.className = "geste"; tourne(S.cou, "none", 300);
@@ -375,7 +390,8 @@
     function tombeMort() {
       var h = mort.h, x = mort.p[0] * L / 100, y = mort.p[1] * H / 100; mort.i.className = "geste"; mort.o.style.opacity = 0; plier(mort, -34, 110); a(170, function () { plier(mort, 34, 320); }); a(520, function () { plier(mort, 14, 380); });
       gerbe(S, "sang", 10, x, y - h * .6, h * .6, h * .3, h * .06, 460);
-      anime(mort.i, [{ transform: "none" }, { transform: "translate(8%,-62%) rotate(38deg) scale(1.08)", offset: .36, easing: "ease-in-out" }, { transform: "translate(12%,-58%) rotate(66deg) scale(1.12)", offset: .5, easing: "ease-in" }, { transform: "translate(14%,2%) rotate(96deg) scale(1.15)", offset: .84, easing: "ease-out" }, { transform: "translate(14%,-3%) rotate(86deg) scale(1.15)", offset: .92, easing: "ease-in" }, { transform: "translate(14%,0) rotate(90deg) scale(1.15)" }], 1050, { easing: "cubic-bezier(.1,.6,.4,1)" }); a(880, function () { gerbe(S, "poussiere", 10, x - h * .4, y, h * .8, h * .25, h * .22, 650); });
+      mort.d.style.zIndex = Math.max(96, Math.round(mort.p[1])); function la(x, y, r, e, ease, o) { var f = { transform: "translate(" + x + "%," + "calc(" + y + "% + " + bas + "px)) rotate(" + r + "deg) scale(" + e + ")" }; if (ease) f.easing = ease; if (o) f.offset = o; return f; }
+      anime(mort.i, [{ transform: "none" }, la(8, -62, 38, 1.08, "ease-in-out", .36), la(12, -58, 66, 1.12, "ease-in", .5), la(14, 2, 96, 1.15, "ease-out", .84), la(14, -3, 86, 1.15, "ease-in", .92), la(14, 0, 90, 1.15)], 1050, { easing: "cubic-bezier(.1,.6,.4,1)" }); a(880, function () { gerbe(S, "poussiere", 10, x - sens * h * .4, y + bas, h * .8, h * .25, h * .22, 650); });
     }
     // le silence avant le coup : il retient son souffle
     if (!rateDabord) a(t, coup);
@@ -489,7 +505,7 @@
     }
   }
   // Pour choisir (essais) : boule "tombe" ou "flotte", tir "droit" ou "rate" ; sinon le hasard.
-  var API = window.Village = { suivre: suivre, debutAppel: debutAppel, pret: pret, appeler: appeler, verser: verser, boule: null, tir: null };
+  var API = window.Village = { suivre: suivre, debutAppel: debutAppel, pret: pret, retard: retard, silence: silence, appeler: appeler, verser: verser, boule: null, tir: null };
 
   toile = document.createElement("div"); toile.id = "vivant"; ciel.insertBefore(toile, ciel.querySelector(".soir")); ombres = document.createElement("div"); ombres.id = "ombres"; ciel.appendChild(ombres); dresser();
   var bientot = 0; window.addEventListener("resize", function () { clearTimeout(bientot); bientot = setTimeout(dresser, 250); });

@@ -252,12 +252,12 @@
     const E = p.s.etat, e = E?.etape; if (!e) return;
     const t = p.s.maintenant();
     if (E.pause) { if (p.muet !== e.n) { p.muet = e.n; Narrateur.taire(); } return; }
-    p.muet = null; window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }), E.joueurs.filter(j => j.vivant).length);
-    let d = e.debut, i = -1; const durees = e.narr.map(k => (NARRATION.durees[k] + .35) * 1000); d -= durees.reduce((a, b) => a + b, 0);
+    p.muet = null; window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }), E.joueurs);
+    let d = e.debut, i = -1; const durees = e.narr.map(k => (NARRATION.durees[k] + .35) * 1000); const tard = window.Village?.retard(e) || 0; d += tard - durees.reduce((a, b) => a + b, 0);
     for (let k = 0, x = d; k < durees.length; x += durees[k++]) if (t >= x) i = k;
-    if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; }
+    if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; if (tard && i < 0) p.recit.textContent = ""; }
     if (i > p.ligne) {
-      p.ligne = i; const k = e.narr[i], fini = t > e.debut + 1500;
+      p.ligne = i; const k = e.narr[i], fini = t > e.debut + tard + 1500; if (tard) dessinerHaut(p);
       p.recit.textContent = NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
       if (parle(p) && !fini) Narrateur.dire(k);
     }
@@ -293,9 +293,9 @@
     if (e.nom === "fin") cloturer(p);
   }
   function dessinerHaut(p) {
-    const E = p.s.etat, e = E.etape, cle = [E.tour, E.jour, E.pause, e.nom].join(); if (p.cleHaut === cle) return; p.cleHaut = cle;
+    const E = p.s.etat, e = E.etape, nom = window.Village?.silence(e, p.s.maintenant()) ? "chasseur" : e.nom, cle = [E.tour, E.jour, E.pause, nom].join(); if (p.cleHaut === cle) return; p.cleHaut = cle;
     p.minuteur = el("span", { class: "minuteur", hidden: true });
-    p.haut.replaceChildren(el("button", { type: "button", "aria-label": "Options de la partie", onclick: () => options(p), html: MENU }), el("div", {}, el("small", {}, E.pause ? "Partie en pause" : E.tour ? (E.jour && e.nom !== "cartes" ? "Jour " : "Nuit ") + E.tour : "Loup-garou"), el("h1", { class: "vient" }, TITRES[e.nom])), p.minuteur);
+    p.haut.replaceChildren(el("button", { type: "button", "aria-label": "Options de la partie", onclick: () => options(p), html: MENU }), el("div", {}, el("small", {}, E.pause ? "Partie en pause" : E.tour ? (E.jour && e.nom !== "cartes" ? "Jour " : "Nuit ") + E.tour : "Loup-garou"), el("h1", { class: "vient" }, TITRES[nom])), p.minuteur);
   }
   function dessinerBas(p, m, prive) {
     if (p.col || !prive || !m) { p.bas.replaceChildren(); return; }
