@@ -1,8 +1,8 @@
 # Journal
 
 ## 2026-12-29
-- [[Formes simples]] : Boutons foncés dans 11 jeux pour lire le texte blanc (contraste 4,5 au moins). Fugitif vérifié avec des bots sur la vraie carte, position simulée ; ses chiffres passent en police Outfit. Pas en ligne.
-- [[Formes simples]] : habillage étendu aux 19 autres jeux, téléphone et TV (branche `formes-tous-jeux`, pas en ligne, à valider). Corrigé au passage : panneau d'accueil de La bombe coupé, textes de la TV du Menteur qui se chevauchaient, cartes de vote d'Undercover qui sortaient de l'écran TV à partir de cinq joueurs. Essayé avec des bots dans Edge, 390 × 844 et 1280 × 720, pas sur un vrai téléphone ni une vraie TV.
+- [[Formes simples]] : Boutons foncés dans 11 jeux pour lire le texte blanc (contraste 4,5 au moins). Fugitif vérifié avec des bots sur la vraie carte, position simulée ; ses chiffres passent en police Outfit. En ligne.
+- [[Formes simples]] : habillage étendu aux 19 autres jeux, téléphone et TV (en ligne). Corrigé au passage : panneau d'accueil de La bombe coupé, textes de la TV du Menteur qui se chevauchaient, cartes de vote d'Undercover qui sortaient de l'écran TV à partir de cinq joueurs. Essayé avec des bots dans Edge, 390 × 844 et 1280 × 720, pas sur un vrai téléphone ni une vraie TV.
 - Scènes d'accueil : les 20 jeux ont leur film en laque et or sur téléphone, dont cinq nouvelles scènes (La bombe, Le menteur, Dessin téléphoné, Longueur d'onde, Tournoi). Films larges pour ordinateur : les 20 aussi. Testé en 390 × 844 dans un navigateur, pas sur un vrai téléphone. Voir [[Scènes d'accueil]].
 - [[Formes simples]] : nouvel habillage des écrans du Loup-garou dans le dessin du village, validé.
 - [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq. Dessin « formes simples » choisi. Le village vit : moulin, puits, villageois le jour, loups la nuit.
