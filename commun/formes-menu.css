@@ -1,81 +1,8 @@
-/* Le style « formes simples » pour les onglets Classement, Passe et Profil, les feuilles du menu et tv/t.html. À charger en dernier.
-   Mêmes formes que commun/formes.css (les jeux) : couleurs unies, un seul pan plus sombre coupé en biais, crème pour les titres et ce qui est choisi, police Outfit.
-   Indigo du village pour le fond, rose pour l'action principale. L'écran des jeux, lui, garde son ancien habillage (voir plus bas).
-   Seules les couleurs, les formes et les lettres changent ici. Les mouvements, les films et le défilement restent dans index.html. */
+/* Le style « formes simples » de tv/t.html, la page du téléphone après le scan du carré de la TV. À charger en dernier.
+   La page du menu (index.html) ne le charge pas : elle garde son thème noir, demandé le 2026-12-29. */
 @font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url("outfit.woff2") format("woff2")}
-/* L'ancien nom de police donne aussi Outfit, pour les fenêtres et les images dessinées par le code */
-@font-face{font-family:"Host Grotesk";font-weight:300 800;font-display:swap;src:url("outfit.woff2") format("woff2")}
-:root{--nuit:#15133a;--feuille:#1d1a4b;--carte:#29265f;--actif:#443b8f;--teinte:#443b8f;--doux:#c6c3e8;--clair:#c6c3e8;--degrade:linear-gradient(#443b8f,#443b8f);
-  --creme:#fdf0d5;--encre:#1b1842;--vif:#d8366b;--vif-ombre:#be305e;
-  --pan:linear-gradient(107deg,#312d70 66%,#29265f 66.3%);--pan-actif:linear-gradient(107deg,#443b8f 66%,#3a327c 66.3%);--pan-vif:linear-gradient(107deg,#d8366b 66%,#be305e 66.3%);--pan-creme:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%)}
-html body,html :is(.passe-fenetre,.passe-ouverture,.passe-fort,.passe-fermer,.sons-feuille>div,.sons-choix,.sons-pistes button,.sons-fin,.sons-indice){font-family:Outfit,system-ui,sans-serif}
-html :is(h1,h2,h3):where(:not(#menu *)){color:var(--creme);font-weight:700;letter-spacing:-.015em}
-html :is(button,a,input,.btn):where(:not(#menu *)):focus-visible{outline-color:var(--creme)}
-
-/* Les boutons */
-html :is(.btn,.passe-fort,.passe-fermer,.sons-fin):where(:not(#menu *)){border-radius:16px;letter-spacing:0}
-html .btn:not(.fort,.lien){background:var(--pan)}
-html :is(.btn.fort,.passe-fort,.sons-fin):where(:not(#menu *)){background:var(--pan-vif);color:#fff}
-html .btn.lien{background:none}
-html .champ{border-radius:14px}html .champ::placeholder{color:#b9b5e2}
-html .btn:where(:not(#menu *)):focus-within{outline-color:var(--creme)}
-
-/* L'écran des jeux (#menu) garde son habillage d'origine, écrit dans index.html : fond noir, police Host Grotesk, boutons blancs. Demandé le 2026-12-29.
-   Les règles générales de ce fichier l'évitent avec :where(:not(#menu *)). Le nom « Grotesque du menu » est là parce que « Host Grotesk » donne Outfit partout ailleurs. */
-@font-face{font-family:"Grotesque du menu";font-weight:300 800;font-display:swap;src:url("host-grotesk.woff2") format("woff2")}
-#menu{--nuit:#0f0f12;--carte:#1f1f25;--actif:#3b3b45;--teinte:#3a3a42;--doux:#b9b9c2;font-family:"Grotesque du menu",system-ui,sans-serif}
-html:has(>body[data-onglet=menu]),html body[data-onglet=menu],body[data-onglet=menu]>.cadre{background:#0f0f12}
-
-/* Ce qui est choisi : crème */
-html :is(.pr-sons,.cl-filtres) [aria-pressed=true],html .sons-pistes [aria-checked=true]{background:var(--pan-creme);color:var(--encre)}
-html :is(.pr-sons button,.cl-filtres button,.sons-pistes button){border-radius:14px}
-html :is(.pr-couleurs,.pr-styles) [aria-pressed=true]{box-shadow:0 0 0 3px var(--nuit),0 0 0 6px var(--creme)}
-html :is(.pr-choix,.sons-choix) i{background:var(--nuit)}
-html :is(.pr-choix,.sons-choix) i::after{background:var(--creme)}
-html :is(.pr-choix,.sons-choix)[aria-checked=true] i{background:var(--creme)}
-html :is(.pr-choix,.sons-choix)[aria-checked=true] i::after{background:var(--actif)}
-
-/* Barre des onglets */
-html nav{background:var(--feuille);box-shadow:none}
-html nav a[aria-current]{color:var(--creme)}
-html nav a[aria-current] i{background:var(--creme);color:var(--encre)}
-
-/* Les cartes */
-html :is(.identite,.chiffres div,.code,.pr-choix,.pr-styles button,.passe-bilan,.passe-defis li,.cl-soirees li,.al-porte){border-radius:16px;background:var(--pan)}
+:root{--nuit:#15133a;--carte:#29265f;--actif:#443b8f;--teinte:#443b8f;--doux:#c6c3e8;--clair:#c6c3e8;--degrade:linear-gradient(#443b8f,#443b8f);--creme:#fdf0d5;--pan:linear-gradient(107deg,#312d70 66%,#29265f 66.3%)}
+html body{font-family:Outfit,system-ui,sans-serif}
+html h1{color:var(--creme);font-weight:700;letter-spacing:-.015em}
+html a:focus-visible{outline-color:var(--creme)}
 html .liste>li{border-radius:16px;background:var(--pan)}
-html .passe-grille button{border-radius:16px;background:var(--pan)}
-html .passe-grille .large button{background:var(--pan-actif)}
-html .passe-grille .porte{box-shadow:inset 0 0 0 3px var(--creme)}html .passe-grille .porte small{color:var(--creme)}
-html :is(.passe-haut,.cl-fiche):not([style*=background]){background:var(--pan)}
-html .passe-haut{border-radius:16px}
-html .cl-tableau tbody tr{border-radius:16px}html .cl-tableau tbody tr:not([style*=background]){background:var(--pan)}
-html .cl-tableau .toi{box-shadow:inset 0 0 0 3px var(--creme)}
-html .cl-marche{background:var(--pan)}html .p1 .cl-marche{background:var(--pan-actif)}
-html .passe-barre i{background:var(--creme)}html .passe-barre{background:var(--nuit)}
-html .passe-defis .fait{background:var(--pan-creme);color:var(--encre)}html .passe-defis .fait small{color:#4a4372}
-html .passe-apercu.titre b{border-radius:12px;background:var(--pan-creme);color:var(--encre)}
-html :is(.identite,.code) .btn:not(.fort,.lien),html .cl-soirees .btn:not(.fort,.lien){background:var(--pan-actif)}
-html .identite .btn.fort{background:var(--pan-vif)}
-html .identite .champ{background:var(--nuit)}
-html .pr-dessins button{border-radius:16px}html .pr-dessins .ferme{background:var(--nuit)!important}
-
-/* Les feuilles et les fenêtres */
-html :is(.feuille>div,.al-feuille>div,.sons-feuille>div){border-radius:22px 22px 0 0;background:var(--feuille)}
-html .passe-fenetre{border-radius:22px;background:var(--feuille)}
-html .passe-fermer{background:var(--pan-actif)}
-html .passe-fenetre .cl-fiche:not([style*=background]){background:var(--carte)}
-html :is(#rj-code,.al-feuille .champ){border-radius:14px;background:var(--carte)}
-html #rejoindre .btn:not(.fort,.lien),html #qui-liste li{background:var(--pan)}
-html #qui-liste .btn{background:var(--pan-creme);color:var(--encre)}
-html #rj-vue{border-radius:16px}html #rj-vue::after{border-radius:16px;box-shadow:0 0 0 3px var(--creme),0 0 0 999px #0006}
-html :is(.sons-choix,.sons-pistes){border-radius:16px;background:var(--pan)}
-html .sons-pistes button:not([aria-checked=true]){background:var(--nuit)}
-html .sons-feuille p{color:var(--doux)}html .sons-niveau{accent-color:var(--creme)}
-
-/* L'album */
-html .al-page{background:var(--nuit)}
-html :is(.al-liste li,.al-mur button:not(.dessin)){border-radius:16px;background:var(--pan)}html .al-mur button{border-radius:16px}
-html .al-pile{background:var(--actif)}
-html :is(.al-page,.al-feuille) .btn{border-radius:16px}
-html :is(.al-page,.al-feuille) .btn:not(.fort,.lien){background:var(--pan-actif)}
-html :is(.al-page,.al-feuille) .btn.fort{background:var(--pan-vif);color:#fff}
