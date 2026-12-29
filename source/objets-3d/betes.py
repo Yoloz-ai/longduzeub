@@ -1,33 +1,51 @@
-# Les loups, le renard et le chien-loup du loup-garou, en pions : même corps que les autres rôles, tête ronde et lisse comme l'ours.
+# Les loups, le renard et le chien-loup du loup-garou, en pions : des humains à tête dorée comme les autres rôles, déguisés avec une capuche d'animal.
 # styles.py les utilise pour les cartes (SANS_FOND=1). La tête de loup à facettes reste pour le menu et le dos des cartes.
 import studio as A, personnages as P
 from studio import *
 def tourne(o,r):o.rotation_euler=r;return o
 def cone(r,h,l,m,rot,plat=.6):   # touffe ou oreille : un cône aux bords doux, aplati d'avant en arrière
     n=len(O);lathe([(.001,-.04),(r*.8,-.03),(r,.03),(r*.86,h*.25),(r*.55,h*.6),(r*.2,h*.92),(.001,h)],(0,0,0),m,64,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,l,1,O[n:])
-def oreille(s,m,dedans,h=.56,pliee=False):
-    if pliee:n=len(O);sph(.2,(0,0,-.2),m,(.62,.5,1.45));return group((R(-6),s*R(-16),0),(s*.38,-.02,.24),1,O[n:])
-    n=len(O);cone(.21,h,(0,0,0),m,(0,0,0),.5);cone(.125,h*.72,(0,-.075,.03),dedans,(0,0,0),.4);return group((R(6),s*R(17),0),(s*.25,.03,.25),1,O[n:])
-# Tête centrée sur l'origine, tournée vers l'avant (-y).
-def tete(c,clair,yeux,dedans='#c98a86',crocs=2,gueule=False,k=1,pos=(0,0,1.6),rot=(0,0,R(-24)),gros=1,mechant=1,nez='#0d0d10',touffes=True,c2=None,pliee=False,ferme=False,plus=None):
-    n=len(O);m=A.mat(c,.45,0,.3);m2=A.mat(c2,.45,0,.3) if c2 else m;l=A.mat(clair,.5);d=A.mat(dedans,.5);noir=A.mat(nez,.15,0,.6);iv=A.IV()
-    sph(.43,(0,.05,0),m,(1.06,.95,.96))
-    oreille(-1,m,d,pliee=pliee);oreille(1,m2,d)
-    if touffes:
-        for s in(1,-1):
-            for a,h,z,x in((104,.36,-.02,.36),(126,.4,-.14,.34),(150,.38,-.25,.24)):cone(.15,h,(s*x,-.02,z),m2 if s>0 else m,(0,s*R(a),0),.75)
-    sph(.24,(0,-.3,-.1),l,(1.2,.9,.85))                                   # joues claires
-    sph(.17,(0,-.56,-.08),l,(.95,1.6,.74));sph(.125,(0,-.48,.035),m,(.95,1.9,.7))   # museau
-    sph(.08,(0,-.82,-.02),noir,(1.15,.8,.85))
-    if gueule:sph(.12,(0,-.5,-.23),A.mat('#5a1420',.4),(1.05,1.7,.8));sph(.12,(0,-.48,-.34),l,(1.05,1.7,.4))
-    for s in(1,-1)[:crocs]:cyl(.04,.2,(s*.095,-.66,-.235),iv,(pi,0,0),.0,r2=0)
+# Une capuche de loup sur la tête dorée d'un joueur : le visage reste visible, le museau dépasse au-dessus du front.
+def cagoule(m,m2,l):
+    V=[];F=[];n=96;q=64;f=lambda x,z:(x/.4)**2+((min(z,-.15)*0+max(z,-.15)+.15)/.27)**2
+    for j in range(q+1):
+        for k in range(n):
+            t=pi*j/q;a=2*pi*k/n;V.append((.5*sin(t)*cos(a),.5*sin(t)*sin(a),.5*cos(t)))
+    for j in range(q):
+        for k in range(n):
+            c=(j*n+k,(j+1)*n+k,(j+1)*n+(k+1)%n,j*n+(k+1)%n);x,y,z=(sum(V[i][e] for i in c)/4 for e in(0,1,2))
+            if not(y<0 and f(x,z)<1) and z>-.44:F.append((c,x>0))
+    me=bpy.data.meshes.new('c');me.from_pydata([(x,y,z*(1.35 if z>0 else 1)) for x,y,z in V],[],[c for c,_ in F]);me.materials.append(m);me.materials.append(m2)
+    for p,(_,d) in zip(me.polygons,F):p.use_smooth=True;p.material_index=int(d)
+    o=bpy.data.objects.new('c',me);bpy.context.collection.objects.link(o);w=o.modifiers.new('so','SOLIDIFY');w.thickness=.04;O.append(o)
+    P_=[]   # l'ourlet de fourrure autour du visage, ouvert sous le menton
+    for x,z in [(-.4,-.4+.05*k) for k in range(5)]+[(-.4*cos(pi*k/24),.27*sin(pi*k/24)-.15) for k in range(1,24)]+[(.4,-.2-.05*k) for k in range(5)]:
+        q=.25-z*z;x=max(-math.sqrt(q)*.98,min(math.sqrt(q)*.98,x));P_.append((x,-math.sqrt(max(q-x*x,0)),z*(1.35 if z>0 else 1)))
+    tube(P_,.035,m)
+def tete(c,clair,yeux,dedans='#c98a86',crocs=2,gueule=False,k=1,pos=(0,0,1.56),rot=(0,0,R(-20)),leve=0,gros=1,mechant=1,c2=None,pliee=False,ferme=False,plus=None):
+    n=len(O);m=A.mat(c,.5,0,.2);m2=A.mat(c2,.5,0,.2) if c2 else m;l=A.mat(clair,.55);d=A.mat(dedans,.5);noir=A.mat('#0d0d10',.15,0,.6);iv=A.IV()
+    t=P.tete().node_tree.nodes['Principled BSDF'].inputs;t['Emission Color'].default_value=lin('#e6a040');t['Emission Strength'].default_value=.1   # la capuche fait de l'ombre sur le visage
+    group((0,0,0),(0,-.13,-1.6),1,O[n:]);cagoule(m,m2,l)
+    for s in(1,-1):   # la fourrure sur les côtés
+        for a,h,z,x in((112,.32,.0,.42),(132,.36,-.16,.4),(155,.34,-.3,.3)):cone(.14,h,(s*x,.02,z),m2 if s>0 else m,(0,s*R(a),0),.75)
+    g=len(O)   # la tête de loup de la capuche, posée au-dessus du front
     for s in(1,-1):
-        y=s*.19
-        if ferme:tube([(y-.07,-.375,.1),(y,-.4,.07),(y+.07,-.375,.1)],.018,noir);continue
-        o=sph(.075*gros,(y,-.345,.1),noir,(1.25,.6,1 if gros>1 else .85));tourne(o,(0,s*R(-16*mechant),0))
-        o=sph(.058*gros,(y,-.385,.1),A.mat(yeux,.15,0,.6,2.6 if gros==1 else .5),(1.25,.55,1 if gros>1 else .8));tourne(o,(0,s*R(-16*mechant),0))
-        sph(.026*gros,(y-s*.005,-.385-.033*gros,.1),noir,(.75,.5,1.3))
-        if mechant:o=sph(.1,(y,-.36,.185),m2 if s>0 else m,(1.35,.65,.42));tourne(o,(0,s*R(-22*mechant),0))
+        mm=m2 if s>0 else m
+        if pliee and s<0:q=len(O);sph(.17,(0,0,-.16),mm,(.6,.45,1.4));group((R(-4),R(20),0),(-.4,-.06,.38),1,O[q:])
+        else:q=len(O);cone(.2,.5,(0,0,0),mm,(0,0,0),.5);cone(.12,.36,(0,-.07,.03),d,(0,0,0),.4);group((R(4),s*R(20),0),(s*.27,.04,.42),1,O[q:])
+    q=len(O)
+    sph(.18,(0,-.5,.26),l,(1.2,1.35,.5));sph(.15,(0,-.46,.33),m,(1.05,1.65,.55));sph(.075,(0,-.75,.31),noir,(1.15,.8,.85))
+    if gueule:sph(.15,(0,-.5,.2),A.mat('#5a1420',.4),(1.05,1.25,.4))
+    for s in(1,-1)[:crocs]:
+        cyl(.036,.17,(s*.11,-.64,.17),iv,(pi,0,0),.0,r2=0);cyl(.026,.11,(s*.18,-.55,.17),iv,(pi,0,0),.0,r2=0)
+    if leve:group((R(-leve),0,0),(0,.0,.05),1,O[q:])
+    for s in(1,-1):
+        y=s*.175;Y=-.315;Z=.475
+        if ferme:tube([(y-.07,Y-.03,Z+.02),(y,Y-.06,Z-.02),(y+.07,Y-.02,Z+.02)],.02,noir);continue
+        o=sph(.075*gros,(y,Y,Z),noir,(1.25,.6,1 if gros>1 else .85));tourne(o,(0,s*R(-16*mechant),0))
+        o=sph(.058*gros,(y,Y-.04,Z),A.mat(yeux,.15,0,.6,2.6 if gros==1 else .5),(1.25,.55,1 if gros>1 else .8));tourne(o,(0,s*R(-16*mechant),0))
+        sph(.026*gros,(y-s*.005,Y-.04-.033*gros,Z),noir,(.75,.5,1.3))
+        if mechant:o=sph(.09,(y,Y-.01,Z+.08),m2 if s>0 else m,(1.35,.65,.42));tourne(o,(0,s*R(-22*mechant),0))
     if plus:plus()
     return group(rot,pos,k,O[n:])
 def queue(c,bout,s=1):   # une queue touffue d'un seul tenant, le bout d'une autre couleur
@@ -38,21 +56,20 @@ def queue(c,bout,s=1):   # une queue touffue d'un seul tenant, le bout d'une aut
 def corps(c):return P.corps(c)
 def loup():corps('#4a5a92');queue('#5b6da6','#cfd6ea');tete('#5b6da6','#cfd6ea','#ffb52e')
 def noir():
-    r=A.mat('#c22f35',.3);balafre=lambda:tube([(.1,-.33,.38),(.2,-.44,.14),(.27,-.4,-.08)],.022,A.mat('#ff3b30',.3,0,0,.8))
-    corps('#1a1b24');tete('#20222e','#4a4d5e','#ff2a20',dedans='#5a1a20',mechant=1.4,plus=balafre)
-    P.col('#a3202a',1.16,.25,.09)
+    balafre=lambda:tube([(.09,-.3,.62),(.18,-.39,.47),(.25,-.4,.32)],.02,A.mat('#ff3b30',.3,0,0,.8))
+    corps('#1a1b24');tete('#20222e','#4a4d5e','#ff2a20',dedans='#5a1a20',mechant=1.4,plus=balafre);P.col('#a3202a',1.14,.27,.09)
 def grand():
     b=A.IV();ro=A.mat('#e58aa0',.4)
-    def bonnet():sph(.41,(0,.12,.36),b,(1.0,.9,.78));tor(.385,.06,(0,.06,.3),ro,(R(-14),0,0));sph(.1,(.0,.2,.72),ro)
-    corps('#6a3324');tete('#7a3b2a','#d9b48c','#ffb52e',gueule=True,k=1.1,plus=bonnet)
-    ext(rnd([(-.3,.18),(.3,.18),(.0,-.42)],.05),.07,(0,-.4,.98),b,.03,(R(74),0,0));P.col(b,1.17,.25,.07)
+    def bonnet():sph(.36,(0,.12,.62),b,(1.0,.85,.6));tor(.34,.05,(0,.07,.6),ro,(R(-14),0,0));sph(.085,(.0,.15,.86),ro)
+    corps('#6a3324');tete('#7a3b2a','#d9b48c','#ffb52e',gueule=True,k=.97,plus=bonnet)
+    ext(rnd([(-.3,.18),(.3,.18),(.0,-.42)],.05),.07,(0,-.4,.95),b,.03,(R(74),0,0));P.col(b,1.14,.27,.07)
 def louvoyant():
-    def oeil():sph(.085,(0,-.36,.27),A.IV(),(.8,.55,1.25));sph(.05,(0,-.405,.27),A.mat('#ff3fa6',.1,0,1,2),(.8,.5,1.3))
+    def oeil():sph(.075,(0,-.235,.59),A.IV(),(.8,.55,1.2));sph(.045,(0,-.278,.59),A.mat('#ff3fa6',.1,0,1,2),(.8,.5,1.3))
     corps('#4a3a8a');tete('#6b55a5','#cfc2f0','#4ff0dc',dedans='#a03f9c',crocs=0,mechant=.8,plus=oeil)
     cyl(.2,.12,(0,-.72,.08),A.BR(),bev=.03);sph(.29,(0,-.72,.4),A.mat('#5fe6d8',.05,0,1,.7))
-def louveteau():P.corps('#8a96be',0,0,.78);tete('#97a3c8','#f0f2fa','#7fd0ff',dedans='#f08aa4',crocs=0,k=.95,pos=(0,0,1.3),gros=1.65,mechant=0)
-def hurleur():corps('#35508a');queue('#4a68a0','#b9c8ea',-1);tete('#4a68a0','#b9c8ea','#ffe08a',gueule=True,crocs=0,pos=(0,0,1.6),rot=(R(-46),0,R(-62)),ferme=True,mechant=0)
-def blanc():corps('#dfe6f2');queue('#eef2fa','#9fd0f5');tete('#eef2fa','#ffffff','#2aa8ff',dedans='#8fb8e0');P.col('#8fc4ee',1.16,.24,.07)
+def louveteau():P.corps('#8a96be',0,0,.78);tete('#97a3c8','#f0f2fa','#7fd0ff',dedans='#f08aa4',crocs=0,k=.92,pos=(0,0,1.24),gros=1.5,mechant=0)
+def hurleur():corps('#35508a');queue('#4a68a0','#b9c8ea',-1);tete('#4a68a0','#b9c8ea','#ffe08a',gueule=True,crocs=0,rot=(R(-13),0,R(-32)),leve=24,ferme=True,mechant=0)
+def blanc():corps('#dfe6f2');queue('#eef2fa','#9fd0f5');tete('#eef2fa','#ffffff','#2aa8ff',dedans='#8fb8e0');P.col('#8fc4ee',1.14,.27,.07)
 def renard():corps('#b8531a');queue('#d2691e','#fff4e4');tete('#d2691e','#fff4e4','#ffd24a',dedans='#3a1a14',crocs=0,mechant=.7)
-def chien():corps('#8a5a34');queue('#5a4a8a','#5a4a8a');tete('#c08a50','#f6e2c4','#ffc04a',c2='#5a4a8a',crocs=1,mechant=.35,pliee=True);P.col('#b3262d',1.16,.25,.07);cyl(.1,.04,(0,-.36,1.02),A.BR(),FX,.01)
+def chien():corps('#8a5a34');queue('#5a4a8a','#5a4a8a');tete('#c08a50','#f6e2c4','#ffc04a',c2='#5a4a8a',crocs=1,mechant=.35,pliee=True);P.col('#b3262d',1.14,.27,.07);cyl(.1,.04,(0,-.38,1.0),A.BR(),FX,.01)
 BETES=dict(loup=(loup,P.L),noir=(noir,P.L),grand=(grand,P.L),louvoyant=(louvoyant,P.L),louveteau=(louveteau,P.L),hurleur=(hurleur,P.L),blanc=(blanc,P.S),renard=(renard,P.V),chien=(chien,P.V))
