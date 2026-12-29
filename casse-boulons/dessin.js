@@ -1,5 +1,5 @@
 // Les dessins de « Casse-boulons », tanks peints (images du dossier tanks/), décors et effets dessinés ici. ES5 : lu par la TV et les téléphones.
-// Fournaise et le décor « lac » ont aussi une version faite avec Blender (NEUFS et DECORS) ; si une de ses images manque, l'ancien dessin revient.
+// Les décors et les tanks sont faits avec Blender (NEUFS et DECORS). On ne charge que ceux qui servent ; si une de leurs images manque, l'ancien dessin revient.
 //   var d = Dessin.creer(canvas)        d.peindre({ … })  une image ; d.reagir(ev, coul)  les éclats d'un évènement du moteur ; d.vider()
 //   Dessin.robot(ctx, type, couleur, x, y, taille, { s, vx, vy, t, ko, gel, angle, recul, sansbras })     Dessin.icone(ctx, nom, x, y, taille)     Dessin.bonus(ctx, sorte, x, y, taille)
 var Dessin = (function () {
@@ -53,9 +53,12 @@ var Dessin = (function () {
     g = x.createLinearGradient(0, 480, 0, 900); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, T.ciel[2]); x.globalAlpha = .3; x.fillStyle = g; x.fillRect(-300, 480, 2300, 600); x.globalAlpha = 1; for (i = 0; i < 40; i++) halo(x, al() * 2000 - 200, al() * 1100 - 150, 5 + al() * 13, T.ciel[3], .25 + al() * .4); x.globalCompositeOperation = "source-over";
     g = x.createRadialGradient(800, 420, 520, 800, 420, 1250); g.addColorStop(0, "rgba(8,5,24,0)"); g.addColorStop(1, "rgba(8,5,24,.6)"); x.fillStyle = g; x.fillRect(-300, -400, 2300, 1500);
   }
-  // Le paysage et le terrain faits avec Blender.
+  // Le paysage et le terrain faits avec Blender. Le terrain est un JPG découpé par un masque : plus léger qu'un grand PNG.
   function paysage(x, nom) { x.drawImage(IMAGES[nom + "-fond"], -200, -300, 2000, 1300); }
-  function ilots(x, nom) { var s = DECORS[nom].sol; x.drawImage(IMAGES[nom + "-sol"], s[0], s[1], s[2], s[3]); }
+  function decouper(nom) { var c = document.createElement("canvas"), y = c.getContext("2d"), i = IMAGES[nom + "-sol"]; c.width = i.naturalWidth; c.height = i.naturalHeight; y.drawImage(IMAGES[nom + "-masque"], 0, 0); y.globalCompositeOperation = "source-in"; y.drawImage(i, 0, 0); return c; }
+  function ilots(x, nom, image) { var s = DECORS[nom].sol; x.drawImage(image, s[0], s[1], s[2], s[3]); }
+  // En attendant les images : le ciel et la silhouette du terrain.
+  function ebauche(x, nom, sols) { var T = TONS[nom], i, s = Cartes[nom].sols; if (!sols) { x.fillStyle = deg(x, -300, 760, T.ciel[1], T.ciel[3]); x.fillRect(-300, -400, 2300, 1500); return; } for (i = 0; i < s.length; i++) if (!s[i].casse) poly(x, s[i].p, SOMBRE); }
   function grue(x, a, base, h, c) { trait(x, [a, base, a, base - h, a - 90, base - h + 50, a + 360, base - h + 50], c, 16); trait(x, [a, base - h, a + 340, base - h + 50], c, 7); trait(x, [a + 290, base - h + 50, a + 290, base - h + 180], c, 6); poly(x, [a + 262, base - h + 180, a + 318, base - h + 180, a + 334, base - h + 226, a + 246, base - h + 226], c); }
 
   function contour(x, p) { poly(x, p); }
@@ -103,6 +106,7 @@ var Dessin = (function () {
   function touffe(x, a, b, c) { poly(x, [a - 10, b, a - 13, b - 12, a - 4, b - 4, a, b - 17, a + 4, b - 4, a + 12, b - 11, a + 10, b], c); }
   function cactus(x, a, b, h) { trait(x, [a, b, a, b - h], "#3f8a63", 11); trait(x, [a, b - h * .35, a + 14, b - h * .4, a + 14, b - h * .75], "#3f8a63", 8); trait(x, [a, b - h * .5, a - 13, b - h * .55, a - 13, b - h * .85], "#357553", 8); }
   function caisse(x, b, pv, max) {
+    var n = IMAGES.caisse, z; if (bonne(n)) { z = (b[2] - b[0]) / 132.9; x.drawImage(n, pv < max ? 144 : 0, 0, 144, 144, b[0] - 5.56 * z, b[1] - 5.56 * z, 144 * z, 144 * z); return; }
     var l = b[2] - b[0], h = b[3] - b[1], a = b[0], y = b[1]; boite(x, a - 5, y - 5, l + 10, h + 10, 8, SOMBRE); boite(x, a, y, l, h, 5, deg(x, y, y + h, "#d9945a", "#9a5a2c")); poly(x, [a + l * .62, y, a + l, y, a + l, y + h, a + l * .4, y + h], "#a86636"); trait(x, [a + 10, y + 10, a + l - 10, y + h - 10], "#e0a05c", 7); trait(x, [a + l - 10, y + 10, a + 10, y + h - 10], "#e0a05c", 7); x.strokeStyle = "#e9b06c"; x.lineWidth = 7; x.strokeRect(a + 4, y + 4, l - 8, h - 8); if (pv < max) trait(x, [a + l * .3, y, a + l * .42, y + h * .3, a + l * .3, y + h * .5, a + l * .5, y + h * .8], SOMBRE, 3);
   }
 
@@ -119,22 +123,35 @@ var Dessin = (function () {
   // cel : [largeur, hauteur de la caisse, hauteur des chenilles], bas : où commencent les chenilles, sol : où elles touchent terre, pas : ce qu'avance un maillon à l'écran. Le reste comme TANKS.
   var NEUFS = { fournaise: { cel: [478, 266, 156], corps: [96, 238.9], bas: 183, sol: 335, pas: 5.69, vitre: [165.9, 108.2, 106.7, 89.2], canon: [80, 87, 96], axe: -12, lueur: "#ff7a2a", feu: ["#fff3c4", "#ffb12e", "#ff5a1f"] } };
   // sol : [x, y, largeur, hauteur] dans le monde. Les rochers suivent les contours de cartes.js.
-  var DECORS = { lac: { sol: [50, 198.46, 1500, 603.85], eau: ["#6a7ad8", "#27357f", "#1a1f52"] } };
+  // eau : [haut, milieu, fond], plein : ce qu'elle cache.
+  var DECORS = {
+    lac: { sol: [63.08, 197.69, 1476.92, 605.38], eau: ["#6a7ad8", "#27357f", "#1a1f52"], plein: .8 },
+    canyon: { sol: [-200, 146.15, 2000, 933.85] }, toits: { sol: [38.46, 270, 1523.08, 810] },
+    banquise: { sol: [103.85, 283.85, 1392.31, 518.46], eau: ["#5fd0e8", "#1c6ea8", "#0e2f66"], plein: .8 },
+    casse: { sol: [-200, 287.69, 2000, 792.31], eau: ["#c8f04a", "#6fae2a", "#2c5a1c"], plein: .9 },
+    volcan: { sol: [66.92, 154.62, 1466.15, 608.46], eau: ["#ffb03c", "#f4521c", "#8a1410"], plein: .95 }
+  };
   var TOUR = { fournaise: .15, givral: .08, neant: .12, crapule: .75, bourrin: .45 }; // ce qu'il tourne en l'air
-  var IMAGES = {}, attente = [], reste = 0, arrivees = 0;
-  function charger() {
-    var dossier = "tanks/", k; function une(n, secours) { var i = new Image(); function fin() { var l; if (--reste) return; l = attente; attente = []; while (l.length) l.shift()(); } reste++; i.onload = fin; i.onerror = function () { if (secours) peint(secours); fin(); }; i.src = dossier + n + ".png"; IMAGES[n] = i; }
-    function peint(k) { if (!IMAGES[k + "-corps"]) { une(k + "-corps"); une(k + "-canon"); } }
-    function decor(n, f) { var i = new Image(); i.onload = function () { arrivees++; }; i.src = "decors/" + f; IMAGES[n] = i; }
-    for (k in TANKS) if (NEUFS[k]) { une(k + "-3d", k); une(k + "-3d-canon", k); } else peint(k);
-    for (k in DECORS) { decor(k + "-sol", k + "-sol.png"); decor(k + "-fond", k + "-fond.jpg"); }
+  var IMAGES = {}, DEMANDES = {}, SORTES = [["-masque", ".png"], ["-sol", ".jpg"], ["-fond", ".jpg"]], attente = [], reste = 0, arrivees = 0, ici = "", ETAT = 0;
+  function image(f, bien, rate) { var i = new Image(); i.onload = bien; i.onerror = rate; i.src = f; return i; }
+  // Demande les images d'un tank, une seule fois.
+  function demander(type) {
+    var q = DEMANDES; if (q[type] || !TANKS[type]) return; q[type] = 1; if (NEUFS[type]) { une(type + "-3d", true); une(type + "-3d-canon", true); } else peint();
+    function peint() { if (q[type] === 1) { q[type] = 2; une(type + "-corps"); une(type + "-canon"); } }
+    function une(n, secours) { function fin() { var l; if (--reste) return; l = attente; attente = []; while (l.length) l.shift()(); } reste++; IMAGES[n] = image("tanks/" + n + ".png", fin, function () { if (secours) peint(); fin(); }); }
   }
-  charger();
-  // Appelle f dès que les images sont là (tout de suite si c'est déjà fait).
-  function pret(f) { if (reste) attente.push(f); else f(); }
+  // Charge un décor et oublie le précédent. ETAT : 0 en route, 1 prêt, 2 impossible (l'ancien dessin revient).
+  function decor(nom) {
+    var k, n = 3; if (nom === ici || !DECORS[nom]) return; if (ici) for (k = 0; k < 3; k++) delete IMAGES[ici + SORTES[k][0]]; ici = nom; ETAT = 0;
+    function bien() { if (ici === nom && !--n && !ETAT) { ETAT = 1; arrivees++; } } function rate() { if (ici === nom && !ETAT) { ETAT = 2; arrivees++; } }
+    for (k = 0; k < 3; k++) IMAGES[nom + SORTES[k][0]] = image("decors/" + nom + SORTES[k][0] + SORTES[k][1], bien, rate); setTimeout(rate, 12000);
+    if (!IMAGES.caisse && (nom === "toits" || nom === "casse")) IMAGES.caisse = image("decors/caisse.png", function () { arrivees++; });
+  }
+  // Appelle f dès que les images des tanks sont là (tout de suite si c'est déjà fait). types : lesquels, sinon tous.
+  function pret(f, types) { var k; if (types) for (k = 0; k < types.length; k++) demander(types[k]); else for (k in TANKS) demander(k); if (reste) attente.push(f); else f(); }
   function bonne(i) { return i && i.complete && i.naturalWidth; }
   function neuf(type) { return NEUFS[type] && bonne(IMAGES[type + "-3d"]) && bonne(IMAGES[type + "-3d-canon"]) ? NEUFS[type] : null; }
-  function decorNeuf(nom) { return DECORS[nom] && bonne(IMAGES[nom + "-sol"]) && bonne(IMAGES[nom + "-fond"]) ? DECORS[nom] : null; }
+  function decorNeuf(nom) { return nom === ici && ETAT === 1 ? DECORS[nom] : null; }
   // Le corps du tank, posé en (0, 0), tourné vers la droite. Rend faux si aucune image n'est là.
   function corpsDuTank(x, type, o) {
     var T = neuf(type), im, z, l, c, i, f, y = 0; if (!T) { T = TANKS[type]; im = IMAGES[type + "-corps"]; if (!bonne(im)) return false; z = T.corps[0] / im.naturalWidth; x.drawImage(im, -T.corps[1] * z, -im.naturalHeight * z, im.naturalWidth * z, im.naturalHeight * z); return true; }
@@ -198,7 +215,7 @@ var Dessin = (function () {
   }
   // o : { angle, s, vx, vy, t, ko, aie, gel, poison, feu, bouclier, punch, recul, saut, charge, joie, photo, sanscanon }
   function robot(x, type, coul, a, b, taille, o) {
-    o = o || {}; var N3 = neuf(type), T = N3 || TANKS[type], k = taille / 60, i, v = o.vy || 0, h = o.vx || 0, ang, im = IMAGES[type + "-corps"], z, g, p, n; if (!T) return; o.t = o.t || 0; o.vite = Math.abs(v) + Math.abs(h) > 2.5;
+    o = o || {}; demander(type); var N3 = neuf(type), T = N3 || TANKS[type], k = taille / 60, i, v = o.vy || 0, h = o.vx || 0, ang, im = IMAGES[type + "-corps"], z, g, p, n; if (!T) return; o.t = o.t || 0; o.vite = Math.abs(v) + Math.abs(h) > 2.5;
     ang = o.angle; if (ang === undefined) ang = o.s < 0 ? PI + .35 : -.35; g = Math.cos(ang) < 0 ? -1 : 1; o.rx = Math.cos(ang); o.ry = Math.sin(ang); if (o.gel) { o = copie(o); o.t = 2; } p = pose(type, o);
     x.save(); x.translate(a, b); x.scale(k, k); if (o.tourne) x.rotate(o.tourne); if (o.ecrase) { z = type === "crapule" ? 1.8 : type === "neant" ? .4 : 1; x.translate(0, 30); x.scale(1 + o.ecrase * z, 1 - o.ecrase * z); x.translate(0, -30); }
     if (!o.sanscanon) autour(x, type, g, o, false);
@@ -293,9 +310,15 @@ var Dessin = (function () {
   function creer(toile) {
     var morts = [], x = toile.getContext("2d"), image = null, sols = null, vues = 0, dite = "", cle = "", P = [], textes = [], secousse = 0, corps = {}, t = 0, ondes = [], calme = !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
     function preparer(E) {
-      var c = E.sols.join(), y, i, T = TONS[E.carte], ech = .85, D = decorNeuf(E.carte); if (E.carte !== cle || vues !== arrivees) { cle = E.carte; vues = arrivees; dite = ""; image = document.createElement("canvas"); image.width = 2000 * ech; image.height = 1300 * ech; y = image.getContext("2d"); y.scale(ech, ech); y.translate(200, 300); if (D) paysage(y, cle); else lointain(y, cle); sols = document.createElement("canvas"); }
-      if (c === dite) return; dite = c; if (D) { sols = null; return; } sols.width = 1840; sols.height = 1130; y = sols.getContext("2d"); y.translate(120, 120); for (i = 0; i < E.sols.length; i++) if (!Cartes[cle].sols[i].casse) morceau(y, Cartes[cle].sols[i].p, T, cle, i * 17); decorer(y, cle, T); for (i = 0; i < E.sols.length; i++) { c = Cartes[cle].sols[i]; if (c.casse && E.sols[i] > 0) caisse(y, [c.p[0], c.p[1], c.p[4], c.p[5]], E.sols[i], c.casse); }
+      var c = E.sols.join(), y, i, T = TONS[E.carte], ech = .85, D; decor(E.carte); D = decorNeuf(E.carte);
+      if (E.carte !== cle || vues !== arrivees) {
+        cle = E.carte; vues = arrivees; dite = ""; image = image || document.createElement("canvas"); image.width = 2000 * ech; image.height = 1300 * ech; y = image.getContext("2d"); y.scale(ech, ech); y.translate(200, 300);
+        if (D) paysage(y, cle); else if (ETAT === 0) ebauche(y, cle, false); else lointain(y, cle); if (D) sols = decouper(cle); else sols = document.createElement("canvas");
+      }
+      if (D || c === dite) return; dite = c; sols.width = 1840; sols.height = 1130; y = sols.getContext("2d"); y.translate(120, 120); if (ETAT === 0) { ebauche(y, cle, true); return; }
+      for (i = 0; i < E.sols.length; i++) if (!Cartes[cle].sols[i].casse) morceau(y, Cartes[cle].sols[i].p, T, cle, i * 17); decorer(y, cle, T);
     }
+    function caisses(E) { var i, c; for (i = 0; i < E.sols.length; i++) { c = Cartes[cle].sols[i]; if (c.casse && E.sols[i] > 0) caisse(x, [c.p[0], c.p[1], c.p[4], c.p[5]], E.sols[i], c.casse); } }
     function eclat(a, b, n, v, c, o) { var i, g, k; o = o || {}; if (calme) n = Math.ceil(n / 3); for (i = 0; i < n && P.length < 420; i++) { g = Math.random() * 2 * PI; k = v * (.35 + Math.random() * .65); P.push({ x: a, y: b, vx: Math.cos(g) * k * (o.plat || 1), vy: Math.sin(g) * k - (o.haut || 0), r: (o.r || 7) * (.5 + Math.random()), c: c[i % c.length], g: o.g === undefined ? 700 : o.g, v: o.vie || .7, t: 0, a: Math.random() * 6, f: o.fumee, d: o.dur }); } }
     function dire(a, b, m, c, k) { textes.push({ x: a, y: b, m: m, c: c, t: 0, k: k || 1 }); if (textes.length > 14) textes.shift(); }
     function corpsDe(id) { return corps[id] || (corps[id] = { e: 0, aie: 0, tour: 0 }); }
@@ -325,7 +348,7 @@ var Dessin = (function () {
       if (E.eau !== null) vague(T.eau[0], E.eau - 9, 1.1, 0);
       if (p) for (i = 0; i < 2; i++) { u = i ? W : 0; for (k = 0; k < 7; k++) { x.globalAlpha = .28 + .5 * Math.abs(Math.sin(t * 2.4 + k * 1.3)); x.fillStyle = k % 2 ? "#7dffb0" : "#2fe08a"; x.fillRect(u + (i ? -1 : 1) * (k * 4) - 3, p[0] + k * 7, 5, p[1] - p[0] - k * 14); } x.globalAlpha = 1; }
       if (E.frappe && !o.sansFrappe) zone(E.frappe.x, "#ff4d5e", 1); if (o.zone) zone(o.zone, "#ffcf5a", 1);
-      if (sols) x.drawImage(sols, -120, -120); else ilots(x, cle);
+      if (D) ilots(x, cle, sols); else x.drawImage(sols, -120, -120); caisses(E);
       for (i = 0; i < E.bonus.length; i++) { b = E.bonus[i]; x.globalAlpha = .3; rond(x, b.x, b.y - 4 + Math.sin(t * 3 + i) * 4, 27 + Math.sin(t * 4) * 2, "#fff"); x.globalAlpha = 1; bonus(x, b.t, b.x, b.y - 4 + Math.sin(t * 3 + i) * 4, 40); }
       for (i = 0; i < E.mines.length; i++) { b = E.mines[i]; tir(x, "mine", b.x + (b.sonne ? Math.sin(t * 90) * 4 : 0), b.y, 0, t, b.sonne ? 1.25 : 1.05); if (!b.sonne && Math.sin(t * 5) > .6) rond(x, b.x, b.y - 20, 3.5, "#ff4d5e"); }
       if (o.trous) for (i = 0; i < o.trous.length; i++) { b = o.trous[i]; k = Math.min(1, (66 - b.n) / 12); x.save(); x.translate(b.x, b.y); x.rotate(t * 5); for (s = 0; s < 6; s++) { x.rotate(PI / 3); x.globalAlpha = .45; poly(x, [20, -6, 190 * k, 34, 150 * k, 56, 18, 10], s % 2 ? "#8f5bff" : "#5a35b8"); } x.globalAlpha = 1; rond(x, 0, 0, 44 * k, "#1a0f3a"); x.restore(); }
@@ -341,13 +364,13 @@ var Dessin = (function () {
       for (i = morts.length - 1; i >= 0; i--) { b = morts[i]; b.v += dt / 1.25; if (b.v >= 1) morts.splice(i, 1); else mort(x, b, 66); }
       for (i = ondes.length - 1; i >= 0; i--) { b = ondes[i]; b.t += dt * 2.1; if (b.t >= 1) ondes.splice(i, 1); else souffle(x, b); }
       for (i = P.length - 1; i >= 0; i--) { b = P[i]; b.t += dt / b.v; if (b.t >= 1) { P.splice(i, 1); continue; } b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 6; k = 1 - b.t; if (b.f) { x.globalAlpha = k * .5; rond(x, b.x, b.y, b.r * (1 + b.t), b.c); x.globalAlpha = 1; } else { x.save(); x.translate(b.x, b.y); x.rotate(b.a); k *= b.r; poly(x, b.d ? [-k, -k * .6, k, -k * .7, k * .8, k * .7, -k * .7, k * .5] : [-k, k * .7, 0, -k, k, k * .7], b.c); x.restore(); } }
-      if (E.eau !== null) { x.globalAlpha = .86; vague(T.eau[1], E.eau + 4, 1.7, 2); x.globalAlpha = 1; }
+      if (E.eau !== null) { x.globalAlpha = D ? 1 : .86; vague(T.eau[1], E.eau + 4, 1.7, 2); x.globalAlpha = 1; }
       if (o.visee) viser(o.visee, z); if (o.etiquettes !== false) for (i = 0; i < E.bots.length; i++) if (E.bots[i].vif) etiquette(E.bots[i], o, z);
       for (i = textes.length - 1; i >= 0; i--) { b = textes[i]; b.t += dt / 1.1; if (b.t >= 1) { textes.splice(i, 1); continue; } k = Math.max(26, 20 / z) * b.k * (b.t < .12 ? .5 + b.t * 5 : 1); x.font = k + "px 'Lilita One','Host Grotesk',Outfit,Arial,sans-serif"; x.textAlign = "center"; x.globalAlpha = Math.min(1, (1 - b.t) * 3); x.lineWidth = k * .2; x.lineJoin = "round"; x.strokeStyle = SOMBRE; x.strokeText(b.m, b.x, b.y - b.t * 46); x.fillStyle = b.c; x.fillText(b.m, b.x, b.y - b.t * 46); x.globalAlpha = 1; }
       x.setTransform(1, 0, 0, 1, 0, 0);
       // Un tir tout neuf passe derrière le canon : il sort de sa bouche.
       function tirs(dans) { var i, b; if (o.tirs) for (i = 0; i < o.tirs.length; i++) { b = o.tirs[i]; if (dans !== (b.age < 4 && b.arme !== "eclat")) continue; tir(x, b.arme, b.x, b.y, Math.atan2(b.vy, b.vx), t, 1.15); if (dt && P.length < 300 && b.arme !== "eclat" && Math.random() < .6) P.push({ x: b.x, y: b.y, vx: 0, vy: 0, r: 5, c: (COULEURS[ELEMENT[b.arme]] || COULEURS.poudre)[Math.random() < .5 ? 1 : 2], g: { feu: -140, acide: 500, choc: 60 }[ELEMENT[b.arme]] || 0, f: ELEMENT[b.arme] === "choc", v: .5, t: 0, a: Math.random() * 6 }); } }
-      function vague(c, y, vit, d) { var g; x.beginPath(); x.moveTo(-700, 2400); for (g = -700; g <= 2300; g += 50) x.lineTo(g, y + Math.sin(g * .013 + t * vit + d) * 7 + (g / 50 % 2 ? 4 : 0)); x.lineTo(2300, 2400); x.closePath(); x.fillStyle = c; if (D) { x.fillStyle = deg(x, y - 8, y + 90, D.eau[d ? 1 : 0], D.eau[d ? 2 : 1]); x.globalAlpha *= d ? .8 : .5; } x.fill(); if (D) x.globalAlpha = d ? .86 : 1; x.beginPath(); for (g = -700; g <= 2300; g += 50) x.lineTo(g, y + Math.sin(g * .013 + t * vit + d) * 7 + (g / 50 % 2 ? 4 : 0)); x.strokeStyle = T.eau[2]; x.lineWidth = 4; x.globalAlpha *= .6; x.stroke(); x.globalAlpha = 1; }
+      function vague(c, y, vit, d) { var g; x.beginPath(); x.moveTo(-700, 2400); for (g = -700; g <= 2300; g += 50) x.lineTo(g, y + Math.sin(g * .013 + t * vit + d) * 7 + (g / 50 % 2 ? 4 : 0)); x.lineTo(2300, 2400); x.closePath(); x.fillStyle = c; if (D) { x.fillStyle = deg(x, y - 8, y + 90, D.eau[d ? 1 : 0], D.eau[d ? 2 : 1]); x.globalAlpha *= d ? D.plein : .5; } x.fill(); if (D) x.globalAlpha = 1; x.beginPath(); for (g = -700; g <= 2300; g += 50) x.lineTo(g, y + Math.sin(g * .013 + t * vit + d) * 7 + (g / 50 % 2 ? 4 : 0)); x.strokeStyle = T.eau[2]; x.lineWidth = 4; x.globalAlpha *= .6; x.stroke(); x.globalAlpha = 1; }
       function zone(a, c, f) { var g; x.save(); x.beginPath(); x.rect(a - 150, -500, 300, 1900); x.clip(); x.globalAlpha = .13 + .07 * Math.sin(t * 6); x.fillStyle = c; x.fillRect(a - 150, -500, 300, 1900); x.globalAlpha = .75; for (g = 0; g < 3; g++) { var y = 60 + (t * 130 + g * 90) % 270; poly(x, [a - 34, y, a, y + 26, a + 34, y, a + 34, y + 16, a, y + 42, a - 34, y + 16], c); } x.restore(); x.globalAlpha = .8; x.fillStyle = c; x.fillRect(a - 152, -500, 4, 1900); x.fillRect(a + 148, -500, 4, 1900); x.globalAlpha = 1; }
     }
     function viser(v, z) {
@@ -358,6 +381,6 @@ var Dessin = (function () {
     return { peindre: peindre, reagir: reagir, vider: function () { P = []; textes = []; ondes = []; morts = []; corps = {}; secousse = 0; } };
   }
   // Un terrain entier en petit, pour les annonces.
-  function carte(toile, nom) { var x = toile.getContext("2d"), i, k = toile.width / W, T = TONS[nom]; x.setTransform(k, 0, 0, k, 0, 0); if (decorNeuf(nom)) { paysage(x, nom); x.fillStyle = T.eau[1]; x.globalAlpha = .7; x.fillRect(0, Cartes[nom].eau, W, 200); x.globalAlpha = 1; ilots(x, nom); return; } lointain(x, nom); if (T.eau) { x.fillStyle = T.eau[1]; x.fillRect(0, Cartes[nom].eau, W, 200); } for (i = 0; i < Cartes[nom].sols.length; i++) { var c = Cartes[nom].sols[i]; if (c.casse) caisse(x, [c.p[0], c.p[1], c.p[4], c.p[5]], 1, 1); else morceau(x, c.p, T, nom, i * 17); } decorer(x, nom, T); }
-  return { creer: creer, robot: robot, icone: icone, mort: mort, pret: pret, TANKS: TANKS, bonus: bonus, tir: tir, carte: carte, fond: lointain, TONS: TONS, CREME: CREME, SOMBRE: SOMBRE };
+  function carte(toile, nom) { var x = toile.getContext("2d"), i, k = toile.width / W, T = TONS[nom]; x.setTransform(k, 0, 0, k, 0, 0); if (decorNeuf(nom)) { paysage(x, nom); ilots(x, nom, decouper(nom)); if (T.eau) { x.fillStyle = DECORS[nom].eau[1]; x.globalAlpha = .8; x.fillRect(0, Cartes[nom].eau, W, 200); x.globalAlpha = 1; } return; } lointain(x, nom); if (T.eau) { x.fillStyle = T.eau[1]; x.fillRect(0, Cartes[nom].eau, W, 200); } for (i = 0; i < Cartes[nom].sols.length; i++) { var c = Cartes[nom].sols[i]; if (c.casse) caisse(x, [c.p[0], c.p[1], c.p[4], c.p[5]], 1, 1); else morceau(x, c.p, T, nom, i * 17); } decorer(x, nom, T); }
+  return { creer: creer, robot: robot, icone: icone, mort: mort, pret: pret, decor: decor, TANKS: TANKS, bonus: bonus, tir: tir, carte: carte, fond: lointain, TONS: TONS, CREME: CREME, SOMBRE: SOMBRE };
 })();
