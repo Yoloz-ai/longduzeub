@@ -1,0 +1,48 @@
+/* Le style « formes simples » pour tous les jeux sur téléphone : couleurs unies, un seul pan plus sombre coupé en biais, titres crème, police Outfit.
+   À charger en dernier, après style.css. Chaque jeu garde sa couleur : --teinte et --carte (déjà dans style.css), plus --vif, --vif-ombre et --sur-vif pour le bouton principal.
+   Seules les couleurs, les formes et les lettres changent ici ; la mise en page reste dans style.css. Le Loup-garou a son propre fichier (loup-garou/formes.css), l'écran TV aussi (tele/formes.css). */
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url("outfit.woff2") format("woff2")}
+/* L'ancien nom de police donne aussi Outfit, pour les fenêtres et les images dessinées par le code */
+@font-face{font-family:"Host Grotesk";font-weight:300 800;font-display:swap;src:url("outfit.woff2") format("woff2")}
+:root{--creme:#fdf0d5;--encre:color-mix(in srgb,var(--nuit) 78%,var(--teinte));
+  --haut-pan:color-mix(in srgb,var(--carte) 62%,var(--teinte));--bas-pan:color-mix(in srgb,var(--carte) 86%,var(--teinte));
+  --pan:linear-gradient(107deg,var(--haut-pan) 66%,var(--bas-pan) 66.3%);--pan-vif:linear-gradient(107deg,var(--vif) 66%,var(--vif-ombre) 66.3%);--pan-creme:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%)}
+html body,html .passe-fort,html .ac-studio .ac-liens button,html .sons-fin{font-family:Outfit,system-ui,sans-serif}
+h1,h2,h3{color:var(--creme);font-weight:700}
+html .haut h1{font-weight:700}
+html body{background-color:color-mix(in srgb,var(--nuit) 60%,var(--carte))}
+
+/* Les boutons */
+html :is(.btn,.gros,.sons-fin,.passe-fort){border-radius:16px;letter-spacing:0}
+html .btn:not(.fort,.lien,.oui,.rouge){background:var(--pan)}
+html :is(.btn.fort,.gros.fort,.fort,.passe-fort,.sons-fin,.so-boutons .fort):not(.ac-btn){background:var(--pan-vif)!important;color:var(--sur-vif)}
+html .btn:disabled{background:var(--bas-pan)!important;color:var(--doux)}
+html .btn.lien{background:none}
+html .champ{border-radius:14px}
+
+/* Les choix : crème quand c'est choisi */
+html :is(.puce,.puces button,.segment button,.segments button,.tuiles button,.sons-pistes button,.outils button){border-radius:14px}
+html :is(.puce,.puces button,.segments button,.tuiles button,.tete,.sur,.salon-pret,.so-num,.liste-choix button,.galerie button,.gestes button,.outils button,.paris button,.aide-formules button,.ma-types button)[aria-pressed=true],
+html :is(.segment,.sons-pistes) [aria-checked=true]{background:var(--pan-creme);color:var(--encre)}
+html :is(.tuiles button,.aide-formules button,.liste-choix button,.galerie button)[aria-pressed=true] small{color:inherit;opacity:.8}
+html .bascule[aria-checked=true] i{background:var(--creme)}
+
+/* Les cartes et les panneaux */
+html :is(.carte,.liste>li){border-radius:16px;background-image:var(--pan)}
+html .panneau{border-radius:22px 22px 0 0}
+html :is(.alerte,.bulle,.aide-bulle,.salon-reseau){border-radius:14px;background:var(--pan-creme);color:var(--encre)}
+
+/* L'accueil du jeu */
+html .ac-panneau{border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--nuit) 60%,var(--carte))}
+html .ac-prise h2{font-size:38px!important;font-weight:700!important;letter-spacing:-.015em;color:var(--creme)}
+html .ac-studio .ac-btn{border-radius:16px;background:var(--pan)}html .ac-studio .ac-btn small{opacity:1}
+html .ac-studio .ac-btn.fort{background:var(--pan-vif)!important;color:var(--sur-vif)}
+@media(min-aspect-ratio:3/4){html .ac-panneau{border-radius:24px}}
+
+/* Le salon et le passe, dont le style vient des fichiers communs */
+:root :is(.salon-essai,.salon-carton,.aide-formules button,.aide-regles,.salon-options .tele,.etat-tv){border-radius:16px}
+:root .salon-feuille>div{border-radius:22px 22px 0 0}
+:root :is(.passe-bilan,.passe-haut,.passe-grille button,.passe-fermer,.cl-filtres button,.cl-tableau tbody tr,.passe-defis li,.cl-soirees li){border-radius:16px}
+:root :is(.passe-fenetre,.passe-fermer,.passe-ouverture){font-family:Outfit,system-ui,sans-serif}
+:root :is(.passe-barre i,.passe-defis .fait){background:var(--creme)}
+:root :is(.passe-fermer,.cl-filtres [aria-pressed=true]){background:var(--pan-creme);color:var(--encre)}

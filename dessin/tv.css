@@ -90,3 +90,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b1a;color:#fff;fon
 #scores .ligne{border-bottom:2px solid rgba(186,205,254,.18)}#reponse h2{color:#ffd76a;-webkit-animation:pouf .45s cubic-bezier(.2,1.5,.4,1);animation:pouf .45s cubic-bezier(.2,1.5,.4,1)}#reponse .gain{border-left:6px solid #bacdfe;background:rgba(5,9,24,.75);padding-left:124px}#reponse .gain .rond{left:16px;top:10px}
 #podium .ligne{-webkit-animation:pouf .4s both;animation:pouf .4s both}.pl .rond{position:absolute}
 @media(prefers-reduced-motion:reduce){.pouf{-webkit-animation:none;animation:none}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+#voile,#reponse .gain{border-radius:20px;background:#243055;background:linear-gradient(107deg,#243055 66%,#1e2845 66.3%)}
+#voile .defi{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+#feuille,#feuille canvas,#rate,#droite,#buzz .fond{border-radius:20px}
+#galerie div,#voile .defi{border-radius:14px}
+#jauge,#jauge i{border-radius:9px}

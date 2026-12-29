@@ -28,3 +28,6 @@
 #prix{position:absolute;right:4rem;top:15rem;width:25rem;text-align:left;opacity:0;-webkit-transition:opacity .6s .5s;transition:opacity .6s .5s}.fini #prix{opacity:1}
 #prix div{margin-bottom:1.6rem;padding:1.1rem 1.6rem 1.2rem;border-left:.6rem solid #c9d94a;background:#262d16}#prix small,#prix b,#prix span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prix small{font-size:1.8rem;color:#c9d94a;font-weight:600}#prix b{font-size:2.8rem;line-height:3.3rem}#prix span{font-size:1.6rem;line-height:2rem;color:#d6d9ce;white-space:normal}
 @media(prefers-reduced-motion:reduce){#exploit{-webkit-animation:none;animation:none}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+#gens span,.sc-ligne,#prix div{border-radius:1.1rem;background:#313821;background:linear-gradient(107deg,#313821 66%,#282d1b 66.3%)}
+#exploit{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}

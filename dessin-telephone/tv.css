@@ -25,3 +25,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#14050e;color:#fff;fon
 /* Le plateau : panneaux sombres à liseré, lettres et marches nettes. Le décor vient de ../tele/plateau.js. */
 .t.gros,.gros{letter-spacing:-.025em;font-weight:700}.pl .tete{position:absolute}
 @media(prefers-reduced-motion:reduce){#tel *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.bulle,.rang{border-radius:20px;background:#54213e;background:linear-gradient(107deg,#54213e 66%,#3f192f 66.3%)}
+.papier{border-radius:12px}

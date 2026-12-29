@@ -190,6 +190,19 @@ var Sons = (function () {
   window.addEventListener("click", appui, true);
   if (!haute) document.addEventListener("visibilitychange", function () { if (!ctx) return; // un cadre qui change de page se croit caché : seul l'hôte met en pause
     try { var p = document.hidden ? ctx.suspend() : ctx.resume(); if (p && p["catch"]) p["catch"](rien); } catch (e) { rien(); } });
+  if (!haute && !ecranTV) window.addEventListener("pagehide", function () { endormir(); });
+  function endormir() { if (!marche()) return false; try { var p = ctx.suspend(); if (p && p["catch"]) p["catch"](rien); } catch (e) { rien(); } return true; }
+  // Sur ordinateur, une fenêtre ou un panneau fermé peut rester « visible » pour la page, et la musique continuait. Sans le focus depuis 2 secondes, l'hôte se met en pause ; il reprend avec le focus.
+  // Jamais sur la TV ni sur un téléphone. Le focus dans le cadre d'un jeu compte : hasFocus le voit depuis la page du dessus.
+  var sansFocus = 0, pauseFocus = false;
+  function veiller() {
+    if (!ctx) return; var t = +new Date();
+    if (document.hasFocus()) { sansFocus = 0; if (pauseFocus && !document.hidden) { pauseFocus = false; if (geste) reveiller(); } return; }
+    if (!sansFocus) sansFocus = t; if (t - sansFocus >= 2000 && endormir()) pauseFocus = true;
+  }
+  if (!haute && !ecranTV && document.hasFocus && window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    window.addEventListener("blur", function () { veiller(); setTimeout(veiller, 2050); }); window.addEventListener("focus", veiller); setInterval(veiller, 2000);
+  }
   window.addEventListener("pageshow", function (e) { if (e.persisted && ctx && geste) reveiller(); });
 
   // Une fois la page affichée et calme : les petits bruitages d'abord, un par un, puis la musique.

@@ -40,3 +40,5 @@ html{font-size:1vw}@media(min-aspect-ratio:16/9){html{font-size:1.7778vh}}
 @-webkit-keyframes br-monte{from{-webkit-transform:translateY(60px);opacity:0}}@keyframes br-monte{from{transform:translateY(60px);opacity:0}}
 @-webkit-keyframes br-frappe{from{-webkit-transform:scale(3);opacity:0}}@keyframes br-frappe{from{transform:scale(3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#alerte,#alerte p,.monte,.frappe{-webkit-animation:none;animation:none}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+#code span,#touches button{background:#162f4e;background:linear-gradient(107deg,#162f4e 66%,#152941 66.3%)}

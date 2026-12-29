@@ -1,0 +1,12 @@
+/* Le style « formes simples » pour les écrans TV des jeux (sauf le Loup-garou, qui a loup-garou/formes-tv.css). À charger en dernier.
+   TV anciennes : ni grid, ni gap, ni variables, ni color-mix. Les couleurs de chaque jeu sont en dur à la fin de son tv.css (ou ecran.css). */
+@font-face{font-family:Outfit;font-weight:100 900;src:url("../commun/outfit.woff2") format("woff2")}
+/* L'ancien nom de police donne aussi Outfit : les textes dessinés (canvas, SVG) suivent sans rien changer au code */
+@font-face{font-family:"Host Grotesk";font-weight:300 800;src:url("../commun/outfit.woff2") format("woff2")}
+body{font-family:Outfit,Arial,sans-serif}
+h1,h2{color:#fdf0d5;font-weight:700}
+/* Générique, joueurs et podium : lettres crème, sans reflet brillant */
+.sc-gen h2,.sc-joueur b,.sc-tete b{color:#fdf0d5}
+.sc-gen h2,.sc-bande b,.sc-joueur b{letter-spacing:-.02em}
+.sc-reflet{display:none}
+.sc-socle{border-radius:1.1rem 1.1rem 0 0}

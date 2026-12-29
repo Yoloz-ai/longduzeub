@@ -74,3 +74,9 @@
 @-webkit-keyframes tn-tombe{100%{-webkit-transform:translateY(1020px) rotate(720deg)}}
 @keyframes tn-tombe{100%{transform:translateY(1020px) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.tn *{-webkit-animation:none!important;animation:none!important}.tn-confetti{display:none}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.tn-match,.tn-ligne,.tn-cadre .re-grille span,.tn-cadre .re-rang:not(.perd),.tn-cadre .re-piste,.tn-cadre .re-marche{border-radius:20px;background:#1b2c82;background:linear-gradient(107deg,#1b2c82 66%,#192773 66.3%)}
+.tn-case.gagne,.tn-contre{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+.tn-contre{border-radius:20px}
+.tn-titre{border-radius:0 0 20px 20px}
+.tn-regle,.tn-cadre .re-marche{border-radius:20px 20px 0 0}
