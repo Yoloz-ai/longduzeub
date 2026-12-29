@@ -15,16 +15,17 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 
 ## Style
 - Métal sombre, contours épais, jaune et rouge, police Lilita One (licence OFL, dans `lilita-LICENSE.txt`). Le même sur la manette (`style.css`) et sur la TV (`tv.css`). C'est voulu différent du [[Style studio]] : ni laque, ni verre, ni marbre.
-- Les tanks sont des images peintes (`tanks/`, un corps et un canon), animées par `dessin.js`. La photo du joueur se met dans la vitre.
+- Les tanks sont des images (`tanks/`), animées par `dessin.js`. La photo du joueur se met dans la vitre.
 - L'image d'accueil, l'objet et le logo sont faits avec ces tanks.
 
-## Essai en 3D (branche `claude/casse-boulons-3d`, pas en ligne)
-- Fournaise et le décor des îlots (`lac`) sont refaits avec Blender, en aperçu. Les quatre autres tanks et les cinq autres décors ne changent pas.
-- Images : `tanks/fournaise-3d.png` (8 images du corps, 8 des chenilles), `tanks/fournaise-3d-canon.png`, `decors/lac-sol.png`, `decors/lac-fond.jpg`. Environ 1 Mo en tout.
-- `dessin.js` : les tables `NEUFS` et `DECORS` donnent les mesures. Si une image manque, l'ancien dessin revient tout seul.
+## Version 3D (branche `claude/casse-boulons-3d`, pas en ligne)
+- Les six décors, les caisses et les cinq tanks sont refaits avec Blender. Photo d'accueil, objet du menu et logo aussi.
+- Mouvements : chenilles qui tournent, fourrure et glaçons de Givral, pattes et cristaux de Néant, gorge, pattes et fioles de Crapule, pistons et tête de Bourrin.
+- Un tank : `tanks/NOM-3d.png` (8 images du corps, 8 du bas, 4 de la tête pour Bourrin) et `tanks/NOM-3d-canon.png`, 350 Ko au plus. Un décor : `decors/NOM-sol.jpg`, `-masque.png` et `-fond.jpg`, 500 Ko au plus.
+- `dessin.js` : les tables `NEUFS` et `DECORS` donnent les mesures. Seuls le décor en cours et les tanks affichés sont chargés ; le décor d'avant est oublié. Si une image manque, l'ancien dessin revient tout seul : garder les images peintes.
+- En petit, le jeu part d'une copie deux fois plus petite de l'image, sinon le tank devient flou sur la TV.
 - Le terrain suit les contours de `cartes.js` : si un contour change, il faut refaire le rendu.
 - Les scripts et les fichiers Blender sont hors du dépôt, dans `casse-boulons-3d-sources`, à côté du jeu.
-- Avis : le décor y gagne nettement ; le tank y gagne de près, et reste à égalité avec l'image peinte vu de loin.
 
 ## Dans le code (`casse-boulons/`)
 - `moteur.js` est déterministe : seulement + - * / et racine, et un hasard à graine. L'hôte publie l'état avant, les choix et l'état après ; chaque écran rejoue le tour (`film.js`). Ne jamais y mettre Math.random, sin ou cos, sinon les écrans ne montrent plus la même chose.
