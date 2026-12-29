@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-29
+- [[Décor du Loup-garou]] : Cupidon plus vivant (30 poses, mimiques, ailes) ; tombé du toit, il ressort par le coin de la même maison, sans coupure. Pas encore en ligne. Essayé avec des bots et une TV simulée.
 - [[Décor du Loup-garou]] : de vrais hurlements de loups (Yellowstone, domaine public) ; Cupidon tourne son arc et sa tête vers la fenêtre visée. Mis en ligne. Essayé avec des bots et une TV simulée.
 - [[Décor du Loup-garou]] : Cupidon redevient le pion rose (sous l'arbre, ou sur le toit d'où il tombe derrière la maison) ; garde, Cupidon et loups plus dessinés ; personne ne marche dans le puits ; la sorcière fait le même chemin sur ordinateur et TV que sur téléphone ; les cartes animées bougent partout, même celle d'un mort. Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : le garde et Cupidon ont leur scène, deux versions chacun ; le garde a sa carte animée, Cupidon aussi ; une deuxième version pour les loups. Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.

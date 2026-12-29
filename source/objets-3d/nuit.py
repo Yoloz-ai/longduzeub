@@ -1,6 +1,7 @@
 # Le garde et Cupidon du village, en aplats comme vie.py : python nuit.py 640 760 32 [noms]  -> out/plat/<nom>.png. Rangés en planches par source/decor-loup/16-nuit.py.
 # garde0-12 : il tourne sur lui-même, de profil gauche (0) à face (6) à profil droit (12) ; 13 : la main levée, il regarde en l'air ; 14 : le casque sur les yeux.
 # cupidon0-4 : de profil gauche, les ailes battent ; 5-9 : il vise, la tête droite, levée, très levée, baissée, très baissée (l'arc est à part, dans decor.js) ; 10 : il tombe ; 11-12 : blessé à la joue, il court vers nous ; 13 : sonné ; 14 : vexé, les ailes froissées.
+# cupidon15 : il cligne des yeux ; 16 : il nous regarde ; 17 : clin d'oeil ; 18-19 : il rit, les ailes battent ; 20-21 : il panique ; 22 : il se tourne ; 23-24 : blessé, il boite de côté ; 25-26 : de trois quarts ; 27 : il secoue la tête ; 28 : en l'air, il comprend ; 29 : attendri.
 import vie as V,styles as T,studio as A,personnages as P
 from studio import *
 V.SIMPLE=1;m=lambda c:V.plat(c)
@@ -42,13 +43,27 @@ def tetec(air='rond',blesse=0,penche=0,leve=0):
     n=len(O);p=m(PE);h=uni('#cf9a45');P.tete(PE)
     sph(.42,(0,.1,1.68),h);[sph(.165,(.4*cos(R(a)),-.05+.1*sin(R(a*3)),1.69+.36*sin(R(a))),h) for a in range(-10,191,25)]
     [sph(.17,(.34*cos(R(a)),.12+.3*sin(R(a)),z),h) for z,l in((1.5,(5,50,90,130,175)),(1.8,(25,65,115,155))) for a in l]
-    sph(.06,(0,-.4,1.53),p);fa=air=='fache'
+    sph(.06,(0,-.4,1.53),p);fa=air=='fache';b=m('#5c1f2a')
+    def trait(s,l,c=None,r=.024):tube([(s*x,-.335-.06*(1-min(1,abs(x)/.3)),z) for x,z in l],r,c or A.BK())   # un trait posé sur le visage
+    if not blesse:[sph(.075,(s*.235,-.3,1.5),uni('#e58a86'),(1,.45,.75)) for s in(1,-1)]   # les joues roses
+    def oeil(s,g=1):sph(.066*g,(s*.15,-.372,1.63),A.BK(),(1,.5,1.25));sph(.024*g,(s*.15-.018,-.41,1.66),uni('#ffffff'))
+    def ferme(s,h=.05):trait(s,((.23,1.6),(.15,1.6+h),(.07,1.6)))
     if air=='mal':
         for s in(1,-1):tube([(s*.23,-.35,1.66),(s*.11,-.4,1.61),(s*.23,-.35,1.56)],.026,A.BK())
-        sph(.08,(0,-.35,1.4),m('#5c1f2a'),(1.1,.5,1))
+        sph(.08,(0,-.35,1.4),b,(1.1,.5,1))
+    elif air=='peur':
+        for s in(1,-1):sph(.115,(s*.15,-.335,1.65),uni('#f4efe8'),(1,.5,1.2));sph(.045,(s*.15,-.4,1.64),A.BK());trait(s,((.25,1.86),(.15,1.9),(.06,1.93)),h,.026)
+        sph(.075,(0,-.36,1.38),b,(.9,.5,1.25))
     else:
-        yeux(1.61,.15,.062);tube([(-.08,-.36,1.41 if not fa else 1.38),(0,-.385,1.385 if not fa else 1.41),(.08,-.36,1.41 if not fa else 1.38)],.018,m('#5c1f2a'))
-    if fa:[tube([(s*.25,-.35,1.78),(s*.08,-.4,1.71)],.026,h) for s in(1,-1)]
+        if air=='clos':[ferme(s,-.04) for s in(1,-1)]
+        elif air=='rire':[ferme(s,.06) for s in(1,-1)]
+        elif air=='clin':oeil(1);ferme(-1,.05)
+        elif air=='vise':oeil(-1);ferme(1,-.02);trait(-1,((.25,1.76),(.08,1.74)),h,.028);trait(1,((.25,1.74),(.08,1.7)),h,.028)
+        else:[oeil(s) for s in(1,-1)]
+        if air in('rire','clin'):sph(.1,(0,-.335,1.4),b,(1.15,.5,.8));sph(.05,(0,-.375,1.365),uni('#e0697a'),(1.1,.5,.6))
+        elif air=='vise':tube([(-.07,-.36,1.4),(0,-.385,1.395),(.07,-.36,1.41)],.018,b);sph(.035,(-.05,-.385,1.375),uni('#e0697a'))
+        else:tube([(-.1,-.35,1.43 if not fa else 1.38),(0,-.385,1.375 if not fa else 1.42),(.1,-.35,1.43 if not fa else 1.38)],.02,b)
+    if fa:[tube([(s*.25,-.35,1.8),(s*.08,-.4,1.73)],.028,h) for s in(1,-1)]
     if blesse:   # la gueule cassée : trois griffures, un oeil au beurre noir, une bosse, un pansement
         v=m('#b3202f');[tube([(-.31+.07*i,-.27-.035*i,1.53),(-.28+.07*i,-.29-.035*i,1.45),(-.26+.07*i,-.28-.035*i,1.37)],.02,v) for i in range(3)]
         sph(.12,(.15,-.315,1.61),m('#7a5a86'),(1.05,.5,1.15));sph(.12,(.16,-.2,2.05),m('#c96a6a'),(1,1,1.15))
@@ -62,8 +77,11 @@ def vol(bat):
     def g():base();tetec();[aile(s,bat) for s in(1,-1)]
     return tourne(g,-58)
 def vise(leve):   # la tête suit la flèche ; l'arc est dessiné à part, par arc() dans decor.js, pour viser n'importe où
-    def g():base();tetec(leve=leve);[aile(s,24) for s in(1,-1)]
+    def g():base();tetec('vise',leve=leve);[aile(s,24) for s in(1,-1)]
     return tourne(g,-66)
+def mime(air,bat,yaw,penche_=0,blesse=0,froisse=0):
+    def g():base();tetec(air,blesse,penche_);[aile(s,bat*(s if froisse else 1),froisse) for s in(1,-1)]
+    return tourne(g,yaw)
 def chute():base();tetec('mal');[aile(s,40) for s in(1,-1)]
 def court(s0):
     def g():base();tetec('mal',1,s0*6);[aile(s,-10+s0*s*14,1) for s in(1,-1)]
@@ -75,6 +93,8 @@ J={'garde%d'%i:tourne(garde,-90+15*i) for i in range(13)}
 J.update(garde13=lambda:garde(1),garde14=lambda:garde(0,1),lanterne=lanterne,fleche=seule)
 J.update({'cupidon%d'%i:vol(b) for i,b in enumerate((34,16,-4,-24,-38))});J.update({'cupidon%d'%(5+i):vise(t) for i,t in enumerate((0,15,30,-12,-24))})
 J.update(cupidon10=chute,cupidon11=court(1),cupidon12=court(-1),cupidon13=sonne,cupidon14=vexe)
+J.update({'cupidon%d'%(15+i):f for i,f in enumerate((mime('clos',-4,-58),mime('rond',30,-20),mime('clin',-10,-20,-8),mime('rire',36,-25,6),mime('rire',-24,-25,-6),mime('peur',44,-15),mime('peur',-34,-15),mime('rond',5,-38),
+ penche(mime('mal',14,-50,7,1,1),5,-5),penche(mime('mal',-14,-50,-7,1,1),5,5),penche(mime('mal',14,-22,7,1,1),5,-5),penche(mime('mal',-14,-22,-7,1,1),5,5),mime('mal',-26,0,16,1,1),mime('peur',-50,0),mime('rire',10,-10,13)))})
 T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])

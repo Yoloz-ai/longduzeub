@@ -1,4 +1,4 @@
-# Le garde, sa lanterne, Cupidon (15 images, 3 rangs), en 5 colonnes, à la lumière de la nuit. python 16-nuit.py DOSSIER_PLAT DOSSIER_VIE   (images de source/objets-3d/nuit.py)
+# Le garde, sa lanterne, Cupidon (30 images, 6 rangs), en 5 colonnes, à la lumière de la nuit. python 16-nuit.py DOSSIER_PLAT DOSSIER_VIE   (images de source/objets-3d/nuit.py)
 # Affiche la table ACTEURS à recopier dans loup-garou/decor.js. r : largeur / hauteur d'une case ; x, y : la place du pied ; t : le haut de la tête ; mains : où pend la lanterne, en % de la case.
 import sys
 from math import cos, sin, radians
@@ -12,8 +12,8 @@ def nuit(i, ton, garde):
 serre = lambda i: i.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
 def projeter(x, y, z, W, H):    # la caméra de vie.py
     dy, dz = 9.4, -1.9; n = (dy * dy + dz * dz) ** .5; f = (dy / n, dz / n); q = (y + 9.4, z - 3.1); p = q[0] * f[0] + q[1] * f[1]; v = -q[0] * f[1] + q[1] * f[0]; k = 9.5 / 2.66 * W / p; return W / 2 + x * k, H / 2 - v * k
-for nom, ton, garde, debout, nb in (("garde", (.86, .84, .86), .95, 6, 15), ("cupidon", (.86, .84, .86), .95, 2, 15)):
-    G = [lire(x) for x in ([nom + str(i) for i in range(15)])]; W, H = G[0].size; q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * (nb // 5)))
+for nom, ton, garde, debout, nb in (("garde", (.86, .84, .86), .95, 6, 15), ("cupidon", (.95, .92, .92), .98, 2, 30)):
+    G = [lire(x) for x in ([nom + str(i) for i in range(nb)])]; W, H = G[0].size; q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * (nb // 5)))
     for i, x in enumerate(G): m.paste(nuit(x.crop(q), ton, garde), (i % 5 * l, i // 5 * h))
     m = m.resize((round(m.width * .8), round(m.height * .8)), Image.LANCZOS); serre(m).save(S + nom + ".png", optimize=True); b = G[debout].getbbox(); s = "%s: { r: %.3f, x: %.3f, y: %.3f, t: %.3f" % (nom, l / h, (W / 2 - q[0]) / l, (b[3] - H * .012 - q[1]) / h, (b[1] - q[1]) / h)
     if nom == "garde":
@@ -21,6 +21,7 @@ for nom, ton, garde, debout, nb in (("garde", (.86, .84, .86), .95, 6, 15), ("cu
         for i in range(15):
             x, y, z = (-.6, -.3, 1.72) if i == 13 else (-.5, -.12, .62) if i == 14 else (-.62, -.42, 1.12); a = radians(-90 + 15 * i if i < 13 else 0); X, Y = projeter(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a), z, W, H); M.append("[%.1f, %.1f]" % (100 * (X - q[0]) / l, 100 * (Y - q[1]) / h))
         s += ", mains: [" + ", ".join(M) + "]"
+    if nb > 15: s += ", rangs: %d" % (nb // 5)
     print(s + " },")
 x = lire("lanterne"); x = x.crop(x.getbbox()); x.save(S + "lanterne.png", optimize=True); a = np.asarray(x).astype(np.float32); v = (a[..., :1] > 235) & (a[..., 2:3] < 200); a[..., :3] = np.where(v, [52, 44, 62], a[..., :3] * [.55, .55, .7]); Image.fromarray(a.astype(np.uint8)).save(S + "lanterne-eteinte.png", optimize=True)
 x = lire("fleche"); x = x.crop(x.getbbox()); x.save(S + "fleche.png", optimize=True); print("lanterne", round(x.width / x.height, 2))
