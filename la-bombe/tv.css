@@ -24,3 +24,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0f0604;color:#fff;fon
 .rang{border-left:6px solid #8a3412;background:rgba(12,5,3,.75)}.rang.premier{border-color:#ffd36b;color:#ffd36b}
 .coupe{padding-top:8px;background:#8f2a3c}.pause{z-index:9;background:rgba(15,6,4,.94)}
 @media(prefers-reduced-motion:reduce){#bombe *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.rang{border-radius:20px;background:#4f2111;background:linear-gradient(107deg,#4f2111 66%,#381a10 66.3%)}
+.contrainte{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+.contrainte{border-radius:16px}

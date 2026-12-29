@@ -51,3 +51,13 @@ html,body{background:#0e0716}
 @keyframes tombe{0%{opacity:0;transform:translateY(-6rem) scale(1.600)}100%{opacity:1;transform:none}}
 @keyframes frappe{0%{transform:scale(1.250)}60%{transform:scale(.97)}100%{transform:none}}
 @keyframes tremble{25%{transform:translateX(-.25rem) rotate(-.4deg)}75%{transform:translateX(.25rem) rotate(.4deg)}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+#haut span,.reponse,.phrase,.camp,.score{border-radius:1.1rem;background:#331e49;background:linear-gradient(107deg,#331e49 66%,#29193a 66.3%)}
+#minuteur.presse{background:#8f4fd6;background:linear-gradient(107deg,#8f4fd6 66%,#7e46bc 66.3%)}
+.camp.juste.v{background:#1f6b4c;background:linear-gradient(107deg,#1f6b4c 66%,#1b5e43 66.3%)}
+.camp.juste.f,.phrase.fausse{background:#a3283f;background:linear-gradient(107deg,#a3283f 66%,#8f2337 66.3%)}
+.jeton u{background:#fdf0d5}
+.lui .rond{width:8rem;height:8rem;line-height:8rem;font-size:3.8rem}
+.lui b{margin-top:.4rem;font-size:3.2rem;line-height:3.8rem}
+.grand .lui b{font-size:4rem;line-height:4.8rem}
+.reponse{margin-bottom:1rem;padding-top:1rem;padding-bottom:1rem}

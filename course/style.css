@@ -9,7 +9,7 @@ button{touch-action:manipulation}
 .bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 16px);text-align:center}
 .bas p{margin:0;min-height:52px;display:grid;place-items:center;font-weight:600;font-size:17px}
 .vide{display:grid;justify-items:center;gap:16px;width:100%;margin:auto!important;text-align:center}.vide p{margin:0;font-size:18px}
-#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:20px;border:0;border-radius:24px;background:var(--carte);color:#fff;overflow:auto}
+#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:20px;border:0;border-radius:22px;background:var(--carte);color:#fff;overflow:auto}
 #fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
 #fenetre[open]{display:grid;gap:14px}
 .av{display:block;flex:none;width:44px;height:44px}.av .rond{width:100%;height:100%}
@@ -19,13 +19,13 @@ button{touch-action:manipulation}
 .options{display:grid;gap:12px}.options h2{font-size:18px}
 .puces{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .puce{min-height:48px;padding:6px 10px;border:0;border-radius:14px;background:var(--carte);font-weight:600;line-height:1.15;cursor:pointer}
-.puce[aria-pressed=true]{background:#fff;color:var(--nuit)}
-.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.puce[aria-pressed=true]{background:#fdf0d5;color:var(--nuit)}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-radius:16px;background:var(--carte);text-align:left;cursor:pointer}
 .bascule>span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{display:block;color:var(--doux);font-size:14px;line-height:1.3}
-.bascule i{flex:none;width:50px;height:30px;padding:3px;border-radius:15px;background:var(--actif);transition:background .15s}.bascule i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
-.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.bascule i{flex:none;width:50px;height:30px;padding:3px;border-radius:15px;background:var(--actif);transition:background .15s}.bascule i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fdf0d5;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fdf0d5}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
 /* Sans TV */
-.tele{display:grid;gap:14px}.tele>div{display:grid;gap:2px;padding:16px;border-radius:20px;background:var(--carte)}.tele small{color:var(--doux);font-size:15px}.tele b{font-size:21px;line-height:1.25;overflow-wrap:anywhere}.tele .code{font-size:40px;letter-spacing:.1em}
+.tele{display:grid;gap:14px}.tele>div{display:grid;gap:2px;padding:16px;border-radius:16px;background:var(--carte)}.tele small{color:var(--doux);font-size:15px}.tele b{font-size:21px;line-height:1.25;overflow-wrap:anywhere}.tele .code{font-size:40px;letter-spacing:.1em}
 /* Avant le départ */
 .prise{display:grid;place-items:center;height:230px}
 .prise svg{width:min(300px,84%);overflow:visible}.prise .tel{transform-origin:50% 50%;transform-box:fill-box;animation:tourner 2.6s ease-in-out infinite}
@@ -41,10 +41,10 @@ button{touch-action:manipulation}
 .volant button{border:0;padding:0;color:#fff;touch-action:none;cursor:pointer}
 .volant img{pointer-events:none;-webkit-user-drag:none}
 .pouce{display:grid;gap:12px;min-height:0}
-.geste{position:relative;display:grid;place-content:center;justify-items:center;gap:4px;min-height:0;border-radius:32px;background:#ffffff1f;font-weight:700;font-size:20px;line-height:1.1;text-align:center}
+.geste{position:relative;display:grid;place-content:center;justify-items:center;gap:4px;min-height:0;border-radius:16px;background:#ffffff1f;font-weight:700;font-size:20px;line-height:1.1;text-align:center}
 .geste.appuye{background:#ffffff4d}.geste small{font-weight:400;font-size:14px;line-height:1.2;color:#fffffff0;padding:0 8px}
 .geste img{width:min(120px,30vmin);height:min(120px,30vmin);object-fit:contain}
-.geste.plein{background:#fff;color:var(--nuit);animation:gagne .4s cubic-bezier(.3,1.6,.5,1)}.geste.plein small{color:var(--actif)}.geste.plein.appuye{background:#fffffff0}
+.geste.plein{background:#fdf0d5;color:var(--nuit);animation:gagne .4s cubic-bezier(.3,1.6,.5,1)}.geste.plein small{color:var(--actif)}.geste.plein.appuye{background:#fffffff0}
 @keyframes gagne{from{transform:scale(.88)}}
 .geste svg{width:52px;height:52px}
 .fleches{grid-template-columns:1fr 1fr}.petit{grid-template-rows:minmax(0,1fr) 72px}
@@ -52,7 +52,7 @@ button{touch-action:manipulation}
 .infos{display:flex;align-items:baseline;justify-content:center;gap:14px;font-weight:600;font-size:18px}.infos b{font-size:46px;font-weight:800;line-height:1}
 .roue{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center}.roue svg{height:min(46vmin,100%);max-width:100%;will-change:transform}
 .etat{min-height:48px;display:grid;place-items:center;font-weight:600;font-size:17px;line-height:1.2;text-wrap:balance}
-.reglages{display:flex;gap:8px}.reglages button{min-height:44px;padding:0 14px;border-radius:22px;background:#0000003d;font-size:15px;font-weight:600}
+.reglages{display:flex;gap:8px}.reglages button{min-height:44px;padding:0 14px;border-radius:16px;background:#0000003d;font-size:15px;font-weight:600}
 .eclair::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--flash,#fff);animation:flash .45s ease-out both}
 @keyframes flash{from{opacity:.75}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.prise .tel,.geste.plein,.eclair::after{animation:none}.eclair::after{opacity:0}}
@@ -60,13 +60,13 @@ button{touch-action:manipulation}
 .sur-tele,.sur-tele body,.sur-tele .volant{background:none}.sur-tele main.page{visibility:hidden}
 .sur-tele .infos,.sur-tele .roue{visibility:hidden}.sur-tele .etat{min-height:0;padding:6px 14px;border-radius:16px;background:color-mix(in srgb,var(--nuit) 80%,#0000);font-size:15px}.sur-tele .etat:empty{display:none}
 .sur-tele .milieu{gap:8px}.sur-tele .reglages button{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
-.sur-tele .pouce{align-self:end;height:34%}.sur-tele .geste{border-radius:26px;background:color-mix(in srgb,var(--nuit) 40%,#0000)}.sur-tele .geste.appuye{background:color-mix(in srgb,var(--nuit) 80%,#0000)}.sur-tele .geste.plein{background:#ffffffd9}
+.sur-tele .pouce{align-self:end;height:34%}.sur-tele .geste{border-radius:16px;background:color-mix(in srgb,var(--nuit) 40%,#0000)}.sur-tele .geste.appuye{background:color-mix(in srgb,var(--nuit) 80%,#0000)}.sur-tele .geste.plein{background:#ffffffd9}
 .sur-tele .geste small{display:none}.sur-tele .geste{font-size:17px}.sur-tele .geste img{width:64px;height:64px}.sur-tele .petit{grid-template:minmax(0,1fr)/1fr 1.3fr}.sur-tele .petit .objet{order:2}
 /* L'essai du volant, avant le premier départ */
-.volant.essai{z-index:45;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:8px}.essai>b{font-size:20px}.essai canvas{height:100%;max-width:100%;min-height:0;border-radius:24px;background:#ffffff14}
-.rang-essai{display:flex;align-items:center;gap:14px;font-weight:600}.sensib{display:flex;gap:6px}.sensib button{min-height:48px;padding:0 16px;border-radius:24px;background:#ffffff24;font-weight:600;font-size:17px}.sensib [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}.volant.essai .btn.fort{width:auto;min-width:130px;min-height:48px;padding:0 22px;color:#111}
+.volant.essai{z-index:45;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:8px}.essai>b{font-size:20px}.essai canvas{height:100%;max-width:100%;min-height:0;border-radius:16px;background:#ffffff14}
+.rang-essai{display:flex;align-items:center;gap:14px;font-weight:600}.sensib{display:flex;gap:6px}.sensib button{min-height:48px;padding:0 16px;border-radius:16px;background:#ffffff24;font-weight:600;font-size:17px}.sensib [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}.volant.essai .btn.fort{width:auto;min-width:130px;min-height:48px;padding:0 22px;color:#111}
 /* La feuille « La partie » et la pause tournent avec le volant. */
-:has(.volant) .aide-partie>div{grid-template-columns:1fr 1fr;padding:16px 16px 10px;border-radius:32px}:has(.volant) .aide-partie h2,:has(.volant) .aide-partie .lien{grid-column:1/-1}:has(.volant) .aide-partie h2{margin-bottom:2px;font-size:24px}
+:has(.volant) .aide-partie>div{grid-template-columns:1fr 1fr;padding:16px 16px 10px;border-radius:22px}:has(.volant) .aide-partie h2,:has(.volant) .aide-partie .lien{grid-column:1/-1}:has(.volant) .aide-partie h2{margin-bottom:2px;font-size:24px}
 :has(>.volant.debout) .aide-partie{position:fixed;inset:auto;left:50%;top:50%;margin:0;width:min(520px,calc(100vh - 32px));transform:translate(-50%,-50%) rotate(90deg)}:has(>.volant.inverse) .aide-partie{transform:translate(-50%,-50%) rotate(-90deg)}:has(>.volant.debout) .aide-partie>div{max-height:calc(100vw - 20px)}
 :has(>.volant.debout) .aide-pause>div{rotate:90deg}:has(>.volant.debout.inverse) .aide-pause>div{rotate:-90deg}
 /* Mouvements : la place qui change, l'objet qui arrive, le dérapage prêt, les scores qui montent */

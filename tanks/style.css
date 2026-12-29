@@ -7,7 +7,7 @@ h2{margin:0;font-size:24px;font-weight:700;line-height:1.2;text-wrap:balance}
 button{touch-action:manipulation}
 .doux{color:var(--doux)}
 .attente{margin:auto!important;color:var(--doux);font-size:18px;text-align:center;text-wrap:balance}
-#fenetre{width:min(480px,calc(100% - 32px));max-height:86dvh;padding:20px;border:0;border-radius:26px;background:var(--carte);color:#fff;overflow:auto}
+#fenetre{width:min(480px,calc(100% - 32px));max-height:86dvh;padding:20px;border:0;border-radius:22px;background:var(--carte);color:#fff;overflow:auto}
 #fenetre[open]{display:grid;gap:16px}#fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 75%,#0000)}
 .etapes{display:grid;gap:12px;margin:0;padding:0 0 0 1.4em;color:var(--doux)}
 .etapes li{padding-left:4px}.etapes li::marker{color:var(--clair);font-weight:700}.etapes b{color:#fff}
@@ -18,11 +18,11 @@ button{touch-action:manipulation}
 /* Options */
 .options{display:grid;gap:12px}.options h2{font-size:18px}.options p{margin:0}
 .puces{display:flex;flex-wrap:wrap;gap:8px}
-.puce{flex:1 1 auto;min-height:44px;padding:8px 10px;border:2px solid transparent;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puce{flex:1 1 auto;min-height:44px;padding:8px 10px;border:2px solid transparent;border-radius:16px;background:var(--carte);color:var(--doux);cursor:pointer}
 .puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
 .etat-tv{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;border:0;border-radius:16px;background:var(--carte);text-align:left;cursor:pointer}
 .etat-tv span{flex:1}.etat-tv i{width:12px;height:12px;border-radius:50%;background:#ffb52b}.etat-tv.oui i{background:var(--clair)}
-.camps{display:flex;flex-wrap:wrap;gap:8px}.camp{min-height:44px;max-width:100%;padding:8px 16px;border:0;border-radius:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.camps{display:flex;flex-wrap:wrap;gap:8px}.camp{min-height:44px;max-width:100%;padding:8px 16px;border:0;border-radius:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .c0{background:#b04f10}.c1{background:#1f66bd}
 /* Manette : toujours couchée. .debout : l'écran est resté debout (rotation bloquée), c'est la page qui tourne ; .inverse : dans l'autre sens. */
 .en-jeu,.en-jeu body{overflow:hidden;overscroll-behavior:none}
@@ -41,7 +41,7 @@ button{touch-action:manipulation}
 .ma-lent:not([hidden])~.milieu{display:none}
 .milieu{position:absolute;z-index:1;left:50%;top:64px;bottom:12px;width:min(34%,320px);transform:translateX(-50%);display:grid;align-content:center;justify-items:center;gap:12px;text-align:center;pointer-events:none}
 .ma-message{display:grid;gap:4px}.ma-message b{font-size:30px;line-height:1.1}.ma-message span{font-size:17px;line-height:1.25;color:#fffffff0}
-.ma-bonus{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.ma-bonus span{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:24px;background:#0003;font-weight:600;line-height:1.1}.ma-bonus canvas{width:40px;height:40px;flex:none}
+.ma-bonus{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.ma-bonus span{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:16px;background:#0003;font-weight:600;line-height:1.1}.ma-bonus canvas{width:40px;height:40px;flex:none}
 .manette{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;padding:64px var(--d) var(--dessous) var(--g);touch-action:none}
 .ma-zone{position:relative;display:grid;align-items:center;touch-action:none}
 .ma-roule{justify-items:start;padding-left:clamp(14px,5vmax,64px)}.ma-tire{justify-items:end;padding-right:clamp(14px,5vmax,64px)}
@@ -65,7 +65,7 @@ button{touch-action:manipulation}
 .sur-tele,.sur-tele body,.sur-tele .ecran{background:none}.sur-tele main.page{visibility:hidden}
 .sur-tele .mon-tank,.sur-tele .qui,.sur-tele .points,.sur-tele .ma-bonus,.sur-tele .ma-mot,.sur-tele .ecran:not([data-phase=jeu]) .ma-message{display:none}
 .sur-tele .sortie{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
-.sur-tele .milieu{top:auto}.sur-tele .ma-message{padding:8px 18px;border-radius:18px;background:color-mix(in srgb,var(--nuit) 80%,#0000)}.sur-tele .ma-message:empty{display:none}.sur-tele .ma-message b{font-size:20px}.sur-tele .ma-message span{font-size:15px}
+.sur-tele .milieu{top:auto}.sur-tele .ma-message{padding:8px 18px;border-radius:16px;background:color-mix(in srgb,var(--nuit) 80%,#0000)}.sur-tele .ma-message:empty{display:none}.sur-tele .ma-message b{font-size:20px}.sur-tele .ma-message span{font-size:15px}
 .sur-tele .ma-roule,.sur-tele .ma-tire{padding:0 8px}.sur-tele .ma-base,.sur-tele .ma-tir{width:140px;height:140px;margin:0 0 14px;align-self:end}.sur-tele .ma-base{background:#ffffff2b}
 .sur-tele .ma-canon{width:100px;height:100px;opacity:.8}.sur-tele .ma-pouce{width:70px;height:70px;opacity:.85}.sur-tele .manette{opacity:.75}.sur-tele .manette[data-mode=pause]{opacity:.2}
 /* Fin */
@@ -74,17 +74,17 @@ button{touch-action:manipulation}
 .bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 16px);text-align:center}
 /* Le choix du tank, entre les manches, et le bouton du pouvoir */
 .ma-types{display:flex;gap:8px;pointer-events:auto}.ma-types[hidden]{display:none}
-.ma-types button{display:grid;align-content:center;gap:2px;width:104px;min-height:76px;padding:8px 4px;border:0;border-radius:20px;background:#ffffff1f;color:#fff;font-family:inherit;line-height:1.15;text-align:center;cursor:pointer}.ma-types b{font-size:18px}.ma-types small{font-size:14px;color:var(--doux)}
-.ma-types [aria-pressed=true]{background:#fff;color:#111}.ma-types [aria-pressed=true] small{color:#444}
+.ma-types button{display:grid;align-content:center;gap:2px;width:104px;min-height:76px;padding:8px 4px;border:0;border-radius:16px;background:#ffffff1f;color:#fff;font-family:inherit;line-height:1.15;text-align:center;cursor:pointer}.ma-types b{font-size:18px}.ma-types small{font-size:14px;color:var(--doux)}
+.ma-types [aria-pressed=true]{background:#fdf0d5;color:#111}.ma-types [aria-pressed=true] small{color:#444}
 .ma-pouvoir{position:absolute;right:calc(clamp(14px,5vmax,64px) + 172px + var(--d));bottom:calc(20px + var(--dessous));display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#ffffff24;box-shadow:inset 0 0 0 3px #ffffff40;font-weight:600;font-size:17px;touch-action:none;cursor:pointer}
 .ma-pouvoir::before{content:"";position:absolute;inset:0;border-radius:50%;background:#000a;opacity:0}.ma-pouvoir.charge::before{animation:pouvoir var(--recharge) linear}
 @keyframes pouvoir{from{transform:none;opacity:1}to{transform:scale(0);opacity:1}}
-.ma-pouvoir.tenu{background:#fff;color:#111}.manette[data-mode=avion] .ma-pouvoir,.manette[data-mode=pause] .ma-pouvoir{display:none}.ma-pmot{position:relative}
+.ma-pouvoir.tenu{background:#fdf0d5;color:#111}.manette[data-mode=avion] .ma-pouvoir,.manette[data-mode=pause] .ma-pouvoir{display:none}.ma-pmot{position:relative}
 .sur-tele .ma-pouvoir{right:160px;bottom:14px;width:68px;height:68px;font-size:15px;background:#0009}
-.sur-tele .ma-types button{background:color-mix(in srgb,var(--nuit) 88%,#0000);min-height:64px;width:96px}.sur-tele .ma-types [aria-pressed=true]{background:#fff}
+.sur-tele .ma-types button{background:color-mix(in srgb,var(--nuit) 88%,#0000);min-height:64px;width:96px}.sur-tele .ma-types [aria-pressed=true]{background:#fdf0d5}
 /* La page tournée : la feuille « La partie », la pause et les astuces tournent aussi. */
 .debout.en-jeu .aide-partie{position:fixed;inset:auto;left:50%;top:50%;margin:0;width:min(480px,calc(100vh - 32px));transform:translate(-50%,-50%) rotate(90deg)}.debout.inverse.en-jeu .aide-partie{transform:translate(-50%,-50%) rotate(-90deg)}
-.en-jeu .aide-partie>div{padding-bottom:12px;border-radius:32px}.debout.en-jeu .aide-partie>div{max-height:calc(100vw - 20px)}
+.en-jeu .aide-partie>div{padding-bottom:12px;border-radius:22px}.debout.en-jeu .aide-partie>div{max-height:calc(100vw - 20px)}
 .debout.en-jeu .aide-pause>div{rotate:90deg}.debout.inverse.en-jeu .aide-pause>div{rotate:-90deg}
 .en-jeu .aide-bulle{bottom:auto;top:62px}.debout.en-jeu .aide-bulle{left:calc(100% - 96px);top:50%;translate:-50% -50%;rotate:90deg;max-width:70vh}.debout.inverse.en-jeu .aide-bulle{left:96px;rotate:-90deg}
 @media(max-width:700px) and (orientation:landscape){.ma-types button{width:92px}}

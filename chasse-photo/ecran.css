@@ -137,3 +137,9 @@ html,body{background:#1a0d00}
 #coupure{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:1.4rem;background:#8f2a3c;text-align:center;font-size:2.4rem}
 
 @media(prefers-reduced-motion:reduce){*{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}.confettis{display:none}}
+/* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
+.equipes span,.cadre,.album,.vignette{border-radius:1.1rem;background:#64420d;background:linear-gradient(107deg,#64420d 66%,#462d05 66.3%)}
+.titre-gagne{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1d1408}
+.titre-gagne,.salle-carre{border-radius:1.1rem}
+.vignette{border-radius:.8rem}
+.place-bloc{border-radius:1.1rem 1.1rem 0 0}
