@@ -22,3 +22,15 @@ Demande : rien ne bouge, seules les lumières et le ciel changent, en dégradé 
 - Les trois images ont exactement le même dessin, celui de la nuit. `source/decor-loup/4-meme-dessin.py` reporte dessus les couleurs de l'attaque et du matin. Refaire une lumière : repasser par ce script, jamais une image dessinée à part.
 - La lumière part de la lune ou du soleil (calque `.halo`), puis gagne tout le village, en 6 secondes environ.
 - Sur la TV, `poser` (tv.js) efface l'ancienne scène pendant que la nouvelle arrive, et ne redessine rien si rien n'a changé. Sur le téléphone, `effacer` et `venir` (jeu.js) font pareil ; pas d'ancienne scène qui s'efface sur un téléphone partagé, pour ne rien montrer de secret.
+
+## Le village vivant
+
+Demande : faire vivre l'image, en style pion. `decor.js` et `decor.css` servent à la TV et au téléphone.
+
+- Toujours : le moulin tourne, le seau du puits monte et descend. Les ailes ont été effacées des trois images (`5-moulin.py`) et redessinées à part.
+- Jour : fermier, boulangère, forgeron, porteuse d'eau, enfant qui court après sa poule, moutons, oiseaux.
+- Nuit : ombres de loups, veilleur à la lanterne, chat, hibou, chauves-souris, ombre à une fenêtre.
+- Attaque : des loups arrivent des deux côtés, d'autres hurlent.
+- Les habitants sont toujours les mêmes et ne dépendent jamais des rôles : le décor ne trahit personne.
+- Modèles : `source/objets-3d/vie.py`, puis `source/decor-loup/6-vie.py`. Les places sont en % de l'image, dans `PLANS`.
+- 60 images par seconde sur TV et téléphone simulés ralentis 4 fois. Pas essayé sur un vrai appareil.
