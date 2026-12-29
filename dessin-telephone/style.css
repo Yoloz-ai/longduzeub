@@ -1,5 +1,5 @@
 /* Dessin téléphoné. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css et studio.css. */
-:root{--teinte:#8a3565;--nuit:#170811;--carte:#331526;--actif:#5c2a46;--doux:#dbb9cb;--clair:#f6b8d7;--vif:#d84f9c;--vif-ombre:#be4689;--sur-vif:#fff}
+:root{--teinte:#8a3565;--nuit:#170811;--carte:#331526;--actif:#5c2a46;--doux:#dbb9cb;--clair:#f6b8d7;--vif:#d2368e;--vif-ombre:#b9307d;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 main.page.dessine:has(>#scene){height:100vh;height:100dvh;padding-bottom:max(12px,var(--bas))}
 #scene{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}

@@ -1,5 +1,5 @@
 /* Bataille de tanks, sur les téléphones. Les bases (marges, en-tête, .btn, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#4a5530;--nuit:#0f1208;--carte:#222718;--actif:#3c432a;--doux:#c5c9bd;--clair:#c9d3b5;--vif:#6d8a2c;--vif-ombre:#607927;--sur-vif:#fff}
+:root{--teinte:#4a5530;--nuit:#0f1208;--carte:#222718;--actif:#3c432a;--doux:#c5c9bd;--clair:#c9d3b5;--vif:#647f29;--vif-ombre:#587024;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:16px;padding-bottom:calc(12px + var(--bas))}
 #scene>*,#scene p,#scene h2,#fenetre>*{margin:0}

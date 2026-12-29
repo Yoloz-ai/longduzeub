@@ -1,5 +1,5 @@
 /* Dessin en direct. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#33457f;--nuit:#0a1020;--carte:#1b233b;--actif:#303d66;--doux:#bfc7dc;--clair:#bacdfe;--vif:#4f6fe0;--vif-ombre:#4662c5;--sur-vif:#fff}
+:root{--teinte:#33457f;--nuit:#0a1020;--carte:#1b233b;--actif:#303d66;--doux:#bfc7dc;--clair:#bacdfe;--vif:#4e6ee0;--vif-ombre:#4561c5;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:max(12px,var(--bas))}
 #scene{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 #scene>*,#fenetre>*{margin:0}

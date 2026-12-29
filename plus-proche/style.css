@@ -1,5 +1,5 @@
 /* Le plus proche gagne, côté téléphone. Les bases viennent de ../commun/base.css. */
-:root{--teinte:#8f2236;--nuit:#21070a;--carte:#3d171b;--actif:#68272f;--doux:#e0bebf;--clair:#feb9bc;--vif:#e0405c;--vif-ombre:#c53851;--sur-vif:#fff}
+:root{--teinte:#8f2236;--nuit:#21070a;--carte:#3d171b;--actif:#68272f;--doux:#e0bebf;--clair:#feb9bc;--vif:#de314f;--vif-ombre:#c32b46;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;gap:16px}
 #scene>*,#fenetre>*{margin:0}

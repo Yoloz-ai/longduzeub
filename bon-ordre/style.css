@@ -1,5 +1,5 @@
 /* Le bon ordre, côté téléphone. Les bases (marges, en-tête, .btn, .liste) viennent de ../commun/base.css. */
-:root{--teinte:#b7603a;--nuit:#200902;--carte:#3b1a0c;--actif:#652d13;--doux:#ddc0b4;--clair:#febca1;--degrade:linear-gradient(#9b4720,#9b4720);--vif:#d9602a;--vif-ombre:#bf5425;--sur-vif:#fff}
+:root{--teinte:#b7603a;--nuit:#200902;--carte:#3b1a0c;--actif:#652d13;--doux:#ddc0b4;--clair:#febca1;--degrade:linear-gradient(#9b4720,#9b4720);--vif:#c45423;--vif-ombre:#ac4a1f;--sur-vif:#fff}
 main.page:has(>#scene){display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:480px;padding-bottom:0}
 #scene{flex:1;display:flex;flex-direction:column;min-height:0}
 #scene>*,#fenetre>*{margin:0}

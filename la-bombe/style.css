@@ -1,5 +1,5 @@
 /* La bombe. Les bases (marges, en-tête, .btn, .liste) viennent de ../commun/base.css et studio.css. */
-:root{--teinte:#8a3412;--nuit:#130805;--carte:#2b1610;--actif:#57281a;--doux:#d6c2b8;--clair:#ffb98f;--chaud:#a83c10;--vif:#e0571c;--vif-ombre:#c54d19;--sur-vif:#fff}
+:root{--teinte:#8a3412;--nuit:#130805;--carte:#2b1610;--actif:#57281a;--doux:#d6c2b8;--clair:#ffb98f;--chaud:#a83c10;--vif:#ca4f19;--vif-ombre:#b24616;--sur-vif:#fff}
 /* Tout l'écran s'allume chez celui qui a la bombe. */
 .chaud{--nuit:var(--chaud);--carte:#8a2e0a;--actif:#6b2206;--doux:#ffe4d6}
 html,body{transition:background-color .18s}

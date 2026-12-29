@@ -40,4 +40,4 @@ html,body{background:#041316}
 @keyframes halo{0%{opacity:.5;transform:scale(.9)}100%{opacity:1;transform:scale(1.080)}}
 /* Formes simples : plaques unies au pan coupé, choix en crème (voir tele/formes.css) */
 #haut span,.urne,.score{border-radius:1.1rem;background:#113c41;background:linear-gradient(107deg,#113c41 66%,#103034 66.3%)}
-#minuteur.presse{background:#12889a;background:linear-gradient(107deg,#12889a 66%,#107888 66.3%)}
+#minuteur.presse{background:#118294;background:linear-gradient(107deg,#118294 66%,#0f7282 66.3%)}

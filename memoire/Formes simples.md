@@ -9,7 +9,7 @@ Habillage des écrans des 20 jeux, dans le même dessin que le village du [[Déc
 
 ## Les fichiers
 - Loup-garou : `loup-garou/formes.css` (téléphone) et `loup-garou/formes-tv.css` (TV). Sur la TV, chaque joueur est sur une plaque, pour lire son nom devant les maisons.
-- Les autres, téléphone : `commun/formes.css`, chargé en dernier. Chaque jeu règle `--vif`, `--vif-ombre` et `--sur-vif` au début de son `style.css` ; les autres couleurs se calculent avec `--teinte` et `--carte`.
+- Les autres, téléphone : `commun/formes.css`, chargé en dernier. Chaque jeu règle `--vif`, `--vif-ombre` et `--sur-vif` au début de son `style.css` ; les autres couleurs se calculent avec `--teinte` et `--carte`. Sous du texte blanc, `--vif` garde un contraste d'au moins 4,5.
 - Les autres, TV : `tele/formes.css`, chargé en dernier. Les TV anciennes n'ont pas de variables : les couleurs de chaque jeu sont en dur, dans le bloc « Formes simples » à la fin de son `tv.css` ou `ecran.css`. Changer une couleur dans `style.css` ne change donc pas la TV.
 - L'ancien nom de police « Host Grotesk » donne aussi Outfit dans ces pages : les textes dessinés par le code suivent.
 - Nouveau jeu : charger ces deux feuilles en dernier, régler les trois couleurs, ajouter le bloc TV.
