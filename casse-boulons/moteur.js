@@ -11,38 +11,36 @@ var Moteur = (function () {
 
   // v : vitesse au plus fort (par pas), g : poids du tir, r : grosseur, deg : dégâts, ray : portée du souffle, pousse : recul, pause : tours d'attente.
   var ARMES = {
-    saut: { nom: "Saut", aide: "Bouge, esquive, attrape un bonus.", genre: "saut", v: 15.2, icone: "saut" },
-    missile: { nom: "Missile", aide: "Explose au premier choc.", v: 21, g: 1, r: 9, deg: 26, ray: 95, pousse: 8.5, icone: "missile" },
-    toasts: { nom: "Double toast", aide: "Deux tartines d'un coup.", v: 20, g: 1, r: 10, deg: 21, ray: 85, pousse: 7, n: 2, reglages: [["Serré", .07], ["Large", .2]], pause: 2, icone: "toast" },
-    brule: { nom: "Toast cramé", aide: "Lourd, lent, énorme explosion.", v: 16, g: 1.15, r: 15, deg: 44, ray: 160, pousse: 12, pause: 4, icone: "brule" },
-    glacon: { nom: "Glaçon", aide: "Gèle : pas de saut au tour suivant.", v: 21, g: 1, r: 12, deg: 24, ray: 105, pousse: 6, effet: "glace", pause: 3, icone: "glacon" },
-    porte: { nom: "Porte blindée", aide: "Presque aucun dégât ni recul ce tour-ci.", genre: "bouclier", pause: 3, icone: "bouclier" },
-    trou: { nom: "Trou noir", aide: "Aspire tout le monde, puis explose.", v: 18, g: 1, r: 12, deg: 30, ray: 130, pousse: 10, trou: 1, pause: 4, icone: "trou" },
-    refoule: { nom: "Refoulement", aide: "Repousse très fort tout autour de toi.", genre: "onde", deg: 14, ray: 235, pousse: 21, pause: 2, icone: "onde" },
-    jet: { nom: "Jet de vapeur", aide: "File tout droit, sans retomber.", v: 25, fixe: 1, g: 0, r: 9, deg: 32, ray: 75, pousse: 12, pause: 2, icone: "jet" },
-    the: { nom: "Thé empoisonné", aide: "10 dégâts par tour pendant 3 tours.", v: 19, g: 1, r: 12, deg: 8, ray: 130, pousse: 3, effet: "poison", pause: 4, icone: "the" },
-    essorage: { nom: "Essorage", aide: "Fonce et percute les autres.", genre: "charge", v: 19, deg: 26, pousse: 11, pause: 2, icone: "charge" },
-    chaussettes: { nom: "Chaussettes", aide: "Cinq chaussettes qui rebondissent.", v: 18, g: 1, r: 9, deg: 14, ray: 70, pousse: 5, n: 5, ecart: .16, meche: 75, rebond: .6, pause: 4, icone: "chaussette" },
-    rafale: { nom: "Rafale", aide: "Trois tirs à la suite.", v: 23, g: .8, r: 7, deg: 17, ray: 70, pousse: 5, suite: 3, pause: 2, icone: "rafale" },
-    envol: { nom: "Envol", aide: "Un saut géant qui secoue à l'arrivée.", genre: "envol", v: 23, deg: 20, ray: 140, pousse: 11, pause: 3, icone: "envol" },
-    tetu: { nom: "Missile têtu", aide: "Cherche tout seul le robot le plus proche.", v: 12, fixe: 1, g: 0, r: 10, deg: 30, ray: 90, pousse: 7, guide: 1, pause: 4, icone: "tetu" },
-    mine: { nom: "Mine réveil", aide: "Reste posée et sonne quand on approche.", v: 15, g: 1, r: 11, deg: 40, ray: 130, pousse: 13, mine: 1, pause: 2, icone: "mine" },
-    ondes: { nom: "Ondes", aide: "Traverse les murs.", v: 17, fixe: 1, g: 0, r: 13, deg: 21, ray: 72, pousse: 6, perce: 1, pause: 3, icone: "ondes" },
-    popcorn: { nom: "Pop-corn", aide: "Rebondit, explose, et recommence en petit.", v: 18, g: 1, r: 12, deg: 20, ray: 95, pousse: 7, rebond: .5, eclats: 5, reglages: [["1 s", 60], ["2 s", 120], ["3 s", 180]], pause: 3, icone: "popcorn" },
+    saut: { nom: "Saut", aide: "Bouge, esquive, attrape un bonus.", genre: "saut", v: 15.2 },
+    missile: { nom: "Missile", aide: "Explose au premier choc.", v: 21, g: 1, r: 9, deg: 26, ray: 95, pousse: 8.5 },
+    braises: { nom: "Double braise", aide: "Deux boules de lave d'un coup.", v: 20, g: 1, r: 10, deg: 21, ray: 85, pousse: 7, n: 2, reglages: [["Serré", .07], ["Large", .2]], pause: 2 },
+    meteore: { nom: "Météore", aide: "Lourd, lent, énorme explosion.", v: 16, g: 1.15, r: 15, deg: 44, ray: 160, pousse: 12, pause: 4 },
+    bloc: { nom: "Bloc de glace", aide: "Gèle : pas de saut au tour suivant.", v: 21, g: 1, r: 12, deg: 24, ray: 105, pousse: 6, effet: "glace", pause: 3 },
+    egide: { nom: "Bouclier", aide: "Presque aucun dégât ni recul ce tour-ci.", genre: "bouclier", pause: 3 },
+    trou: { nom: "Trou noir", aide: "Aspire tout le monde, puis explose.", v: 18, g: 1, r: 12, deg: 30, ray: 130, pousse: 10, trou: 1, pause: 4 },
+    blizzard: { nom: "Blizzard", aide: "Repousse très fort tout autour de toi.", genre: "onde", deg: 14, ray: 235, pousse: 21, pause: 2 },
+    faille: { nom: "Faille", aide: "Tu réapparais là où elle tombe, et ça souffle les voisins.", v: 21, g: 1, r: 11, deg: 16, ray: 130, pousse: 13, saute: 1, pause: 3 },
+    jet: { nom: "Arc électrique", aide: "File tout droit, sans retomber.", v: 25, fixe: 1, g: 0, r: 9, deg: 32, ray: 75, pousse: 12, pause: 2 },
+    venin: { nom: "Crachat toxique", aide: "10 dégâts par tour pendant 3 tours.", v: 19, g: 1, r: 12, deg: 8, ray: 130, pousse: 3, effet: "poison", pause: 4 },
+    belier: { nom: "Charge", aide: "Fonce, corne en avant, et percute les autres.", genre: "charge", v: 19, deg: 26, pousse: 11, pause: 2 },
+    chaussettes: { nom: "Billes", aide: "Cinq billes qui rebondissent.", v: 18, g: 1, r: 9, deg: 14, ray: 70, pousse: 5, n: 5, ecart: .16, meche: 75, rebond: .6, pause: 4 },
+    rafale: { nom: "Rafale", aide: "Trois tirs à la suite.", v: 23, g: .8, r: 7, deg: 17, ray: 70, pousse: 5, suite: 3, pause: 2 },
+    envol: { nom: "Saut du crapaud", aide: "Un bond géant qui secoue à l'arrivée.", genre: "envol", v: 23, deg: 20, ray: 140, pousse: 11, pause: 3 },
+    tetu: { nom: "Missile têtu", aide: "Cherche tout seul le robot le plus proche.", v: 12, fixe: 1, g: 0, r: 10, deg: 30, ray: 90, pousse: 7, guide: 1, pause: 4 },
+    mine: { nom: "Mine", aide: "Reste posée et explose quand on approche.", v: 15, g: 1, r: 11, deg: 40, ray: 130, pousse: 13, mine: 1, pause: 2 },
+    rugit: { nom: "Rugissement", aide: "Une onde qui traverse les murs.", v: 17, fixe: 1, g: 0, r: 13, deg: 21, ray: 72, pousse: 6, perce: 1, pause: 3 },
+    popcorn: { nom: "Boule de foudre", aide: "Rebondit, explose, et recommence en petit.", v: 18, g: 1, r: 12, deg: 20, ray: 95, pousse: 7, rebond: .5, eclats: 5, reglages: [["1 s", 60], ["2 s", 120], ["3 s", 180]], pause: 3 },
     eclat: { v: 1, g: 1, r: 6, deg: 9, ray: 52, pousse: 4 },
     auto: { deg: 18, ray: 125, pousse: 10 },
     bombe: { nom: "Frappe aérienne", v: 1, g: 1, r: 13, deg: 24, ray: 100, pousse: 9 }
   };
   // pv : points de vie. poids : un lourd recule moins et saute moins haut. precision : longueur de la ligne de visée, en pas de calcul.
   var ROBOTS = {
-    tartine: { nom: "Tartine", objet: "le grille-pain", pv: 100, poids: 1, precision: 26, armes: ["toasts", "brule"] },
-    givre: { nom: "Givré", objet: "le frigo", pv: 130, poids: 1.45, precision: 17, armes: ["glacon", "porte"] },
-    siphon: { nom: "Siphon", objet: "l'aspirateur", pv: 100, poids: .95, precision: 28, armes: ["trou", "refoule"] },
-    sifflette: { nom: "Sifflette", objet: "la bouilloire", pv: 108, poids: .92, precision: 32, armes: ["jet", "the"] },
-    essor: { nom: "Essor", objet: "la machine à laver", pv: 115, poids: 1.35, precision: 19, armes: ["essorage", "chaussettes"] },
-    mistral: { nom: "Mistral", objet: "le ventilateur", pv: 110, poids: .92, precision: 38, armes: ["rafale", "envol"] },
-    bip: { nom: "Bip", objet: "le réveil", pv: 106, poids: .88, precision: 30, armes: ["tetu", "mine"] },
-    ding: { nom: "Ding", objet: "le micro-ondes", pv: 100, poids: 1.08, precision: 23, armes: ["ondes", "popcorn"] }
+    fournaise: { nom: "Fournaise", objet: "la forge du volcan", pv: 112, poids: 1.2, precision: 23, armes: ["braises", "meteore"] },
+    givral: { nom: "Givral", objet: "le mammouth de glace", pv: 122, poids: 1.4, precision: 18, armes: ["bloc", "blizzard"] },
+    neant: { nom: "Néant", objet: "la machine du vide", pv: 100, poids: .95, precision: 30, armes: ["trou", "faille"] },
+    crapule: { nom: "Crapule", objet: "le crapaud toxique", pv: 106, poids: .9, precision: 27, armes: ["venin", "envol"] },
+    bourrin: { nom: "Bourrin", objet: "le rhinocéros blindé", pv: 120, poids: 1.35, precision: 20, armes: ["belier", "rugit"] }
   };
   var BONUS = { soin: "Trousse de soin", recharge: "Recharge", punch: "Dégâts +50 %", armure: "Armure", poison: "Fiole de poison", glace: "Fiole de glace" }, SORTES = ["soin", "soin", "recharge", "punch", "armure", "poison", "glace"];
   var SEC = 11; // à partir de ce tour, le niveau monte ou les frappes n'arrêtent plus
@@ -159,7 +157,7 @@ var Moteur = (function () {
       if (v > 9 && !a.charge && !b.charge) { A = a.vy > b.vy ? b : a; blesser(S, A, 10, A === a ? b.id : a.id); S.ev.push({ t: "choc", id: A.id, x: A.x, y: A.y - R, f: v }); }
     }
   }
-  function percuter(S, a, b, dx, dy) { var A = ARMES.essorage, D = doux(S.E); if (!a.charge || a.vus[b.id]) return; a.vus[b.id] = 1; b.par = a.id; b.vx += dx * A.pousse * D / ROBOTS[b.type].poids; b.vy += dy * A.pousse * D / ROBOTS[b.type].poids - 4; b.dort = false; if (a.fiole) { if (a.fiole === "poison") { b.poison = 3; b.emp = a.id; } else b.gel = 2; a.fiole = ""; } blesser(S, b, A.deg * (a.punch ? 1.5 : 1), a.id); S.ev.push({ t: "percute", x: b.x, y: b.y }); }
+  function percuter(S, a, b, dx, dy) { var A = ARMES.belier, D = doux(S.E); if (!a.charge || a.vus[b.id]) return; a.vus[b.id] = 1; b.par = a.id; b.vx += dx * A.pousse * D / ROBOTS[b.type].poids; b.vy += dy * A.pousse * D / ROBOTS[b.type].poids - 4; b.dort = false; if (a.fiole) { if (a.fiole === "poison") { b.poison = 3; b.emp = a.id; } else b.gel = 2; a.fiole = ""; } blesser(S, b, A.deg * (a.punch ? 1.5 : 1), a.id); S.ev.push({ t: "percute", x: b.x, y: b.y }); }
 
   function voler(S, t) {
     var E = S.E, A = ARMES[t.arme], k, i, b, dx, dy, d, c, vn, m; t.age++;
@@ -182,7 +180,8 @@ var Moteur = (function () {
     return !(t.x < -300 || t.x > W + 300 || t.y > H + 80 || t.age > 420);
   }
   function fin(S, t) {
-    var A = ARMES[t.arme], i; if (A.trou) { S.trous.push({ x: t.x, y: t.y, de: t.de, n: 66, fiole: t.fiole }); S.ev.push({ t: "trou", x: t.x, y: t.y }); return; }
+    var A = ARMES[t.arme], i, b, c; if (A.trou) { S.trous.push({ x: t.x, y: t.y, de: t.de, n: 66, fiole: t.fiole }); S.ev.push({ t: "trou", x: t.x, y: t.y }); return; }
+    if (A.saute && (b = trouver(S.E, t.de)) && b.vif) { S.ev.push({ t: "porte", x: b.x, y: b.y }); b.x = t.x; b.y = t.y - 12; for (i = 0; i < 8 && (c = contact(S.E, b.x, b.y, R)); i++) { b.x += c.x * c.d; b.y += c.y * c.d; } b.vx = b.vy = 0; b.dort = false; b.repos = 0; S.ev.push({ t: "porte", x: b.x, y: b.y }); boum(S, t.x, t.y, t.arme, t.de, { sauf: t.de, fiole: t.fiole }); return; }
     boum(S, t.x, t.y, t.arme, t.de, { fiole: t.fiole }); if (A.eclats) for (i = 0; i < A.eclats; i++) S.tirs.push({ x: t.x, y: t.y - 10, vx: (i - (A.eclats - 1) / 2) * 3 + hasard(S.E) - .5, vy: -8 - hasard(S.E) * 3, arme: "eclat", de: t.de, age: 0, meche: 0 });
   }
 

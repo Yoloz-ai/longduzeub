@@ -14,7 +14,7 @@ var Film = (function () {
   function creer(toile, o) {
     var d = Dessin.creer(toile), S = null, e = null, cle = "", debut = 0, F = { E: null, cam: null }, vx = toile.getContext("2d");
     function bruit(ev) {
-      var b = BRUITS[ev.t]; if (!o.son) return; if (ev.t === "boum") o.son("explosion", { volume: Math.min(1, .35 + ev.ray / 220), vitesse: 1.25 - ev.ray / 400 }); else if (ev.t === "tir") o.son(ev.arme === "jet" || ev.arme === "ondes" ? "elan" : "tir", { volume: .35 }); else if (ev.t === "agit") { if (ev.arme === "saut" || ev.arme === "envol") o.son("ressort", { volume: .35 }); else if (ev.arme === "porte") o.son("porte", { volume: .5 }); else if (ev.arme === "essorage") o.son("elan", { volume: .8 }); } else if (ev.t === "ko") o.son(ev.comment === "casse" ? "explosion" : "largage", { volume: .9 }); else if (b && !(ev.t === "choc" && ev.f < 7)) o.son(b[0], { volume: b[1] });
+      var b = BRUITS[ev.t]; if (!o.son) return; if (ev.t === "boum") o.son("explosion", { volume: Math.min(1, .35 + ev.ray / 220), vitesse: 1.25 - ev.ray / 400 }); else if (ev.t === "tir") o.son(ev.arme === "jet" || ev.arme === "rugit" ? "elan" : "tir", { volume: .35 }); else if (ev.t === "agit") { if (ev.arme === "saut" || ev.arme === "envol") o.son("ressort", { volume: .35 }); else if (ev.arme === "egide") o.son("porte", { volume: .5 }); else if (ev.arme === "belier") o.son("elan", { volume: .8 }); } else if (ev.t === "ko") o.son(ev.comment === "casse" ? "explosion" : "largage", { volume: .9 }); else if (b && !(ev.t === "choc" && ev.f < 7)) o.son(b[0], { volume: b[1] });
     }
     function finir() { S = null; F.E = e.apres; if (o.fini) o.fini(e); }
     F.joue = function () { return !!S; };
