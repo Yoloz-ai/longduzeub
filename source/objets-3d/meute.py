@@ -1,0 +1,68 @@
+# La meute du village, en vraie 3D et en aplats comme vie.py : python meute.py 640 760 32 [noms]  -> out/plat/<nom>.png
+# Un loup en morceaux, même cadrage pour tous : meute-corps, meute-queue0-4 (de profil à face), meute-tete0-24 : 0-12 il tourne la tête de profil (vers la gauche) à face, 13-18 il lève le museau et hurle, 19-24 il baisse le nez et renifle.
+import vie as V,styles as T,studio as A
+from studio import *
+# Les couleurs de la carte du loup-garou. Les trois sont pareils exprès : un loup blanc ou un loup noir dans la meute ne doit pas se deviner.
+F,F2,C,OE='#5b6da6','#36426f','#d5daea','#ffb01f'
+m=lambda c:V.plat(c)
+def lum(c):return V.plat(c,emit=4)
+def touffe(r,h,p,rot,c,plat=.7):lathe([(r,-.08),(r*.8,h*.35),(r*.35,h*.75),(.001,h)],(0,0,0),m(c),24,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,p,1,O[-1:])
+# La tête regarde vers -x. gueule : ouverture en degrés.
+def tete(gueule=0):
+    f,f2,c,n,iv=m(F),m(F2),m(C),m('#170810'),m('#f3e6d2')
+    sph(.42,(0,0,0),f,(1.02,.92,.95))
+    for s in(1,-1):sph(.2,(-.16,s*.24,-.1),f,(1.1,.8,.95));touffe(.15,.44,(.02,s*.3,-.16),(R(s*-118),0,R(s*24)),F2);touffe(.13,.36,(-.08,s*.27,-.28),(R(s*-146),0,R(s*18)),F2)
+    # le museau et la truffe
+    lathe([(.001,-.06),(.235,0),(.2,.22),(.135,.48),(.1,.58),(.001,.62)],(0,0,0),f,32,lambda x,y,z:(x*.86,y,z),sub=2);group((0,-pi/2-R(4),0),(-.24,0,.02),1,O[-1:])
+    lathe([(.001,-.02),(.2,.04),(.165,.26),(.115,.5),(.001,.58)],(0,0,0),c,32,lambda x,y,z:(x*.6,y,z),sub=2);group((0,-pi/2,0),(-.27,0,-.065),1,O[-1:])
+    sph(.085,(-.85,0,.075),n,(.9,1.15,.85))
+    # la mâchoire du bas, sa langue et les crocs
+    k=len(O);lathe([(.001,0),(.16,.02),(.12,.26),(.075,.42),(.001,.47)],(0,0,0),f2,32,lambda x,y,z:(x*.55,y,z),sub=2);group((0,-pi/2,0),(0,0,0),1,O[-1:])
+    if gueule:sph(.1,(-.22,0,.065),m('#d1455a'),(2,.8,.35))
+    for s in(1,-1):lathe([(.026,0),(.016,.06),(.001,.11)],(-.38,s*.055,.03),iv,12)
+    group((0,-R(gueule),0),(-.25,0,-.15),1,O[k:])
+    for x,y,l in((-.74,.075,.14),(-.6,.115,.1),(-.48,.14,.085)):
+        for s in(1,-1):lathe([(.03,0),(.018,l*.55),(.001,l)],(0,0,0),iv,12);group((pi,0,0),(x,s*y,-.09),1,O[-1:])
+    # les oreilles
+    for s in(1,-1):
+        k=len(O);lathe([(.19,-.08),(.17,.1),(.09,.36),(.001,.52)],(0,0,0),f,28,lambda x,y,z:(x*.5,y,z),sub=2);lathe([(.12,0),(.1,.12),(.05,.3),(.001,.4)],(-.06,0,0),c,28,lambda x,y,z:(x*.4-.045,y,z),sub=2);group((R(-s*17),R(12),R(s*-14)),(.08,s*.23,.3),1,O[k:])
+    # les yeux : une amande lumineuse sous un sourcil sombre, méchant
+    for s in(1,-1):
+        sph(.1,(0,0,0),n,(.5,1.2,.72));sph(.082,(-.022,0,-.006),lum(OE),(.5,1.12,.62));sph(.03,(-.056,.0,-.004),n,(.5,.5,1.5));sph(.1,(-.005,0,.07),f2,(.62,1.5,.4));group((R(s*24),0,R(-s*38)),(-.335,s*.2,.13),1,O[-4:])
+def crin():   # la crinière, à l'arrière du cou
+    for a,z,h in((0,.2,.42),(22,.02,.46),(-22,.02,.46),(0,-.18,.44),(42,-.2,.4),(-42,-.2,.4)):touffe(.17,h,(.26*cos(R(a)),.26*sin(R(a)),z),(0,R(112),R(a)),F2)
+def corps(k=1):
+    T.corps(F)
+    if k>.05:
+        for i in range(11):a=2*pi*i/11;touffe(.12*k,.34*k,(.2*cos(a),.2*sin(a),1.12),(0,R(148),a),C if cos(a)<-.5 else F2)
+def queue():
+    P=[(.42,0,.14),(.72,0,.16),(1.0,0,.42),(1.04,0,.82),(.9,0,1.08)]
+    for q,r,c in((P[:4],(.07,.15,.2,.165),F2),([(1.045,0,.74),(1.04,0,.84),(.9,0,1.12)],(.186,.18,.012),C)):
+        o=tube(q,1,m(c))
+        for p,k in zip(o.data.splines[0].bezier_points,r):p.radius=k
+def tourne(f,yaw):
+    def g():n=len(O);f();group((0,0,R(yaw)),(0,0,0),1,O[n:])
+    return g
+def port(yaw=0,leve=0,gueule=0,x=0,z=0):
+    def g():n=len(O);crin();tete(gueule);group((0,R(leve),0),(0,0,0),1.16,O[n:]);group((0,0,R(yaw)),(x,0,1.56+z),1,O[n:])
+    return g
+# La transformation, de profil : 0 un pion à tête ronde, sans rien qui le distingue ; 14 le loup, pareil que meute-tete0. 15-meute.py en fait une silhouette noire.
+def mue(i):
+    def g():
+        u=i/14;e=lambda a,b:(lambda x:x*x*(3-2*x))(min(1,max(0,(u-a)/(b-a))))
+        pli=30*e(0,.32)*(1-e(.55,.8));tr=(6 if i%2 else -6)*(.1<u<.75);pousse=e(.3,.72);n=len(O);corps(pousse)
+        if pousse<.98:sph(.4*(1-.25*pousse),(0,0,1.56),m(F),(.94,.97,1.08))
+        if pousse>.04:
+            k=len(O);port(0,34*e(.6,.8)*(1-e(.86,1)),30*e(.6,.78)*(1-e(.86,1)))();q=.25+.75*pousse;group((0,0,0),(0,0,1.56*(1-q)),q,O[k:]);k=len(O);queue();group((0,0,0),(.42*(1-pousse),0,.14*(1-pousse)),max(.02,pousse),O[k:])
+        group((0,R(-pli*.55+tr*.5),0),(0,0,0),1,O[n:])
+    return g
+J={'meute-corps':corps}
+for i in range(15):J['meute-mue%d'%i]=mue(i)
+for i in range(5):J['meute-queue%d'%i]=tourne(queue,22.5*i)
+for i in range(13):J['meute-tete%d'%i]=port(7.5*i)
+for i in range(6):u=(i+1)/6;J['meute-tete%d'%(13+i)]=port(0,58*u,34*max(0,u-.3)/.7,.05*u,.03*u)
+for i in range(6):u=(i+1)/6;J['meute-tete%d'%(19+i)]=port(0,-46*u,0,-.16*u,-.1*u)
+T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
+if __name__=='__main__':
+    import sys;w,h,sp=map(int,sys.argv[1:4])
+    for s in sys.argv[4:] or J:V.rendre(s,w,h,sp)

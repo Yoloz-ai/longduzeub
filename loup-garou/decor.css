@@ -78,3 +78,12 @@
 #ombres .flash{opacity:0}.f-vert .vitre{fill:#c9ffdb}.f-rouge .vitre{fill:#ffc4cd}
 .entrouverte{opacity:0;fill:#ffd08a;transition:opacity .45s}.verte{fill:#5dea8c;transition:none}polygon.rouge{fill:#ff5470;transition:none}
 .fixe .cadre{fill:#4a3038}.fixe .bois{fill:#6d4238}.fixe .fente{fill:#54322f}.fixe .ferrure{fill:#33252f}.fixe .poignee{fill:#d99a55}@media(prefers-reduced-motion:reduce){#vivant *,#ombres *{animation:none!important;transition:none!important}#vivant .vol,#ombres .vol,#vivant .fenetre,#ombres .fenetre{display:none}}
+
+/* La meute (decor.js, meute()) : les yeux dans la forêt, puis trois loups. */
+#ombres.bois .vie{opacity:0!important;transition:opacity .3s}#ombres .gueule{-webkit-transform-origin:52.5% 73%;transform-origin:52.5% 73%}#ombres .queue{-webkit-transform-origin:8% 92%;transform-origin:8% 92%;animation:v-queue 1.3s ease-in-out infinite}
+@keyframes v-queue{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
+.galope{animation:v-galope .38s ease-in-out infinite}.gronde{animation:v-gronde 1.9s ease-in-out infinite}
+@keyframes v-galope{0%,100%{transform:rotate(-11deg) scale(1.05,.94)}45%{transform:translateY(-13%) rotate(-3deg) scale(.97,1.05)}}
+@keyframes v-gronde{0%,100%{transform:none}50%{transform:scale(1.025,.97)}}
+#ombres .aura{left:-110%;top:-120%;width:320%;height:260%;opacity:0;transition:opacity .6s;background:radial-gradient(closest-side,rgba(255,70,60,.5),rgba(255,50,50,.18) 55%,rgba(255,50,50,0))}#ombres .poil{left:0;top:0;opacity:0;z-index:96;border-radius:60% 10%;background:#150c22}#ombres .yeux{z-index:3;opacity:0}#ombres .cligne{animation:v-cligne 3.4s linear infinite}@keyframes v-cligne{0%,88%,100%{transform:none}93%{transform:scaleY(.06)}}
+

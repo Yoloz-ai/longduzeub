@@ -6,7 +6,7 @@
   var ciel = document.getElementById("ciel") || document.getElementById("decor"); if (!ciel) return;
   var calme = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, toile, ombres, L = 0, H = 0, plan = "", faits = [], attentes = [];
   // Chaque image : largeur / hauteur, puis place du pied dans la largeur (table donnée par source/decor-loup/6-vie.py).
-  var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494], chasseur: [.494, .491], "chasseur-face": [0.519, 0.505], "dos-fermier": [0.675, 0.535], "dos-boulangere": [0.558, 0.527], "dos-forgeron": [0.845, 0.662], "dos-porteuse": [0.831, 0.543], "dos-enfant": [0.558, 0.499], voyante: [.566, .499], sorciere: [.589, .499] };
+  var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494], chasseur: [.494, .491], "chasseur-face": [0.519, 0.505], "dos-fermier": [0.675, 0.535], "dos-boulangere": [0.558, 0.527], "dos-forgeron": [0.845, 0.662], "dos-porteuse": [0.831, 0.543], "dos-enfant": [0.558, 0.499], meute: [.863, .5], voyante: [.566, .499], sorciere: [.589, .499] };
 
   // h = hauteur en % de l'image pour quelqu'un tout devant. La taille se déduit de la hauteur des pieds (sol), comme une vraie perspective.
   // Marcheurs : un chemin [x, y]. "porte" en 3e : il entre et sort par la porte de ce rang. Fixes : x, y, un petit geste, et une taille imposée quand il n'est pas au sol.
@@ -63,6 +63,16 @@
   var GENS = [["dos-fermier", 1.02, 9], ["dos-boulangere", 1, 20], ["dos-porteuse", .98, 8], ["dos-forgeron", .97, 16], ["dos-enfant", .78, 22]];
   // Ses images (source/decor-loup/12-chasseur.py) : 25 directions de 5 degrés, puis 5 où tout retombe. Places en % du corps ; "bout" : la sortie du canon.
   var FACE = { tete: [11.5, 10.6, 104.5, 48.8], coiffe: [0.7, -0.9, 102.4, 28.4], fusil: [-57.7, 47.5, 216.3, 51.6], bout: [[-7, 15], [-4, 17], [-1, 19], [2, 21], [6, 22], [10, 24], [15, 25], [20, 27], [26, 28], [32, 29], [38, 29], [44, 30], [50, 30], [56, 30], [62, 29], [68, 29], [74, 28], [80, 27], [85, 25], [90, 24], [94, 22], [98, 21], [101, 19], [104, 17], [107, 15]] };
+  // La meute. Toujours trois loups, quel que soit le nombre de joueurs loups. "yeux" : dans la forêt [x, y, largeur]. "foret" : le chemin par où ils repartent.
+  // Chacun arrive en villageois, silhouette noire que rien ne distingue, le long de "avant" ; il se transforme au bout (à partir de "t" millisecondes), le premier hurle ("cri"), puis il court le long de "chemin", renifle au bout ("vers" : 1 vers la droite), va en "fin" et nous regarde. "h" est la hauteur du corps sans la tête : le loup entier fait 1,9 fois plus, à peine plus grand qu'un villageois.
+  // Un loup est fait d'un corps, d'une planche de têtes et d'une de queues (source/decor-loup/15-meute.py), places en % du corps. Têtes : 0-12 de profil à face, 13-18 il hurle, 19-24 il renifle. "mue" : les quinze images de la transformation.
+  var LOUP = { tete: [-41.2, -89.2, 173.6, 135.0], queue: [34.5, -0.6, 114.9, 88.0], mue: [-58.8, -84.8, 208.1, 191.0] };
+  var MEUTE = {
+    tv: { h: 9.6, nuit: [50, 80, .62, .7], foret: [[45, 76], [45.5, 71.4], [47.5, 66.5], [50, 62]], yeux: [[36.5, 58, 1.9], [41.6, 55.4, 1.5], [46, 60.6, 2.1], [52.4, 57.2, 1.4], [57.4, 61.4, 1.9], [70.6, 52, 1.5], [33.4, 51.6, 1.4], [61, 55.6, 1.3]],
+      loups: [{ t: 150, cri: 1, avant: [[56, 85], [50, 81.5], [45, 77.5]], chemin: [[45, 76], [46.5, 81], [56, 83]], vers: 1, fin: [61, 87], retour: [[51, 80]] }, { t: 1300, avant: [[-6, 90], [5, 88], [14, 85]], chemin: [[23, 85], [32.4, 79.8]], vers: 0, fin: [44, 86], retour: [[43, 79]] }, { t: 2300, avant: [[106, 91], [98, 90], [90, 88]], chemin: [[84, 87], [75.6, 82]], vers: 1, fin: [78, 86], retour: [[56, 81]] }] },
+    tel: { h: 6.3, nuit: [50, 84, 1.1, .36], foret: [[54.4, 69.5], [48, 64.4], [54.2, 60.8], [50.5, 57.9], [57.2, 54.7], [49, 50.5]], yeux: [[33, 49, 5], [40.5, 46.4, 3.6], [69, 48.2, 4], [75.6, 52.4, 5], [37, 54, 5.4], [71.6, 58, 5.6], [64, 45.4, 3.2], [33.6, 60, 5.8]],
+      loups: [{ t: 150, cri: 1, avant: [[41, 77.5], [53.6, 72.6], [52, 67.4]], chemin: [[53.6, 72.6], [41, 76], [31, 80]], vers: 1, fin: [49, 91], retour: [[33, 84], [35, 78.5]] }, { t: 1300, avant: [[-14, 92], [2, 90.5], [14, 88.5]], chemin: [[22, 87]], vers: 0, fin: [22, 89], retour: [[30, 79.5]] }, { t: 2300, avant: [[114, 91], [100, 90], [87, 87.5]], chemin: [[80, 86.5]], vers: 1, fin: [76, 89], retour: [[68, 78]] }] }
+  };
   // La porte ajoutée à la maison de gauche du téléphone.
   var PORTE_TEL = [[14, 73.1], [20.05, 72.25], [17.6, 83.7], [11.3, 85.7]];
   // Ceux qui sortent quand la narratrice les appelle, et la porte où ils vont toquer. "sort" : la porte d'où ils viennent ; "mur" : la partie visible tant qu'ils n'ont pas dépassé le coin de la maison ;
@@ -170,12 +180,12 @@
   // Le début de la phrase qui l'appelle (la narratrice finit d'abord celle d'avant), à l'heure commune.
   function debutAppel(e) {
     var D = typeof NARRATION === "undefined" ? {} : NARRATION.durees, n = e.narr || [], k = n.length - 1, t = e.debut;
-    for (; k >= 0; k--) { t -= ((D[n[k]] || 0) + .35) * 1000; if (n[k] === e.nom) return t; } return e.debut;
+    for (; k >= 0; k--) { t -= ((D[n[k]] || 0) + .35) * 1000; if (n[k].replace(/\d$/, "") === e.nom) return t; } return e.debut;
   }
   // À rappeler souvent avec l'étape en cours : fait sortir et rentrer chacun à son heure.
   function suivre(e, t, bruit, joueurs) {
-    var tir = e && e.nom === "tir", nom = e && (tir ? "chasseur" : e.nom === "vision" && e.data ? e.data.de : e.nom), oui = nom === "voyante" || nom === "chasseur" || nom && plan && APPELS[plan][nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit; if (nom === "chasseur") peupler(joueurs || [], tir && e.data && e.data.morts || []);
-    appeler(oui && (tir || t >= d) ? nom : null, tir || e && e.nom === "vision" || t > d + (nom === "voyante" || nom === "chasseur" ? 1500 : 5000), nom === "voyante" && tombe(e));
+    var tir = e && e.nom === "tir", nom = e && (tir ? "chasseur" : e.nom === "vision" && e.data ? e.data.de : e.nom), oui = nom === "voyante" || nom === "chasseur" || nom === "loups" || nom && plan && APPELS[plan][nom], d = oui ? debutAppel(e) : 0; toquerFort = bruit; if (nom === "chasseur") peupler(joueurs || [], tir && e.data && e.data.morts || []);
+    appeler(oui && (tir || t >= d) ? nom : null, tir || e && e.nom === "vision" || t > d + (nom === "voyante" || nom === "chasseur" || nom === "loups" ? 1500 : 5000), nom === "voyante" && tombe(e));
     if (tir && sortie && sortie.fusil && !sortie.tire && t >= d) { sortie.tire = true; tirer(sortie, rate(e), t > d + 1500); }
   }
   // Chaque joueur a son villageois, le même toute la partie (sa place dans la liste). "foule" : ceux qui sont encore en vie ; "touche" : celui que le chasseur vient d'emporter. Aucun nom n'est affiché.
@@ -190,14 +200,14 @@
   // Une fois sur deux, le fusil du chasseur s'enraye d'abord. Même hasard partagé.
   function rate(e) { return API.tir ? API.tir === "rate" : Math.floor(e.debut / 7) % 2 === 0; }
   // L'heure où le choix (voyante) ou la carte de la victime (chasseur) peut apparaître : la scène passe d'abord.
-  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
+  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + 8800 : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
   // Le titre et la phrase du coup de feu attendent que le coup parte : de combien ils sont retardés, et s'ils doivent encore se taire.
   function retard(e) { return !e || calme || e.nom !== "tir" ? 0 : rate(e) ? 3540 : 1300; }
   function silence(e, t) { var r = retard(e); return r > 0 && t < debutAppel(e) + r; }
   // La nuit se resserre autour de lui et les passants disparaissent. "vite" : il est déjà là, sans marcher.
   function appeler(nom, vite, chute) {
-    nom = plan && (nom === "voyante" || nom === "chasseur" || APPELS[plan][nom]) ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
-    if (sortie) rentrer(); if (!nom) return; if (nom === "voyante") return colline(vite, chute); if (nom === "chasseur") return chasse(vite);
+    nom = plan && (nom === "voyante" || nom === "chasseur" || nom === "loups" || APPELS[plan][nom]) ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
+    if (sortie) rentrer(); if (!nom) return; if (nom === "voyante") return colline(vite, chute); if (nom === "chasseur") return chasse(vite); if (nom === "loups") return meute(vite);
     var A = APPELS[plan][nom], C = A.chemin, fin = C[C.length - 1], g = boite("appel", ombres), sombre = boite("penombre", g), scene = boite("sc", g), sort = A.sort === undefined ? null : ouvertures(scene, [PLANS[plan].portes[A.sort]])[0], s = dessin(scene, "portes seuil"), q = A.porte,
       a = A.cote ? .5 : 0, b = A.cote ? 1 : .5, fente = [entre(q[0], q[1], a), entre(q[0], q[1], b), entre(q[3], q[2], b), entre(q[3], q[2], a)], p = pion(nom, A.h, scene, "repos", true), i = 0, S, c = [fin[0], fin[1] - 6];
     S = sortie = { g: g, scene: scene, p: p, A: A, x: fin[0], y: fin[1], lueur: trace(s, "entrouverte", fente), vert: trace(s, "entrouverte verte", fente), rouge: trace(s, "entrouverte rouge", fente), trou: entre(entre(fente[0], fente[1], .5), entre(fente[2], fente[3], .5), .55), main: entre(entre(q[0], q[1], A.cote), entre(q[3], q[2], A.cote), .45) };
@@ -355,6 +365,77 @@
     }
     a(200, function () { boiter(0); pas(); });
   }
+  // ---- La meute : une silhouette noire monte vers la forêt et se transforme en loup, il hurle ; deux autres se glissent dans l'ombre des maisons et se transforment aussi ; des yeux s'allument dans la forêt, tous reniflent les portes, puis se plantent face à nous. Rien ne dit combien ils sont, ni qui ils visent.
+  function loup(h, parent) {
+    var w = pion("meute", h, parent, "", false); w.v.style.display = "none"; w.corps = w.i.querySelector("img"); w.aura = boite("aura", w.d); w.d.insertBefore(w.aura, w.d.firstChild); w.q = planche("meute-queue.png", w.i, LOUP.queue, 1); w.i.insertBefore(w.q.d, w.i.firstChild); w.q.d.className += " queue"; w.t = planche("meute-tete.png", w.i, LOUP.tete, 5); w.t.d.className += " gueule"; w.m = planche("meute-mue.png", w.i, LOUP.mue, 3); w.m.d.style.opacity = 0; w.k = 0; w.tour = 0; montrer(w.q, 0); montrer(w.t, 0); return w;
+  }
+  // Il tourne la tête jusqu'à la case k, en passant par les cases du milieu. "corps" : tout le corps tourne, la queue suit.
+  function tete(S, w, k, ms, corps) {
+    var a = w.k, l = [], serie = function (x) { return x < 13 ? 0 : x < 19 ? 12 : 18; }, sa = serie(a), sb = serie(k), i, n, tour = ++w.tour; w.k = k;
+    if (sa === sb) for (i = a; i !== k; i += k > a ? 1 : -1) l.push(i); else { for (i = a - sa; i > 0; i--) l.push(i + sa); l.push(0); for (i = 1; i < k - sb; i++) l.push(i + sb); } l.push(k); n = Math.max(1, Math.round(ms / 33));
+    function pas(i) { plustard(function () { if (w.tour !== tour || !S.la()) return; var u = i / n, c = l[Math.round((l.length - 1) * u * u * (3 - 2 * u))]; montrer(w.t, c); if (corps) montrer(w.q, c < 13 ? Math.round(c / 3) : 0); }, i * 33); }
+    for (i = 1; i <= n; i++) pas(i);
+  }
+  // v = 0 : la silhouette noire ; 1 : le loup en couleurs. La silhouette s'efface par-dessus.
+  function habiller(w, v, ms) { [w.corps, w.q.d, w.t.d].forEach(function (e) { e.style.webkitTransition = e.style.transition = "none"; e.style.opacity = v; }); w.m.d.style.webkitTransition = w.m.d.style.transition = "opacity " + (ms || 0) + "ms"; w.m.d.style.opacity = w.aura.style.opacity = v ? 0 : 1; if (!v) montrer(w.m, 0); }
+  function meute(vite) {
+    var A = MEUTE[plan], N = A.nuit, g = boite("appel", ombres), sombre = boite("penombre", g), scene = boite("sc", g), S = sortie = { g: g, scene: scene, gens: [], la: function () { return sortie === S; } }, k, w, bouge = !calme && !!g.animate;
+    faits.push(g); g.style.width = L + "px"; g.style.height = H + "px"; ombres.className = "secret bois"; g.className = "appel la";
+    sombre.style.background = "radial-gradient(" + L * N[2] + "px " + H * N[3] + "px at " + N[0] + "% " + N[1] + "%,rgba(20,2,8,0) 35%,rgba(20,2,8,.35) 72%,rgba(14,1,6,.62))";
+    function a(ms, fn) { plustard(function () { if (sortie === S) fn(); }, ms); }
+    function sens(w, droite) { w.droite = droite; bouger(w.s, droite ? "scaleX(-1)" : "none"); }
+    for (k = 0; k < 3; k++) { w = loup(A.h, scene); w.A = A.loups[k]; w.n = k; w.pos = w.A.avant[0]; poser(w, w.pos[0], w.pos[1]); sens(w, w.A.fin[0] < 45); S.gens.push(w); }
+    // il court d'un point à l'autre, penché en avant ; chaque foulée est un bond
+    function courir(w, l, fin) {
+      if (!l.length) { w.i.className = "geste"; return fin && fin(); }
+      var p = l[0], dx = (p[0] - w.pos[0]) * L / 100, dy = (p[1] - w.pos[1]) * H / 100, t = 130 + Math.sqrt(dx * dx + dy * dy * 4) / (A.h * H / 100) / Math.max(.3, (taille(w.pos[1]) + taille(p[1])) / 2) * (S.part ? 70 : w.homme ? 190 : 105);
+      duree(w.d, t); duree(w.o, t); if (Math.abs(dx) > 4) sens(w, dx > 0); w.i.className = w.homme ? "geste saute" : "geste galope"; w.d.style.zIndex = Math.round(p[1]); poser(w, p[0], p[1]); w.pos = p; plustard(function () { if (S.la() || S.part) courir(w, l.slice(1), fin); }, t);
+    }
+    // de temps en temps, chacun regarde ailleurs, ou hurle, puis nous fixe de nouveau
+    function guetter(w, n) {
+      var u = (n * 7 + w.n * 5) % 9; w.i.className = "geste gronde";
+      a(1500 + (n * 370 + w.n * 610) % 1400, function () {
+        if (u < 2) { tete(S, w, 0, 260, true); a(300, function () { tete(S, w, 18, 420); }); a(2100, function () { tete(S, w, 0, 360); }); a(2500, function () { tete(S, w, 12, 420, true); }); }
+        else { tete(S, w, [12, 7, 9, 4, 8, 10, 5, 11, 6][u], 380); a(1250, function () { tete(S, w, 12, 420); }); }
+        a(3100, function () { guetter(w, n + 1); });
+      });
+    }
+    function face(w) { w.d.style.zIndex = Math.round(w.A.fin[1]); tete(S, w, 12, 420, true); if (bouge) guetter(w, 0); }
+    // ils repartent par le chemin, de plus en plus petits, et la forêt les avale
+    S.fuir = function () {
+      if (!bouge) return 0; S.part = true;
+      S.gens.forEach(function (w) { montrer(w.t, 0); montrer(w.q, 0); w.tour++; habiller(w, 1); w.homme = false; courir(w, w.A.retour.concat(A.foret), function () { w.d.style.opacity = 0; }); }); return 2300;
+    };
+    if (!bouge || vite) { for (k = 0; k < 3; k++) { w = S.gens[k]; w.pos = w.A.fin; poser(w, w.pos[0], w.pos[1]); w.d.style.zIndex = Math.round(w.pos[1]); w.k = 12; montrer(w.t, 12); montrer(w.q, 4); if (bouge) guetter(w, k); } return; }
+    // les yeux dans la forêt
+    A.yeux.forEach(function (y, i) { var e = boite("yeux", scene), b; e.style.width = y[2] + "%"; e.style.height = y[2] * .4 * L / H + "%"; e.style.left = y[0] - y[2] / 2 + "%"; e.style.top = y[1] + "%"; b = image("yeux.svg", e, "cligne"); b.style.webkitAnimationDelay = b.style.animationDelay = -i * 1.3 + "s"; a(2300 + i * 190, function () { anime(e, [{ opacity: 0, transform: "scaleY(.05)" }, { opacity: 1, transform: "scaleY(1.15)", offset: .7 }, { opacity: 1, transform: "none" }], 260); }); a(7800 + i * 420, function () { anime(e, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scaleY(.05)" }], 220); }); });
+    function renifler(w, i) {
+      if (!S.la()) return; sens(w, !!w.A.vers); tete(S, w, 24, 260);
+      a(300, function () { anime(w.t.d, [{ transform: "none" }, { transform: "translate(-3%,1%)" }, { transform: "translate(1%,-1%)" }, { transform: "translate(-4%,1%) rotate(-3deg)" }, { transform: "none" }], 1050 + i * 160, { fill: "none" }); });
+      a(1400 + i * 200, function () { tete(S, w, 0, 220); }); a(1660 + i * 200, function () { courir(w, [w.A.fin], function () { if (S.la()) face(w); }); });
+    }
+    // il s'arrête sur le chemin, baisse le nez, puis hurle à la lune
+    function hurler(w, fin) {
+      if (!S.la()) return; tete(S, w, 22, 200);
+      a(330, function () { if (toquerFort) toquerFort("loup"); tete(S, w, 18, 460); anime(w.i, [{ transform: "none" }, { transform: "scale(.96,1.07) rotate(2deg)", offset: .2 }, { transform: "scale(.97,1.05) rotate(1deg)", offset: .85 }, { transform: "none" }], 2000, { fill: "none" }); anime(w.t.d, [{ transform: "none" }, { transform: "rotate(3deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(3deg)" }, { transform: "none" }], 2000, { fill: "none" }); });
+      a(2300, function () { tete(S, w, 0, 300); }); a(2620, fin);
+    }
+    // il se plie, tremble, le museau, les oreilles et la queue poussent, ses yeux s'allument ; puis la couleur vient
+    function muer(w, fin) {
+      if (!S.la()) return; var i, h = A.h * H / 100 * taille(w.pos[1]); w.i.className = "geste";
+      anime(w.i, [{ transform: "none" }, { transform: "translateX(-2%)" }, { transform: "translateX(2.5%)" }, { transform: "translateX(-3%) scale(1.03,.98)" }, { transform: "translateX(2%)" }, { transform: "scale(1.04,1.05)" }, { transform: "none" }], 1500, { fill: "none" });
+      function image(k) { a(250 + k * 100, function () { montrer(w.m, k); if (k === 7) gerbe(S, "poil", 10, w.pos[0] * L / 100, w.pos[1] * H / 100 - h * 1.3, h * 1.1, h * .7, Math.max(3, h * .09), 700); }); }
+      for (i = 1; i < 15; i++) image(i);
+      a(1800, function () { habiller(w, 1, 450); w.homme = false; }); a(2150, fin);
+    }
+    S.gens.forEach(function (w, i) {
+      var P = w.A; w.homme = true; habiller(w, 0); w.d.style.opacity = 0; sens(w, P.avant[1][0] > P.avant[0][0]);
+      a(P.t, function () {
+        w.d.style.opacity = 1;
+        courir(w, P.avant.slice(1), function () { muer(w, function () { if (P.cri) hurler(w, function () { courir(w, P.chemin, function () { renifler(w, i); }); }); else courir(w, P.chemin, function () { renifler(w, i); }); }); });
+      });
+    });
+  }
   // Le tir : le coup part, son chapeau tombe, un villageois s'écroule, puis lui. "rateDabord" : son fusil s'enraye d'abord, puis part tout seul quand il tape dessus. "tard" : écran arrivé après, tout est fini.
   function tirer(S, rateDabord, tard) {
     var A = S.A, p = S.p, haut = A.h * H / 100 * taille(S.y), t = 1150, mort = null, W, k, sens, bas;
@@ -416,7 +497,7 @@
     }    // le canon retombe, son cou lâche : la tête roule sur l'épaule, les yeux se ferment
     a(t + 520, function () { S.tour++; [25, 26, 27, 28, 29].forEach(function (k, i) { a(i * 105, function () { regarder(S, k); }); }); anime(p.i, [{ transform: "none" }, { transform: "translateY(1%) scale(1.05,.93)", offset: .7 }, { transform: "scale(1.03,.96)" }], 800); });
   }
-  function rentrer() { var S = sortie; sortie = null; ombres.className = toile.className = ""; S.g.className = "appel"; plustard(function () { if (S.g.parentNode) S.g.parentNode.removeChild(S.g); }, 1300); }
+  function rentrer() { var S = sortie, t = S.fuir ? S.fuir() : 0; sortie = null; ombres.className = toile.className = ""; plustard(function () { S.g.className = "appel"; }, t); plustard(function () { if (S.g.parentNode) S.g.parentNode.removeChild(S.g); }, t + 1300); }
   // Trois petits coups : il se penche vers la porte, et le bois résonne. (Une vieille TV sans Element.animate garde le son seul.)
   function toquer(S) {
     if (calme || !S.g.animate) return; var k, o, sens = -1, t = L * (plan === "tv" ? .02 : .055), P = [{ transform: "none" }];

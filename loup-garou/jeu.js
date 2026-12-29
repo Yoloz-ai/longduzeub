@@ -373,7 +373,7 @@
     const m = moiDans(p), piece = E.options.lieu === "piece";
     if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }, el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, "Ferme les yeux"));
     const r = e.nom === "vision" ? e.data.de : ACTIVE[e.nom];
-    if (["sorciere", "voyante"].includes(r) && existe(E, r)) return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
+    if (["sorciere", "voyante"].includes(r) && existe(E, r) || r === "loup") return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
     return el("div", { class: "spectacle" }, r && (existe(E, r) || r === "loup") ? el("div", { class: "medaillon", html: Dessins.role(r) }) : el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, p.col ? (e.acteurs === null && r ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"));
   }
   // La carte entière de celui qu'on appelle. Elle attend qu'il ait toqué à la porte, puis elle se lève (une seule fois par appel).

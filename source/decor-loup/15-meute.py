@@ -1,0 +1,23 @@
+# La meute : le corps, une planche de queues (5) et une de têtes (25), toutes dans le même cadre, plus le voile du corps.
+# python 15-meute.py DOSSIER_PLAT DOSSIER_VIE   (images de source/objets-3d/meute.py). Affiche les lignes TAILLE et LOUP à recopier dans loup-garou/decor.js.
+import sys
+import numpy as np
+from PIL import Image
+E, S = sys.argv[1] + "/meute-", sys.argv[2] + "/"
+lire = lambda n: Image.open(E + n + ".png").convert("RGBA")
+serre = lambda i: i.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+c = lire("corps"); T = [lire("tete%d" % i) for i in range(25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
+serre(c.crop(b)).save(S + "meute.png", optimize=True); v = Image.new("RGBA", (L, H), (58, 8, 22, 255)); v.putalpha(c.crop(b).getchannel("A")); v.resize((L // 3, H // 3), Image.LANCZOS).save(S + "voile-meute.png", optimize=True)
+for nom, G in (("tete", T), ("queue", Q)):
+    q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * -(-len(G) // 5)))
+    for i, x in enumerate(G): m.paste(x.crop(q), (i % 5 * l, i // 5 * h))
+    serre(m).save(S + "meute-" + nom + ".png", optimize=True); F.append("%s: [%.1f, %.1f, %.1f, %.1f]" % (nom, 100 * (q[0] - b[0]) / L, 100 * (q[1] - b[1]) / H, 100 * l / L, 100 * h / H))
+# la transformation : une ombre noire, seuls les yeux s'allument
+G = []
+for i in range(15):
+    a = np.asarray(lire("mue%d" % i)).astype(np.float32) / 255; r = a[..., :3]; l = r.mean(2, keepdims=True); vif = (r[..., :1] > .9) & (r[..., 2:] < .35)
+    G.append(Image.fromarray((np.clip(np.concatenate([np.where(vif, r, np.array([.045, .025, .08]) + l * np.array([.13, .09, .2])), a[..., 3:]], 2), 0, 1) * 255).astype(np.uint8)))
+q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * 3))
+for i, x in enumerate(G): m.paste(x.crop(q), (i % 5 * l, i // 5 * h))
+serre(m).save(S + "meute-mue.png", optimize=True); F.append("mue: [%.1f, %.1f, %.1f, %.1f]" % (100 * (q[0] - b[0]) / L, 100 * (q[1] - b[1]) / H, 100 * l / L, 100 * h / H))
+print("meute: [%.3f, .5]" % (L / H), "var LOUP = { " + ", ".join(F) + " };")

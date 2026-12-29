@@ -90,3 +90,5 @@ body{background:#0d111e}
 .s-chasseur~#tv #recit,.s-tir~#tv #recit{top:14rem;bottom:auto}.s-chasseur~#tv #recit,.s-tir~#tv #recit{left:44%;right:5rem}.s-chasseur~#tv .vedette{right:56%}.s-tir~#tv .milieu{right:56%;text-align:center}.s-tir~#tv .duo .defunt{width:20.5rem;margin:0 .4rem}.s-tir~#tv .duo .defunt:only-child{width:36rem}.s-tir~#tv .serre .defunt{width:13.6rem}
 /* Le film d'une carte qui bouge remplit le même cadre que l'image. */
 .role video{height:94%;-o-object-fit:cover;object-fit:cover}
+/* Les loups : la carte attend la fin du plan de lune, puis se pose à gauche. */
+.s-loups~#tv #recit{bottom:.6rem;height:auto}.s-loups~#tv .milieu{right:66%;top:41%;animation:arrive .7s 8s both}

@@ -104,7 +104,7 @@ class Arbitre {
         if (this.G.pause) return void this.faits.delete(cle);
         const etat = Moteur.publique(this.G); if (d.juge && Math.random() < .15) Moteur.action(this.G, id, { n: d.n, juge: true }, s.maintenant());
         if (Moteur.action(this.G, id, Robot.choisir({ id, p: Moteur.privee(this.G, id), d, etat, loups: Moteur.meute(this.G) }), s.maintenant())) this.publier();
-      }, Math.max(0, E.ouvert - s.maintenant()) + 900 + Math.random() * (E.nom === "vote" ? 7000 : 3200));
+      }, Math.max(0, E.ouvert - s.maintenant()) + 900 + (E.nom === "loups" ? 10000 : 0) + Math.random() * (E.nom === "vote" ? 7000 : 3200)); // les loups robots laissent la meute arriver (decor.js)
     }
   }
 }
