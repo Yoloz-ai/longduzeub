@@ -3,15 +3,16 @@ body{background:#0d111e}
 #ciel,#ciel div{position:absolute;left:0;top:0;right:0;bottom:0}
 /* Le village dessiné suit la partie : nuit, lune rouge quand les loups attaquent, jour, fin d'après-midi au vote. */
 #ciel{background:#241a52 url("decor/nuit-tv.jpg") center/cover no-repeat;overflow:hidden}
-#ciel div{opacity:0;transition:opacity 2s}
+#ciel div{opacity:0;transition:opacity 3.5s cubic-bezier(.45,0,.4,1)}
+/* Presque invisibles plutôt qu'à zéro : la TV prépare ces images d'avance, sans à-coup au moment du fondu. */
+#ciel .jour,#ciel .sang{opacity:.001;will-change:opacity}
 #ciel .jour{background:#7fb6e6 url("decor/jour-tv.jpg") center/cover no-repeat}
 #ciel .sang{background:#3a0f14 url("decor/rouge-tv.jpg") center/cover no-repeat}
 .jour #ciel .jour,.sang #ciel .sang{opacity:1}
 #ciel .soir{background:linear-gradient(to bottom,rgba(91,31,90,.62),rgba(232,102,47,.5) 48%,rgba(122,47,58,.6))}
 .jour #ciel.s-vote .soir,.jour #ciel.s-verdict .soir{opacity:1}
 #ciel .aurore{background:linear-gradient(to bottom,rgba(255,154,92,0) 15%,rgba(255,176,102,.95) 50%,rgba(255,122,92,.5) 72%,rgba(255,154,92,0))}
-.jour #ciel.s-aube .aurore{animation:aurore 7s ease-out both}
-@keyframes aurore{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+.jour #ciel.s-aube .aurore{opacity:.75}
 #ciel .brume{left:-20%;right:-20%;top:60%;bottom:-6%;background:radial-gradient(ellipse at 25% 70%,rgba(207,198,255,.34),rgba(207,198,255,0) 38%),radial-gradient(ellipse at 72% 80%,rgba(207,198,255,.3),rgba(207,198,255,0) 42%);opacity:1;animation:brume 26s ease-in-out infinite alternate}
 .jour #ciel .brume{opacity:0}
 @keyframes brume{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
@@ -29,11 +30,17 @@ body{background:#0d111e}
 #quand{left:0}#minuteur{right:0;min-width:7rem;text-align:center}#quand:empty,#minuteur:empty{display:none}#minuteur.presse{background:#c8303f}
 #scene{position:absolute;left:4rem;right:4rem;top:9.6rem;height:33rem;text-align:center}
 #recit{position:absolute;left:8rem;right:8rem;bottom:5.6rem;height:8rem;margin:0;text-align:center;font-size:3rem;line-height:4rem;text-shadow:0 .1rem .8rem #000}
-#recit.entre{animation:entre .5s}
+#recit.entre{animation:entre .9s cubic-bezier(.2,.7,.2,1) both}
 #bas{position:absolute;left:4rem;right:4rem;bottom:1.5rem;color:#c7cbd5;font-size:1.8rem;text-align:center}
 @keyframes entre{0%{opacity:0;transform:translateY(1rem)}100%{opacity:1;transform:none}}
 @keyframes arrive{0%{opacity:0;transform:scale(.8) rotateY(80deg)}100%{opacity:1;transform:none}}
 /* Une boîte qui centre son contenu dans la hauteur */
+/* D'une scène à l'autre, l'ancienne s'efface pendant que la nouvelle arrive (tv.js, « poser »). Même grille de joueurs : elle ne clignote pas. */
+.plan{position:absolute;left:0;top:0;right:0;bottom:0}
+.plan.vient{animation:vient .9s .15s cubic-bezier(.2,.7,.2,1) both}.plan.part{animation:part .5s ease-in-out both}
+.plan.vient.pareil{animation:fondu .6s ease-in-out both}.plan.part.pareil{animation:part .6s .25s ease-in-out both}
+#titre.vient,#quand.vient{animation:fondu .8s ease-in-out both}
+@keyframes vient{0%{opacity:0;transform:translateY(1.2rem) scale(.985)}100%{opacity:1;transform:none}}@keyframes part{0%{opacity:1}100%{opacity:0}}@keyframes fondu{0%{opacity:0}100%{opacity:1}}
 .milieu{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
 .role img{position:absolute;top:3%;left:4%;width:92%;height:94%;border-radius:0}.role .contour{top:0;left:0;width:100%;height:100%}
 .role{position:relative;overflow:hidden;display:inline-block;width:20rem;height:26rem;border-radius:1.6rem;box-shadow:0 1rem 3rem rgba(0,0,0,.5)}

@@ -83,13 +83,24 @@
     return '<div class="milieu"><img class="logo" src="../commun/objets/loup-garou.png" alt=""><p class="dort">Sur ton téléphone, ouvre Loup-garou et entre ce code</p><span class="code">' + esc(t.code) + '</span><div class="venus">' + s + "</div></div>";
   }
   function changerMoment(m) { if (moment === m) return; moment = m; document.body.className = m; Sons.musique(m === "jour" ? "loup-jour" : "loup-nuit"); }
+  // Un texte qui change arrive en fondu.
+  function fondre(id, x) { var e = $(id); if (e.textContent === x) return; e.textContent = x; e.className = ""; void e.offsetWidth; e.className = "vient"; }
+  // Pose la scène. Si l'étape a changé, l'ancienne s'efface pendant que la nouvelle arrive ; sinon le contenu se met à jour sur place.
+  var plan = null, planDe = "", planHtml = "";
+  function poser(quoi, html) {
+    var vieux = plan, pareil; if (html === planHtml && plan) { planDe = quoi; return; }
+    if (vieux && quoi === planDe) { vieux.innerHTML = planHtml = html; return; }
+    pareil = /^<div class="milieu gens/.test(html) && /^<div class="milieu gens/.test(planHtml) ? " pareil" : "";
+    plan = document.createElement("div"); plan.className = "plan vient" + pareil; plan.innerHTML = planHtml = html; planDe = quoi; $("scene").appendChild(plan);
+    if (vieux) { vieux.className = "plan part" + pareil; setTimeout(function () { if (vieux.parentNode) vieux.parentNode.removeChild(vieux); }, 900); }
+  }
   function texte(id, x) { var e = $(id); if (e.textContent !== x) e.textContent = x; }
 
   function dessiner() {
     if (!t) return; var E = t.etat, e = E && E.etape, visible, morts, i, cle, jour;
     if (t.phase !== "jeu" || !e) {
       cle = "attente" + JSON.stringify(t.gens); if (cle === vu) return; vu = cle; lu = -1; changerMoment("nuit"); Voix.taire();
-      texte("quand", ""); texte("titre", "Loup-garou"); texte("minuteur", ""); texte("recit", ""); $("scene").innerHTML = attente(); return;
+      fondre("quand", ""); fondre("titre", "Loup-garou"); texte("minuteur", ""); texte("recit", ""); poser("attente", attente()); return;
     }
     visible = t.maintenant() >= e.ouvert - 50; morts = e.data && e.data.morts || []; E.masque = [];
     // Tant que la narratrice n'a pas fini, on ne montre pas qui vient de mourir.
@@ -98,8 +109,8 @@
     jour = E.jour && e.nom !== "cartes";
     $("ciel").className = "s-" + e.nom;
     changerMoment(e.nom === "fin" ? (/^(village|amoureux|ange)$/.test(E.vainqueur) ? "jour" : "sang") : NUIT_ROUGE[e.nom] ? "sang" : jour ? "jour" : "nuit");
-    texte("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); texte("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
-    $("scene").innerHTML = contenu(E, e, visible);
+    fondre("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); fondre("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
+    poser(e.n + (visible ? "v" : ""), contenu(E, e, visible));
   }
 
   /* ---------- La voix ---------- */

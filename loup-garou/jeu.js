@@ -126,7 +126,14 @@
   // ---------- Accueil
   const entete = (titre, retour, droite = Sons.bouton()) => el("header", { class: "haut" }, typeof retour === "string" ? el("a", { href: retour, "aria-label": "Retour au menu", html: FLECHE }) : el("button", { type: "button", "aria-label": "Retour", onclick: () => { retour(); }, html: FLECHE }), el("h1", {}, titre), droite);
   function moment(m) { document.body.dataset.moment = m; }
-  function ecran(...e) { app.className = "page"; app.replaceChildren(...e); scrollTo(0, 0); }
+  // Un nouvel écran arrive en douceur ; le même écran redessiné (un réglage touché) ne bouge pas.
+  function ecran(...e) { const titre = () => app.querySelector("h1")?.textContent + !!app.querySelector(".ac-photo"), avant = titre(); app.className = "page"; app.replaceChildren(...e); if (titre() !== avant) venir(app); scrollTo(0, 0); }
+  function venir(x) { x.classList.remove("vient"); void x.offsetWidth; x.classList.add("vient"); setTimeout(() => x.classList.remove("vient"), 700); }
+  // L'étape d'avant reste un instant à sa place et s'efface. Pas sur un téléphone partagé : rien de secret ne doit traîner.
+  function effacer(p) {
+    if (p.col || !p.zone.childNodes.length) return; const r = p.zone.getBoundingClientRect(), f = el("div", { class: p.zone.className.replace("vient", "") + " fantome", "aria-hidden": "true", inert: "" });
+    Object.assign(f.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); f.append(...p.zone.childNodes); app.append(f); setTimeout(() => f.remove(), 320);
+  }
   function accueil() {
     moment("nuit"); arreter(); Sons.musique("loup-nuit");
     ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#1c2647", photo: "../commun/photos/loup-garou.jpg", nom: "Loup-garou", phrase: "Le village s'endort. Les loups, non.", detail: `De ${HUMAINS} à ${MAX} joueurs`,
@@ -279,14 +286,14 @@
     const br = E.id + "." + (E.bruit?.n ?? 0); if (p.bruit !== undefined && p.bruit !== br && E.bruit) { if (parle(p)) Sons.jouer(E.bruit.nom, { force: true }); if (e.nom === "fin" || !m0(p)?.vivant || E.options.lieu === "distance") alerter("Un fantôme rôde dans le village…"); } p.bruit = br;
     const m = moiDans(p); dessinerHaut(p); dessinerBas(p, m, prive);
     const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, E.noms, s.estHote, p.col && p.passage, prive?.mort]);
-    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY; p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; scrollTo(0, y); }
+    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY, plan = e.n + "" + ouvert + E.pause + p.passage, neuf = plan !== p.plan; p.plan = plan; if (neuf) effacer(p); p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; if (neuf) venir(p.zone); scrollTo(0, y); }
     dessinerFil(p, canal);
     if (e.nom === "fin") cloturer(p);
   }
   function dessinerHaut(p) {
     const E = p.s.etat, e = E.etape, cle = [E.tour, E.jour, E.pause, e.nom].join(); if (p.cleHaut === cle) return; p.cleHaut = cle;
     p.minuteur = el("span", { class: "minuteur", hidden: true });
-    p.haut.replaceChildren(el("button", { type: "button", "aria-label": "Options de la partie", onclick: () => options(p), html: MENU }), el("div", {}, el("small", {}, E.pause ? "Partie en pause" : E.tour ? (E.jour && e.nom !== "cartes" ? "Jour " : "Nuit ") + E.tour : "Loup-garou"), el("h1", {}, TITRES[e.nom])), p.minuteur);
+    p.haut.replaceChildren(el("button", { type: "button", "aria-label": "Options de la partie", onclick: () => options(p), html: MENU }), el("div", {}, el("small", {}, E.pause ? "Partie en pause" : E.tour ? (E.jour && e.nom !== "cartes" ? "Jour " : "Nuit ") + E.tour : "Loup-garou"), el("h1", { class: "vient" }, TITRES[e.nom])), p.minuteur);
   }
   function dessinerBas(p, m, prive) {
     if (p.col || !prive || !m) { p.bas.replaceChildren(); return; }

@@ -14,3 +14,7 @@ Le fond de la partie est une place de village dessinée, sur téléphone et TV. 
 - Images refaites avec `source/decor-loup/` (modèle libre FLUX.2 klein 4B, calculé sur place, gratuit). Le rouge et le jour partent de l'image de nuit : les trois se superposent exactement, il faut donc les refaire ensemble.
 
 Voir [[Style studio]] et [[Jeux de bluff]].
+
+## Transitions
+
+Demande : des transitions douces. Le décor change en 3,5 s, l'aurore se fond au lieu de se couper. Sur la TV, `poser` (tv.js) efface l'ancienne scène pendant que la nouvelle arrive, et ne redessine rien si rien n'a changé. Sur le téléphone, `effacer` et `venir` (jeu.js) font pareil ; pas d'ancienne scène qui s'efface sur un téléphone partagé, pour ne rien montrer de secret.
