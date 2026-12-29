@@ -33,7 +33,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 let retour = null; // ce que fait la flèche hors partie (null : retour au menu)
 function accueil() {
   retour = null; const gardee = Locale.lire();
-  montrer("Le menteur", Accueil.creer({ teinte: "#4d2a6e", photo: "../commun/photos/menteur.jpg", film: { src: "../commun/scenes/menteur-laque", tel: true, bruits: [[.46, "elan"], [1.6, "ressort"]] }, nom: "Le menteur", phrase: "Une question, une histoire. Vraie ou inventée ?", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer("Le menteur", Accueil.creer({ teinte: "#4d2a6e", photo: "../commun/photos/menteur.jpg", film: { src: "../commun/scenes/menteur-laque", net: true, bruits: [[.46, "elan"], [1.6, "ressort"]] }, nom: "Le menteur", phrase: "Une question, une histoire. Vraie ou inventée ?", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [gardee && { icone: "reprendre", texte: "Reprendre la partie", detail: "Là où vous en étiez", action: () => jouerLocal(gardee), fort: true },
       { icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: jouer, fort: !gardee }, { icone: "seul", texte: "Un seul téléphone", detail: "On se le passe", action: preparerLocal }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos questions", action: () => maison() }] }));

@@ -29,7 +29,7 @@ function montrer(nom, classe, ...contenu) { arrets.forEach(f => f()); arrets = [
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, "", Accueil.creer({ teinte: "#8a3565", photo: "../commun/photos/dessin-telephone.jpg", film: { src: "../commun/scenes/dessin-telephone-laque", tel: true, bruits: [[.12, "cloche"], [.72, "elan"], [1.34, "clic"], [1.86, "cloche"], [2.44, "glisse"]] }, nom: JEU, phrase: "Une phrase, un dessin, et le message se perd en route.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(JEU, "", Accueil.creer({ teinte: "#8a3565", photo: "../commun/photos/dessin-telephone.jpg", film: { src: "../commun/scenes/dessin-telephone-laque", net: true, bruits: [[.12, "cloche"], [.72, "elan"], [1.34, "clic"], [1.86, "cloche"], [2.44, "glisse"]] }, nom: JEU, phrase: "Une phrase, un dessin, et le message se perd en route.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton()], liens: [{ texte: "Comment jouer", action: regles }] }));
 }
 function regles() {

@@ -18,7 +18,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase?.(e) ?? "Pas de conne
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#2138a8", photo: "../commun/photos/tournoi.jpg", film: { src: "../commun/scenes/tournoi-laque", tel: true, bruits: [[.6, "bonus"], [1.32, "pop"], [1.5, "applaudir"]] }, nom: "Tournoi", phrase: "Des duels, un tableau, une finale. Une seule coupe.", detail: `De ${T.MIN} à ${T.MAX} joueurs, la finale sur la TV si vous en avez une`,
+  montrer(JEU, Accueil.creer({ teinte: "#2138a8", photo: "../commun/photos/tournoi.jpg", film: { src: "../commun/scenes/tournoi-laque", net: true, bruits: [[.6, "bonus"], [1.32, "pop"], [1.5, "applaudir"]] }, nom: "Tournoi", phrase: "Des duels, un tableau, une finale. Une seule coupe.", detail: `De ${T.MIN} à ${T.MAX} joueurs, la finale sur la TV si vous en avez une`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: () => { Mouvement.demander(); jouer(); }, fort: true }, Essai.bouton({ tv: true })], liens: [{ texte: "Comment jouer", action: regles }] }));
 }
 function regles() {

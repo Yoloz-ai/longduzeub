@@ -1,7 +1,7 @@
 # Journal
 
 ## 2026-12-29
-- Scènes d'accueil : les 20 jeux ont leur film en laque et or sur téléphone, dont cinq nouvelles scènes (La bombe, Le menteur, Dessin téléphoné, Longueur d'onde, Tournoi). Films larges pour ordinateur : seulement les tanks. Testé en 390 × 844 dans un navigateur, pas sur un vrai téléphone. Voir [[Scènes d'accueil]].
+- Scènes d'accueil : les 20 jeux ont leur film en laque et or sur téléphone, dont cinq nouvelles scènes (La bombe, Le menteur, Dessin téléphoné, Longueur d'onde, Tournoi). Films larges pour ordinateur : les 20 aussi. Testé en 390 × 844 dans un navigateur, pas sur un vrai téléphone. Voir [[Scènes d'accueil]].
 - [[Formes simples]] : nouvel habillage des écrans du Loup-garou dans le dessin du village, validé.
 - [[Décor du Loup-garou]] : village dessiné qui change avec la partie et cri du coq. Dessin « formes simples » choisi. Le village vit : moulin, puits, villageois le jour, loups la nuit.
 - Loup-garou : les cartes gardent leurs pions 3D, dans un contour de vraie carte à jouer (`loup-garou/cartes/cadres.js`), une couleur et un signe par camp, et devant les décors des toutes premières cartes (`loup-garou/cartes/decors.js`), les mêmes dans les trois styles. Les loups, le renard et le chien-loup sont des humains pions à tête dorée, déguisés avec une capuche d'animal aux yeux fins, sans pupille (`source/objets-3d/betes.py`) ; la tête à facettes reste au menu et au dos des cartes. De nouvelles cartes dessinées à plat ont été essayées puis refusées. Vu en jeu avec des bots et sur une page de TV fixe, pas sur un vrai iPhone ni une vraie TV.

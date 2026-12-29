@@ -496,7 +496,7 @@ def principal():     # sert aussi à scenes_nouveaux.py
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, s.cycles.samples = larg, round(larg * 1495 / 690), qual
     s.cycles.transparent_max_bounces = 24; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - BAS, 1
     if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("f") and o.name.startswith("f")).scale.x = 1.6
-    n = round(FPS * duree) + 1; d = studio.W + f"out/{'essai' if os.environ.get('ESSAI') else 'large' if large else 'scene'}-{nom}/"; os.makedirs(d, exist_ok=True)
+    n = round(FPS * duree) + 1; d = studio.W + f"out/{'essai' if os.environ.get('ESSAI') else 'fond' if os.environ.get('FOND') else 'large' if large else 'scene'}-{nom}/"; os.makedirs(d, exist_ok=True)
     for k in ([int(x) if int(x) >= 0 else n - 1 for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] != "large" else range(n)):
         if os.path.exists(f"{d}{k:03d}.png"): continue   # reprise après une coupure
         t = k / FPS; S.pose(temps(t, duree, cle, lent), t); r.filepath = f"{d}{k:03d}.png"; bpy.ops.render.render(write_still=True); print("IMAGE", nom, k, "/", n, flush=True)

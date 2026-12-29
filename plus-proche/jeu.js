@@ -30,7 +30,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; document.body.class
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(NOM, Accueil.creer({ teinte: "#8f2236", photo: "../commun/photos/plus-proche.jpg", film: { src: "../commun/scenes/plus-proche-laque", tel: true, bruits: [[1, "impact"], [1.42, "impact"], [1.9, "piece"]] }, nom: "Le plus proche gagne", phrase: "Combien pèse un éléphant\u00a0? Vise au plus juste.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(NOM, Accueil.creer({ teinte: "#8f2236", photo: "../commun/photos/plus-proche.jpg", film: { src: "../commun/scenes/plus-proche-laque", net: true, bruits: [[1, "impact"], [1.42, "impact"], [1.9, "piece"]] }, nom: "Le plus proche gagne", phrase: "Combien pèse un éléphant\u00a0? Vise au plus juste.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "La TV et un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: surTV }, { texte: "Crédits", action: () => { location.href = "../bon-ordre/credits.html"; } }] }));
 }
