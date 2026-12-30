@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-30
+- [[Décor du Loup-garou]] : la carte animée du loup noir est dans le jeu. Pas encore en ligne.
 - [[Décor du Loup-garou]] : la carte du louveteau est animée (une luciole se pose sur son museau). Pas encore en ligne.
 - [[Décor du Loup-garou]] : nouveau fond sur TV et PC, avec un chemin qui s'enfonce dans la forêt et le moulin sur sa colline. Les loups y repartent, le loup noir en sort, la voyante sort du moulin (téléphone aussi). Pas encore en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : le loup noir a sa scène dans le village (deux versions) et un prototype de carte animée. Plus de loups rouges qui rôdent dans la nuit rouge. Pas encore en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
