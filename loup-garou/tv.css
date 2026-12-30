@@ -19,7 +19,7 @@ body{background:#0d111e}
 #ciel .brume{left:-20%;right:-20%;top:60%;bottom:-6%;background:radial-gradient(ellipse at 25% 70%,rgba(207,198,255,.34),rgba(207,198,255,0) 38%),radial-gradient(ellipse at 72% 80%,rgba(207,198,255,.3),rgba(207,198,255,0) 42%);opacity:1;animation:brume 26s ease-in-out infinite alternate}
 .jour #ciel .brume{opacity:0}
 @keyframes brume{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
-.sang #ciel .yeux{opacity:1}
+.sang #ciel>.yeux{opacity:1}
 .yeux i{position:absolute;width:3rem;height:1rem;animation:guette 5s infinite}
 .yeux i:before,.yeux i:after{content:"";position:absolute;top:.2rem;width:.8rem;height:.5rem;border-radius:50%;background:#ffe27a;box-shadow:0 0 1.2rem #ffb52e}
 .yeux i:before{left:.2rem;transform:rotate(18deg)}.yeux i:after{right:.2rem;transform:rotate(-18deg)}
@@ -92,6 +92,8 @@ body{background:#0d111e}
 .role video{height:94%;-o-object-fit:cover;object-fit:cover}
 /* Les loups : la carte attend la fin du plan de lune, puis se pose à gauche. */
 .s-loups~#tv #recit{bottom:.6rem;height:auto}.s-loups~#tv .milieu{right:66%;top:36%;animation:arrive .7s 8s both}
+/* Le loup noir est à gauche, comme la sorcière. */
+.s-noir~#tv #recit{bottom:.6rem;height:auto}.s-noir~#tv .milieu{top:36%;animation:arrive .7s 17s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */
 .s-sorciere~#tv .milieu{top:34%;animation:arrive .7s 7.300s both}
 .s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 14.100s both}

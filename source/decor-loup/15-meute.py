@@ -1,17 +1,18 @@
 # La meute : le corps, une planche de queues (5) et une de têtes (25), toutes dans le même cadre, plus le voile du corps.
-# python 15-meute.py DOSSIER_PLAT DOSSIER_VIE   (images de source/objets-3d/meute.py). Affiche les lignes TAILLE et LOUP à recopier dans loup-garou/decor.js.
-import sys
+# python 15-meute.py DOSSIER_PLAT DOSSIER_VIE [noir]   (images de source/objets-3d/meute.py ; « noir » : celles calculées avec COULEUR=noir, 30 têtes, sans transformation). Affiche les lignes TAILLE et LOUP à recopier dans loup-garou/decor.js.
+import sys, os
 import numpy as np
 from PIL import Image
-E, S = sys.argv[1] + "/meute-", sys.argv[2] + "/"
+E, S = sys.argv[1] + "/meute-", sys.argv[2] + "/"; NOM = "loup-noir" if len(sys.argv) > 3 else "meute"
 lire = lambda n: Image.open(E + n + ".png").convert("RGBA")
 serre = lambda i: i.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-c = lire("corps"); T = [lire("tete%d" % i) for i in range(25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
-serre(c.crop(b)).save(S + "meute.png", optimize=True); v = Image.new("RGBA", (L, H), (58, 8, 22, 255)); v.putalpha(c.crop(b).getchannel("A")); v.resize((L // 3, H // 3), Image.LANCZOS).save(S + "voile-meute.png", optimize=True)
+c = lire("corps"); T = [lire("tete%d" % i) for i in range(30 if len(sys.argv) > 3 else 25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
+serre(c.crop(b)).save(S + NOM + ".png", optimize=True); v = Image.new("RGBA", (L, H), (58, 8, 22, 255)); v.putalpha(c.crop(b).getchannel("A")); v.resize((L // 3, H // 3), Image.LANCZOS).save(S + "voile-" + NOM + ".png", optimize=True)
 for nom, G in (("tete", T), ("queue", Q)):
     q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * -(-len(G) // 5)))
     for i, x in enumerate(G): m.paste(x.crop(q), (i % 5 * l, i // 5 * h))
-    serre(m).save(S + "meute-" + nom + ".png", optimize=True); F.append("%s: [%.1f, %.1f, %.1f, %.1f]" % (nom, 100 * (q[0] - b[0]) / L, 100 * (q[1] - b[1]) / H, 100 * l / L, 100 * h / H))
+    serre(m).save(S + NOM + "-" + nom + ".png", optimize=True); F.append("%s: [%.1f, %.1f, %.1f, %.1f]" % (nom, 100 * (q[0] - b[0]) / L, 100 * (q[1] - b[1]) / H, 100 * l / L, 100 * h / H))
+if NOM != "meute": print("%s: [%.3f, .5]" % (NOM, L / H), ", ".join(F)); sys.exit()
 # la transformation : une ombre noire, seuls les yeux s'allument
 G = []
 for i in range(15):

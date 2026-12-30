@@ -4,14 +4,20 @@ import vie as V,styles as T,studio as A
 from studio import *
 # Les couleurs de la carte du loup-garou. Les trois sont pareils exprès : un loup blanc ou un loup noir dans la meute ne doit pas se deviner.
 F,F2,C,OE='#5b6da6','#36426f','#d5daea','#ffb01f'
+# COULEUR=noir dans l'environnement : le loup noir, seul dans sa scène (jamais dans la meute). Mêmes morceaux, mêmes noms ; 15-meute.py les range sous le nom « noir ».
+import os;NOIR=os.environ.get('COULEUR')=='noir'
+if NOIR:F,F2,C,OE='#3a3654','#1b1829','#6d6787','#ff2b32'
 V.SIMPLE=1;m=lambda c:V.plat(c,emit=2 if c==F2 else 0)   # la crinière et les touffes d'une seule couleur
 def lum(c):return V.plat(c,emit=4)
 def touffe(r,h,p,rot,c,plat=.7):lathe([(r,-.08),(r*.8,h*.35),(r*.35,h*.75),(.001,h)],(0,0,0),m(c),24,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,p,1,O[-1:])
 # La tête regarde vers -x. gueule : ouverture en degrés.
-def tete(gueule=0):
+# air : None (méchant), 'clos' (yeux serrés), 'rond' (yeux écarquillés). joue : les joues gonflées.
+def tete(gueule=0,air=None,joue=0):
     f,f2,c,n,iv=m(F),m(F2),m(C),m('#170810'),m('#f3e6d2')
     sph(.42,(0,0,0),f,(1.02,.92,.95))
     for s in(1,-1):sph(.2,(-.16,s*.24,-.1),f,(1.1,.8,.95));touffe(.15,.44,(.02,s*.3,-.16),(R(s*-118),0,R(s*24)),F2);touffe(.13,.36,(-.08,s*.27,-.28),(R(s*-146),0,R(s*18)),F2)
+    if joue:
+        for s in(1,-1):sph(.25,(-.3,s*.2,-.1),f,(1.1,.85,.95))
     # le museau et la truffe
     lathe([(.001,-.06),(.235,0),(.2,.22),(.135,.48),(.1,.58),(.001,.62)],(0,0,0),f,32,lambda x,y,z:(x*.86,y,z),sub=2);group((0,-pi/2-R(4),0),(-.24,0,.02),1,O[-1:])
     lathe([(.001,-.02),(.2,.04),(.165,.26),(.115,.5),(.001,.58)],(0,0,0),c,32,lambda x,y,z:(x*.6,y,z),sub=2);group((0,-pi/2,0),(-.27,0,-.065),1,O[-1:])
@@ -28,11 +34,18 @@ def tete(gueule=0):
         k=len(O);lathe([(.19,-.08),(.17,.1),(.09,.36),(.001,.52)],(0,0,0),f,28,lambda x,y,z:(x*.5,y,z),sub=2);lathe([(.12,0),(.1,.12),(.05,.3),(.001,.4)],(-.06,0,0),c,28,lambda x,y,z:(x*.4-.045,y,z),sub=2);group((R(-s*17),R(12),R(s*-14)),(.08,s*.23,.3),1,O[k:])
     # les yeux : une amande lumineuse sous un sourcil sombre, méchant
     for s in(1,-1):
+        if air=='clos':
+            for a in(28,-28):sph(.03,(0,0,0),n,(1,4.4,.9));group((R(a),0,0),(-.02,0,.028*(1 if a*s<0 else -1)),1,O[-1:])
+            group((0,0,-R(s*38)),(-.41,s*.22,.11),1,O[-2:]);continue
+        if air=='rond':sph(.135,(0,0,0),n,(.5,1.05,1.05));sph(.115,(-.024,0,0),lum(OE),(.5,1.05,1.05));sph(.036,(-.07,0,0),n,(.5,1,1));group((0,0,-R(s*38)),(-.345,s*.2,.15),1,O[-3:]);continue
         sph(.1,(0,0,0),n,(.5,1.2,.72));sph(.082,(-.022,0,-.006),lum(OE),(.5,1.12,.62));sph(.03,(-.056,.0,-.004),n,(.5,.5,1.5));sph(.1,(-.005,0,.07),f2,(.62,1.5,.4));group((R(s*24),0,R(-s*38)),(-.335,s*.2,.13),1,O[-4:])
+    if NOIR:   # la cicatrice de sa carte, en travers de l'oeil
+        for z,h in((.3,.1),(-.02,.08)):sph(.02,(-.36+.12*(z>.1),-.23,z),lum('#e0262f'),(.7,.7,h/.02))
 def crin():   # la crinière, à l'arrière du cou
     for a,z,h in((0,.2,.42),(22,.02,.46),(-22,.02,.46),(0,-.18,.44),(42,-.2,.4),(-42,-.2,.4)):touffe(.17,h,(.26*cos(R(a)),.26*sin(R(a)),z),(0,R(112),R(a)),F2)
 def corps(k=1):
     T.corps(F)
+    if NOIR:lathe([(.2,-.07),(.3,-.05),(.33,0),(.3,.05),(.2,.07)],(0,0,1.17),m('#c4202b'),40,sub=2)   # son collier rouge
     if k>.05:
         for i in range(11):a=2*pi*i/11;touffe(.12*k,.34*k,(.2*cos(a),.2*sin(a),1.12),(0,R(148),a),C if cos(a)<-.5 else F2)
 def queue():
@@ -43,8 +56,8 @@ def queue():
 def tourne(f,yaw):
     def g():n=len(O);f();group((0,0,R(yaw)),(0,0,0),1,O[n:])
     return g
-def port(yaw=0,leve=0,gueule=0,x=0,z=0):
-    def g():n=len(O);crin();tete(gueule);group((0,R(leve),0),(0,0,0),1.16,O[n:]);group((0,0,R(yaw)),(x,0,1.56+z),1,O[n:])
+def port(yaw=0,leve=0,gueule=0,x=0,z=0,air=None,joue=0):
+    def g():n=len(O);crin();tete(gueule,air,joue);group((0,R(leve),0),(0,0,0),1.16,O[n:]);group((0,0,R(yaw)),(x,0,1.56+z),1,O[n:])
     return g
 # La transformation, de profil : 0 un pion à tête ronde, sans rien qui le distingue ; 14 le loup, pareil que meute-tete0. 15-meute.py en fait une silhouette noire.
 def mue(i):
@@ -62,6 +75,9 @@ for i in range(5):J['meute-queue%d'%i]=tourne(queue,22.5*i)
 for i in range(13):J['meute-tete%d'%i]=port(7.5*i)
 for i in range(6):u=(i+1)/6;J['meute-tete%d'%(13+i)]=port(0,58*u,34*max(0,u-.3)/.7,.05*u,.03*u)
 for i in range(6):u=(i+1)/6;J['meute-tete%d'%(19+i)]=port(0,-46*u,0,-.16*u,-.1*u)
+if NOIR:   # 25 il souffle, 26 il gonfle les joues, 27 et 28 il tousse (de trois quarts, de face), 29 les yeux ronds ; pas de transformation
+    J={k:f for k,f in J.items() if 'mue' not in k}
+    J.update({'meute-tete25':port(0,-24,20,-.1,-.05),'meute-tete26':port(0,16,0,.05,.03,'clos',1),'meute-tete27':port(38,-20,30,-.06,-.06,'clos'),'meute-tete28':port(90,-12,26,0,-.05,'clos'),'meute-tete29':port(82,4,0,0,.02,'rond')})
 T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])

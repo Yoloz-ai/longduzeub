@@ -75,7 +75,7 @@
 .trou{fill:#120b22}.tesson{fill:#d98a5c}.clair{fill:#ffc08c}.eteinte{fill:#1c1430;opacity:0}
 #ombres .flash{opacity:0}.f-vert .vitre{fill:#c9ffdb}.f-rouge .vitre{fill:#ffc4cd}
 .entrouverte{opacity:0;fill:#ffd08a;transition:opacity .45s}.verte{fill:#5dea8c;transition:none}polygon.rouge{fill:#ff5470;transition:none}
-.fixe .cadre{fill:#4a3038}.fixe .bois{fill:#6d4238}.fixe .fente{fill:#54322f}.fixe .ferrure{fill:#33252f}.fixe .poignee{fill:#d99a55}@media(prefers-reduced-motion:reduce){#vivant *,#ombres *{animation:none!important;transition:none!important}#vivant .vol,#ombres .vol,#vivant .fenetre,#ombres .fenetre{display:none}}
+.fixe .cadre{fill:#4a3038}.fixe .bois{fill:#6d4238}.fixe .fente{fill:#54322f}.fixe .ferrure{fill:#33252f}.fixe .poignee{fill:#d99a55}.sang .fixe .cadre,[data-moment=sang] .fixe .cadre{fill:#260c16}.sang .fixe .bois,[data-moment=sang] .fixe .bois{fill:#3a1420}.sang .fixe .fente,[data-moment=sang] .fixe .fente{fill:#260c16}.sang .fixe .ferrure,[data-moment=sang] .fixe .ferrure{fill:#12060c}.sang .fixe .poignee,[data-moment=sang] .fixe .poignee{fill:#7a3a2a}@media(prefers-reduced-motion:reduce){#vivant *,#ombres *{animation:none!important;transition:none!important}#vivant .vol,#ombres .vol,#vivant .fenetre,#ombres .fenetre{display:none}}
 
 /* La meute (decor.js, meute()) : les yeux dans la forêt, puis trois loups. */
 #ombres.bois .vie{opacity:0!important;transition:opacity .3s}#ombres .gueule{-webkit-transform-origin:52.5% 73%;transform-origin:52.5% 73%}#ombres .queue{-webkit-transform-origin:8% 92%;transform-origin:8% 92%;animation:v-queue 1.3s ease-in-out infinite}
@@ -83,7 +83,7 @@
 .galope{animation:v-galope .38s ease-in-out infinite}.gronde{animation:v-gronde 1.9s ease-in-out infinite}
 @keyframes v-galope{0%,100%{transform:rotate(-11deg) scale(1.05,.94)}45%{transform:translateY(-13%) rotate(-3deg) scale(.97,1.05)}}
 @keyframes v-gronde{0%,100%{transform:none}50%{transform:scale(1.025,.97)}}
-#ombres .aura{left:-110%;top:-120%;width:320%;height:260%;opacity:0;transition:opacity .6s;background:radial-gradient(closest-side,rgba(255,70,60,.5),rgba(255,50,50,.18) 55%,rgba(255,50,50,0))}#ombres .poil{left:0;top:0;opacity:0;z-index:96;border-radius:60% 10%;background:#150c22}#ombres .yeux{z-index:3;opacity:0}#ombres .cligne{animation:v-cligne 3.4s linear infinite}@keyframes v-cligne{0%,88%,100%{transform:none}93%{transform:scaleY(.06)}}
+#ombres .aura{left:-110%;top:-120%;width:320%;height:260%;opacity:0;transition:opacity .6s;background:radial-gradient(closest-side,rgba(255,70,60,.5),rgba(255,50,50,.18) 55%,rgba(255,50,50,0))}#ombres .poil{left:0;top:0;opacity:0;z-index:96;border-radius:60% 10%;background:#150c22}#ombres .yeux{z-index:3;opacity:0}#ombres .fumee{left:0;top:0;opacity:0;z-index:95;background:url(decor/vie/fumee-noire.png) 0 0/400% 100%}.braise{fill:#ff3a2e;opacity:0}.carreau-noir{fill:#0a0411;opacity:0}#ombres .cligne{animation:v-cligne 3.4s linear infinite}@keyframes v-cligne{0%,88%,100%{transform:none}93%{transform:scaleY(.06)}}
 
 /* Le garde (ronde()) et Cupidon (amour()). La lanterne pend de sa main ; les étoiles tournent autour de la tête. */
 #ombres .lampe{width:0;height:0;opacity:1;z-index:3}#ombres .balance{opacity:1;-webkit-transform-origin:50% 6%;transform-origin:50% 6%}#ombres .va{animation:v-balance .62s ease-in-out infinite}#ombres .pend{animation:v-balance 2.6s ease-in-out infinite}@keyframes v-balance{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}

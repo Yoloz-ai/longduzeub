@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-30
+- [[Décor du Loup-garou]] : le loup noir a sa scène dans le village (deux versions) et un prototype de carte animée. Plus de loups rouges qui rôdent dans la nuit rouge. Pas encore en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : sur PC, la fenêtre éteinte et la vitre cassée de la sorcière étaient dessinées à côté des vraies. La barre de défilement rétrécissait le village sans que les dessins suivent : `#decor` prend maintenant toute la largeur (`100vw`). Mis en ligne.
 - [[Décor du Loup-garou]] : Cupidon n'apparaît plus d'un coup, il sort petit à petit de derrière la maison, dans ses deux scènes. Sa planche s'appelle maintenant `cupidon-vivant.png` (nouveau nom : les téléphones gardent les anciennes images). Mis en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
 
