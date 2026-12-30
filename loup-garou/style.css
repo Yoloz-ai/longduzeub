@@ -4,7 +4,7 @@
 html{background:var(--nuit)}
 body{background:none;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
-#decor{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--nuit)}
+#decor{position:fixed;inset:0;width:100vw;z-index:-1;overflow:hidden;background:var(--nuit)}
 .ciel{position:absolute;inset:0;background:center bottom/cover no-repeat;transition:opacity 4s cubic-bezier(.37,0,.63,1)}
 /* Trois fois le même dessin, seules les couleurs changent (source/decor-loup/). La lumière part de la lune ou du soleil (.halo), puis gagne tout le village en dégradé. Il suit la partie : nuit, lune rouge quand les loups attaquent, jour, fin d'après-midi au vote. */
 .ciel.nuit{background-image:url("decor/nuit.jpg")}

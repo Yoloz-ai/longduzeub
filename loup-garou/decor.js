@@ -78,7 +78,7 @@
   // Le garde et Cupidon : une planche de 15 images chacun (source/decor-loup/16-nuit.py). r : largeur / hauteur d'une case ; x, y : la place du pied ; t : le haut de la tête ; mains : où pend la lanterne, en % de la case.
   var ACTEURS = {
     garde: { r: 0.653, x: 0.494, y: 0.983, t: 0.003, mains: [[27.2, 48.9], [19.1, 49.8], [12.7, 50.9], [8.6, 52.3], [7.2, 53.8], [8.6, 55.2], [13.0, 56.7], [20.1, 57.9], [29.7, 58.8], [40.8, 59.4], [52.7, 59.5], [64.3, 59.1], [74.6, 58.4], [14.1, 33.2], [21.2, 72.3]] },
-    cupidon: { r: 0.791, x: 0.417, y: 0.954, t: 0.010, rangs: 6 }
+    cupidon: { r: 0.791, x: 0.417, y: 0.954, t: 0.010, rangs: 6, planche: "cupidon-vivant" }
   };
   // Sa ronde : il entre par "entre", s'arrête à "milieu", éclaire la porte ("porte", toujours la même, elle ne dit rien de son choix), puis prend son poste.
   var RONDE = {
@@ -86,7 +86,7 @@
     tel: { h: 12.6, nuit: [42, 86, 1, .3], entre: [114, 93], milieu: [80, 90.5], porte: [24, 87], poste: [25, 90.8] }
   };
   // Cupidon : sous l'arbre ("chemin"), ou caché derrière le toit de droite ("a" : ses pieds, "k" : sa taille là-haut, "devant" : la ligne du toit, il n'est visible qu'au-dessus). Tombé derrière, il ressort par le coin de la maison ("mur" : la partie visible tant qu'il est derrière), en fait le tour ("tour") et vient vers nous ("sortie"). "tirs" : une vitre dans chaque maison, toujours les mêmes ; f : la vitre, cote : où il se tourne.
-  var VITRES = { tv: { g: [[25, 48.8], [26.8, 49.2], [26.8, 55.3], [25, 54.6]], d: [[76.4, 50.8], [78.4, 49.5], [78.7, 54.9], [76.7, 55.9]], h: [[89.8, 40.6], [92, 39], [92.7, 48], [90.3, 49.2]] }, tel: { g: [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], d: [[82, 54.2], [84.8, 53], [85.2, 56.8], [83, 58]], b: [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]] } };
+  var VITRES = { tv: { g: [[24.9, 48.7], [26.6, 49.8], [26.6, 55.5], [24.9, 54.5]], d: [[76.4, 50.8], [78.4, 49.5], [78.7, 54.9], [76.7, 55.9]], h: [[89.8, 40.6], [92, 39], [92.7, 48], [90.3, 49.2]] }, tel: { g: [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], d: [[82, 54.2], [84.8, 53], [85.2, 56.8], [83, 58]], b: [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]] } };
   var AMOUR = {
     tv: { h: 16.5, pas: 190, nuit: [50, 66, .75, .75], chemin: [[29.5, 76], [32.6, 76.5], [35.8, 77], [36.4, 80.5], [33, 83.5], [29, 86.5]], tirs: [{ f: VITRES.tv.g, cote: -1 }, { f: VITRES.tv.d, cote: 1 }], retour: [[-8, 93]],
       toit: { a: [81.4, 40.8], k: .62, devant: [[55, 0], [55, 60], [73.5, 50], [77, 35.8], [85.4, 37.8], [87.4, 29], [89, 18.5], [95, 0]], tirs: [{ f: VITRES.tv.g, cote: -1 }, { f: VITRES.tv.h, cote: 1 }] }, mur: [[0, 0], [74.2, 0], [74.2, 79.5], [74.2, 100], [0, 100]], tour: [[78.5, 71], [74.6, 71.3], [73.1, 71.5], [73.7, 77], [75.3, 82.5], [77, 90]], sortie: [70, 150] },
@@ -98,7 +98,7 @@
   // Ceux qui sortent quand la narratrice les appelle, et la porte où ils vont toquer. "mur" : la partie visible tant qu'ils n'ont pas dépassé le coin de la maison ;
   // "porte" : ses quatre coins ; "cote" : le bord qui s'entrouvre (0 gauche, 1 droit) ; "fenetres" : celles de la même maison, d'où sortent les flashs (les "hautes" se brisent, la "basse" s'éteint). Tout le monde voit la même scène, chaque nuit, fioles pleines, qu'elles servent ou non : on ne sait jamais ce qui se passe derrière la porte.
   var APPELS = {
-    tv: { sorciere: { h: 19, vite: 85, mur: "polygon(34.7% 0,100% 0,100% 100%,0 100%,0 90%,32% 77%,32.6% 64%,34.7% 63.5%)", porte: PLANS.tv.portes[0], cote: 1, hautes: [0, 1], basse: 2, fenetres: [VITRES.tv.g, [[29.3, 53], [31.2, 53.8], [31, 58.3], [29.9, 57.6]], [[24.7, 64.1], [26.5, 64.8], [26.4, 71], [24.6, 70.9]]], chemin: [[29.5, 76], [35.6, 77], [36.6, 79.8], [33.4, 81.6]] } },
+    tv: { sorciere: { h: 19, vite: 85, mur: "polygon(34.7% 0,100% 0,100% 100%,0 100%,0 90%,32% 77%,32.6% 64%,34.7% 63.5%)", porte: PLANS.tv.portes[0], cote: 1, hautes: [0, 1], basse: 2, fenetres: [VITRES.tv.g, [[29.3, 53], [31.2, 53.8], [31, 58.3], [29.9, 57.6]], [[24.7, 63.6], [26.6, 64.2], [26.5, 71], [24.6, 70.9]]], chemin: [[29.5, 76], [35.6, 77], [36.6, 79.8], [33.4, 81.6]] } },
     tel: { sorciere: { h: 13.4, vite: 95, mur: "polygon(25.2% 0,100% 0,100% 100%,0 100%,0 90%,21.9% 82.4%,25.2% 64%)", porte: PORTE_TEL, cote: 1, hautes: [1, 2], basse: 4, fenetres: [[[-1, 44], [1.9, 46.6], [.2, 50], [-1, 50]], [[13.3, 48.4], [16.4, 49.9], [15, 53.5], [11.3, 52.4]], [[23.4, 53.2], [25.6, 54.1], [24.6, 57.3], [22.6, 56.8]], [[6.5, 63.2], [9.8, 63.9], [7.9, 70], [4, 70.2]], [[3.6, 74], [8.1, 73.5], [6.9, 78.4], [2, 79.3]]], chemin: [[15, 79], [27.5, 80], [31, 83.4], [25.6, 87.2]] } }
   };
   var appele = null, sortie = null, magie = false, toquerFort = null, foule = [], touche = -1;
@@ -491,7 +491,7 @@
   }
   // Un pion fait d'une planche : voir(p, k) montre la case k. La planche entière est calée sur ses pieds.
   function acteur(nom, h, parent) {
-    var F = ACTEURS[nom], d = boite("pion p-" + nom, parent), o = image("ombre-nuit.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste", s), px = h * H / 100, c = px / (F.y - F.t), l = c * F.r, P = planche(nom + ".png", g, null, F.rangs || 3), pied = F.x * 100 + "% 100%", e = [d, s, g], k;
+    var F = ACTEURS[nom], d = boite("pion p-" + nom, parent), o = image("ombre-nuit.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste", s), px = h * H / 100, c = px / (F.y - F.t), l = c * F.r, P = planche((F.planche || nom) + ".png", g, null, F.rangs || 3), pied = F.x * 100 + "% 100%", e = [d, s, g], k;
     d.style.width = l + "px"; d.style.height = c * F.y + "px"; d.style.marginLeft = -l * F.x + "px"; d.style.marginTop = -c * F.y + "px"; for (k = 0; k < 3; k++) e[k].style.webkitTransformOrigin = e[k].style.transformOrigin = pied;
     P.d.style.left = P.d.style.top = 0; P.d.style.width = l + "px"; P.d.style.height = c + "px"; o.style.width = px * .6 + "px"; o.style.height = px * .5 + "px"; o.style.left = l * F.x - px * .3 + "px"; o.style.top = c * F.y - px * .08 + "px";
     return { d: d, s: s, i: g, o: o, v: { style: {} }, P: P, F: F, l: l, c: c, px: px, k: 0 };

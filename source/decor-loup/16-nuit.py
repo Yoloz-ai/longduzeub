@@ -15,13 +15,13 @@ def projeter(x, y, z, W, H):    # la caméra de vie.py
 for nom, ton, garde, debout, nb in (("garde", (.86, .84, .86), .95, 6, 15), ("cupidon", (.95, .92, .92), .98, 2, 30)):
     G = [lire(x) for x in ([nom + str(i) for i in range(nb)])]; W, H = G[0].size; q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * (nb // 5)))
     for i, x in enumerate(G): m.paste(nuit(x.crop(q), ton, garde), (i % 5 * l, i // 5 * h))
-    m = m.resize((round(m.width * .8), round(m.height * .8)), Image.LANCZOS); serre(m).save(S + nom + ".png", optimize=True); b = G[debout].getbbox(); s = "%s: { r: %.3f, x: %.3f, y: %.3f, t: %.3f" % (nom, l / h, (W / 2 - q[0]) / l, (b[3] - H * .012 - q[1]) / h, (b[1] - q[1]) / h)
+    m = m.resize((round(m.width * .8), round(m.height * .8)), Image.LANCZOS); serre(m).save(S + {"cupidon": "cupidon-vivant"}.get(nom, nom) + ".png", optimize=True); b = G[debout].getbbox(); s = "%s: { r: %.3f, x: %.3f, y: %.3f, t: %.3f" % (nom, l / h, (W / 2 - q[0]) / l, (b[3] - H * .012 - q[1]) / h, (b[1] - q[1]) / h)
     if nom == "garde":
         M = []
         for i in range(15):
             x, y, z = (-.6, -.3, 1.72) if i == 13 else (-.5, -.12, .62) if i == 14 else (-.62, -.42, 1.12); a = radians(-90 + 15 * i if i < 13 else 0); X, Y = projeter(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a), z, W, H); M.append("[%.1f, %.1f]" % (100 * (X - q[0]) / l, 100 * (Y - q[1]) / h))
         s += ", mains: [" + ", ".join(M) + "]"
-    if nb > 15: s += ", rangs: %d" % (nb // 5)
+    if nb > 15: s += ", rangs: %d, planche: \"cupidon-vivant\"" % (nb // 5)
     print(s + " },")
 x = lire("lanterne"); x = x.crop(x.getbbox()); x.save(S + "lanterne.png", optimize=True); a = np.asarray(x).astype(np.float32); v = (a[..., :1] > 235) & (a[..., 2:3] < 200); a[..., :3] = np.where(v, [52, 44, 62], a[..., :3] * [.55, .55, .7]); Image.fromarray(a.astype(np.uint8)).save(S + "lanterne-eteinte.png", optimize=True)
 x = lire("fleche"); x = x.crop(x.getbbox()); x.save(S + "fleche.png", optimize=True); print("lanterne", round(x.width / x.height, 2))
