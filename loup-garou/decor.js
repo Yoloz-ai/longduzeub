@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var ciel = document.getElementById("ciel") || document.getElementById("decor"); if (!ciel) return;
-  var calme = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, toile, ombres, L = 0, H = 0, plan = "", faits = [], attentes = [];
+  var calme = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, toile, ombres, L = 0, H = 0, Z = 1, plan = "", faits = [], attentes = [];
   // Chaque image : largeur / hauteur, puis place du pied dans la largeur (table donnée par source/decor-loup/6-vie.py).
   var TAILLE = { fermier: [.625, .497], boulangere: [.606, .559], forgeron: [.571, .496], porteuse: [.843, .502], enfant: [.56, .496], poule: [.994, .47], mouton: [1.119, .519], loup: [.736, .441], hurle: [.707, .38], veilleur: [.762, .633], chat: [.798, .313], hibou: [.543, .494], chasseur: [.494, .491], "chasseur-face": [0.519, 0.505], "dos-fermier": [0.675, 0.535], "dos-boulangere": [0.558, 0.527], "dos-forgeron": [0.845, 0.662], "dos-porteuse": [0.831, 0.543], "dos-enfant": [0.558, 0.499], meute: [.863, .5], "loup-noir": [.863, .5], "loup-colere": [.863, .5], voyante: [.566, .499], sorciere: [.589, .499] };
 
@@ -178,12 +178,17 @@
   }
   function volee(nom, classe, n, parent) { for (var k = 0, v; k < n; k++) { v = boite("vol " + classe + " v" + (k + 1), parent); image(nom, v, "bat"); } }
 
+  // Pose le village pile sur l'image du fond, quelle que soit la fenêtre : même taille (« cover ») et même bord que dans style.css (en bas) et tv.css (au milieu). Appelé à chaque changement de taille : tout suit d'un bloc, sans rien refaire, et la scène en cours continue.
+  // Rend 0 si la taille est la même, 1 si le village est étiré, 2 s'il faut tout refaire (téléphone tourné, premier appel).
+  function caler() {
+    var l = ciel.clientWidth, h = ciel.clientHeight, tele = ciel.id === "ciel", nom = tele || l >= h ? "tv" : "tel", P = PLANS[nom], k, d, r, z; if (!l || !h) return 0;
+    r = Math.max(l / P.image[0], h / P.image[1]); if (nom !== plan) { plan = nom; L = P.image[0] * r; H = P.image[1] * r; k = 2; } z = P.image[0] * r / L; if (Math.abs(z - 1) < .001) z = 1; Z = z; // Z : les places lues à l'écran (getBoundingClientRect) se divisent par lui
+    [toile, ombres].forEach(function (e) { d = e.style; d.width = L + "px"; d.height = H + "px"; d.webkitTransformOrigin = d.transformOrigin = "0 0"; d.webkitTransform = d.transform = z === 1 ? "none" : "scale(" + z + ")"; d.left = (l - L * z) / 2 + "px"; d.top = (h - H * z) / (tele ? 2 : 1) + "px"; });
+    return k || (z === 1 ? 0 : 1);
+  }
   function dresser() {
-    var l = ciel.clientWidth, h = ciel.clientHeight, nom = l >= h ? "tv" : "tel", P = PLANS[nom], k, r, d, g; if (!l || !h) return;
-    r = Math.max(l / P.image[0], h / P.image[1]); if (nom === plan && Math.abs(P.image[0] * r - L) < 2) return; // le clavier ou la barre du navigateur ne doivent pas tout refaire
-    plan = nom; L = P.image[0] * r; H = P.image[1] * r;
+    var P, k = caler(), d, g; if (!k || k === 1 && (sortie || magie)) return; if (k === 1) { plan = ""; caler(); } P = PLANS[plan];
     while (attentes.length) clearTimeout(attentes.pop()); while (faits.length) { d = faits.pop(); if (d.parentNode) d.parentNode.removeChild(d); }
-    for (k = 0; k < 2; k++) { d = [toile, ombres][k].style; d.width = L + "px"; d.height = H + "px"; d.left = (l - L) / 2 + "px"; d.top = (nom === "tv" ? (h - H) / 2 : h - H) + "px"; }
     d = boite("moulin", toile); faits.push(d); placer(d, P.moulin[0], P.moulin[1]); d.style.width = d.style.height = P.moulin[2] * L / 100 + "px"; d.style.marginLeft = d.style.marginTop = -P.moulin[2] * L / 200 + "px"; g = boite("ailes", d); image("ailes-nuit.svg", g, "a-nuit"); image("ailes-rouge.svg", g, "a-sang"); image("ailes-jour.svg", g, "a-jour");
     for (k = 0; k < P.lueurs.length; k++) { d = boite("lueur l" + (k + 1), toile); faits.push(d); placer(d, P.lueurs[k][0], P.lueurs[k][1]); d.style.width = d.style.height = P.lueurs[k][2] * L / 100 + "px"; d.style.marginLeft = d.style.marginTop = -P.lueurs[k][2] * L / 200 + "px"; }
     if (P.fenetre) { d = boite("fenetre", toile); faits.push(d); placer(d, P.fenetre[0], P.fenetre[1], P.fenetre[2], P.fenetre[3]); image("veilleur.png", d, "ombre"); }
@@ -380,7 +385,7 @@
     // à chaque pas il penche, et une goutte tombe
     function boiter(n) {
       if (i > 90) return; plier(m, n % 2 ? 26 : -9, 640); a(760, function () { boiter(n + 1); });
-      a(200, function () { var r = m.i.getBoundingClientRect(), z = g.getBoundingClientRect(); tache("gouttes", (r.left + r.right) / 2 - z.left + haut * .1, S.y * H / 100 + (n % 2 ? .012 : -.004) * H, haut * (.3 + n % 3 * .09), 260, .3); });
+      a(200, function () { var r = m.i.getBoundingClientRect(), z = g.getBoundingClientRect(); tache("gouttes", ((r.left + r.right) / 2 - z.left) / Z + haut * .1, S.y * H / 100 + (n % 2 ? .012 : -.004) * H, haut * (.3 + n % 3 * .09), 260, .3); });
     }
     function pas() {
       var u = C[i], v = C[i + 1], t; if (!v) return ecroule();
@@ -801,7 +806,7 @@
     orienter(S, W, 420); lever(S, 0, 300);
     function sursaut() { for (var k = 0; k < S.gens.length; k++) if (S.gens[k] !== mort) { S.gens[k].i.className = "geste"; plier(S.gens[k], S.gens[k].amp * 1.9, 170); (function (q) { a(330, function () { plier(q, -q.amp * .9, 420); }); a(1000, function () { plier(q, q.amp * .8, 600); }); })(S.gens[k]); anime(S.gens[k].i, [{ transform: "none" }, { transform: "translateY(-20%) rotate(7deg) scale(.97,1.05)", offset: .28 }, { transform: "scale(1.06,.9)", offset: .55 }, { transform: "rotate(5deg)" }], 520 + k % 3 * 60, { delay: 30 + k % 4 * 35, easing: "ease-out" }); } }
     function coup() {
-      var b = boite("bouche", S.canon.d), r, o = S.g.getBoundingClientRect(), x, y, k, e, v, w = haut * 1.5, f = boite("feu", S.scene), T = "translate(-50%,-50%) "; b.style.left = FACE.bout[S.ou][0] + "%"; b.style.top = FACE.bout[S.ou][1] + "%"; r = b.getBoundingClientRect(); x = r.left - o.left; y = r.top - o.top; menage(b, 10); son("fusil"); sursaut();
+      var b = boite("bouche", S.canon.d), r, o = S.g.getBoundingClientRect(), x, y, k, e, v, w = haut * 1.5, f = boite("feu", S.scene), T = "translate(-50%,-50%) "; b.style.left = FACE.bout[S.ou][0] + "%"; b.style.top = FACE.bout[S.ou][1] + "%"; r = b.getBoundingClientRect(); x = (r.left - o.left) / Z; y = (r.top - o.top) / Z; menage(b, 10); son("fusil"); sursaut();
       f.style.width = f.style.height = w + "px"; f.style.left = x + "px"; f.style.top = y + "px"; image("feu-face.svg", f); anime(f, [{ transform: T + "scale(.35)", opacity: 1 }, { transform: T + "scale(1.15)", opacity: 1, offset: .3 }, { transform: T + "scale(.9)", opacity: 0 }], 210, { easing: "ease-out" }); menage(f, 230);
       v = boite("eclair-tir", S.scene); anime(v, [{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: .5, offset: .25 }, { opacity: 0 }], 520, { easing: "linear" }); menage(v, 560);
       for (k = 0; k < 11; k++) { e = boite("fumee", S.scene); w = haut * (.16 + k % 4 * .05); e.style.width = e.style.height = w + "px"; e.style.left = x + "px"; e.style.top = y + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.4)", opacity: .95 }, { transform: "translate(-50%,-50%) translate(" + haut * .34 * Math.cos(k * 2.4) + "px," + haut * .22 * Math.sin(k * 2.4) + "px) scale(1.7)", opacity: .75, offset: .25 }, { transform: "translate(-50%,-50%) translate(" + haut * .6 * Math.cos(k * 2.4) + "px," + haut * (.3 * Math.sin(k * 2.4) - .35) + "px) scale(3)", opacity: 0 }], 1300 + k % 4 * 220, { easing: "ease-out" }); menage(e, 2300); }
@@ -814,7 +819,7 @@
     }
     // au moment du coup, le recul fait sauter son chapeau : il retombe au sol en se balançant
     function chapeauTombe() {
-      var r = S.coiffe.d.getBoundingClientRect(), o = S.g.getBoundingClientRect(), w = r.width, h1 = r.height, c = boite("chapeau-vole", S.scene), P = [], n, u, h, x0 = r.left - o.left, y0 = r.top - o.top, bas = S.y * H / 100 + haut * .03, V = planche("face-chapeau.png", c, [0, 0, 100, 100], 5);
+      var r = S.coiffe.d.getBoundingClientRect(), o = S.g.getBoundingClientRect(), w = r.width / Z, h1 = r.height / Z, c = boite("chapeau-vole", S.scene), P = [], n, u, h, x0 = (r.left - o.left) / Z, y0 = (r.top - o.top) / Z, bas = S.y * H / 100 + haut * .03, V = planche("face-chapeau.png", c, [0, 0, 100, 100], 5);
       c.style.width = w + "px"; c.style.height = h1 + "px"; montrer(V, S.ou); S.coiffe.d.style.opacity = 0;
       for (n = 0; n <= 24; n++) { u = n / 24; h = u < .25 ? -haut * .5 * (1 - Math.pow(1 - u / .25, 2)) : -haut * .5 + (bas - h1 * .92 - y0 + haut * .5) * Math.pow((u - .25) / .75, 1.5); P.push({ transform: "translate(" + (x0 + haut * (.78 * u + .16 * Math.sin(u * 12) * (1 - u) * (u > .25 ? 1 : 0))) + "px," + (y0 + h) + "px) rotate(" + (u < .25 ? -u * 200 : -50 * Math.cos((u - .25) * 14) * (1 - u)) + "deg)" }); }
       anime(c, P, 1350, { easing: "linear" }); a(1300, function () { gerbe(S, "poussiere", 5, x0 + haut * .78 + w / 2, bas, haut * .4, haut * .1, haut * .14, 450); });
@@ -941,5 +946,5 @@
   var API = window.Village = { suivre: suivre, debutAppel: debutAppel, pret: pret, retard: retard, silence: silence, appeler: appeler, verser: verser, boule: null, tir: null, variante: null };
 
   toile = document.createElement("div"); toile.id = "vivant"; ciel.insertBefore(toile, ciel.querySelector(".soir")); ombres = document.createElement("div"); ombres.id = "ombres"; ciel.appendChild(ombres); dresser();
-  var bientot = 0; window.addEventListener("resize", function () { clearTimeout(bientot); bientot = setTimeout(dresser, 250); });
+  var bientot = 0; window.addEventListener("resize", function () { if (ciel.id === "ciel" || ciel.clientWidth >= ciel.clientHeight === (plan === "tv")) caler(); clearTimeout(bientot); bientot = setTimeout(dresser, 250); });
 })();
