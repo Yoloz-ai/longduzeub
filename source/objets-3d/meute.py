@@ -7,13 +7,19 @@ F,F2,C,OE='#5b6da6','#36426f','#d5daea','#ffb01f'
 # COULEUR=noir dans l'environnement : le loup noir, seul dans sa scène (jamais dans la meute). Mêmes morceaux, mêmes noms ; 15-meute.py les range sous le nom « noir ».
 # COULEUR=colere : la meute quand on lui a pris son louveteau, mêmes couleurs, cinq têtes de plus, et la petite capuche (meute-capuche).
 import os;NOIR=os.environ.get('COULEUR')=='noir';COLERE=os.environ.get('COULEUR')=='colere'
+# COULEUR=grand : le grand méchant loup, brun, avec son bonnet et son col blanc ; ses têtes en plus, et le bonnet tout seul (meute-bonnet).
+GRAND=os.environ.get('COULEUR')=='grand'
+if GRAND:F,F2,C,OE='#8d4a34','#54261c','#e6c59c','#ffa21f'
 if NOIR:F,F2,C,OE='#3a3654','#1b1829','#6d6787','#ff2b32'
 V.SIMPLE=1;m=lambda c:V.plat(c,emit=2 if c==F2 else 0)   # la crinière et les touffes d'une seule couleur
 def lum(c):return V.plat(c,emit=4)
 def touffe(r,h,p,rot,c,plat=.7):lathe([(r,-.08),(r*.8,h*.35),(r*.35,h*.75),(.001,h)],(0,0,0),m(c),24,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,p,1,O[-1:])
 # La tête regarde vers -x. gueule : ouverture en degrés.
 # air : None (méchant), 'clos' (yeux serrés), 'rond' (yeux écarquillés), 'rage' (yeux rouges et fins, dents serrées bien visibles si la gueule est fermée), 'croix' (assommé). joue : les joues gonflées.
-def tete(gueule=0,air=None,joue=0):
+# langue : de -1 à 1, où elle passe sur les babines. nu : sans son bonnet.
+def bonnet():
+    b,r=m('#f6efe6'),m('#ee8fa8');sph(.34,(.1,0,.36),b,(.98,.92,.82));tor(.3,.062,(.06,0,.31),r,(0,R(-14),0));sph(.095,(.17,0,.66),r)
+def tete(gueule=0,air=None,joue=0,langue=None,nu=False):
     f,f2,c,n,iv=m(F),m(F2),m(C),m('#170810'),m('#f3e6d2')
     sph(.42,(0,0,0),f,(1.02,.92,.95))
     for s in(1,-1):sph(.2,(-.16,s*.24,-.1),f,(1.1,.8,.95));touffe(.15,.44,(.02,s*.3,-.16),(R(s*-118),0,R(s*24)),F2);touffe(.13,.36,(-.08,s*.27,-.28),(R(s*-146),0,R(s*18)),F2)
@@ -28,7 +34,11 @@ def tete(gueule=0,air=None,joue=0):
     if gueule:sph(.1,(-.22,0,.065),m('#d1455a'),(2,.8,.35))
     for s in(1,-1):lathe([(.026,0),(.016,.06),(.001,.11)],(-.38,s*.055,.03),iv,12)
     group((0,-R(gueule),0),(-.25,0,-.15),1,O[k:])
-    serre=air=='rage' and gueule<12
+    if GRAND and not nu:bonnet()
+    if langue is not None:
+        o=tube([(-.42,.05*langue,-.13),(-.72,.2*langue,-.2),(-.9+.12*abs(langue),.27*langue,-.1),(-.93+.2*abs(langue),.3*langue,.05)],1,m('#e2506a'))
+        for p,q in zip(o.data.splines[0].bezier_points,(.07,.1,.105,.045)):p.radius=q
+    serre=air in('rage','croc') and gueule<12
     if serre:   # les babines relevées : les dents se touchent, sans trou, une ligne en zigzag entre celles du haut et du bas
         U=lambda t,o=0:(-.36-(.45+o)*sin(pi*t),(.185+o)*cos(pi*t)*(1-.18*sin(pi*t)),-.215+.175*sin(pi*t));tube([U(i/12) for i in range(13)],.074,m('#4a0f22'));tube([U(i/12,.03) for i in range(13)],.06,iv)
         q=[]
@@ -59,6 +69,7 @@ def crin():   # la crinière, à l'arrière du cou
     for a,z,h in((0,.2,.42),(22,.02,.46),(-22,.02,.46),(0,-.18,.44),(42,-.2,.4),(-42,-.2,.4)):touffe(.17,h,(.26*cos(R(a)),.26*sin(R(a)),z),(0,R(112),R(a)),F2)
 def corps(k=1):
     T.corps(F)
+    if GRAND:tor(.27,.075,(0,0,1.17),m('#f6efe6'));[sph(.075,(.33*cos(2*pi*i/12),.33*sin(2*pi*i/12),1.1),m('#f6efe6'),(1,1,.8)) for i in range(12)]   # le col de la chemise de nuit
     if NOIR:lathe([(.2,-.07),(.3,-.05),(.33,0),(.3,.05),(.2,.07)],(0,0,1.17),m('#c4202b'),40,sub=2)   # son collier rouge
     if k>.05:
         for i in range(11):a=2*pi*i/11;touffe(.12*k,.34*k,(.2*cos(a),.2*sin(a),1.12),(0,R(148),a),C if cos(a)<-.5 else F2)
@@ -70,8 +81,8 @@ def queue():
 def tourne(f,yaw):
     def g():n=len(O);f();group((0,0,R(yaw)),(0,0,0),1,O[n:])
     return g
-def port(yaw=0,leve=0,gueule=0,x=0,z=0,air=None,joue=0):
-    def g():n=len(O);crin();tete(gueule,air,joue);group((0,R(leve),0),(0,0,0),1.16,O[n:]);group((0,0,R(yaw)),(x,0,1.56+z),1,O[n:])
+def port(yaw=0,leve=0,gueule=0,x=0,z=0,air=None,joue=0,langue=None,nu=False):
+    def g():n=len(O);crin();tete(gueule,air,joue,langue,nu);group((0,R(leve),0),(0,0,0),1.16,O[n:]);group((0,0,R(yaw)),(x,0,1.56+z),1,O[n:])
     return g
 # La transformation, de profil : 0 un pion à tête ronde, sans rien qui le distingue ; 14 le loup, pareil que meute-tete0. 15-meute.py en fait une silhouette noire.
 def mue(i):
@@ -103,6 +114,11 @@ if COLERE:   # 25 et 26 assommé (de face, de trois quarts), 27 le nez bas, les 
     J.update({'meute-tete25':port(84,-4,20,0,-.02,'croix'),'meute-tete26':port(50,-6,20,-.03,-.02,'croix'),'meute-tete27':port(0,-34,0,-.12,-.07,'clos'),'meute-capuche':capuche})
     for i in range(7):J['meute-tete%d'%(28+i)]=port(15*i,-7,5,-.05*(1-i/6),-.03,'rage')
     for i in range(6):u=(i+1)/6;J['meute-tete%d'%(35+i)]=port(0,58*u,34*max(0,u-.3)/.7,.05*u,.03*u,'rage')
+if GRAND:   # 25 il souffle, 26 il gonfle les joues, 27 et 28 l'air sage (de profil, de trois quarts), 29 la gueule ouverte de face, 30-34 la langue passe d'un côté à l'autre, 35 content, 36 surpris de profil, 37 et 38 les dents serrées (de trois quarts, de face) ; 39-44 sans bonnet : il souffle, surpris le nez en l'air, surpris de trois quarts, de profil, le nez bas, surpris de profil
+    J={k:f for k,f in J.items() if 'mue' not in k}
+    G=[port(0,-3,22,-.1),port(0,14,0,.05,.03,'clos',1),port(0,-7,0,0,0,'clos'),port(45,-7,0,0,0,'clos'),port(84,3,20)]+[port(84,3,18,langue=x) for x in(-1,-.55,0,.55,1)]+[port(84,2,0,0,0,'clos'),port(0,4,0,0,.02,'rond'),port(45,-4,5,-.03,0,'croc'),port(88,-5,5,0,-.02,'croc')]
+    G+=[port(0,-3,22,-.1,nu=True),port(0,30,12,.03,.02,'rond',nu=True),port(62,4,10,0,.02,'rond',nu=True),port(0,nu=True),port(0,-46,0,-.16,-.1,nu=True),port(0,4,10,0,.02,'rond',nu=True)]
+    J.update({'meute-tete%d'%(25+i):f for i,f in enumerate(G)});J['meute-bonnet']=bonnet
 T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])

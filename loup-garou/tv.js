@@ -25,7 +25,7 @@
     for (i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return '<span class="rond" style="background-color:hsl(' + h + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
   // La carte de celui qu'on appelle : certains bougent dedans (mêmes films que FILMS_CARTE, dans dessins.js). Une TV qui ne lit pas le film garde l'image.
-  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil", loup: "loup-transforme", garde: "garde-lanterne", cupidon: "cupidon-coeur", louveteau: "louveteau-luciole", noir: "loup-fumee" };
+  var FILMS = { sorciere: "sorciere-chaudron", voyante: "voyante-boule", chasseur: "chasseur-fusil", loup: "loup-transforme", garde: "garde-lanterne", cupidon: "cupidon-coeur", louveteau: "louveteau-luciole", noir: "loup-fumee", grand: "grand-babines" };
   function imageVive(r) { return FILMS[r] ? image(r).replace('<img class="contour"', '<video src="cartes/' + FILMS[r] + '.mp4" autoplay loop muted playsinline></video><img class="contour"') : image(r); }
   function image(role) { var r = ROLES_TV[role] ? role : "villageois"; return '<span class="role"><img src="cartes/' + r + '.jpg" alt=""><img class="contour" src="cartes/cadre-' + ROLES_TV[r].camp + '-tv.svg" alt=""></span>'; }
   function grille(E, ids, faits) {
