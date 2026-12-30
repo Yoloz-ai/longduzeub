@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-30
+- [[Décor du Loup-garou]] : mis en ligne ensemble : le nouveau fond TV et PC, les entrées cohérentes, la scène et la carte du loup noir, la carte du louveteau et la nuit de la colère. Essayé avec des bots (téléphone, PC et TV simulés), pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : prototype de la scène du louveteau (les loups autour de sa capuche, deux versions). Pas encore en ligne. Essayé avec des bots sur PC et téléphone simulés, pas sur la TV.
 - [[Décor du Loup-garou]] : la carte animée du loup noir est dans le jeu. Pas encore en ligne.
 - [[Décor du Loup-garou]] : la carte du louveteau est animée (une luciole se pose sur son museau). Pas encore en ligne.
