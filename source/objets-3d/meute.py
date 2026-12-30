@@ -5,7 +5,8 @@ from studio import *
 # Les couleurs de la carte du loup-garou. Les trois sont pareils exprès : un loup blanc ou un loup noir dans la meute ne doit pas se deviner.
 F,F2,C,OE='#5b6da6','#36426f','#d5daea','#ffb01f'
 # COULEUR=noir dans l'environnement : le loup noir, seul dans sa scène (jamais dans la meute). Mêmes morceaux, mêmes noms ; 15-meute.py les range sous le nom « noir ».
-import os;NOIR=os.environ.get('COULEUR')=='noir'
+# COULEUR=colere : la meute quand on lui a pris son louveteau, mêmes couleurs, cinq têtes de plus, et la petite capuche (meute-capuche).
+import os;NOIR=os.environ.get('COULEUR')=='noir';COLERE=os.environ.get('COULEUR')=='colere'
 if NOIR:F,F2,C,OE='#3a3654','#1b1829','#6d6787','#ff2b32'
 V.SIMPLE=1;m=lambda c:V.plat(c,emit=2 if c==F2 else 0)   # la crinière et les touffes d'une seule couleur
 def lum(c):return V.plat(c,emit=4)
@@ -78,6 +79,15 @@ for i in range(6):u=(i+1)/6;J['meute-tete%d'%(19+i)]=port(0,-46*u,0,-.16*u,-.1*u
 if NOIR:   # 25 il souffle, 26 il gonfle les joues, 27 et 28 il tousse (de trois quarts, de face), 29 les yeux ronds ; pas de transformation
     J={k:f for k,f in J.items() if 'mue' not in k}
     J.update({'meute-tete25':port(0,-24,20,-.1,-.05),'meute-tete26':port(0,16,0,.05,.03,'clos',1),'meute-tete27':port(38,-20,30,-.06,-.06,'clos'),'meute-tete28':port(90,-12,26,0,-.05,'clos'),'meute-tete29':port(82,4,0,0,.02,'rond')})
+def capuche():   # vide et molle, une oreille pliée
+    f,f2,c,n,r=V.plat('#8f9cc6'),V.plat('#5f6c9a'),V.plat('#eef0fa'),V.plat('#1a1226'),V.plat('#f08aa4')
+    sph(.46,(0,0,.33),f,(1.12,.9,.8));sph(.33,(-.05,-.2,.24),n,(1.0,.8,.72));tor(.33,.042,(-.05,-.37,.24),f2,(R(80),0,0));O[-1].scale=(1.0,.74,1)
+    for s,a,b in((-1,-24,0),(1,62,14)):
+        k=len(O);lathe([(.17,-.08),(.15,.1),(.08,.3),(.001,.44)],(0,0,0),f,28,lambda x,y,z:(x,y*.5,z),sub=2);lathe([(.1,0),(.085,.1),(.045,.24),(.001,.33)],(0,-.055,0),r,28,lambda x,y,z:(x,y*.4,z),sub=2);group((0,R(a),0),(s*.27-.02,-.05,.6-.02*b/14),1,O[k:])
+    for x,h,a in((.44,.3,112),(-.5,.28,-112),(.36,.26,136),(-.4,.24,-136)):touffe(.11,h,(x,.02,.2),(0,R(a),0),'#5f6c9a')
+if COLERE:   # 25 il gronde, gueule ouverte, 26 de trois quarts, 27 le nez bas, les yeux fermés, 28 il gronde de face, 29 les yeux ronds
+    J={k:f for k,f in J.items() if 'mue' not in k}
+    J.update({'meute-tete25':port(0,-8,26,-.05),'meute-tete26':port(45,-6,28,-.04,-.02),'meute-tete27':port(0,-34,0,-.12,-.07,'clos'),'meute-tete28':port(90,-8,30,0,-.03),'meute-tete29':port(82,4,0,0,.02,'rond'),'meute-capuche':capuche})
 T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])
