@@ -95,7 +95,7 @@ body{background:#0d111e}
 /* Le loup noir est à gauche, comme la sorcière. */
 .s-noir~#tv #recit{bottom:.6rem;height:auto}.s-noir~#tv .milieu{top:36%;animation:arrive .7s 19.9s both}
 /* La colère : la carte du louveteau attend la fin de la scène. */
-.s-colere~#tv #recit{bottom:.6rem;height:auto}.s-colere~#tv .milieu{right:66%;top:36%;animation:arrive .7s 17.8s both}
+.s-colere~#tv #recit{bottom:.6rem;height:auto}.s-colere~#tv .milieu{right:66%;top:36%;animation:arrive .7s 19.4s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */
 .s-sorciere~#tv .milieu{top:34%;animation:arrive .7s 7.300s both}
 .s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 14.100s both}

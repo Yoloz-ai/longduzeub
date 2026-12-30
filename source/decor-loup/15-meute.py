@@ -6,11 +6,11 @@ from PIL import Image
 E, S = sys.argv[1] + "/meute-", sys.argv[2] + "/"; NOM = {"noir": "loup-noir", "colere": "loup-colere"}[sys.argv[3]] if len(sys.argv) > 3 else "meute"
 lire = lambda n: Image.open(E + n + ".png").convert("RGBA")
 serre = lambda i: i.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-c = lire("corps"); T = [lire("tete%d" % i) for i in range(30 if len(sys.argv) > 3 else 25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
+c = lire("corps"); T = [lire("tete%d" % i) for i in range({"noir": 30, "colere": 41}[sys.argv[3]] if len(sys.argv) > 3 else 25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
 serre(c.crop(b)).save(S + NOM + ".png", optimize=True); v = Image.new("RGBA", (L, H), (58, 8, 22, 255)); v.putalpha(c.crop(b).getchannel("A")); v.resize((L // 3, H // 3), Image.LANCZOS).save(S + "voile-" + NOM + ".png", optimize=True)
 for nom, G in (("tete", T), ("queue", Q)):
-    q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; m = Image.new("RGBA", (l * 5, h * -(-len(G) // 5)))
-    for i, x in enumerate(G): m.paste(x.crop(q), (i % 5 * l, i // 5 * h))
+    q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; z = .6 if NOM == "loup-colere" else 1; a, e = round(l * z), round(h * z); m = Image.new("RGBA", (a * 5, e * -(-len(G) // 5)))   # la colère a 41 têtes : réduites, pour rester sous 4096 pixels (vieilles TV)
+    for i, x in enumerate(G): m.paste(x.crop(q) if z == 1 else x.crop(q).resize((a, e), Image.LANCZOS), (i % 5 * a, i // 5 * e))
     serre(m).save(S + NOM + "-" + nom + ".png", optimize=True); F.append("%s: [%.1f, %.1f, %.1f, %.1f]" % (nom, 100 * (q[0] - b[0]) / L, 100 * (q[1] - b[1]) / H, 100 * l / L, 100 * h / H))
 if NOM == "loup-colere": x = lire("capuche"); x = x.crop(x.getbbox()); x.thumbnail((240, 240), Image.LANCZOS); serre(x).save(S + "capuche.png", optimize=True); print("capuche", x.size)
 if NOM != "meute": print("%s: [%.3f, .5]" % (NOM, L / H), ", ".join(F)); sys.exit()

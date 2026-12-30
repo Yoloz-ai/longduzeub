@@ -12,7 +12,7 @@ V.SIMPLE=1;m=lambda c:V.plat(c,emit=2 if c==F2 else 0)   # la crinière et les t
 def lum(c):return V.plat(c,emit=4)
 def touffe(r,h,p,rot,c,plat=.7):lathe([(r,-.08),(r*.8,h*.35),(r*.35,h*.75),(.001,h)],(0,0,0),m(c),24,lambda x,y,z:(x,y*plat,z),sub=2);return group(rot,p,1,O[-1:])
 # La tête regarde vers -x. gueule : ouverture en degrés.
-# air : None (méchant), 'clos' (yeux serrés), 'rond' (yeux écarquillés). joue : les joues gonflées.
+# air : None (méchant), 'clos' (yeux serrés), 'rond' (yeux écarquillés), 'rage' (yeux rouges et fins, dents serrées bien visibles si la gueule est fermée), 'croix' (assommé). joue : les joues gonflées.
 def tete(gueule=0,air=None,joue=0):
     f,f2,c,n,iv=m(F),m(F2),m(C),m('#170810'),m('#f3e6d2')
     sph(.42,(0,0,0),f,(1.02,.92,.95))
@@ -28,7 +28,14 @@ def tete(gueule=0,air=None,joue=0):
     if gueule:sph(.1,(-.22,0,.065),m('#d1455a'),(2,.8,.35))
     for s in(1,-1):lathe([(.026,0),(.016,.06),(.001,.11)],(-.38,s*.055,.03),iv,12)
     group((0,-R(gueule),0),(-.25,0,-.15),1,O[k:])
-    for x,y,l in((-.74,.075,.14),(-.6,.115,.1),(-.48,.14,.085)):
+    serre=air=='rage' and gueule<12
+    if serre:   # les babines relevées : deux rangées de dents l'une contre l'autre, en U autour du museau
+        U=lambda t:(-.36-.45*sin(pi*t),.185*cos(pi*t)*(1-.18*sin(pi*t)));Z=lambda t:.1*sin(pi*t)-.035;tube([(*U(i/12),-.125+Z(i/12)) for i in range(13)],.062,m('#5a1026'))
+        for haut,k in((1,11),(0,10)):
+            for i in range(k):
+                x,y=U((i+.5)/k);croc=haut and i in(3,7) or not haut and i in(3,6);l=.15 if croc else .1
+                lathe([(.036,0),(.03,l*.5),(.001,l)],(0,0,0),iv,12);group((pi if haut else 0,0,0),(x*1.045,y*1.22,(-.07 if haut else -.195)+Z((i+.5)/k)),1,O[-1:])
+    for x,y,l in() if serre else((-.74,.075,.14),(-.6,.115,.1),(-.48,.14,.085)):
         for s in(1,-1):lathe([(.03,0),(.018,l*.55),(.001,l)],(0,0,0),iv,12);group((pi,0,0),(x,s*y,-.09),1,O[-1:])
     # les oreilles
     for s in(1,-1):
@@ -38,6 +45,12 @@ def tete(gueule=0,air=None,joue=0):
         if air=='clos':
             for a in(28,-28):sph(.03,(0,0,0),n,(1,4.4,.9));group((R(a),0,0),(-.02,0,.028*(1 if a*s<0 else -1)),1,O[-1:])
             group((0,0,-R(s*38)),(-.41,s*.22,.11),1,O[-2:]);continue
+        if air=='croix':
+            for c2,e in((n,1.45),(iv,1)):
+                for a in(45,-45):sph(.034*e,(0,0,0),c2,(1,4.2 if e==1 else 3.5,1));group((R(a),0,0),(-.03*(e==1),0,0),1,O[-1:])
+            group((0,0,-R(s*38)),(-.375,s*.2,.13),1,O[-4:]);continue
+        if air=='rage':
+            sph(.115,(0,0,0),n,(.5,1.35,.56));sph(.1,(-.024,0,-.004),lum('#ff1f1a'),(.5,1.25,.42));sph(.024,(-.066,0,-.004),n,(.5,.5,1.5));sph(.115,(-.012,0,.066),f2,(.62,1.6,.42));group((R(s*33),0,R(-s*38)),(-.335,s*.2,.125),1,O[-4:]);continue
         if air=='rond':sph(.135,(0,0,0),n,(.5,1.05,1.05));sph(.115,(-.024,0,0),lum(OE),(.5,1.05,1.05));sph(.036,(-.07,0,0),n,(.5,1,1));group((0,0,-R(s*38)),(-.345,s*.2,.15),1,O[-3:]);continue
         sph(.1,(0,0,0),n,(.5,1.2,.72));sph(.082,(-.022,0,-.006),lum(OE),(.5,1.12,.62));sph(.03,(-.056,.0,-.004),n,(.5,.5,1.5));sph(.1,(-.005,0,.07),f2,(.62,1.5,.4));group((R(s*24),0,R(-s*38)),(-.335,s*.2,.13),1,O[-4:])
     if NOIR:   # la cicatrice de sa carte, en travers de l'oeil
@@ -85,9 +98,11 @@ def capuche():   # vide et molle, une oreille pliée
     for s,a,b in((-1,-24,0),(1,62,14)):
         k=len(O);lathe([(.17,-.08),(.15,.1),(.08,.3),(.001,.44)],(0,0,0),f,28,lambda x,y,z:(x,y*.5,z),sub=2);lathe([(.1,0),(.085,.1),(.045,.24),(.001,.33)],(0,-.055,0),r,28,lambda x,y,z:(x,y*.4,z),sub=2);group((0,R(a),0),(s*.27-.02,-.05,.6-.02*b/14),1,O[k:])
     for x,h,a in((.44,.3,112),(-.5,.28,-112),(.36,.26,136),(-.4,.24,-136)):touffe(.11,h,(x,.02,.2),(0,R(a),0),'#5f6c9a')
-if COLERE:   # 25 il gronde, gueule ouverte, 26 de trois quarts, 27 le nez bas, les yeux fermés, 28 il gronde de face, 29 les yeux ronds
+if COLERE:   # 25 et 26 assommé (de face, de trois quarts), 27 le nez bas, les yeux fermés, 28-34 la rage, de profil à face, 35-40 il hurle, les yeux rouges
     J={k:f for k,f in J.items() if 'mue' not in k}
-    J.update({'meute-tete25':port(0,-8,26,-.05),'meute-tete26':port(45,-6,28,-.04,-.02),'meute-tete27':port(0,-34,0,-.12,-.07,'clos'),'meute-tete28':port(90,-8,30,0,-.03),'meute-tete29':port(82,4,0,0,.02,'rond'),'meute-capuche':capuche})
+    J.update({'meute-tete25':port(84,-4,20,0,-.02,'croix'),'meute-tete26':port(50,-6,20,-.03,-.02,'croix'),'meute-tete27':port(0,-34,0,-.12,-.07,'clos'),'meute-capuche':capuche})
+    for i in range(7):J['meute-tete%d'%(28+i)]=port(15*i,-7,5,-.05*(1-i/6),-.03,'rage')
+    for i in range(6):u=(i+1)/6;J['meute-tete%d'%(35+i)]=port(0,58*u,34*max(0,u-.3)/.7,.05*u,.03*u,'rage')
 T.JEUX['vie'].update({k:(f,None) for k,f in J.items()})
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])
