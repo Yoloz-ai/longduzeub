@@ -3,7 +3,6 @@
 Des jeux entre amis : les téléphones servent de manettes, une TV peut servir d'écran. HTML, CSS et JavaScript simples, sans étape de construction. Les parties à plusieurs passent par Firestore. Réponds en français, avec des mots simples.
 
 ## Lire peu
-
 - **La qualité passe avant l'économie** : lis tout ce qu'il faut pour bien faire, même un fichier entier si le changement le traverse, et teste comme d'habitude.
 - Gros fichier : d'abord son plan, puis seulement le bloc utile :
   `node source/outils/plan.mjs fugitif/jeu.js` puis `node source/outils/plan.mjs fugitif/jeu.js afficher`
@@ -33,9 +32,13 @@ Chaque jeu a son dossier : `jeu.js` (écrans du téléphone), `moteur.js` (règl
 Avant un changement d'apparence : `Préférences`. Autre sujet : `memoire/Accueil.md`.
 
 ## Règles
-
-- Travaille sur une branche. `main` est la version en ligne : n'y fusionne qu'avec un accord clair.
-- `commun/` sert à tous les jeux : après y avoir touché, ouvre tous les jeux.
-- Après un changement important ou une décision : mets à jour la note concernée (format Obsidian, `[[liens]]`) et le Journal.
-- Le dépôt est public : jamais de nom, d'adresse, de clé ni de code de partie dans les notes.
-- Pour voir l'app : un petit serveur local (Node ; Python n'est pas toujours installé), puis une page de 390 × 844.
+- Vérifie branche et diff, protège les travaux en cours. Jamais sur main (production). Sans demande explicite, aucun commit, changement de branche, push, fusion ou déploiement.
+- Dépôt public : ni données privées, noms, chemins personnels, clés ni codes de partie dans les notes.
+- Reste dans la copie et le jeu visés. Référence : memoire/. Obsidian Longduzeub seulement si information manquante et accès déjà permis. Vérifie les dépendances. Réutilise les preuves valides. Un responsable par tâche, sans double enquête.
+- Travaille en direct sauf enquête lourde isolable → chercheur-rapide ou lot standard autonome → codeur-sonnet si utile. Agent absent ou transfert coûteux → en direct.
+- Le principal garde architecture, synchronisation, bugs difficiles et arbitrages. Décide des détails techniques sans validation systématique.
+- Après deux échecs similaires, revois l’hypothèse et change de méthode. Réponds brièvement, groupe les questions, précise erreurs, limites et tests manquants.
+- Visuel : qualité demandée et validations priment sur Ponytail. Réutilise scripts et rendus valides. Petite retouche directe à montrer, aperçu tôt si important, trois esquisses comparables si création majeure.
+- Attends le choix avant tout travail dépendant. Avance sur les tâches indépendantes demandées. Correction prioritaire, préserve le reste. Le principal consigne les goûts durables confirmés dans Préférences.
+- Tests selon impact sur serveur local (Node si Python absent), mobile 390 × 844, TV, multijoueur et reconnexion. Bots seuls insuffisants. Après modification de commun/, ouvre tous les jeux du catalogue actuel.
+- Jalon ou décision importante : le principal seul actualise Reprise (≤10 lignes) dans la note Obsidian concernée ([[liens]]) et le haut du Journal sans doublon. À la reprise, vérifie branche, diff, code et note. Sans bloc, lis la section utile et le haut du Journal.
