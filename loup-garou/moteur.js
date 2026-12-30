@@ -107,6 +107,7 @@ const Moteur = (() => {
 
   function ouvrir(G, nom, t, narr = [], data = {}, attente = 0) {
     const o = G.options, qui = acteurs(G, nom);
+    if (nom === "loups" && G.nuit.colere) data = { ...data, colere: 1 }; // la capuche du louveteau est par terre dans le village (decor.js)
     const parole = [...(G.avant ?? []), ...narr]; G.avant = [];
     const debut = t + parole.reduce((s, k) => s + (DUREES[k] ?? 0) + .35, 0) * 1000;
     let fin = null;
@@ -421,7 +422,9 @@ const Moteur = (() => {
         const c = {}; for (const id of Object.values(E.choix)) c[id] = (c[id] ?? 0) + 1;
         const m = Math.max(0, ...Object.values(c));
         N[e === "loups" ? "victime" : "victime2"] = m ? hasard(Object.keys(c).filter(k => c[k] === m)) : null;
-        if (m) noter(G, "loups", N[e === "loups" ? "victime" : "victime2"]); break;
+        if (m) noter(G, "loups", N[e === "loups" ? "victime" : "victime2"]);
+        if (e === "loups" && acteurs(G, "colere").length) fin = null; // ils ne vont pas se coucher : ils restent, et la colère les prend
+        break;
       }
       case "noir": N.infecte = !!un; break;
       case "blanc": N.trahi = un ?? null; break;

@@ -29,12 +29,12 @@ def tete(gueule=0,air=None,joue=0):
     for s in(1,-1):lathe([(.026,0),(.016,.06),(.001,.11)],(-.38,s*.055,.03),iv,12)
     group((0,-R(gueule),0),(-.25,0,-.15),1,O[k:])
     serre=air=='rage' and gueule<12
-    if serre:   # les babines relevées : deux rangées de dents l'une contre l'autre, en U autour du museau
-        U=lambda t:(-.36-.45*sin(pi*t),.185*cos(pi*t)*(1-.18*sin(pi*t)));Z=lambda t:.1*sin(pi*t)-.035;tube([(*U(i/12),-.125+Z(i/12)) for i in range(13)],.062,m('#5a1026'))
-        for haut,k in((1,11),(0,10)):
-            for i in range(k):
-                x,y=U((i+.5)/k);croc=haut and i in(3,7) or not haut and i in(3,6);l=.15 if croc else .1
-                lathe([(.036,0),(.03,l*.5),(.001,l)],(0,0,0),iv,12);group((pi if haut else 0,0,0),(x*1.045,y*1.22,(-.07 if haut else -.195)+Z((i+.5)/k)),1,O[-1:])
+    if serre:   # les babines relevées : les dents se touchent, sans trou, une ligne en zigzag entre celles du haut et du bas
+        U=lambda t,o=0:(-.36-(.45+o)*sin(pi*t),(.185+o)*cos(pi*t)*(1-.18*sin(pi*t)),-.215+.175*sin(pi*t));tube([U(i/12) for i in range(13)],.074,m('#4a0f22'));tube([U(i/12,.03) for i in range(13)],.06,iv)
+        q=[]
+        for i in range(21):x,y,z=U(.03+.94*i/20,.098);q.append((x,y,z+(.038 if i%2 else -.038)))
+        for a,b in zip(q,q[1:]):tube([a,b],.0125,m('#4a0f22'))
+        for t,l in((.3,.15),(.7,.15)):x,y,z=U(t,.085);lathe([(.04,0),(.032,l*.5),(.001,l)],(0,0,0),iv,12);group((pi,0,0),(x,y,z+.05),1,O[-1:])
     for x,y,l in() if serre else((-.74,.075,.14),(-.6,.115,.1),(-.48,.14,.085)):
         for s in(1,-1):lathe([(.03,0),(.018,l*.55),(.001,l)],(0,0,0),iv,12);group((pi,0,0),(x,s*y,-.09),1,O[-1:])
     # les oreilles
