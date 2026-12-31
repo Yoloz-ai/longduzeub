@@ -23,9 +23,9 @@ for nom, (l, h, fond, formes) in FORMES.items():
     for f in formes: d.polygon([(x * l / 50, y * h / 50) for x, y in f], fill=0)
     m = m.resize((l, h), Image.LANCZOS); i = Image.new("LA", (l, h), 0); i.putalpha(m); i.save(os.path.join(V, "masque-%s.png" % nom), optimize=True)
     b = Image.open(os.path.join(R, fond)).convert("RGB").resize((l, h)); vues.append(Image.composite(b, Image.blend(b, Image.new("RGB", (l, h), (0, 255, 140)), .55), m))
-# La nuit teinte les villageois : bleu violet, moins de lumière, un bord de lune à droite ne se voit pas à cette taille.
+# La nuit teinte les villageois : bleu violet, moins de lumière (mais pas trop : trop sombres, ils avaient l'air de loups noirs), un bord de lune à droite ne se voit pas à cette taille.
 for n in ("fermier", "boulangere", "porteuse"):
-    a = np.asarray(Image.open(os.path.join(V, n + ".png")).convert("RGBA")).astype(float); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = (a[..., :3] * .62 + g * .38) * (.46, .42, .58) + (8, 7, 24)
+    a = np.asarray(Image.open(os.path.join(V, n + ".png")).convert("RGBA")).astype(float); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = (a[..., :3] * .62 + g * .38) * (.68, .61, .76) + (10, 8, 24)
     Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(V, "nuit-%s.png" % n), optimize=True)
 if len(sys.argv) > 1:
     H = 1000; vues = [x.resize((int(x.width * H / x.height), H)) for x in vues]; P = Image.new("RGB", (sum(x.width for x in vues), H)); x0 = 0
