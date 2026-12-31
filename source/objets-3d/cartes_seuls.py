@@ -53,7 +53,7 @@ CARTES['flute-melodie'] = ('flute', monte_flute, pose_flute)
 
 # ---- L'assassin : il penche la tête d'un côté, de l'autre, nous fixe, et court droit sur nous
 def monte_assassin():
-    P.corps('#17171d'); X['c'] = Corps(O[:]); n = len(O); P.tete(); P.capuche('#17171d'); A.box((.7, .12, .24), (0, -.38, 1.4), mate('#8c1f1f', .75), .05); X['tete'] = X['c'].suit(1.2, O[n:]); P.epee(0, 0, 0); X['epee'] = pivot((0, 0, 1.18), O[-1:])
+    P.corps('#17171d'); X['c'] = Corps(O[:]); n = len(O); P.tete(); P.capuche('#17171d', .3, .3, 1.56); C.masque('#8c1f1f'); X['tete'] = X['c'].suit(1.2, O[n:]); P.epee(0, 0, 0); X['epee'] = pivot((0, 0, 1.18), O[-1:])
 def pose_assassin(t):
     g = cle(t, [(.35, 0), (.95, 1), (1.6, 1), (2.2, -1), (2.85, -1), (3.1, 0)]); f = cle(t, [(2.9, 0), (3.12, 1), (6.3, 1), (6.9, 0)]); bas = cle(t, [(3.15, 0), (3.5, 1), (3.62, 1), (3.8, 0)])
     u = max(0, min(1, (t - 3.55) / 1.25)); av = u * u * (1.6 - .6 * u); re = lisse((t - 5.55) / .95); y = -4.35 * av * (1 - re); court = min(1, max(0, (t - 3.55) / .15)) * min(1, max(0, (4.85 - t) / .15)); pas = (t - 3.55) * 2 * pi * 2.1; saut = sin(pi * re)
@@ -65,8 +65,8 @@ CARTES['assassin-ruee'] = ('assassin', monte_assassin, pose_assassin)
 
 # ---- Le pyromane : ses cheveux sont de vraies flammes, il fait tournoyer son bâton de feu
 def monte_pyro():
-    P.corps('#4a2a22'); X['c'] = Corps(O[:]); n = len(O); P.tete(); sph(.43, (0, .1, 1.63), feu('#ff8a1a', '#ef5a10', '#c22a0a', .75), (.99, .95, 1.03)); X['tete'] = X['c'].suit(1.2, O[n:]); r, o, j = feu('#ff7a18', '#e8440e', '#b81f08', .85), feu('#ff9a1c', '#fa6410', '#c8260a', .95), feu('#ffc62a', '#ff9a14', '#f2540c', .95); X['meches'] = []
-    for m, nb, l, e, y0, z0 in ((r, 9, .54, 88, .3, .0), (o, 9, .49, 80, .08, .02), (j, 7, .36, 62, -.1, .05)):
+    P.corps('#4a2a22'); X['c'] = Corps(O[:]); n = len(O); P.tete(); X['tete'] = X['c'].suit(1.2, O[n:]); r, o, j = feu('#ff7a18', '#e8440e', '#b81f08', .85), feu('#ff9a1c', '#fa6410', '#c8260a', .95), feu('#ffc62a', '#ff9a14', '#f2540c', .95); X['meches'] = []
+    for m, nb, l, e, y0, z0 in ((r, 9, .54, 88, .2, .0), (o, 9, .49, 80, .08, .02), (j, 7, .36, 62, -.1, .05)):
         for k in range(nb): a = R(-e + 2 * e * k / (nb - 1)); X['meches'].append((Flamme(m, l * (.72 + .45 * cos(a) + .12 * sin(k * 4.1)), .125 if m is not j else .09, 11 + (k * 5 + nb) % 6, k * 1.9 + nb), (.37 * sin(a), y0 + .02 * (k % 2), 1.6 + z0 + .34 * cos(a)), (sin(a) * .85, .06, .55 + .5 * cos(a))))
     n = len(O); cyl(.038, 1.0, (0, 0, .5), mat('#e2c79a', .6), bev=.01); sph(.095, (0, 0, 1.03), mat('#a3262d', .5), (1, 1, 1.15)); [tor(.042, .012, (0, 0, z), OR()) for z in (.06, .88)]; X['baton'] = pivot((0, 0, .5), O[n:])
     X['bout'] = [Flamme(o, .5, .13, 13, 0), Flamme(r, .42, .11, 16, 2), Flamme(j, .34, .09, 15, 4)]; q = T.base_mat('#ffb03a', .6, 0, 0, 3); X['brin'] = []

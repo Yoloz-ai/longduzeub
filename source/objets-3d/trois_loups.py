@@ -23,7 +23,7 @@ def loup(corps, c, clair, yeux, queue=1, **k):   # la tête, la queue, les yeux,
         noir = A.mat('#0d0d10', .3); X['clos'] = []
         for q in (1, -1): tube([(q * .075, -.425, .452), (q * .11, -.424, .424), (q * .165, -.41, .41), (q * .225, -.373, .42), (q * .268, -.333, .45)], .017, noir); X['clos'].append(O[-1])
         if plus: plus()
-    n = len(O); X['mcorps'] = P.corps(corps)
+    n = len(O); X['mcorps'] = P.corps(corps); X['corps0'] = O[n]
     if col: P.col(*col)
     B.group, B.oeil = group, oeil; m = len(O); B.tete(c, clair, yeux, pos=(0, 0, .36), rot=(0, 0, 0), leve=.001, plus=ajouts, **k); B.group, B.oeil = g0, o0
     X['or'] = O[m:next(i for i in range(m, len(O)) if O[i].type == 'EMPTY')]; X['tete'] = A.group((0, 0, 0), (0, 0, 1.2), 1, O[m:])
@@ -56,7 +56,7 @@ def monte_devin():
         X['rayons'] = A.group(Z_, Z_, 1, O[m:]); X['oeil3'] = A.group((R(50), 0, 0), (0, -.285, .6), 1, O[n:])
         z = bpy.data.lights.new('eclat', 'POINT'); z.color = lin('#5ff5e2')[:3]; z.shadow_soft_size = .15; o = bpy.data.objects.new('eclat', z); bpy.context.collection.objects.link(o); o.location = (0, -.62, .92); O.append(o); X['eclat'] = z
     loup('#4a3a8a', '#6b55a5', '#cfc2f0', '#18e0c8', 0, dedans='#a03f9c', crocs=0, mechant=.8, plus=front)
-    cyl(.2, .12, (0, -.8, .08), A.BR(), bev=.03); sph(.29, (0, -.8, .4), A.mat('#5fe6d8', .05, 0, 1, .7)); X['boule'] = O[-1]
+    cyl(.2, .12, (0, -.87, .08), A.BR(), bev=.03); sph(.29, (0, -.87, .4), A.mat('#5fe6d8', .05, 0, 1, .7)); X['boule'] = O[-1]
     m = T.base_mat('#0f8f96', .06, 0, 1, 1.); t, b = T.noeuds(m); X['b'] = b   # la même brume que la boule de la voyante, en turquoise
     co = t.nodes.new('ShaderNodeTexCoord'); no = t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 3.2; no.inputs['Detail'].default_value = 3; no.inputs['Distortion'].default_value = 2.2; t.links.new(co.outputs['Object'], no.inputs['Vector'])
     r = t.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .34; e[0].color = lin('#064a66'); e[1].position = .7; e[1].color = lin('#d8fff6')
@@ -78,11 +78,11 @@ def pose_devin(T_):
     def cacher(e, v):
         for o in e.children: o.hide_render = v; cacher(o, v)
     cacher(X['ouvert3'], ferme); cacher(X['rayons'], ray < .05); X['front'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .85 + .4 * bat * voit; X['eclat'].energy = 7 * min(1, ouv) * (.8 + .4 * bat)
-    X['boule'].location = (0, -.8, .4 + .1 * voit + .025 * voit * sin((t - 1.6) * 3)); X['boule'].rotation_euler = (R(12), 0, a + 1 * pi * 2 * lisse((t - 1.3) / 4.4)); X['b'].inputs['Emission Strength'].default_value = .25 + voit * (.75 + .35 * bat); X['lueur'].location = (0, -1.2, .75); X['lueur'].data.energy = 5 + voit * (30 + 12 * bat)
+    X['boule'].location = (0, -.87, .4 + .1 * voit + .025 * voit * sin((t - 1.6) * 3)); X['boule'].rotation_euler = (R(12), 0, a + 1 * pi * 2 * lisse((t - 1.3) / 4.4)); X['b'].inputs['Emission Strength'].default_value = .25 + voit * (.75 + .35 * bat); X['lueur'].location = (0, -1.2, .75); X['lueur'].data.energy = 5 + voit * (30 + 12 * bat)
 
 # Le hurleur : sa tête est une seule peau souple (peau_vive.py), refaite à chaque image. Seuls les yeux, les oreilles, les touffes, la truffe et les dents sont des objets à part.
 def monte_hurleur():
-    import peau_vive as V, numpy as np; X['V'] = V; V.BLEU, V.BLANC, V.CHAIR, V.LANGUE = (np.array(A.mat(c, r).node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3], 'f4') for c, r in (('#4a68a0', .5), ('#b9c8ea', .55), ('#5a1622', .4), ('#d8707c', .3))); X['crocs'] = []; c0 = B.cagoule; B.cagoule = lambda *a: None   # la capuche rigide n'est pas faite
+    import peau_vive as V, numpy as np; X['V'] = V; V.BLEU, V.CORPS, V.BLANC, V.CHAIR, V.LANGUE = (np.array(A.mat(c, r).node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3], 'f4') for c, r in (('#4a68a0', .5), ('#35508a', .42), ('#b9c8ea', .55), ('#5a1622', .4), ('#d8707c', .3))); X['crocs'] = []; c0 = B.cagoule; B.cagoule = lambda *a: None   # la capuche rigide n'est pas faite
     def plus():
         me = bpy.data.meshes.new('peau'); m = A.mat('#4a68a0', .5, 0, .2); t, b = T.noeuds(m); q = t.nodes.new('ShaderNodeVertexColor'); q.layer_name = 'teinte'; t.links.new(q.outputs[0], b.inputs['Base Color']); me.materials.append(m)
         for nom, u, v in (('Roughness', .32, .8), ('Coat Weight', 1, 0), ('Specular IOR Level', .5, .12)):   # l'alpha de la teinte dit où la peau est mate
@@ -100,22 +100,22 @@ def monte_hurleur():
     B.cone = cone
     loup('#35508a', '#4a68a0', '#b9c8ea', '#ffe08a', -1, gueule=True, crocs=0, mechant=.3, plus=plus); B.cagoule = c0; B.cone = k0
     for c, o in zip((1, -1), X['clos']): o.data.materials.clear(); o.data.materials.append(T.base_mat('#0b0b12', .9)); o.data.bevel_depth = .019   # les paupières touchent la peau
-    g = X['museau'][0]; X['truffe'] = g.children[2]
+    g = X['museau'][0]; X['truffe'] = g.children[2]; bpy.context.view_layer.update(); me = X['corps0'].evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); v = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); r = np.hypot(v[:, 0], v[:, 1]); q = sorted({round(float(z), 4): float(r[np.abs(v[:, 2] - z) < 1e-4].max()) for z in np.unique(np.round(v[:, 2], 4)) if .25 < z < 1.17}.items()); V.PROFIL = np.float32(q + [(1.4, q[-1][1])])   # la vraie courbe du corps
     for o in g.children:
         if o != X['truffe']: o.hide_render = True
 def pose_hurleur(T_):
-    V = X['V']; t = T_ * DUREE; a = 2 * pi * T_; elan = lambda d, v, m: math.exp(-(t - d) * m) * sin((t - d) * v) if t > d else 0   # ce qui balance encore après un geste
+    import numpy as np; V = X['V']; t = T_ * DUREE; a = 2 * pi * T_; elan = lambda d, v, m: math.exp(-(t - d) * m) * sin((t - d) * v) if t > d else 0   # ce qui balance encore après un geste
     h = cle(t, [(.3, 0), (1.4, 1), (5.8, 1), (6.95, 0)]); souffle = cle(t, [(1.25, 0), (1.95, 1), (2.08, 1), (2.26, 0)]); cri = cle(t, [(2.08, 0), (2.32, 1), (5.0, 1), (5.6, 0)]); cri += .13 * elan(2.26, 13, 5) * cri
     gueule = cle(t, [(2.08, 0), (2.32, 1.04), (2.9, 1), (3.45, .76), (4.05, .98), (4.65, .7), (4.95, .72), (5.5, 0)]) + .1 * elan(2.26, 13, 5) * cri; leve = cle(t, [(2.3, 0), (3.5, 1), (4.3, .55), (4.9, .9), (5.4, 0)])   # la gueule module le cri, la tête monte vers la lune
     profil = cle(t, [(1.2, 0), (2.1, 1), (5.2, 1), (6.2, 0)]); ferme = cle(t, [(1.15, 0), (1.45, 1), (5.95, 1), (6.3, 0)]); clin = cle(t, [(7.05, 0), (7.12, 1), (7.19, 0)]); vib = cri * sin(t * 31) * .5; onde = cri * sin((t - 2.26) * 3.6)
     s = 1 + .008 * sin(4 * a) * (1 - cri); X['tout'].scale = (s + .07 * souffle - .025 * cri, s + .07 * souffle - .025 * cri, 2 - s - .09 * souffle + .015 * cri + .03 * leve + .008 * onde); X['tout'].rotation_euler = (0, R(3.5) * souffle - R(4) * cri - R(1.2) * onde, R(2) * sin(a) - R(7) * profil)
     k = 1 + .03 * sin(pi * h) + .05 * souffle + .07 * cri; X['tete'].scale = (k, k, k); X['tete'].rotation_euler = (R(4) * sin(pi * min(1, h * 1.02)) * (1 - profil) + R(19) * souffle - R(21) * cri - R(12) * leve + R(2) * onde + R(.6) * vib, R(2) * elan(6.0, 9, 3) + R(3) * onde, R(-20) - R(48) * profil + R(3) * sin(a) * (1 - profil))
     o = max(0, gueule) * h; ph = R(13) * o + R(1) * vib; pb = R(46) * o + R(3) * onde + R(1.6) * vib
-    champ = V.tete(h, profil * h, o, ph, pb, X['tete'].rotation_euler[0], onde + .6 * vib); som, faces, cou = V.maillage(*champ)
+    champ = V.tete(h, profil * h, o, ph, pb, np.array(X['tete'].rotation_euler.to_matrix()), k, onde + .6 * vib); som, faces, cou = V.maillage(*champ)
     for c, o_ in zip((1, -1), X['clos']):   # les yeux fermés : un trait courbe posé sur la peau, pas devant
         for j, q in enumerate(o_.data.splines[0].bezier_points): u = j / 4; q.co = V.poser_dessus(champ[0], c * R(24 + 30 * u), .435 - .05 * sin(pi * u) + .015 * u, .004); q.radius = .55 + .6 * sin(pi * u)
         o_.data.update_tag(); me = X['peau'].data; me.clear_geometry(); me.vertices.add(len(som)); me.vertices.foreach_set('co', som.ravel()); me.loops.add(faces.size); me.loops.foreach_set('vertex_index', faces.ravel().astype('i4')); me.polygons.add(len(faces)); me.polygons.foreach_set('loop_start', range(0, faces.size, 4)); me.update(calc_edges=True)
-    q = me.color_attributes.new('teinte', 'FLOAT_COLOR', 'POINT'); import numpy as np; q.data.foreach_set('color', cou.ravel()); me.polygons.foreach_set('use_smooth', [True] * len(faces)); me.update()
+    q = me.color_attributes.new('teinte', 'FLOAT_COLOR', 'POINT'); q.data.foreach_set('color', cou.ravel()); me.polygons.foreach_set('use_smooth', [True] * len(faces)); me.update()
     p = V.replacer((0, -.75 - .2 * o, .36 + .005 * o), V.HAUT, ph); X['museau'][0].rotation_euler = (0, 0, 0); X['truffe'].location = Vector(p) - X['museau'][0].location; l = .3 + .43 * o; cy, cz, rx, ry, rz = (u + (v - u) * o for u, v in ((-.5, -.6), (.31, .3), (.216, .185), (.243, .39), (.09, .115)))
     for o_ in X['or']: o_.hide_render = h > .985
     for e, haut, c, u, long in X['crocs']:

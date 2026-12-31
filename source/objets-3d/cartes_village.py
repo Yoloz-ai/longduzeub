@@ -23,7 +23,7 @@ def fourche():
     n = len(O); b, f = mat('#8a5a2c', .5), FER(); cyl(.032, 1.4, (0, 0, .7), b, bev=.01); cyl(.045, .12, (0, 0, 1.4), f, bev=.01)
     tube([(-.15, 0, 1.86), (-.15, .0, 1.58), (-.1, 0, 1.47), (0, 0, 1.45), (.1, 0, 1.47), (.15, .0, 1.58), (.15, 0, 1.86)], .02, f); cyl(.02, .4, (0, 0, 1.65), f, bev=0)
     for x in (-.15, 0, .15): cyl(.02, .1, (x, 0, 1.9), f, bev=0, r2=0)
-    m = main_(T.peau(), 'poing', .95); m.location = (0, -.03, .66); return pivot((0, 0, .75), O[n:])
+    m = main_(T.peau(), 'tient', .95); m.location = (0, -.03, .66); return pivot((0, 0, .75), O[n:])
 def monte_villageois():
     P.corps('#4f7a4b'); P.col('#e8d9b8'); X['c'] = Corps(O[:]); n = len(O); P.tete(); P.cheveux('#6b3f22'); k = len(O); P.bord('#d9ae5c', 1.8); cyl(.385, .09, (0, 0, 1.87), mat('#a33b32', .6), bev=.02); X['chapeau'] = pivot((0, 0, 1.84), O[k:]); X['tete'] = X['c'].suit(1.2, O[n:]); X['fourche'] = fourche()
 def pose_villageois(t):
@@ -32,9 +32,9 @@ def pose_villageois(t):
     perdu = cle(t, [(3.9, 0), (4.2, 1), (4.5, 1), (4.8, 0)]); hausse = coup(t, 5.45, .5) + coup(t, 2.3, .4) * .6; saut = coup(t, 1.7, .35) * .06
     respirer(t); X['tout'].location = (0, 0, saut * .6); X['c'].plier(5 * regard - 4 * s * (1 - s) * 4, -5 * perdu + 3 * hausse, 1 + .05 * hausse - .04 * pose)
     rot(X['tete'], 8 * perdu - 5 * hausse, 9 * regard + 7 * perdu, 30 * regard); X['chapeau'].location = (0, 0, 1.84 + .07 * hausse + .05 * max(0, pose)); rot(X['chapeau'], -4 * hausse, 5 * elan(t, 2.0, 12, 4) - 8 * perdu, 0)
-    # couchée derrière lui, puis par le côté, puis plantée debout ; à un moment il la retourne
-    a, m, b = (0, 1.1, .42), (1.0, .5, .95), (.63, -.6, .78); q = mel(mel(a, m, s), mel(m, b, s), s); q = (q[0] - .16 * env, q[1] - .2 * env, q[2] + .1 * sin(pi * env) + .5 * env + .03 * hausse + .2 * coup(t, 1.6, .38))
-    X['fourche'].location = q; X['fourche'].rotation_euler = (R(-90 * (1 - s)), R(6 * s + 180 * env + 3 * s * sin(tour(t, 3)) + 9 * pose * s), R(-40 * sin(pi * s)))
+    # debout derrière lui, puis elle fait le tour par le côté et se plante ; à un moment il la retourne
+    k = min(1, s * 2.2); u = R(90 - 132 * s); q = (.98 * cos(u) * (.9 + .1 * abs(2 * s - 1)), .95 * sin(u), .66 + .12 * k + .1 * sin(pi * s)); montrer(X['fourche'], s > .01); q = (q[0] - .1 * env, q[1] - .2 * env, q[2] + .1 * sin(pi * env) + .5 * env + .03 * hausse + .2 * coup(t, 1.6, .38))
+    X['fourche'].location = q; X['fourche'].rotation_euler = (0, R(6 * s + 180 * env + 3 * s * sin(tour(t, 3)) + 9 * pose * s), 0)
 CARTES['villageois-fourche'] = ('villageois', monte_villageois, pose_villageois)
 
 # ---- La petite fille : elle trottine, son panier (du beurre, une galette) se balance
@@ -48,14 +48,14 @@ def pose_fille(t):
     p = tour(t, 9); h = abs(sin(p)); sens = cle(t, [(0, 0), (.6, 1), (3.0, 1), (3.75, 0), (4.4, -1), (6.8, -1), (7.5, 0)]); x = .15 * sin(tour(t, 1)); ecr = max(0, 1 - h * 3.2)
     X['tout'].location = (x, 0, .1 * h); X['tout'].rotation_euler = (R(-3), R(5.5 * sin(p)), R(26 * sens)); s = 1 + .035 * h - .05 * ecr; X['tout'].scale = (2 - s, 2 - s, s)
     X['c'].plier(-6 * sin(p - .5), -5 + 3 * sin(2 * p), 1 + .02 * h); rot(X['tete'], -3 + 4 * sin(2 * p - .6), 6 * sin(p - .9), 8 * sin(tour(t, 2)))
-    X['panier'].location = (.5, -.66, .72 + .05 * sin(2 * p - .7)); rot(X['panier'], 13 * sin(p - 1.0), 11 * sin(p - 1.4), 15)
+    X['panier'].location = (.5, -.8, .72 + .05 * sin(2 * p - .7)); rot(X['panier'], 13 * sin(p - 1.0), 11 * sin(p - 1.4), 15)
 CARTES['fille-panier'] = ('fille', monte_fille, pose_fille)
 
 # ---- L'ancien : il râle, donne des coups de canne devant lui, dans le vide, et tape par terre
 def monte_ancien():
     P.corps('#6a5a48'); X['c'] = Corps(O[:]); n = len(O); P.tete(); m = mat('#efece4', .8); k = len(O); lathe([(.001, -.62), (.1, -.5), (.27, -.12), (.36, .12), (.3, .2), (.001, .22)], (0, -.14, 1.33), m, sub=2); X['barbe'] = pivot((0, -.2, 1.5), O[k:]); k = len(O); P.moustache('#ffffff'); X['moustache'] = pivot((0, -.42, 1.45), O[k:]); X['moustache'].location = (0, -.53, 1.5); [sph(.14, (s * .4, .05, 1.58), m) for s in (1, -1)]; X['sourcils'] = []
     for s in (1, -1): k = len(O); sph(.055, (s * .15, -.375, 1.7), m, (1.7, .7, .7)); X['sourcils'].append(pivot((s * .15, -.375, 1.7), O[k:]))
-    X['tete'] = X['c'].suit(1.2, O[n:]); n = len(O); tube([(.7, -.3, 0), (.7, -.3, 1.25), (.62, -.3, 1.42), (.46, -.3, 1.4), (.44, -.3, 1.28)], .045, mat('#7a4a2a', .5)); cyl(.055, .07, (.7, -.3, .035), OR(), bev=.01); k = len(O); g = main_(T.peau(), 'poing', 1.0); g.location = (.7, -.33, 1.0); X['canne'] = pivot((.7, -.3, 1.1), O[n:])
+    X['tete'] = X['c'].suit(1.2, O[n:]); n = len(O); tube([(.7, -.3, 0), (.7, -.3, 1.25), (.62, -.3, 1.42), (.46, -.3, 1.4), (.44, -.3, 1.28)], .045, mat('#7a4a2a', .5)); cyl(.055, .07, (.7, -.3, .035), OR(), bev=.01); k = len(O); g = main_(T.peau(), 'tient', 1.0); g.location = (.7, -.33, 1.0); X['canne'] = pivot((.7, -.3, 1.1), O[n:])
 def pose_ancien(t):
     rale = cle(t, [(.2, 0), (.5, 1), (6.4, 1), (7.1, 0)]); r = rale * sin(tour(t, 26)); gr = rale * sin(tour(t, 13)); leve = cle(t, [(.7, 0), (1.25, 1), (4.4, 1), (4.9, 0)])
     pique = sum(coup(t, d, .5) for d in (1.35, 1.95, 2.55)); balaie = cle(t, [(3.1, 0), (3.4, -1), (3.75, 1), (4.05, -.7), (4.4, 0)]); tape = sum(cle(t, [(d, 0), (d + .22, 1), (d + .3, 1), (d + .38, 0)]) for d in (4.95, 5.4, 5.85)); choc = sum(elan(t, d, 26, 9) for d in (5.33, 5.78, 6.23))
@@ -71,7 +71,7 @@ def grelot(p, r=.095):
 def monte_idiot():
     P.corps('#2f8f7c'); X['c'] = Corps(O[:]); a, b = mat('#c93a56', .5), mat('#e0a22c', .5); X['col'] = []; n = len(O); tor(.24, .05, (0, 0, 1.14), a)
     for k in range(10): q = len(O); ang = 2 * pi * k / 10; sph(.1, (.35 * cos(ang), .35 * sin(ang), 1.1), a if k % 2 else b); X['col'].append(pivot((.35 * cos(ang), .35 * sin(ang), 1.1), O[q:]))
-    X['fraise'] = X['c'].suit(1.12, O[n:]); n = len(O); P.tete(); X['bouche'] = Bouche(); sph(.45, (-.02, .09, 1.68), a, (.98, .95, .98)); X['cornes'] = []
+    X['fraise'] = X['c'].suit(1.12, O[n:]); n = len(O); P.tete(); X['bouche'] = Bouche(); C.bonnet(a); X['cornes'] = []
     for pts, m, bas in (([(-.2, .05, 1.88), (-.46, .0, 2.14), (-.68, -.03, 1.9)], a, 1), ([(.2, .05, 1.88), (.46, .0, 2.14), (.68, -.03, 1.9)], b, 1), ([(0, .05, 1.98), (.03, .0, 2.22), (.06, -.04, 2.42)], b, 0)):
         o = tube(pts, 1, m); X['cornes'].append((o, pts, grelot((0, 0, 0)), bas))
         for q, r in zip(o.data.splines[0].bezier_points, (.17, .125, .06)): q.radius = r
@@ -123,7 +123,7 @@ def pose_corbeau(t):
         for k, p in enumerate(l): p.rotation_euler = (0, R(s * ((k - 1) * (4 + 11 * vol) + 7 * coude * k / 5)), 0)
     for k, e in enumerate(X['plumes']):
         u = (t - 1.95 - .22 * k) / 3.1; v = 0 < u < 1; montrer(e, v)
-        if v: e.location = (-.5 + .28 * k + .2 * sin(5 * u + k * 2), -.5 + .15 * (k % 3), 2.6 - 2.45 * u + .06 * sin(10 * u + k)); rot(e, 30 * sin(6 * u + k), 60 * sin(5 * u + k * 1.4 + .8), 40 * u * (1 if k % 2 else -1)); e.scale = (min(1, (1 - u) * 8),) * 3
+        if v: e.location = (-.5 + .28 * k + .2 * sin(5 * u + k * 2), -.82 - .1 * (k % 3), 2.6 - 2.45 * u + .06 * sin(10 * u + k)); rot(e, 30 * sin(6 * u + k), 60 * sin(5 * u + k * 1.4 + .8), 40 * u * (1 if k % 2 else -1)); e.scale = (min(1, (1 - u) * 8),) * 3
 CARTES['corbeau-envol'] = ('corbeau', monte_corbeau, pose_corbeau)
 
 # ---- Les têtes de bêtes et leur queue, morceaux gardés à part (renard, chien-loup)
@@ -155,7 +155,7 @@ def monte_detective():
         ext(rnd([(0, 0), (s * .2, .03), (s * .17, -.2), (s * .035, -.3)][::s], .015), .025, (0, -.275, 1.1), mat('#ab8653', .45), .008, (R(74), 0, 0))
         for z, r in ((.9, .33), (.56, .475), (.4, .55)): sph(.03, (s * .1, -r + .005, z), mat('#6b4a2c', .35), (1, .55, 1))
     X['c'] = Corps(O[:]); n = len(O); P.tete(); P.cheveux('#3a2418'); k = len(O); P.moustache(); X['moustache'] = pivot((0, -.42, 1.45), O[k:]); k = len(O); P.bord('#bb9a6c', 1.8, .66); cyl(.385, .1, (0, 0, 1.88), mat('#5a4028', .5), bev=.02); X['chapeau'] = pivot((0, 0, 1.84), O[k:]); X['tete'] = X['c'].suit(1.2, O[n:])
-    n = len(O); tor(.25, .04, (0, 0, 0), OR(), FX); v = T.base_mat('#cfe6f2', .02, 0, 1); q = v.node_tree.nodes['Principled BSDF'].inputs; q['Alpha'].default_value = .16; cyl(.235, .02, (0, 0, 0), v, FX, 0); cyl(.045, .45, (.19, 0, -.42), mat('#5a2f18', .4), (0, R(-27), 0), .015); m = main_(T.peau(), 'poing', .95); m.location = (.17, -.02, -.52); m.rotation_euler = (0, R(-27), 0); X['loupe'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:])
+    n = len(O); tor(.25, .04, (0, 0, 0), OR(), FX); v = T.base_mat('#cfe6f2', .02, 0, 1); q = v.node_tree.nodes['Principled BSDF'].inputs; q['Alpha'].default_value = .16; cyl(.235, .02, (0, 0, 0), v, FX, 0); cyl(.045, .45, (.19, 0, -.42), mat('#5a2f18', .4), (0, R(-27), 0), .015); m = main_(T.peau(), 'tient', .95); m.location = (.17, -.02, -.52); m.rotation_euler = (0, R(-27), 0); X['loupe'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:])
     n = len(O); f = mat('#2b2420', .4, .6); cu = mat('#b0683a', .3, .9); cyl(.15, .3, (0, 0, 0), f, bev=.015); lathe([(.001, .2), (.035, .19), (.05, .14), (.17, .02), (.175, 0), (.001, 0)], (0, 0, .15), cu); lathe([(.001, -.03), (.17, -.03), (.175, 0), (.15, .02)], (0, 0, -.15), cu); tor(.1, .02, (0, -.15, 0), cu, FX); X['verre'] = T.base_mat('#ffd98a', .3, 0, 0, 6); cyl(.09, .03, (0, -.145, 0), X['verre'], FX, 0); tor(.085, .013, (0, 0, .42), OR(), FX); m = main_(T.peau(), 'poing', .95); m.location = (0, .0, .43)   # une lanterne à volet : la bougie éclaire droit devant
     f = bpy.data.materials.new('faisceau'); f.use_nodes = True; t = f.node_tree; t.nodes.clear(); s = t.nodes.new('ShaderNodeOutputMaterial'); mx = t.nodes.new('ShaderNodeMixShader'); tr = t.nodes.new('ShaderNodeBsdfTransparent'); em = t.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = lin('#ffe9a8'); em.inputs[1].default_value = 1.3; co = t.nodes.new('ShaderNodeTexCoord'); xyz = t.nodes.new('ShaderNodeSeparateXYZ'); ra = t.nodes.new('ShaderNodeMapRange'); ra.inputs[1].default_value = 0; ra.inputs[2].default_value = 2.6; ra.inputs[3].default_value = .62; ra.inputs[4].default_value = 0
     lw = t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; un = t.nodes.new('ShaderNodeMath'); un.operation = 'SUBTRACT'; un.inputs[0].default_value = 1; mu = t.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'   # le bord du faisceau s'efface
@@ -172,7 +172,7 @@ def pose_detective(t):
     q = mel((-.1, .9, .5), (-.56, -.5, 1.0), lampe); q = (q[0] - .5 * sin(pi * lampe) * .8, q[1], q[2]); X['torche'].location = q; X['torche'].rotation_euler = (R(-5 * lampe), R(5 * lampe * sin(t * 7)), R(vise * (58 if vise > 0 else 78) + 4 * lampe * sin(t * 5))); X['rayon'].hide_render = not allume; X['verre'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 6 if allume else .1; montrer(X['torche'], lampe > .02); X['rayon'].hide_render = not allume
     for k, o in enumerate(X['eclats']):
         u = t - CASSE; v = 0 < u < 1.5; o.hide_render = not v
-        if v: a = k * 2.4; vx, vz = 1.1 * cos(a) * (.5 + .5 * (k % 3) / 2), .9 + 1.3 * sin(a) * .6; z = 2.0 + vz * u - 2.6 * u * u; o.location = (-.88 + vx * u, -.25 + .3 * sin(k * 1.7), max(.06, z)); w = u if z > .06 else 9; o.rotation_euler = (k + 6 * min(u, 1), k * 2 + 8 * min(u, 1), k); s = 1.5 * min(1, (1.5 - u) * 4); o.scale = (s,) * 3
+        if v: a = k * 2.4; vx, vz = 1.1 * cos(a) * (.5 + .5 * (k % 3) / 2), .9 + 1.3 * sin(a) * .6; z = 2.0 + vz * u - 2.6 * u * u; o.location = (-.88 + vx * u, -.25 - .7 * min(1, u * 2.4) + .12 * sin(k * 1.7), max(.06, z)); w = u if z > .06 else 9; o.rotation_euler = (k + 6 * min(u, 1), k * 2 + 8 * min(u, 1), k); s = 1.5 * min(1, (1.5 - u) * 4); o.scale = (s,) * 3
     X['eclair'].energy = 90 * math.exp(-(t - CASSE) * 14) if t > CASSE else 0; n = nuit_detective(t); X['extra'] = {'nuit': n}
     for l in bpy.data.lights:
         if l.name.startswith('a') and l.type == 'AREA': X.setdefault('e0', {}).setdefault(l.name, l.energy); l.energy = X['e0'][l.name] * (1 - .42 * n)
@@ -187,25 +187,27 @@ def monte_trappeur():
         k = len(O); tube([(.36 * cos(pi * i / 12), s * .36 * sin(pi * i / 12), 0) for i in range(13)], .033, a)
         for i in range(1, 8): q = pi * i / 8; cyl(.045, .19, (.36 * cos(q), s * .36 * sin(q), .1), a, bev=0, r2=0)
         X['mors'].append(A.group((0, 0, 0), (0, 0, .07), 1, O[k:]))
-    X['piege'] = A.group((0, 0, 0), (-.36, -.75, 0), 1, O[n:]); n = len(O); v = T.base_mat('#a8352c', .32, 0, .5); sph(.16, (0, 0, 0), v, (1.2, .85, .85)); sph(.13, (.1, .0, .02), T.base_mat('#8a2620', .35, 0, .5), (1.1, .9, .85)); X['chair'] = O[n:]; os_ = IVO(); cyl(.03, .56, (.02, 0, 0), os_, (0, pi / 2, 0), .005); [sph(.05, (.02 + s * .29, 0, z), os_) for s in (1, -1) for z in (-.032, .032)]; X['viande'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:]); X['mains'] = [main_(mat('#8a5a34', .5), 'poing', 1.05) for _ in range(2)]
-CLAC = 4.6
+    X['piege'] = A.group((0, 0, 0), (-.67, -.8, 0), .77, O[n:]); n = len(O); v = T.base_mat('#a8352c', .32, 0, .5); sph(.16, (0, 0, 0), v, (1.2, .85, .85)); sph(.13, (.1, .0, .02), T.base_mat('#8a2620', .35, 0, .5), (1.1, .9, .85)); X['chair'] = O[n:]; os_ = IVO(); cyl(.03, .56, (.02, 0, 0), os_, (0, pi / 2, 0), .005); [sph(.05, (.02 + s * .29, 0, z), os_) for s in (1, -1) for z in (-.032, .032)]; X['viande'] = A.group((0, 0, 0), (0, 0, 0), .84, O[n:]); X['mains'] = [main_(mat('#8a5a34', .5), 'poing', 1.05) for _ in range(2)]
+CLAC, ICI, PG = 4.6, .34, (-.67, -.8)   # le moment où il claque, la place du trappeur, celle du piège : assez loin pour que rien ne touche son socle
 def pose_trappeur(t):
     a1 = cle(t, [(.25, 0), (.8, 1), (1.15, 1), (1.6, .2), (2.0, .4), (2.4, 1), (2.65, 1), (3.1, 0)]); fier = cle(t, [(3.05, 0), (3.35, 1), (3.7, 1), (4.0, 0)]); voir = cle(t, [(3.8, 0), (4.4, 1), (CLAC, 1), (CLAC + .14, 0)]); peur = cle(t, [(CLAC, 0), (CLAC + .12, 1), (5.2, 1), (5.7, 0)]); re = cle(t, [(5.7, 0), (6.1, 1), (6.5, 1), (7.1, 0)]); p = max(a1, voir, re)
     respirer(t); X['tout'].location = (0, 0, 0); z = .17 * coup(t, CLAC + .03, .4); pi_ = X['piege'].location; X['c'].plier(-24 * p + 13 * peur, -26 * p + 9 * peur + 4 * fier, 1 + .05 * p + .04 * fier - .05 * max(0, elan(t, CLAC + .43, 14, 7)))
-    for o, _ in X['c'].l: o.location = (.13 * peur, .05 * peur, z)
-    for e, _ in X['c'].suite: e.location += Vector((.13 * peur, .05 * peur, z))
+    for o, _ in X['c'].l: o.location = (ICI + .03 * peur, .05 * peur, z)
+    for e, _ in X['c'].suite: e.location += Vector((ICI + .03 * peur, .05 * peur, z))
     rot(X['tete'], -9 * p - 8 * fier - 5 * peur, 6 * fier * sin(t * 9) + 2 * peur * sin(t * 45), -26 * p + 12 * fier * sin(t * 4.5)); rot(X['pan'], 14 * elan(t, CLAC + .2, 9, 3) - 6 * p, 14 * p + 12 * elan(t, CLAC + .1, 9, 3) + 3 * sin(tour(t, 2)), 0)
     f = 0 if t < CLAC else min(1, (t - CLAC) / .045) if t < 5.85 else 1 - lisse((t - 5.85) / .75); f += .06 * elan(t, CLAC + .045, 60, 14); arme = coup(t, .85, .3)
     for s, e in zip((1, -1), X['mors']): e.rotation_euler = (R(s * (84 * f + 9 * arme)), 0, 0)
-    X['plaque'].location.z = .05 - .018 * arme; X['piege'].location = (-.36, -.75, .1 * coup(t, CLAC, .22)); rot(X['piege'], 0, 5 * elan(t, CLAC + .1, 30, 8), 0)
+    X['plaque'].location.z = .05 - .018 * arme; X['ombres'] = [(ICI + .03 * peur, 0, z, 1), (PG[0], PG[1], 0, .55)]; X['piege'].location = (*PG, .1 * coup(t, CLAC, .22)); rot(X['piege'], 0, 5 * elan(t, CLAC + .1, 30, 8), 0)
     # la viande : la main l'apporte, la pose ; quand le piège claque, l'os s'envole
-    vient = cle(t, [(1.3, 0), (1.85, 1)]); pose = cle(t, [(1.8, 0), (2.4, 1)]); c = Vector((-.36, -.75, .2)); h = Vector(mel(mel((.35, .9, .55), (.72, -.45, 1.0), vient), (-.36, -.78, .62), min(1, pose * 1.6))); h = h.lerp(c, max(0, pose * 1.6 - .6)); u = max(0, t - CLAC)
-    X['viande'].location = h if t < CLAC else c + Vector((.55 * u, .05, 2.9 * u - 1.5 * u * u)); X['viande'].rotation_euler = (0, R(-20 * (1 - pose) + 620 * u), R(-16)); montrer(X['viande'], 1.32 < t < CLAC + 1.7)
+    vient = cle(t, [(1.3, 0), (1.85, 1)]); pose = cle(t, [(1.8, 0), (2.4, 1)]); c = Vector((*PG, .2)); dessus = (PG[0], PG[1] - .03, .62); h = Vector(mel(mel((.85, .95, .55), (.88, -.55, 1.0), vient), dessus, min(1, pose * 1.6))); h = h.lerp(c, max(0, pose * 1.6 - .6)); u = max(0, t - CLAC)
+    X['viande'].location = h if t < CLAC else c + Vector((.4 * u, -.05, 4.2 * u - .8 * u * u)); X['viande'].rotation_euler = (0, R(-20 * (1 - pose) + 620 * u), R(-16)); montrer(X['viande'], 1.32 < t < CLAC + 1.7)
     if t >= CLAC:
         for o in X['chair']: o.hide_render = True
-    lache = cle(t, [(2.5, 0), (3.0, 1)]); g = (-.36, -.78, .34); r0 = (.66, -.4, .5)
-    d = Vector(mel(r0, g, a1 if t < 1.2 else 0)) if t < 1.25 else h + Vector((.2, -.02, .0)) if t < 2.5 else Vector(mel((-.16, -.77, .2), r0, lache))
-    if 1.05 < t < 1.55: k = lisse((t - 1.05) / .4); d = Vector(mel(mel(r0, g, a1), (.55, .5, .55), k)).lerp(h + Vector((.2, -.02, 0)), lisse((t - 1.3) / .25))
-    if t > 5.6: d = Vector(mel(r0, (-.02, -.8, .4), re))
-    X['mains'][0].location = d - Vector((0, 0, .1)); rot(X['mains'][0], 12, -30 * (1 - lache) if 1.3 < t < 3 else 0, 0); X['mains'][1].location = mel((-.66, -.35, .45), (-.72, -.8, .32), max(a1 if t < 1.2 else 0, re)); X['mains'][1].scale = (-1.05, 1.05, 1.05); X['mains'][1].location.z += .5 * peur; X['mains'][0].location.z += .5 * peur
+    # la main droite : au repos, sur la plaque pour l'armer, elle contourne le pion, va chercher la viande, la pose, revient
+    r0, g, cote = (1.0, -.42, .5), (PG[0] + .04, PG[1] - .03, .34), (1.0, -.64, .6); lache = cle(t, [(2.5, 0), (3.0, 1)])
+    if t < 1.62: d = Vector([cle(t, [(.25, r0[i]), (.8, g[i]), (1.12, g[i]), (1.42, cote[i])]) for i in range(3)]); d.y -= .12 * sin(pi * lisse((t - 1.12) / .3)); d = d.lerp(h + Vector((.18, -.02, 0)), lisse((t - 1.42) / .2))
+    elif t < 2.5: d = h + Vector((.18, -.02, 0))
+    else: d = Vector(mel((PG[0] + .18, PG[1] - .02, .2), r0, lache)) - Vector((0, .16 * sin(pi * lache), 0))
+    if t > 5.6: d = Vector(mel(r0, (PG[0] + .3, PG[1] - .05, .4), re)) - Vector((0, .16 * sin(pi * re), 0))
+    X['mains'][0].location = d - Vector((0, 0, .1)); rot(X['mains'][0], 12, -30 * (1 - lache) if 1.3 < t < 3 else 0, 0); X['mains'][1].location = mel((-.5, -.35, .45), (PG[0] - .24, PG[1] - .02, .32), max(a1 if t < 1.2 else 0, re)); X['mains'][1].scale = (-1.05, 1.05, 1.05); X['mains'][1].location.z += .5 * peur; X['mains'][0].location.z += .5 * peur
 CARTES['trappeur-piege'] = ('trappeur', monte_trappeur, pose_trappeur)

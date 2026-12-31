@@ -7,7 +7,7 @@ def cachee(s, b, v, z=.75, x=.85):   # une main qui sort de derrière le corps e
 
 # ---- Le prêtre : il prend sa croix, fait le signe de croix, puis joint les mains et s'incline
 def monte_pretre():
-    P.corps('#1d1d24'); cyl(.24, .1, (0, 0, 1.15), IVO(), bev=.02); X['c'] = Corps(O[:]); n = len(O); P.tete(); P.cheveux('#8a8378'); X['tete'] = X['c'].suit(1.2, O[n:]); n = len(O); X['or'] = T.base_mat('#ffcf6a', .2, .85, .4, 0)
+    P.corps('#1d1d24'); cyl(.24, .1, (0, 0, 1.15), IVO(), bev=.02); X['c'] = Corps(O[:]); n = len(O); P.tete(); X['tete'] = X['c'].suit(1.2, O[n:]); n = len(O); X['or'] = T.base_mat('#ffcf6a', .2, .85, .4, 0)
     A.box((.07, .05, .42), (0, 0, 0), X['or'], .015); A.box((.26, .05, .07), (0, .0, .08), X['or'], .015); sph(.035, (0, -.03, .08), T.mat('#b3262d', .2)); X['croix'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:]); X['m'] = [main_(T.peau(), 'plate', 1.05) for _ in range(2)]; X['m'][0].scale = (-1.05, 1.05, 1.05)
     n = len(O); P.fiole(.62, '#8fd0f0'); X['fiole'] = O[n:]
     z = bpy.data.lights.new('grace', 'POINT'); z.color = lin('#ffd48a')[:3]; z.shadow_soft_size = .25; o = bpy.data.objects.new('grace', z); bpy.context.collection.objects.link(o); O.append(o); X['grace'] = o; q = T.base_mat('#ffd98a', .5, 0, 0, 2.4); X['p'] = []
@@ -26,8 +26,8 @@ CARTES['pretre-priere'] = ('pretre', monte_pretre, pose_pretre)
 
 # ---- Le juge : il lève son maillet et tape sur le socle
 def monte_juge():
-    P.corps('#1f1f27'); X['c'] = Corps(O[:]); n = len(O); A.box((.2, .06, .3), (0, -.3, 1.02), IVO(), .03); X['rabat'] = X['c'].suit(1.12, O[n:]); n = len(O); P.tete(); k = len(O); P.perruque(); X['perruque'] = pivot((0, .05, 1.7), O[k:]); X['tete'] = X['c'].suit(1.2, O[n:])
-    n = len(O); w = mat('#8a5226', .45, 0, .3); cyl(.13, .42, (0, 0, .5), w, (0, pi / 2, 0), .03); cyl(.038, .66, (0, 0, .17), w, bev=.01); [cyl(.137, .04, (s * .13, 0, .5), OR(), (0, pi / 2, 0), .01) for s in (1, -1)]; m = main_(T.peau(), 'poing', 1.0); m.location = (0, -.02, -.12); X['maillet'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:])
+    P.corps('#1f1f27'); X['c'] = Corps(O[:]); n = len(O); A.box((.2, .06, .3), (0, -.3, 1.02), IVO(), .03); X['rabat'] = X['c'].suit(1.12, O[n:]); n = len(O); P.tete(); k = len(O); P.perruque(); bpy.data.objects.remove(O.pop(), do_unlink=True); P.cheveux('#f2eee6', 1); X['perruque'] = pivot((0, .05, 1.7), O[k:]); X['tete'] = X['c'].suit(1.2, O[n:])
+    n = len(O); w = mat('#8a5226', .45, 0, .3); cyl(.13, .42, (0, 0, .5), w, (0, pi / 2, 0), .03); cyl(.038, .66, (0, 0, .17), w, bev=.01); [cyl(.137, .04, (s * .13, 0, .5), OR(), (0, pi / 2, 0), .01) for s in (1, -1)]; m = main_(T.peau(), 'tient', 1.0); m.location = (0, -.02, -.12); X['maillet'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:])
     n = len(O); cyl(.25, .06, (0, 0, .03), mat('#5a2f18', .4), bev=.02); cyl(.2, .06, (0, 0, .085), mat('#8a5226', .4), bev=.02); tor(.215, .012, (0, 0, .065), OR()); X['socle'] = A.group((0, 0, 0), (.16, -.86, 0), 1, O[n:]); X['eclat'] = []; q = T.base_mat('#ffd98a', .4, .3, 0, 1.4)
     for k in range(12): sph(.02, (0, 0, 0), q, (1, 1, 2.6)); X['eclat'].append(O[-1])
 COUPS = [(1.15, 1.72, 1.86, 1), (2.45, 2.72, 2.84, .7), (3.0, 3.22, 3.33, .7), (4.55, 5.2, 5.33, 1.15)]

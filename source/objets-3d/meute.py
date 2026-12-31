@@ -96,7 +96,8 @@ def corps(k=1):
     if GRAND:tor(.27,.075,(0,0,1.17),m('#f6efe6'));[sph(.075,(.33*cos(2*pi*i/12),.33*sin(2*pi*i/12),1.1),m('#f6efe6'),(1,1,.8)) for i in range(12)]   # le col de la chemise de nuit
     if NOIR:lathe([(.2,-.07),(.3,-.05),(.33,0),(.3,.05),(.2,.07)],(0,0,1.17),m('#c4202b'),40,sub=2)   # son collier rouge
     if AUTRE=='blanc':lathe([(.2,-.07),(.3,-.05),(.33,0),(.3,.05),(.2,.07)],(0,0,1.17),m('#5aa9e6'),40,sub=2)   # son écharpe
-    if k>.05:
+    if AUTRE=='hurleur':lathe([(.225,-.32),(.262,-.2),(.29,-.09),(.3,.0),(.275,.1),(.2,.18),(.1,.215),(.001,.225)],(0,0,1.17),m(F),48,sub=2)   # le cou, lisse, de la même couleur : il monte dans la tête, sans col ni jonction
+    elif k>.05:
         for i in range(11):a=2*pi*i/11;touffe(.12*k,.34*k,(.2*cos(a),.2*sin(a),1.12),(0,R(148),a),C if cos(a)<-.5 else F2)
 def queue():
     P=[(.42,0,.14),(.72,0,.16),(1.0,0,.42),(1.04,0,.82),(.9,0,1.08)]
