@@ -1,6 +1,6 @@
 # Objets 3D
 
-Toutes les images 3D de l'app sont calculées avec Blender, sans rien payer. Les scripts sont dans `source/objets-3d/`.
+Calculer les images avec Blender sans frais. Chercher d’abord dans `source/objets-3d/`. Pour les sources externes et la carte AMD, voir `.claude/ressources-locales.md` si présent. Pour Fournaise, commencer par [[Casse-boulons#Reprise]].
 
 ```bash
 uv venv -p 3.11 v && uv pip install -p v/bin/python bpy
@@ -49,7 +49,7 @@ python tour.py undercover            # 64 images (60 par seconde), 160 s par jeu
 bash film.sh /chemin/commun/tours undercover
 ```
 
-Avec une carte graphique (`carte()` dans `studio.py`), 2 minutes par jeu. `tour.py` connaît aussi les cinq jeux récents. Un film absent est ignoré : l'icône grossit seulement.
+Vérifier le périphérique réellement utilisé par `carte()` dans `studio.py` avant d’estimer la durée. `tour.py` connaît aussi les cinq jeux récents. Un film absent est ignoré : l'icône grossit seulement.
 
 Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début du tour.
 
@@ -71,4 +71,4 @@ Liste et état des scènes : [[Scènes d'accueil]].
 Le choix du style est expliqué dans [[Style studio]].
 
 ## Icônes animées
-- Refusé : des animations d'icônes fabriquées par Claude. Des animations déjà faites seront fournies ; d'ici là les icônes sont fixes. Le tour de l'objet à la souris (plus haut) vient d'une autre branche : à garder ou non, le propriétaire décide. `commun/anime.js` est prêt à poser une animation par jeu.
+- L’ancien essai d’animations d’icônes fabriquées par Claude a été refusé. Conserver le tour de l’objet décrit dans [[Préférences]] quand le film existe. Le support pour de futures animations fournies est dans `commun/anime.js`.

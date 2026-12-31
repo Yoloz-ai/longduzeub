@@ -1,5 +1,12 @@
 # Décor du Loup-garou
 
+## Reprise
+- Dernier état vérifié sur `codex/optimisation-claude`, intégrant `6471c8d`. Cupidon sort progressivement de derrière la maison et les effets de la sorcière sont réalignés sur PC.
+- Conserver `cupidon-vivant.png` dans `loup-garou/decor/vie/`, la planche dans `decor.js` et la largeur `100vw` de `#decor` dans `style.css`. Générateur dans `source/decor-loup/16-nuit.py`.
+- Si ce sujet reprend, revoir les deux animations et les fenêtres avec barre de défilement. Essais de Cupidon avec bots, aucune confirmation sur téléphone ou TV physiques dans le Journal.
+
+## Direction artistique
+
 Le fond de la partie est une place de village dessinée, sur téléphone et TV. Choix du 29/12 : « formes simples », les figurines des cartes restent en 3D, avec un contour de carte (écarté : la version aux contours encrés). Dessin original, à ne pas rapprocher d'un jeu existant.
 
 ## Il suit la partie

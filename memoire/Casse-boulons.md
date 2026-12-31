@@ -2,6 +2,14 @@
 
 Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voir aussi [[Jeux d'action]] et [[Architecture]].
 
+## Reprise
+- Fournaise au menu de Casse-boulons à reprendre depuis `codex/optimisation-claude`. La photo actuelle montre encore plusieurs tanks.
+- Version locale séparée, non intégrée et non publiée. Fournaise seul en laque et or sur violet, variantes verre et matière, rotation souris et tactile. Garder le logo et le combat tels quels.
+- Voir la rubrique Fournaise de `.claude/ressources-locales.md` pour le modèle du menu, les captures et la sauvegarde. Le modèle du combat est différent.
+- Sauvegarde vérifiée à l’octet près (14 fichiers). Validation visuelle finale non établie.
+- À la demande, comparer photo et objet dans les trois styles, puis le tour en mouvement (WebM et MP4). Vérifier le raccord avant toute intégration autorisée.
+- Pour le film à l’ouverture du jeu, voir [[Scènes d'accueil#Reprise]].
+
 ## Règles
 - Tout le monde choisit en même temps (saut, tir de base, deux armes spéciales qui se rechargent), puis tout part d'un coup. Dernier debout : 3 points. Tank éliminé : 1 point.
 - 5 tanks : Fournaise, Givral, Néant, Crapule, Bourrin. Chacun a son tir de base, son saut, ses deux armes, un pouvoir permanent, ses mouvements et sa façon d'exploser.
@@ -16,7 +24,7 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 ## Style
 - Métal sombre, contours épais, jaune et rouge, police Lilita One (licence OFL, dans `lilita-LICENSE.txt`). Le même sur la manette (`style.css`) et sur la TV (`tv.css`). C'est voulu différent du [[Style studio]] : ni laque, ni verre, ni marbre.
 - Les tanks sont des images (`tanks/`), animées par `dessin.js`. La photo du joueur se met dans la vitre.
-- L'image d'accueil, l'objet et le logo sont faits avec ces tanks.
+- Dans cette copie, l'image d'accueil, l'objet et le logo sont faits avec ces tanks. Le projet de menu est décrit dans [[#Reprise]].
 
 ## Version 3D (en ligne depuis le 2026-12-29)
 - Les six décors, les caisses et les cinq tanks sont refaits avec Blender. Photo d'accueil, objet du menu et logo aussi.
