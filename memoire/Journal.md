@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-31
+- [[Décor du Loup-garou]] : les silhouettes noires de la nuit sont remplacées par des villageois qui passent au loin, un seul à la fois ; premières scènes du renard, du détective, du trappeur et de l'assassin, deux versions chacun. À valider, pas encore en ligne, essayé seulement avec des bots.
 - [[Décor du Loup-garou]] : dix-neuf autres cartes animées, avec un fond presque nu ; yeux du hurleur et lunettes du grand méchant loup corrigés. Pas encore en ligne, essayé seulement avec des bots.
 - [[Décor du Loup-garou]] : le loup blanc arrive déguisé en loup bleu et se secoue pour devenir blanc ; cartes du hurleur, du loup blanc et du grand méchant loup refaites ; la voix qui déraille vient d'un vrai loup. Pas encore en ligne, essayé seulement avec des bots.
 - [[Décor du Loup-garou]] : les trois derniers loups refaits après retour : caméra, trahison en lisière de forêt, tout le village qui ferme ses volets, voix qui déraille, bras au seau, carte attrapée au vol, vrai troisième œil. Pas encore en ligne, essayé seulement avec des bots.

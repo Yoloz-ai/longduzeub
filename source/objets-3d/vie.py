@@ -86,6 +86,7 @@ def tendu(t,b=0):
 T.JEUX['vie']={k:(f,None) for k,f in dict(fermier=tourner(fermier,-38),boulangere=tourner(boulangere,-38),forgeron=tourner(forgeron,-38),porteuse=tourner(porteuse,-24),enfant=tourner(enfant,-38),poule=poule,mouton=mouton,loup=loup,hurle=hurle,veilleur=veilleur,chat=chat,hibou=hibou,sorciere=tourner(sorciere,-24),voyante=tourner(voyante,-24),chasseur=tourner(chasseur,-24),chapeau=tourner(chapeau,-24),fusil=fusil,facecorps=facecorps,**{'fusil%d'%i:tendu(-60+5*i) for i in range(25)},**{'fusil%d'%(25+i):tendu(-20-6*i,6+7*i) for i in range(5)},**{'tete%d'%i:nuque(tete,-60+5*i) for i in range(25)},**{'tete%d'%(25+i):nuque(lambda i=i:tete(i>1),0,(i+1)/5) for i in range(5)},**{'coiffe%d'%i:nuque(chapeau,-60+5*i) for i in range(25)},**{'dos-'+n:tourner(g,-152) for n,g in dict(fermier=fermier,boulangere=boulangere,forgeron=forgeron,porteuse=porteuse,enfant=enfant).items()}).items()}
 
 # ---- Rendu en aplats, comme le village dessiné : deux tons francs par matière, ni reflet ni dorure. La lumière vient du ciel, derrière.
+ZOOM=1     # moins de 1 : la caméra voit plus large (rodeurs.py, pour ceux qui se penchent beaucoup)
 SIMPLE=0   # 1 : encore plus dessiné, une seule ombre douce, rien ne fait d'ombre sur le reste (le garde, Cupidon, la meute)
 def plat(h,rough=.4,metal=0,coat=0,emit=0,trans=0):
     if emit>1.5:h2,k=h,1.
@@ -108,7 +109,7 @@ def rendre(nom,w,h,sp):
         q=bpy.data.lights.new('s','SUN');q.use_shadow=not SIMPLE;q.energy=e;q.angle=.02;q.color=lin(c)[:3];x=bpy.data.objects.new('s',q);S.collection.objects.link(x);x.rotation_euler=(-Vector(v)).to_track_quat('-Z','Y').to_euler()
     if SIMPLE:soleil((-.8,-.75,.75),.95,'#fff0d6')
     else:soleil((-.75,-.35,1.0),1.7,'#fff0d6');soleil((.5,1.0,1.15),1.5,'#ffd9a8')
-    c=bpy.data.cameras.new('c');c.sensor_fit='HORIZONTAL';q=bpy.data.objects.new('c',c);S.collection.objects.link(q);S.camera=q;c.lens=36*9.5/2.66;q.location=(0,-9.4,3.1);q.rotation_euler=(Vector((0,0,1.2))-q.location).to_track_quat('-Z','Y').to_euler()
+    c=bpy.data.cameras.new('c');c.sensor_fit='HORIZONTAL';q=bpy.data.objects.new('c',c);S.collection.objects.link(q);S.camera=q;c.lens=36*9.5/2.66*ZOOM;q.location=(0,-9.4,3.1);q.rotation_euler=(Vector((0,0,1.2))-q.location).to_track_quat('-Z','Y').to_euler()
     S.render.filepath=A.W+'out/plat/%s.png'%nom;bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     import sys;w,h,sp=map(int,sys.argv[1:4])

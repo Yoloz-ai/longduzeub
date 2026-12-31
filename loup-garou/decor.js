@@ -1,4 +1,4 @@
-// Le village vivant du loup-garou, sur la TV et les téléphones : moulin, puits, villageois en pions le jour, ombres la nuit, loups pendant l'attaque.
+// Le village vivant du loup-garou, sur la TV et les téléphones : moulin, puits, villageois en pions, le jour sur la place, la nuit au loin, loups pendant l'attaque.
 // Écrit pour de vieux navigateurs de TV. Seuls transform et opacity bougent. Rien ici ne dépend des rôles : le décor ne trahit personne.
 // Les places sont en % de l'image du village (pas de l'écran), pour rester collées au dessin quel que soit l'écran.
 (function () {
@@ -11,38 +11,41 @@
   // h = hauteur en % de l'image pour quelqu'un tout devant. La taille se déduit de la hauteur des pieds (sol), comme une vraie perspective.
   // Marcheurs : un chemin [x, y]. "porte" en 3e : il entre et sort par la porte de ce rang. Fixes : x, y, un petit geste, et une taille imposée quand il n'est pas au sol.
   var PLANS = {
-    tv: { image: [1600, 900], sol: [40.3, 97], moulin: [65.4, 37.8, 12.2], puits: [62.5, 62.6, 3, 11.4], soleil: 50.3, lueurs: [[80.6, 64.3, 9], [31.7, 65.6, 6]], fenetre: [86.9, 64.6, 5.6, 10.4],
+    tv: { image: [1600, 900], sol: [40.3, 97], moulin: [65.4, 37.8, 12.2], puits: [62.5, 62.6, 3, 11.4], soleil: 50.3, lueurs: [[80.6, 64.3, 9], [31.7, 65.6, 6]],
       portes: [[[28.9, 63.9], [30.8, 64.7], [30.4, 76.9], [28.4, 77.8]], [[77.4, 65.6], [80.3, 64.6], [80.1, 79.1], [77.8, 78.3]]],
       jour: {
         marche: [
-          ["fermier", 16.4, 5200, [[29.6, 77.6, 0], [32.4, 78.6], [39.5, 78.4], [36, 83.5], [29, 90], [20, 99], [13, 118]]],
-          ["boulangere", 16, 4800, [[78.9, 79, 1], [77.6, 80.6], [76, 85.4], [66, 91], [52, 88], [43, 80.6], [38.5, 78], [32.4, 78.6], [29.6, 77.6, 0]]],
-          ["enfant", 12.4, 2600, [[107, 95], [77, 92], [64, 93.4], [50, 91], [46, 85.6], [55, 90], [70, 93], [107, 97]]],
-          ["poule", 5.6, 2300, [[104, 95.6], [72, 92.6], [59, 94], [47, 90], [43.4, 85], [52, 90.6], [66, 93.6], [104, 97.6]]]],
-        fixe: [["porteuse", 15.6, 57.2, 85.2, "salue"], ["forgeron", 15.4, 87.5, 90, "tape"], ["poule", 5.4, 17.4, 92.4, "picore"], ["mouton", 6.4, 40.8, 70.2, "picore"], ["mouton", 6.4, 55.4, 69.6, "picore"]] },
+          ["fermier", 16.4, 5200, [[29.6, 77.6, 0], [32.4, 78.6], [39.5, 78.4], [36, 83.5], [29, 90], [20, 99], [13, 118, -1]]],
+          ["boulangere", 16, 4800, [[78.9, 79, 1], [77.6, 80.6], [76, 86], [66, 93.4], [51, 93], [42, 84], [40, 79.6], [38.5, 78], [32.4, 78.6], [29.6, 77.6, 0]]],
+          ["enfant", 12.4, 2600, [[107, 99, -1], [77, 97], [64, 95.6], [50, 93], [45, 88], [53, 93.4], [70, 96.4], [107, 99.6, -1]]],
+          ["poule", 5.6, 2300, [[104, 95.6, -1], [72, 92.6], [59, 94], [47, 90], [43.4, 85], [52, 90.6], [66, 93.6], [104, 97.6, -1]]]],
+        fixe: [["porteuse", 15.6, 54.6, 78.6, "salue"], ["forgeron", 15.4, 88.2, 87.6, "tape"], ["poule", 5.4, 17.4, 92.4, "picore"], ["mouton", 6.4, 40.8, 70.2, "picore"], ["mouton", 6.4, 55.4, 69.6, "picore"]] },
       nuit: {
         marche: [
-          ["loup", 13, 7000, [[43.1, 60], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [51, 73]]],
-          ["veilleur", 16.4, 7600, [[29.6, 77.6, 0], [32.4, 78.6], [40.5, 78], [38, 82], [31, 88], [20, 99], [13, 118]]],
-          ["loup", 15.6, 6400, [[-8, 99], [18, 97], [40, 94], [62, 93], [84, 95], [108, 98]]]],
-        fixe: [["hurle", 3.2, 61.6, 51.6, "hurle", 1], ["hibou", 3.4, 64.4, 55.9, "guette", 1], ["chat", 4.6, 15.4, 82.2, "guette", 1]] },
+          ["nuit-fermier", 16.4, 6200, [[43.1, 60, -1], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [44.8, 71.4], [44.6, 76], [38, 77.8], [32.4, 78.6], [29.6, 77.6, 0]]]],
+        fond: [
+          ["nuit-boulangere", 16, 5600, [[63.6, 49.9, -1], [63.2, 53.4], [59.2, 59], [56.6, 65], [58, 70], [66, 72.4], [76.5, 73.4, -1]]],
+          ["nuit-porteuse", 15.6, 6000, [[29, 73.6, -1], [36.6, 75.4], [44.5, 74.4], [54, 74.6], [66, 73.4], [76.5, 74, -1]]]],
+        fixe: [["hibou", 3.4, 64.4, 55.9, "guette", 1], ["chat", 4.6, 15.4, 82.2, "guette", 1]] },
       sang: {
         marche: [],
         fixe: [] } },
-    tel: { image: [832, 1766], sol: [45, 97], moulin: [61.6, 40.9, 16.4], puits: [48.6, 79.6, 5, 4.7], soleil: 51, lueurs: [[18.4, 67.6, 17], [85.7, 69.2, 17]], fenetre: null, portes: [],
+    tel: { image: [832, 1766], sol: [45, 97], moulin: [61.6, 40.9, 16.4], puits: [48.6, 79.6, 5, 4.7], soleil: 51, lueurs: [[18.4, 67.6, 17], [85.7, 69.2, 17]], portes: [],
       jour: {
         marche: [
-          ["fermier", 10.6, 5200, [[54.7, 47.5], [56.4, 49], [49, 52], [57.2, 54.7], [48.8, 57.9], [54.2, 60.8], [48, 64.4], [54.4, 68], [53.6, 72.6], [44, 75.4], [34, 78], [29, 84], [22, 96], [14, 114]]],
-          ["boulangere", 10.4, 4400, [[-14, 97], [20, 95.5], [48, 96.5], [78, 94], [114, 96]]],
-          ["enfant", 8, 2500, [[112, 96.4], [70, 98], [40, 97.6], [16, 95], [38, 97.8], [66, 98], [112, 97.4]]],
-          ["poule", 3.8, 2300, [[108, 97], [60, 98.2], [30, 97.2], [8, 95.4], [30, 98], [58, 98.2], [108, 98]]]],
-        fixe: [["porteuse", 10.2, 26, 89.6, "salue"], ["mouton", 4.6, 76, 70.6, "picore"], ["mouton", 4.6, 70.5, 65.4, "picore"], ["poule", 3.8, 80, 90, "picore"]] },
+          ["fermier", 10.6, 5200, [[54.7, 47.5, -1], [56.4, 49], [49, 52], [57.2, 54.7], [48.8, 57.9], [54.2, 60.8], [48, 64.4], [54.4, 68], [53.6, 72.6], [44, 75.4], [34, 78], [29, 84], [22, 96], [14, 114, -1]]],
+          ["boulangere", 10.4, 4400, [[-14, 97, -1], [20, 95.5], [48, 96.5], [78, 94], [114, 96, -1]]],
+          ["enfant", 8, 2500, [[112, 96.4, -1], [70, 98], [40, 97.6], [16, 95], [38, 97.8], [66, 98], [112, 97.4, -1]]],
+          ["poule", 3.8, 2300, [[108, 97, -1], [60, 98.2], [30, 97.2], [8, 95.4], [30, 98], [58, 98.2], [108, 98, -1]]]],
+        fixe: [["porteuse", 10.2, 28, 84.2, "salue"], ["mouton", 4.6, 76, 70.6, "picore"], ["mouton", 4.6, 70.5, 65.4, "picore"], ["poule", 3.8, 76, 84.6, "picore"]] },
       nuit: {
         marche: [
-          ["loup", 10.4, 6400, [[54.7, 47.5], [56.4, 49], [49, 52], [57.2, 54.7], [48.8, 57.9], [54.2, 60.8], [48, 64.4], [54.4, 68], [53.6, 72.6], [44, 75.4], [34, 78], [29, 84]]],
-          ["loup", 10.4, 6000, [[116, 97], [80, 96], [48, 97.6], [14, 95.6], [-16, 97]]],
-          ["veilleur", 10.8, 7000, [[-18, 94], [16, 92.6], [30, 95], [70, 95.6], [118, 95]]]],
-        fixe: [["hurle", 1.7, 48.5, 49.2, "hurle", 1], ["hibou", 2.4, 51, 76.6, "guette", 1], ["chat", 2.8, 81.4, 83.3, "guette", 1]] },
+],
+        fond: [
+          ["nuit-fermier", 10.6, 5600, [[54.7, 47.5, -1], [56.4, 49], [49, 52], [57.2, 54.7], [48.8, 57.9], [54.2, 60.8], [48, 64.4], [54.4, 68], [53.6, 71.6], [42, 74], [30, 77.4], [15, 78.6, -1]]],
+          ["nuit-boulangere", 10.4, 5400, [[87, 77.4, -1], [73, 76], [62, 72], [54.4, 68], [48, 64.4], [54.2, 60.8], [46.5, 58], [40, 56.6, -1]]],
+          ["nuit-porteuse", 10.2, 6000, [[15, 79, -1], [30, 77.4], [46, 73.6], [62, 74], [76, 77], [89, 78, -1]]]],
+        fixe: [["hibou", 2.4, 51, 76.6, "guette", 1], ["chat", 2.8, 81.4, 83.3, "guette", 1]] },
       sang: {
         marche: [],
         fixe: [] } }
@@ -80,6 +83,9 @@
     garde: { r: 0.653, x: 0.494, y: 0.983, t: 0.003, mains: [[27.2, 48.9], [19.1, 49.8], [12.7, 50.9], [8.6, 52.3], [7.2, 53.8], [8.6, 55.2], [13.0, 56.7], [20.1, 57.9], [29.7, 58.8], [40.8, 59.4], [52.7, 59.5], [64.3, 59.1], [74.6, 58.4], [14.1, 33.2], [21.2, 72.3]] },
     cupidon: { r: 0.791, x: 0.417, y: 0.954, t: 0.010, rangs: 6, planche: "cupidon-vivant" }
   };
+  // Les autres rôles ont leurs scènes dans scenes.js, chargé avant ce fichier : il leur prête ses outils.
+  var ROLES = window.VillageRoles || { planches: {}, scenes: {} }, autre; for (autre in ROLES.planches) ACTEURS[autre] = ROLES.planches[autre];
+  function outils() { return { L: L, H: H, plan: plan, calme: calme, boite: boite, image: image, bouger: bouger, duree: duree, taille: taille, poser: poser, fond: fond, contourner: contourner, plateau: plateau, acteur: acteur, voir: voir, anime: anime, gerbe: gerbe, camera: camera, secousse: secousse, dessin: dessin, trace: trace, ouvertures: ouvertures, menage: menage, porteTel: PORTE_TEL, vitres: VITRES, son: function (x) { if (toquerFort) toquerFort(x); } }; }
   // Sa ronde : il entre par "entre", s'arrête à "milieu", éclaire la porte ("porte", toujours la même, elle ne dit rien de son choix), puis prend son poste.
   var RONDE = {
     tv: { h: 18.5, nuit: [52, 84, .5, .55], entre: [105, 93], milieu: [72, 91], porte: [36.5, 82.5], poste: [52, 90] },
@@ -139,7 +145,7 @@
 
   function boite(classe, parent) { var d = document.createElement("div"); d.className = classe; parent.appendChild(d); return d; }
   // dos-fermier-2 : le même pion que dos-fermier, avec une autre robe (source/decor-loup/14-villageois.py).
-  function modele(nom) { return nom.replace(/-(rouge|\d)$/, ""); }
+  function modele(nom) { return nom.replace(/^nuit-|-(rouge|\d)$/g, ""); }
   function image(nom, parent, classe) { var i = document.createElement("img"); i.alt = ""; i.src = "decor/vie/" + nom; if (classe) i.className = classe; parent.appendChild(i); return i; }
   function placer(d, x, y, l, h) { var s = d.style; s.left = x + "%"; s.top = y + "%"; if (l) s.width = l + "%"; if (h) s.height = h + "%"; }
   function bouger(d, t) { d.style.webkitTransform = t; d.style.transform = t; }
@@ -150,7 +156,7 @@
   // Un pion : le cadre porte la place et la taille, « sens » le retourne, l'image fait le geste. Dessous son ombre, dessus le voile du lointain.
   function pion(nom, h, parent, geste, nuit) {
     var T = TAILLE[modele(nom)], d = boite("pion p-" + nom, parent), o = image(nuit ? "ombre-nuit.svg" : "ombre.svg", d, "au-sol"), s = boite("sens", d), g = boite("geste " + geste, s), px = h * H / 100, l = px * T[0], large = nom === "poule" ? px * .42 : Math.min(l, px * .56);
-    image(nom + ".png", g); var v = image("voile-" + nom.replace(/-\d$/, "") + ".png", g, "voile");
+    image(nom + ".png", g); var v = image((/^nuit-/.test(nom) ? "" : "voile-") + nom.replace(/-\d$/, "") + ".png", g, "voile");   // la nuit, pas de voile clair : il en ferait des fantômes
     d.style.height = px + "px"; d.style.width = l + "px"; d.style.marginLeft = -l * T[1] + "px"; d.style.marginTop = -px + "px"; d.style.webkitTransformOrigin = d.style.transformOrigin = s.style.webkitTransformOrigin = s.style.transformOrigin = g.style.webkitTransformOrigin = g.style.transformOrigin = T[1] * 100 + "% 100%";
     o.style.width = large + "px"; o.style.height = px * .5 + "px"; o.style.left = l * T[1] - large / 2 + "px"; o.style.top = px * .92 + "px"; return { d: d, s: s, i: g, o: o, v: v, geste: geste };
   }
@@ -160,16 +166,18 @@
     k = k || taille(y); bouger(p.d, "translate3d(" + x * L / 100 + "px," + y * H / 100 + "px,0) scale(" + k + ")");
     bouger(p.o, "skewX(" + Math.max(-48, Math.min(48, (x - PLANS[plan].soleil) * 1.25)) + "deg)"); p.v.style.opacity = Math.max(0, Math.min(.62, (.86 - k) * .8));
   }
-  // Il avance de case en case comme un pion qu'on déplace, s'arrête parfois, puis repart dans l'autre sens. Il n'apparaît jamais au milieu de l'image : il vient d'un bord, du lointain ou d'une porte.
-  function marcher(def, groupe, quand, rang, portes) {
+  // Il avance de case en case comme un pion qu'on déplace, s'arrête parfois, puis repart dans l'autre sens. Il n'apparaît jamais au milieu de l'image : il vient d'un bord, d'une porte, ou d'un endroit qui le cache (3e chiffre du chemin : -1).
+  // Un seul passant dehors à la fois (« jeton ») : ils ne se croisent ni ne se chevauchent jamais. La nuit, dès que quelqu'un est appelé, il s'efface et repartira de sa cachette.
+  function marcher(def, groupe, quand, rang, portes, jeton) {
     var p = pion(def[0], def[1], groupe, "", quand !== "jour"), chemin = def[3], i = 0, sens = 1, dedans = chemin[0][2] !== undefined;
     p.d.style.opacity = dedans ? 0 : 1; poser(p, chemin[0][0], chemin[0][1]);
     function ouvrir(n, oui) { if (portes[n]) portes[n].setAttribute("class", oui ? "porte ouverte" : "porte"); }
     function partir() {
-      if (moment() !== quand) return plustard(partir, 1500);
+      if (quand === "nuit" && !dedans && ombres.className) { p.d.style.opacity = 0; i = 0; sens = 1; dedans = true; jeton.pris = false; plustard(function () { duree(p.d, 1); poser(p, chemin[0][0], chemin[0][1]); }, 500); return plustard(partir, 3000); }
+      if (moment() !== quand || dedans && jeton && (jeton.pris || ombres.className)) return plustard(partir, 1500 + Math.random() * 1500);
       var a = chemin[i], b = chemin[i + sens], dx, dy, t;
-      if (!b) { sens = -sens; p.i.className = "geste repos"; if (a[2] !== undefined) { p.d.style.opacity = 0; dedans = true; plustard(function () { ouvrir(a[2], false); }, 900); } return plustard(partir, 3500 + Math.random() * 5000); }
-      if (dedans) { dedans = false; ouvrir(a[2], true); plustard(function () { p.d.style.opacity = 1; }, 500); plustard(function () { ouvrir(a[2], false); }, 4200); return plustard(partir, 1500); }
+      if (!b) { sens = -sens; p.i.className = "geste repos"; if (a[2] !== undefined) { p.d.style.opacity = 0; dedans = true; if (jeton) jeton.pris = false; plustard(function () { ouvrir(a[2], false); }, 900); } return plustard(partir, 3500 + Math.random() * 5000); }
+      if (dedans) { dedans = false; if (jeton) jeton.pris = true; ouvrir(a[2], true); plustard(function () { p.d.style.opacity = 1; }, 500); plustard(function () { ouvrir(a[2], false); }, 4200); return plustard(partir, 1500); }
       if (b[2] !== undefined) ouvrir(b[2], true);
       dx = (b[0] - a[0]) * L / 100; dy = (b[1] - a[1]) * H / 100; t = def[2] * (.2 + Math.sqrt(dx * dx + dy * dy) / (L * .16) * .75 / Math.max(.3, (taille(a[1]) + taille(b[1])) / 2));
       t = Math.min(t, def[2] * 2.4); duree(p.d, t); duree(p.o, t); p.v.style.webkitTransition = p.v.style.transition = "opacity " + t + "ms linear"; bouger(p.s, dx > 0 ? "scaleX(-1)" : "none"); p.i.className = "geste saute"; p.d.style.zIndex = Math.round(b[1]); poser(p, b[0], b[1]); i += sens;
@@ -189,14 +197,17 @@
     }
     parent.appendChild(s); return faites;
   }
+  function fond(parent) { var f = boite("fond", parent), s = f.style, m = "url(decor/vie/masque-" + plan + ".png)"; s.width = L + "px"; s.height = H + "px"; s.webkitMaskImage = s.maskImage = m; s.webkitMaskSize = s.maskSize = "100% 100%"; return f; }
   function groupe(quand, def) {
     var g = boite("vie vie-" + quand, quand === "jour" ? toile : ombres), portes = ouvertures(g, PLANS[plan].portes), k, f, p; faits.push(g);
     for (k = 0; k < def.fixe.length; k++) {
       f = def.fixe[k]; p = pion(f[0], f[1], g, f[4], quand !== "jour"); p.d.style.zIndex = Math.round(f[3]); p.i.style.webkitAnimationDelay = p.i.style.animationDelay = -k * 1.7 + "s"; poser(p, f[2], f[3], f[5]);
-      if (f[5]) { p.o.style.display = "none"; p.v.style.opacity = f[0].indexOf("hurle") ? 0 : .5; }
+      if (f[5]) { p.o.style.display = "none"; p.v.style.opacity = 0; }
       if (f[2] < 40 && f[0] === "chat" || f[0] === "porteuse") bouger(p.s, "scaleX(-1)");
     }
-    if (!calme) for (k = 0; k < def.marche.length; k++) marcher(def.marche[k], g, quand, k, portes);
+    if (calme) return g; var jeton = {}, loin = def.fond || []; for (k = 0; k < def.marche.length; k++) marcher(def.marche[k], g, quand, k, portes, jeton);
+    // Ceux du fond passent derrière les maisons, l'arbre et le puits (masque fait par source/decor-loup/24-fond.py).
+    if (loin.length) f = fond(g); for (k = 0; k < loin.length; k++) marcher(loin[k], f, quand, k + def.marche.length, portes, jeton);
     return g;
   }
   function volee(nom, classe, n, parent) { for (var k = 0, v; k < n; k++) { v = boite("vol " + classe + " v" + (k + 1), parent); image(nom, v, "bat"); } }
@@ -215,7 +226,6 @@
     while (attentes.length) clearTimeout(attentes.pop()); while (faits.length) { d = faits.pop(); if (d.parentNode) d.parentNode.removeChild(d); }
     d = boite("moulin", toile); faits.push(d); placer(d, P.moulin[0], P.moulin[1]); d.style.width = d.style.height = P.moulin[2] * L / 100 + "px"; d.style.marginLeft = d.style.marginTop = -P.moulin[2] * L / 200 + "px"; g = boite("ailes", d); image("ailes-nuit.svg", g, "a-nuit"); image("ailes-rouge.svg", g, "a-sang"); image("ailes-jour.svg", g, "a-jour");
     for (k = 0; k < P.lueurs.length; k++) { d = boite("lueur l" + (k + 1), toile); faits.push(d); placer(d, P.lueurs[k][0], P.lueurs[k][1]); d.style.width = d.style.height = P.lueurs[k][2] * L / 100 + "px"; d.style.marginLeft = d.style.marginTop = -P.lueurs[k][2] * L / 200 + "px"; }
-    if (P.fenetre) { d = boite("fenetre", toile); faits.push(d); placer(d, P.fenetre[0], P.fenetre[1], P.fenetre[2], P.fenetre[3]); image("veilleur.png", d, "ombre"); }
     g = groupe("jour", P.jour); volee("oiseau.svg", "oiseau", 3, g);
     g = groupe("nuit", P.nuit); volee("chauve-souris.svg", "souris", 3, g);
     groupe("sang", P.sang);
@@ -259,18 +269,18 @@
   // Une fois sur deux, le fusil du chasseur s'enraye d'abord. Même hasard partagé.
   function rate(e) { return API.tir ? API.tir === "rate" : Math.floor(e.debut / 7) % 2 === 0; }
   // L'heure où le choix (voyante) ou la carte de la victime (chasseur) peut apparaître : la scène passe d'abord.
-  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + (variante(e) ? 10700 : 9300) : e.nom === "garde" ? debutAppel(e) + (variante(e) ? 9000 : 6200) : e.nom === "cupidon" ? debutAppel(e) + (variante(e) ? 13900 : 11200) : e.nom === "noir" ? debutAppel(e) + (variante(e) ? 17300 : 11800) : e.nom === "colere" ? debutAppel(e) + (variante(e) ? 15000 : 11500) : e.nom === "grand" ? debutAppel(e) + (variante(e) ? 18000 : 12000) : e.nom === "louvoyant" ? debutAppel(e) + (variante(e) ? 17000 : 11000) : e.nom === "hurleur" ? debutAppel(e) + (variante(e) ? 21000 : 13000) : e.nom === "blanc" ? debutAppel(e) + (variante(e) ? 28400 : 21400) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
+  function pret(e) { return !e || calme ? 0 : ROLES.scenes[e.nom] ? debutAppel(e) + ROLES.scenes[e.nom].pret[variante(e) ? 1 : 0] : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + (variante(e) ? 10700 : 9300) : e.nom === "garde" ? debutAppel(e) + (variante(e) ? 9000 : 6200) : e.nom === "cupidon" ? debutAppel(e) + (variante(e) ? 13900 : 11200) : e.nom === "noir" ? debutAppel(e) + (variante(e) ? 17300 : 11800) : e.nom === "colere" ? debutAppel(e) + (variante(e) ? 15000 : 11500) : e.nom === "grand" ? debutAppel(e) + (variante(e) ? 18000 : 12000) : e.nom === "louvoyant" ? debutAppel(e) + (variante(e) ? 17000 : 11000) : e.nom === "hurleur" ? debutAppel(e) + (variante(e) ? 21000 : 13000) : e.nom === "blanc" ? debutAppel(e) + (variante(e) ? 28400 : 21400) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
   // Le titre et la phrase du coup de feu attendent que le coup parte : de combien ils sont retardés, et s'ils doivent encore se taire.
   function retard(e) { return !e || calme || e.nom !== "tir" ? 0 : rate(e) ? 3540 : 1300; }
   function silence(e, t) { var r = retard(e); return r > 0 && t < debutAppel(e) + r; }
   // La nuit se resserre autour de lui et les passants disparaissent. "vite" : il est déjà là, sans marcher.
   // Une fois sur deux aussi : le garde fait l'idiot avec sa lanterne, Cupidon tire depuis la branche.
-  var SCENES = { voyante: 1, chasseur: 1, loups: 1, garde: 1, cupidon: 1, noir: 1, colere: 1, grand: 1, louvoyant: 1, hurleur: 1, blanc: 1 };
+  var SCENES = { voyante: 1, chasseur: 1, loups: 1, garde: 1, cupidon: 1, noir: 1, colere: 1, grand: 1, louvoyant: 1, hurleur: 1, blanc: 1 }; for (autre in ROLES.scenes) SCENES[autre] = 1;
   function variante(e) { return API.variante ? API.variante === "drole" : Math.floor(e.debut / 7) % 2 === 0; }
   function appeler(nom, vite, chute) {
     nom = plan && (SCENES[nom] || APPELS[plan][nom]) ? nom : null; if (nom === appele) return; appele = nom; if (magie) return;
     if (nom === "colere" && sortie && sortie.meute) return rager(vite, chute, sortie);   // la meute est déjà là : elle reste
-    if (sortie) rentrer(); if (!nom) return; if (nom === "voyante") return colline(vite, chute); if (nom === "chasseur") return chasse(vite); if (nom === "loups") return meute(vite, chute); if (nom === "garde") return ronde(vite, chute); if (nom === "cupidon") return amour(vite, chute); if (nom === "noir") return fumer(vite, chute); if (nom === "colere") return rager(vite, chute); if (nom === "grand") return devorer(vite, chute); if (nom === "louvoyant") return flairer(vite, chute); if (nom === "hurleur") return hurlement(vite, chute); if (nom === "blanc") return trahir(vite, chute);
+    if (sortie) rentrer(); if (!nom) return; if (ROLES.scenes[nom]) return ROLES.scenes[nom].jouer(outils(), vite, chute); if (nom === "voyante") return colline(vite, chute); if (nom === "chasseur") return chasse(vite); if (nom === "loups") return meute(vite, chute); if (nom === "garde") return ronde(vite, chute); if (nom === "cupidon") return amour(vite, chute); if (nom === "noir") return fumer(vite, chute); if (nom === "colere") return rager(vite, chute); if (nom === "grand") return devorer(vite, chute); if (nom === "louvoyant") return flairer(vite, chute); if (nom === "hurleur") return hurlement(vite, chute); if (nom === "blanc") return trahir(vite, chute);
     var A = APPELS[plan][nom], C = A.chemin, fin = C[C.length - 1], g = boite("appel", ombres), sombre = boite("penombre", g), scene = boite("sc", g), s = dessin(scene, "portes seuil"), q = A.porte,
       a = A.cote ? .5 : 0, b = A.cote ? 1 : .5, fente = [entre(q[0], q[1], a), entre(q[0], q[1], b), entre(q[3], q[2], b), entre(q[3], q[2], a)], p = pion(nom, A.h, scene, "repos", true), i = 0, S, c = [fin[0], fin[1] - 6];
     S = sortie = { g: g, scene: scene, p: p, A: A, x: fin[0], y: fin[1], lueur: trace(s, "entrouverte", fente), vert: trace(s, "entrouverte verte", fente), rouge: trace(s, "entrouverte rouge", fente), trou: entre(entre(fente[0], fente[1], .5), entre(fente[2], fente[3], .5), .55), main: entre(entre(q[0], q[1], A.cote), entre(q[3], q[2], A.cote), .45) };
