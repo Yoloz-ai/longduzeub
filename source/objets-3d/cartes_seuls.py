@@ -57,7 +57,7 @@ def monte_assassin():
 def pose_assassin(t):
     g = cle(t, [(.35, 0), (.95, 1), (1.6, 1), (2.2, -1), (2.85, -1), (3.1, 0)]); f = cle(t, [(2.9, 0), (3.12, 1), (6.3, 1), (6.9, 0)]); bas = cle(t, [(3.15, 0), (3.5, 1), (3.62, 1), (3.8, 0)])
     u = max(0, min(1, (t - 3.55) / 1.25)); av = u * u * (1.6 - .6 * u); re = lisse((t - 5.55) / .95); y = -4.35 * av * (1 - re); court = min(1, max(0, (t - 3.55) / .15)) * min(1, max(0, (4.85 - t) / .15)); pas = (t - 3.55) * 2 * pi * 2.1; saut = sin(pi * re)
-    frein = elan(t, 4.8, 11, 4.5); taille = cle(t, [(4.85, 0), (5.02, 1), (5.3, 1), (5.6, 0)])
+    frein = elan(t, 4.8, 11, 4.5); taille = cle(t, [(4.82, 0), (5.16, 1), (5.36, 1), (5.7, 0)])
     X['tout'].location = (.09 * court * sin(pas), y - .12 * frein, .13 * court * abs(sin(pas)) + .22 * saut - .05 * bas); X['tout'].rotation_euler = (R(9) * court - R(7) * saut * 1 + R(6) * bas, R(6) * court * sin(pas), R(-7) * g + R(5) * court * sin(pas + 1)); s = 1 - .05 * bas + .04 * saut; X['tout'].scale = (2 - s, 2 - s, s)
     X['c'].plier(15 * g + 8 * court * sin(pas + .6), -13 * bas - 17 * court + 12 * frein + 9 * saut - 6 * taille, 1 + .04 * abs(g)); rot(X['tete'], 5 * f + 8 * bas - 6 * court * 1 + 6 * taille, 17 * g + 7 * elan(t, 3.1, 14, 6), 33 * g - 5 * court * sin(pas))
     l = cle(t, [(3.1, 0), (3.6, 1), (5.7, 1), (6.6, 0)]); p = mel((-.9 + .06 * g, -.45, 1.5 + .04 * abs(g)), (-.6, -.62, 1.25 + .06 * court * sin(pas)), l); p = mel(p, (.12, -.8, 1.3), taille); X['epee'].location = p; X['epee'].rotation_euler = (R(-158 * l + 30 * taille), R(-14 * (1 - l) - 4 * g - 20 * l + 105 * taille), R(-10 * l + 4 * court * sin(pas)))

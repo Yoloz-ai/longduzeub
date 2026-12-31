@@ -18,17 +18,20 @@ elif ROLE == "chien": m = '<path d="M0 0H100V262H0Z" fill="#ffb867" opacity=".28
 else: A = B = decor(0)
 shutil.rmtree(TMP, ignore_errors=True); I = json.load(open(IMAGES.rstrip("/\\") + ".json")); L = sorted(glob.glob(IMAGES + "/*.png")); assert len(L) == len(I), (len(L), len(I))
 g = Image.new("L", (980, 620), 0); ImageDraw.Draw(g).ellipse((80, 226, 900, 394), fill=255); OMBRE = g.filter(ImageFilter.GaussianBlur(26))   # deux fois la taille d'une ombre
+CADRE = {"juge": (.93, 40), "trappeur": (.93, 40)}.get(ROLE)   # le bas du cadre cache ce qui est posé devant le pion : on recule un peu et on remonte
 def une(k):
     i = I[k]
     if "nuit" in i: b = Image.blend(A, B, i["nuit"])
-    elif "couture" in i: x = round(300 + 251 * i["couture"]); b = B.copy(); x > 0 and b.paste(A.crop((0, 0, min(600, x), 780)), (0, 0))
+    elif "couture" in i: x = i["couture"]; x = round(300 + 251 * x * (1 + .06 * abs(x))); b = B.copy(); x > 0 and b.paste(A.crop((0, 0, min(600, x), 780)), (0, 0))
     else: b = A.copy()
     o = Image.new("L", b.size, 0)
-    for x, y, e, z in i["ombres"]:   # plus le pion est haut, plus son ombre est petite et pâle
+    for x, y, e, z in ([(300 + (x - 300) * CADRE[0], y - CADRE[1], e * CADRE[0], z) for x, y, e, z in i["ombres"]] if CADRE else i["ombres"]):   # plus le pion est haut, plus son ombre est petite et pâle
         h = max(0, 1 - z / 1.9); e *= .55 + .45 * h
         if h < .02 or e < .02 or e > 6: continue
         s = OMBRE.resize((max(2, round(490 * e)), max(2, round(310 * e)))).point(lambda v: v * .6 * h ** 1.5); q = Image.new("L", b.size, 0); q.paste(s, (round(x - s.width / 2), round(y - s.height / 2))); o = ImageChops.lighter(o, q)
-    b.paste((10, 6, 24), (0, 0), o); f = Image.open(L[k]).convert("RGBA"); return Image.alpha_composite(b.convert("RGBA"), f).convert("RGB")
+    b.paste((10, 6, 24), (0, 0), o); f = Image.open(L[k]).convert("RGBA")
+    if CADRE: c, h = CADRE; g = f.resize((round(600 * c), round(780 * c)), Image.LANCZOS); f = Image.new("RGBA", (600, 780)); f.paste(g, (round(300 * (1 - c)), round(706 * (1 - c)) - h))
+    return Image.alpha_composite(b.convert("RGBA"), f).convert("RGB")
 une(0).save(VERS + "/" + NOM + ".jpg", quality=86); v = VERS + "/" + NOM + ".mp4"
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "600x780", "-r", "60", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-crf", "23", "-preset", "veryslow", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", "-an", v], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(6) as e:

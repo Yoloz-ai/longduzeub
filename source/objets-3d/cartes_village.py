@@ -103,7 +103,7 @@ def monte_corbeau():
     m = P.corps('#1b1c26'); X['c'] = Corps(O[:]); n = len(O); P.tete(); b = mat('#e0a22c', .35, 0, .4); X['bec'] = []
     for s in (1, -1): k = len(O); cyl(.145 if s > 0 else .115, .56 if s > 0 else .46, (0, 0, .25 if s > 0 else .2), b, bev=.0, r2=.008); O[-1].scale = (1, .62, 1); X['bec'].append(A.group((0, 0, 0), (0, -.33, 1.5 if s > 0 else 1.45), 1, O[k:]))
     sph(.1, (0, -.37, 1.475), mate('#7a1c24'), (.95, .8, .7)); X['gorge'] = O[-1]; tube([(0, -.36, 1.46), (0, -.5, 1.455), (0, -.6, 1.47)], .03, mate('#d8606a')); X['langue'] = pivot((0, -.36, 1.46), O[-1:])
-    k = len(O); [tube([(x, .05, 1.92), (x * 1.6, .12, 2.12), (x * 2.4, .25, 2.2)], .05, m) for x in (-.08, .01, .1)]; X['huppe'] = pivot((0, .05, 1.92), O[k:]); X['tete'] = X['c'].suit(1.2, O[n:]); X['ailes'] = []; m2 = mat('#262838', .4, 0, .3)
+    k = len(O); [tube([(x, .05, 1.92), (x * 1.6, .12, 2.12), (x * 2.4, .25, 2.2)], .05, m) for x in (-.08, .01, .1)]; X['huppe'] = pivot((0, .05, 1.92), O[k:]); X['tete'] = X['c'].suit(1.2, O[n:]); X['ailes'] = []; m, m2 = (T.base_mat(c, .75, 0, 0) for c in ('#15161f', '#232536')); [setattr(q.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'], 'default_value', .22) for q in (m, m2)]   # des plumes mates : vernies, une aile entière devenait blanche
     for s in (1, -1):   # trois rangs de plumes : l'aile s'ouvre en éventail
         n = len(O); l = []
         for k in range(6): q = len(O); L_ = .92 - .075 * k; ext(rnd([(-.085, -.02), (.085, -.02), (.1, -L_ * .72), (.0, -L_), (-.08, -L_ * .8)], .06), .035, (0, .012 * k, 0), m if k % 2 else m2, .012); l.append(A.group((0, 0, 0), (0, 0, 0), 1, O[q:]))
@@ -176,7 +176,7 @@ def pose_detective(t):
     X['eclair'].energy = 90 * math.exp(-(t - CASSE) * 14) if t > CASSE else 0; n = nuit_detective(t); X['extra'] = {'nuit': n}
     for l in bpy.data.lights:
         if l.name.startswith('a') and l.type == 'AREA': X.setdefault('e0', {}).setdefault(l.name, l.energy); l.energy = X['e0'][l.name] * (1 - .42 * n)
-def nuit_detective(t): return 0 if t < CASSE else 1 if t < 6.7 or 6.78 < t < 6.86 or 6.93 < t < 6.98 else max(0, 1 - (t - 6.7) / .5) if t > 6.98 else .25   # 1 : le lampadaire est éteint
+def nuit_detective(t): return 0 if t < CASSE else 1 - lisse((t - 6.42) / .9)   # 1 : la lanterne du poteau est éteinte ; elle se rallume doucement, sans clignoter
 CARTES['detective-lampe'] = ('detective', monte_detective, pose_detective)
 
 # ---- Le trappeur : il arme son piège à ours, pose un bout de viande dedans, et le piège claque
