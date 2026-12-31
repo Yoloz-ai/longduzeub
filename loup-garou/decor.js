@@ -259,7 +259,7 @@
   // Une fois sur deux, le fusil du chasseur s'enraye d'abord. Même hasard partagé.
   function rate(e) { return API.tir ? API.tir === "rate" : Math.floor(e.debut / 7) % 2 === 0; }
   // L'heure où le choix (voyante) ou la carte de la victime (chasseur) peut apparaître : la scène passe d'abord.
-  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + (variante(e) ? 10700 : 9300) : e.nom === "garde" ? debutAppel(e) + (variante(e) ? 9000 : 6200) : e.nom === "cupidon" ? debutAppel(e) + (variante(e) ? 13900 : 11200) : e.nom === "noir" ? debutAppel(e) + (variante(e) ? 17300 : 11800) : e.nom === "colere" ? debutAppel(e) + (variante(e) ? 15000 : 11500) : e.nom === "grand" ? debutAppel(e) + (variante(e) ? 18000 : 12000) : e.nom === "louvoyant" ? debutAppel(e) + (variante(e) ? 17000 : 11000) : e.nom === "hurleur" ? debutAppel(e) + (variante(e) ? 21000 : 13000) : e.nom === "blanc" ? debutAppel(e) + (variante(e) ? 25000 : 18000) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
+  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + (variante(e) ? 10700 : 9300) : e.nom === "garde" ? debutAppel(e) + (variante(e) ? 9000 : 6200) : e.nom === "cupidon" ? debutAppel(e) + (variante(e) ? 13900 : 11200) : e.nom === "noir" ? debutAppel(e) + (variante(e) ? 17300 : 11800) : e.nom === "colere" ? debutAppel(e) + (variante(e) ? 15000 : 11500) : e.nom === "grand" ? debutAppel(e) + (variante(e) ? 18000 : 12000) : e.nom === "louvoyant" ? debutAppel(e) + (variante(e) ? 17000 : 11000) : e.nom === "hurleur" ? debutAppel(e) + (variante(e) ? 21000 : 13000) : e.nom === "blanc" ? debutAppel(e) + (variante(e) ? 28400 : 21400) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
   // Le titre et la phrase du coup de feu attendent que le coup parte : de combien ils sont retardés, et s'ils doivent encore se taire.
   function retard(e) { return !e || calme || e.nom !== "tir" ? 0 : rate(e) ? 3540 : 1300; }
   function silence(e, t) { var r = retard(e); return r > 0 && t < debutAppel(e) + r; }
@@ -671,7 +671,7 @@
     var w = loup(h, S.scene, nom), haut = h * H / 100 * taille(bas), tour = 0; w.haut = haut; if (!nom) habiller(w, 1);
     w.sens = function (d) { w.droite = d; bouger(w.s, d ? "scaleX(-1)" : "none"); };
     w.mine = function (n) { w.tour++; var f = n === 12 || F.face.indexOf(n) >= 0; montrer(w.t, n); montrer(w.q, f ? 4 : F.trois.indexOf(n) >= 0 ? 2 : 0); w.k = f ? 12 : 0; };
-    w.corps = function (pas, ms, plus) { if (w.vie) w.vie.cancel(); w.vie = anime(w.i, pas, ms, plus || { fill: "none" }); };
+    w.peau = w.corps; w.corps = function (pas, ms, plus) { if (w.vie) w.vie.cancel(); w.vie = anime(w.i, pas, ms, plus || { fill: "none" }); };
     w.respirer = function () { w.corps([{ transform: "none" }, { transform: "scale(1.03,.965)" }, { transform: "none" }], 1350, { iterations: Infinity, fill: "none" }); };
     w.gronder = function (ms) { w.corps([{ transform: "none" }, { transform: "translateX(-1.2%) scale(1.05,.96)" }, { transform: "translateX(1.2%) scale(1.06,.95)" }, { transform: "translateX(-1.2%) scale(1.06,.95)" }, { transform: "translateX(1.2%) scale(1.06,.95)" }, { transform: "translateX(-1%) scale(1.05,.96)" }, { transform: "none" }], ms); };
     w.sauter = function (k) { w.corps([{ transform: "none" }, { transform: "translateY(-" + (k || 12) + "%) scale(.94,1.08)", offset: .35 }, { transform: "scale(1.07,.92)", offset: .7 }, { transform: "none" }], 400); };
@@ -732,7 +732,7 @@
       // cette fois il se ramasse, gronde, et bondit
       a(5400, function () { w.mine(13); voler([[.9, -2.85, -10], [1, -2.75, 10], [.95, -2.8, 0]], 1000); w.corps([{ transform: "none" }, { transform: "scale(1.12,.84)", offset: .5 }, { transform: "translateX(1.5%) scale(1.13,.83)", offset: .62 }, { transform: "translateX(-1.5%) scale(1.13,.83)", offset: .74 }, { transform: "translateX(1.5%) scale(1.13,.83)", offset: .86 }, { transform: "scale(1.15,.8)" }], 900, { fill: "forwards" }); });
       a(6320, function () { w.mine(17); w.corps([{ transform: "scale(1.15,.8)", easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: "translate(-20%,-98%) rotate(6deg) scale(.92,1.12)", offset: .45, easing: "cubic-bezier(.6,0,.9,.4)" }, { transform: "none" }], 640); anime(w.o, [{ opacity: 1 }, { opacity: .35, offset: .45 }, { opacity: 1 }], 640, { fill: "none" }); });
-      a(6560, function () { battre(false); w.mine(0); if (toquerFort) toquerFort("tape"); voler([[.78, -2.3, 70], [G[0], G[1], 82]], 390, { easing: "cubic-bezier(.6,0,.9,.4)" }); });
+      a(6560, function () { battre(false); w.mine(0); if (toquerFort) toquerFort("papier"); voler([[.78, -2.3, 70], [G[0], G[1], 82]], 390, { easing: "cubic-bezier(.6,0,.9,.4)" }); });
       a(6960, function () { secousse(S, .8, 420); w.corps([{ transform: "scale(1.2,.76)" }, { transform: "scale(.96,1.05)", offset: .6 }, { transform: "none" }], 340); gerbe(S, "poussiere", 10, X0, Y0, haut * 1.1, haut * .35, haut * .16, 620); });
       // il la secoue comme une proie, puis nous la montre, fier de lui
       a(7350, function () { var P = [], Q = [], i, k; for (i = 0; i <= 10; i++) { k = i % 10 ? (i % 2 ? 1 : -1) : 0; P.push({ transform: "translateX(" + k * 4 + "%) rotate(" + k * 6 + "deg)" }); Q.push([G[0] - k * .06, G[1] - k * .07, 82 + k * 22]); } w.corps(P, 950); voler(Q, 950, { easing: "linear" }); });
@@ -760,7 +760,7 @@
     // F : toutes les fenêtres ; F[0] : celle sous laquelle il hurle
     function fenetre(f) { var g = f[0], x = (g[0][0] + g[1][0] + g[2][0] + g[3][0]) / 4, y = (g[0][1] + g[1][1] + g[2][1] + g[3][1]) / 4, n = f[2] || 1, r = { V: volets(S, g, s), x: x, y: y, l: Math.abs(g[1][0] - g[0][0]) * L / 100, yeux: [] }, i, e; for (i = 0; i < n; i++) { e = yeuxA(S, "yeux-peur.svg", x + (i - (n - 1) / 2) * f[1] * 1.25, y + (n > 1 ? i * 2.4 - 1.2 : 0), f[1], .5); e.style.zIndex = 4; r.yeux.push(e); } return r; }
     function regarder(f, ms) { f.yeux.forEach(function (e, i) { a(ms + i * 140, function () { ouvrirYeux(e); }); a(ms + i * 140 + 300, function () { anime(e, [{ transform: "none" }, { transform: "scale(1.1) translateX(-9%)" }, { transform: "scale(1.1) translateX(9%)" }, { transform: "scale(1.15) translateX(-9%)" }, { transform: "scale(1.15) translateX(9%)" }, { transform: "scale(1.15)" }], 700); }); }); }
-    function claquer(f, ms, fort) { a(ms, function () { f.V.vers(1, fort ? 170 : 210); a(150, function () { f.yeux.forEach(function (e) { anime(e, [{ opacity: 0 }, { opacity: 0 }], 60); }); }); a(180, function () { if (toquerFort && (fort || F.indexOf(f) % 2)) toquerFort("cogne"); secousse(S, fort ? 1 : .3, fort ? 480 : 130); gerbe(S, "poussiere", fort ? 9 : 5, f.x * L / 100, f.y * H / 100, f.l * 1.6, f.l * .7, f.l * .4, 480); }); }); }
+    function claquer(f, ms, fort) { a(ms, function () { f.V.vers(1, fort ? 170 : 210); a(150, function () { f.yeux.forEach(function (e) { anime(e, [{ opacity: 0 }, { opacity: 0 }], 60); }); }); a(180, function () { if (toquerFort && (fort || F.indexOf(f) % 2)) toquerFort("porte"); secousse(S, fort ? 1 : .3, fort ? 480 : 130); gerbe(S, "poussiere", fort ? 9 : 5, f.x * L / 100, f.y * H / 100, f.l * 1.6, f.l * .7, f.l * .4, 480); }); }); }
     // tout le village a peur : les yeux s'ouvrent partout, puis les volets claquent de proche en proche ; celle d'au-dessus de lui en dernier, le plus fort
     function peur(de) { F.forEach(function (f, i) { a(de + i * 70, function () { f.V.trembler(1500 + i * 60); }); regarder(f, de + 350 + i * 90); if (i) claquer(f, de + 1650 + i * 170); }); claquer(F[0], de + 1650 + F.length * 170 + 260, true); }
     // une fenêtre s'entrouvre, des yeux regardent ; il se tourne vers elle, gronde, elle se referme ; il nous fixe de nouveau
@@ -786,7 +786,7 @@
     // sa voix casse en plein hurlement : elle grince, lâche, et il s'étrangle. Le silence, et tout le village qui le regarde
     function derailler() {
       gonfler();
-      a(720, function () { if (toquerFort) toquerFort("deraille"); lever(40); w.corps([{ transform: "rotate(-3deg) scale(1.12,.93)" }, { transform: "scale(.93,1.13) rotate(2deg)", offset: .3 }, { transform: "scale(.96,1.08)" }], 900, { fill: "forwards" }); onde(2.2, 1000); a(360, function () { onde(2.2, 1000); }); });
+      a(720, function () { if (toquerFort) toquerFort("voix-casse"); lever(40); w.corps([{ transform: "rotate(-3deg) scale(1.12,.93)" }, { transform: "scale(.93,1.13) rotate(2deg)", offset: .3 }, { transform: "scale(.96,1.08)" }], 900, { fill: "forwards" }); onde(2.2, 1000); a(360, function () { onde(2.2, 1000); }); });
       a(1640, function () { var P = [], i; for (i = 0; i < 14; i++) { P.push({ transform: "translateX(" + (i % 2 ? 2.5 : -2.5) + "%) rotate(" + (i % 2 ? 5 : -4) + "deg) scale(" + (i % 4 < 2 ? ".9,1.14" : "1.06,.95") + ")" }); (function (i) { a(i * 100, function () { w.mine([30, 27, 29, 26, 30, 28][i % 6]); if (i % 2) onde(.8 + i % 3 * .35, 380, true); }); })(i); } P.push({ transform: "none" }); w.corps(P, 1400); });
       a(3080, function () { w.mine(25); }); [3180, 3560].forEach(function (t) { a(t, function () { w.mine(36); w.corps([{ transform: "none" }, { transform: "translateX(-7%) scale(1.12,.88)", offset: .4 }, { transform: "none" }], 300); a(180, function () { w.mine(33); }); }); });
       a(3300, function () { camera(S, 1, 50, 50, 900); }); F.forEach(function (f, i) { f.yeux.forEach(function (e, k) { a(3900 + i * 110 + k * 60, function () { ouvrirYeux(e); }); [5300, 5600].forEach(function (t) { a(t, function () { anime(e, [{ transform: "none" }, { transform: "scaleY(.06)" }, { transform: "none" }], 170); }); }); }); });
@@ -818,7 +818,7 @@
     }
   }
 
-  // Le loup blanc : à la lisière de la forêt, un loup de la meute rôde, le blanc un pas derrière lui, figé comme une statue dès que l'autre se retourne. Ils rentrent dans la forêt ; les yeux jaunes s'éteignent, les bleus restent, et le blanc revient seul. Toujours la même scène, qu'il trahisse quelqu'un ou non.
+  // Le loup blanc : à la lisière de la forêt, un loup de la meute rôde, le blanc un pas derrière lui, déguisé en loup bleu comme les autres, figé comme une statue dès que l'autre se retourne. L'autre rentre dans la forêt ; lui s'ébroue, ses poils bleus tombent, il est blanc, et il le suit ; les yeux jaunes s'éteignent, les bleus restent, et le blanc revient seul. Toujours la même scène, qu'il trahisse quelqu'un ou non.
   // L'autre version : un, deux, trois, soleil. L'autre se retourne à chaque pas ; la dernière fois, il lui rentre dedans.
   function trahir(vite, drole) {
     var A = TRAITRE[plan], S = plateau(A.nuit), N = A.noir, U = A.vue, a = S.a, B = A.bois, bouge = !calme && !!S.g.animate, w = bete(S, "loup-blanc", A.h, A.fin[1], { face: [27, 29, 30, 31, 32, 33, 34, 35, 37], trois: [26, 28], pas: "rode" }), haut = w.haut, v, jaunes, bleus, retour = B.slice().reverse();
@@ -827,9 +827,33 @@
     function surveiller(n) { w.respirer(); a(1500 + n * 430 % 1100, function () { guigner(S, w, function () { surveiller(n + 1); }); }); }
     S.fuir = function () { if (!bouge) return 0; S.part = true; w.mine(0); if (v) v.d.style.display = "none"; w.aller(retour.slice(0, -1), 85, function () { w.partir(300); w.aller([B[0]], 120); }); return 2700; };
     if (!bouge || vite) { w.place(A.fin); w.mine(12); camera(S, U[0], U[1], U[2], 1); if (bouge) surveiller(0); return; }
-    v = bete(S, null, A.h, A.fin[1], { face: [], trois: [] }); jaunes = yeuxA(S, "yeux.svg", A.yeux[0][0], A.yeux[0][1], A.yeux[0][2], .4); bleus = yeuxA(S, "yeux-bleus.svg", A.yeux[1][0], A.yeux[1][1], A.yeux[1][2], .4);
+    deguiser(true); v = bete(S, null, A.h, A.fin[1], { face: [], trois: [] }); jaunes = yeuxA(S, "yeux.svg", A.yeux[0][0], A.yeux[0][1], A.yeux[0][2], .4); bleus = yeuxA(S, "yeux-bleus.svg", A.yeux[1][0], A.yeux[1][1], A.yeux[1][2], .4);
     v.place(B[0]); w.place(B[0]); w.d.style.opacity = 0; v.mine(0); w.mine(0); v.sens(true); w.sens(true); v.paraitre(700);
     a(100, function () { camera(S, U[0], U[1], U[2], 1700); }); a(150, function () { v.aller(B.slice(1), A.lent, function () { pas(0); }); }); a(1050, function () { w.paraitre(600); w.aller(B.slice(1, -1), A.lent); });
+    // déguisé en loup de la meute : le corps et la queue de la meute, et sa tête repeinte en bleu, posés sur les siennes (elles sont déjà chargées quand il se dévoile)
+    function deguiser(oui) {
+      if (oui) {
+        w.bleu = [w.peau.cloneNode()]; w.blanc = [w.peau]; w.bleu[0].src = "decor/vie/meute.png"; w.peau.parentNode.insertBefore(w.bleu[0], w.peau.nextSibling);
+        [[w.q, "meute-queue.png"], [w.t, "loup-cache-tete.png"]].forEach(function (c) { var P = c[0], d = document.createElement("div"), i = P.i, b = i.cloneNode(); d.style.cssText = i.style.cssText; d.style.position = "absolute"; d.style.left = d.style.top = 0; P.d.insertBefore(d, i); d.appendChild(i); b.src = "decor/vie/" + c[1]; d.appendChild(b); [i, b].forEach(function (e) { e.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%"; }); P.i = d; w.bleu.push(b); w.blanc.push(i); });
+      }
+      w.bleu.forEach(function (e) { e.style.opacity = oui ? 1 : 0; }); w.blanc.forEach(function (e) { e.style.opacity = oui ? 0 : 1; });
+    }
+    // seul, il s'ébroue comme un chien mouillé : ses poils bleus volent, retombent par terre, et il est blanc
+    function touffes(n, fort) {
+      var X = w.pos[0] * L / 100, Y = w.pos[1] * H / 100, i, e, c, u, z, k;
+      for (i = 0; i < n; i++) {
+        e = boite("poil bleu", S.scene); c = haut * (.07 + i % 4 * .022); u = ((i * 7 + fort) % n / (n - 1) - .5) * 2; z = haut * (.25 + (i * 5 % 9) / 9 * 1.35); k = haut * (.5 + (i * 3 % 7) / 7 * .75) * fort; e.style.width = c + "px"; e.style.height = c * 1.9 + "px"; e.style.left = X + "px"; e.style.top = Y + "px"; e.style.zIndex = Math.round(w.pos[1]) + (i % 3 ? 1 : 0);
+        anime(e, [{ transform: "translate(-50%,-50%) translate(" + u * haut * .3 + "px," + -z + "px) rotate(" + i * 50 + "deg) scale(.3)", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: "translate(-50%,-50%) translate(" + u * k * .8 + "px," + (-z - haut * .35) + "px) rotate(" + (i * 50 + 160) + "deg)", opacity: 1, offset: .16, easing: "ease-in-out" }, { transform: "translate(-50%,-50%) translate(" + (u * k + haut * .12) + "px," + -z * .4 + "px) rotate(" + (i * 50 + 250) + "deg)", opacity: 1, offset: .3, easing: "ease-in" }, { transform: "translate(-50%,-50%) translate(" + u * k * 1.1 + "px," + (i * 11 % 7 - 3) / 3 * haut * .1 + "px) rotate(" + (i % 2 ? 80 : 100) + "deg)", opacity: 1, offset: .44 }, { transform: "translate(-50%,-50%) translate(" + u * k * 1.1 + "px," + (i * 11 % 7 - 3) / 3 * haut * .1 + "px) rotate(" + (i % 2 ? 80 : 100) + "deg)", opacity: 1, offset: .85 }, { transform: "translate(-50%,-50%) translate(" + u * k * 1.1 + "px," + (i * 11 % 7 - 3) / 3 * haut * .1 + "px) rotate(" + (i % 2 ? 80 : 100) + "deg)", opacity: 0 }], 3600 + i % 5 * 160); menage(e, 4600);
+      }
+    }
+    function sebrouer(fin) {
+      var d = w.droite, i; w.mine(28); a(520, function () { w.corps([{ transform: "none" }, { transform: "scale(1.12,.86)" }], 260, { fill: "forwards" }); });
+      a(800, function () {
+        w.corps([{ transform: "scale(1.12,.86) rotate(-5deg)" }, { transform: "scale(1.04,.97) rotate(6deg)" }, { transform: "scale(1.1,.92) rotate(-6deg)" }, { transform: "scale(1.02,1) rotate(6deg)" }, { transform: "scale(1.09,.94) rotate(-6deg)" }, { transform: "scale(1.02,1) rotate(5deg)" }, { transform: "scale(1.06,.97) rotate(-3deg)" }, { transform: "none" }], 960);
+        for (i = 0; i < 12; i++) (function (i) { a(i * 78, function () { w.sens(i % 2 ? d : !d); w.mine(i < 5 ? 0 : 28); if (i === 1) touffes(9, .8); if (i === 4) { deguiser(false); touffes(26, 1.25); secousse(S, .55, 420); } if (i === 8) touffes(9, 1); }); })(i);
+      });
+      a(1760, function () { w.sens(d); w.mine(29); w.corps([{ transform: "scale(1.12,1.12)" }, { transform: "scale(.97,.98)", offset: .5 }, { transform: "none" }], 320); }); a(2100, function () { w.gronder(520); }); a(2650, fin);
+    }
     // un trajet : ils marchent au même rythme, et s'arrêtent ensemble
     function pas(i) {
       var t = 950; w.mine(0); v.mine(0); v.aller([A.tour[i]], A.lent, null, t); w.aller([A.suit[i]], A.lent, null, t);
@@ -846,21 +870,22 @@
     // il ne s'arrête pas à temps
     function tamponner(d) {
       var z = d ? 1 : -1, x = v.pos[0] - z * haut * .62 / L * 100, dos = w.pos; w.mine(37); w.aller([[x, v.pos[1] + .4]], A.lent, function () {
-        w.sens(d); w.mine(25); secousse(S, .5, 260); if (toquerFort) toquerFort("tape"); w.corps([{ transform: "none" }, { transform: "scale(.86,1.08)", offset: .2 }, { transform: "translateX(" + -z * 12 + "%) scale(1.05,.96)", offset: .6 }, { transform: "translateX(" + -z * 9 + "%)" }], 420); v.corps([{ transform: "none" }, { transform: "translateX(" + z * 14 + "%) rotate(" + z * 9 + "deg)", offset: .35 }, { transform: "none" }], 520); tete(S, v, 0, 100);
+        w.sens(d); w.mine(25); secousse(S, .5, 260); w.corps([{ transform: "none" }, { transform: "scale(.86,1.08)", offset: .2 }, { transform: "translateX(" + -z * 12 + "%) scale(1.05,.96)", offset: .6 }, { transform: "translateX(" + -z * 9 + "%)" }], 420); v.corps([{ transform: "none" }, { transform: "translateX(" + z * 14 + "%) rotate(" + z * 9 + "deg)", offset: .35 }, { transform: "none" }], 520); tete(S, v, 0, 100);
         a(620, function () { v.sens(!d); v.sauter(9); }); a(1000, function () { w.aller([dos], 120, function () { w.sens(d); w.mine(25); }); });
         a(1500, function () { tete(S, v, 14, 200); }); a(2100, function () { tete(S, v, 0, 200); }); a(2600, function () { v.sens(d); }); a(2900, function () { if (w.vie) w.vie.cancel(); w.mine(28); a(300, partir); });
       }, 430);
     }
     // l'autre rentre dans la forêt, le blanc sur ses talons
     function partir() {
-      w.mine(0); v.mine(0); v.aller(A.retour.concat(retour.slice(0, -1)), 120, function () { v.partir(260); v.aller([B[0]], 150); a(350, function () { ouvrirYeux(jaunes); }); }); a(620, function () { w.aller(A.retour.concat(retour.slice(0, -1)), 120, function () { w.partir(260); w.aller([B[0]], 150); a(500, sousBois); }); });
+      w.mine(0); v.mine(0); v.aller(A.retour.concat(retour.slice(0, -1)), 120, function () { v.partir(260); v.aller([B[0]], 150); a(300, function () { sebrouer(suivre); }); }); a(400, function () { w.respirer(); });
+      function suivre() { ouvrirYeux(jaunes); w.mine(0); w.aller(A.retour.concat(retour.slice(0, -1)), 120, function () { w.partir(260); w.aller([B[0]], 150); a(500, sousBois); }); }
     }
     // dans le noir : la caméra s'enfonce entre les arbres. Le bleu glisse vers le jaune sans bruit, grossit, saute ; le jaune s'éteint ; le bleu se tourne vers nous
     function sousBois() {
       var x = A.yeux[0][0] * L / 100, y = A.yeux[0][1] * H / 100, l = A.yeux[0][2] * L / 100, P = "translateX(-42%) "; camera(S, N[0], N[1], N[2], 1100);
       a(500, function () { anime(jaunes, [{ transform: "none" }, { transform: "translateX(-16%)" }], 500); }); a(700, function () { ouvrirYeux(bleus, 320); }); a(1050, function () { anime(bleus, [{ transform: "none" }, { transform: "scaleY(.7)", offset: .2 }, { transform: P + "scale(1.2,.8)" }], 1100); });
       a(2000, function () { anime(jaunes, [{ transform: "translateX(-16%)" }, { transform: "translateX(12%)", offset: .3 }, { transform: "translateX(12%) scale(1.25,1.7)", offset: .5 }, { transform: "translateX(7%) scale(1.25,1.7)" }, { transform: "translateX(14%) scale(1.25,1.7)" }, { transform: "translateX(7%) scale(1.25,1.7)" }], 480); });
-      a(2520, function () { anime(bleus, [{ transform: P + "scale(1.2,.8)" }, { transform: "translateX(-168%) scale(1.75,1.5)" }], 130, { easing: "ease-in" }); fermerYeux(jaunes, 70); if (toquerFort) toquerFort("cogne"); a(70, function () { secousse(S, 1, 620); gerbe(S, "poil", 22, x, y, l * 1.5, l, l * .13, 1000); }); });
+      a(2520, function () { anime(bleus, [{ transform: P + "scale(1.2,.8)" }, { transform: "translateX(-168%) scale(1.75,1.5)" }], 130, { easing: "ease-in" }); fermerYeux(jaunes, 70); a(70, function () { secousse(S, 1, 620); gerbe(S, "poil", 22, x, y, l * 1.5, l, l * .13, 1000); }); });
       a(2700, function () { fermerYeux(bleus, 60); }); a(3500, function () { bouger(bleus, "none"); anime(bleus, [{ opacity: 0, transform: P + "scale(1.5,.05)" }, { opacity: 1, transform: P + "scale(1.5)", offset: .5 }, { opacity: 1, transform: P + "scale(1.5)" }], 520); });
       a(4350, function () { anime(bleus, [{ opacity: 1, transform: P + "scale(1.5)" }, { opacity: 1, transform: P + "scale(1.6,.75)" }], 380); }); a(5000, function () { anime(bleus, [{ opacity: 1, transform: P + "scale(1.6,.75)" }, { opacity: 0, transform: P + "scale(1.6,.04)" }], 170); camera(S, U[0], U[1], U[2], 1100); });
       a(5500, function () { w.mine(0); w.place(B[0]); w.paraitre(500); w.aller(B.slice(1).concat([A.fin]), 185, function () { w.respirer(); tete(S, w, 12, 300, true); a(450, function () { camera(S, U[0] * 1.2, U[1], U[2] + 1, 2200); w.mine(29); w.gronder(1500); }); a(1400, function () { w.mine(35); }); a(2300, function () { w.mine(12); surveiller(1); }); }); });

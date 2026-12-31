@@ -99,7 +99,7 @@ body{background:#0d111e}
 /* Le grand méchant loup : à droite, sa carte se pose à gauche quand il a fini. */
 .s-grand~#tv #recit{bottom:.6rem;height:auto}.s-grand~#tv .milieu{right:66%;top:36%;animation:arrive .7s 20.6s both}
 /* Le loup devin, le hurleur, le loup blanc : à gauche ou au milieu, leur carte se pose à droite quand ils ont fini. */
-.s-louvoyant~#tv #recit,.s-hurleur~#tv #recit,.s-blanc~#tv #recit{bottom:.6rem;height:auto}.s-louvoyant~#tv .milieu{left:66%;top:36%;animation:arrive .7s 18s both}.s-hurleur~#tv .milieu{left:66%;top:36%;animation:arrive .7s 24s both}.s-blanc~#tv .milieu{left:66%;top:36%;animation:arrive .7s 27s both}
+.s-louvoyant~#tv #recit,.s-hurleur~#tv #recit,.s-blanc~#tv #recit{bottom:.6rem;height:auto}.s-louvoyant~#tv .milieu{left:66%;top:36%;animation:arrive .7s 18s both}.s-hurleur~#tv .milieu{left:66%;top:36%;animation:arrive .7s 24s both}.s-blanc~#tv .milieu{left:66%;top:36%;animation:arrive .7s 30.4s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */
 .s-sorciere~#tv .milieu{top:34%;animation:arrive .7s 7.300s both}
 .s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 14.100s both}
