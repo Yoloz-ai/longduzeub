@@ -201,7 +201,7 @@
     app.className = "page jeu";
     p.haut = el("header", { class: "tour" }); p.recit = el("p", { class: "recit", "aria-live": "polite" }); p.zone = el("section", { class: "zone" }); p.fil = el("section", { class: "fil", hidden: true }); p.bas = el("footer", { class: "bas" });
     app.replaceChildren(p.haut, p.recit, p.zone, p.fil, p.bas); p.zone.append(el("p", { class: "attente" }, "Le village se prépare…"));
-    eveil(); Narrateur.preparer(); Sons.prevoir("toc hurle hurlement elan glisse porte flash fouh verre roule fusil recharge enraye secoue tape cogne"); relierTV(p);
+    eveil(); Narrateur.preparer(); Sons.prevoir("toc hurle hurlement elan glisse porte flash fouh verre roule fusil recharge enraye secoue tape cogne deraille"); relierTV(p);
     const arbitrer = () => {
       if (!s.estHote) { p.arbitre?.arreter(); p.arbitre = null; return; }
       if (p.arbitre && !p.arbitre.fini) return;

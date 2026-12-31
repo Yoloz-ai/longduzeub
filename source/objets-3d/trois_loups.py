@@ -1,5 +1,5 @@
 # Les cartes animées des trois derniers loups, 7,5 secondes chacune, la fin rejoint le début :
-#   devin-boule : il ferme les yeux, son troisième oeil s'allume, la boule brille et sa brume tourne ; il rouvre les yeux.
+#   devin-boule : il ferme les yeux, son troisième oeil s'ouvre d'un coup et regarde partout, la boule brille et sa brume tourne ; il rouvre les yeux.
 #   hurleur-cri : il prend son souffle, lève le museau et hurle, la queue raide, puis redescend.
 #   blanc-traitre : le regard froid, il balaie d'un côté puis de l'autre, baisse la tête et montre ses longs crocs.
 #   STYLE=laque python trois_loups.py LARGEUR HAUTEUR PASSES NB_IMAGES DEBUT PAS NOM   -> out/NOM/0000.png, … sans fond. Ensuite : chaudron_carte.py … NOM
@@ -42,7 +42,19 @@ def oreilles(ecart, avant=(0, 0)):
 
 def monte_devin():
     def front():
-        m = B.lueur('#ff2f9a'); X['front'] = m; ext(B.amande(.07, .035, .035, pi / 2), .05, (0, -.27, .585), m, .01, (R(48), 0, 0)); X['oeil3'] = O[-1]
+        # Un vrai oeil au front : bord d'or, paupière, blanc, iris turquoise, pupille en fente. Fermé, on n'en voit que la paupière et ses cils ; ouvert, des rayons d'or l'entourent.
+        Z_ = (0, 0, 0); n = len(O); ext(B.amande(.235, .1, .085, 0), .05, (0, 0, -.012), A.BR(), .012, Z_); ext(B.amande(.205, .08, .066, 0), .05, (0, 0, .004), A.mat('#140a2c', .3), .008, Z_)
+        ext(B.amande(.19, .072, .058, 0), .05, (0, 0, .012), A.mat('#6b55a5', .4, 0, .3), .01, Z_); X['paupiere'] = O[-1]; noir = A.mat('#0d0d10', .3)
+        m = len(O); tube([(-.17, .0, .045), (-.09, -.038, .05), (0, -.05, .052), (.09, -.038, .05), (.17, .0, .045)], .011, noir)
+        for x in (-.1, -.035, .035, .1): tube([(x, -.045 + abs(x) * .1, .05), (x * 1.25, -.09 + abs(x) * .15, .045)], .009, noir)
+        X['cils'] = O[m:]; m = len(O); blanc = B.lueur('#ffffff', 1.35); iris = B.lueur('#00c4b0', .9); X['front'] = iris
+        ext(B.amande(.18, .066, .054, 0), .05, (0, 0, .022), blanc, .006, Z_); X['blanc3'] = O[-1]; q = len(O)
+        cyl(.062, .02, (0, .002, .046), A.mat('#0a5560', .4), bev=.004); cyl(.051, .02, (0, .002, .052), iris, bev=.004); ext(B.amande(.05, .019, .019, pi / 2), .02, (0, .002, .062), noir, .003, Z_); sph(.011, (.02, .025, .068), B.lueur('#ffffff', 2))
+        X['iris3'] = A.group(Z_, Z_, 1, O[q:]); X['ouvert3'] = A.group(Z_, Z_, 1, O[m:]); m = len(O); or_ = B.lueur('#ffa414', 1.0)
+        for k in range(9):
+            u = R(-84 + 21 * k); r = .24 if k % 2 else .25; ext([(-.02, 0), (.02, 0), (0, .1 if k % 2 else .19)], .016, (r * .98 * sin(u), r * .62 * cos(u) + .03, -.03), or_, .003, (0, 0, -u))
+        X['rayons'] = A.group(Z_, Z_, 1, O[m:]); X['oeil3'] = A.group((R(50), 0, 0), (0, -.285, .6), 1, O[n:])
+        z = bpy.data.lights.new('eclat', 'POINT'); z.color = lin('#5ff5e2')[:3]; z.shadow_soft_size = .15; o = bpy.data.objects.new('eclat', z); bpy.context.collection.objects.link(o); o.location = (0, -.62, .92); O.append(o); X['eclat'] = z
     loup('#4a3a8a', '#6b55a5', '#cfc2f0', '#18e0c8', 0, dedans='#a03f9c', crocs=0, mechant=.8, plus=front)
     cyl(.2, .12, (0, -.8, .08), A.BR(), bev=.03); sph(.29, (0, -.8, .4), A.mat('#5fe6d8', .05, 0, 1, .7)); X['boule'] = O[-1]
     m = T.base_mat('#0f8f96', .06, 0, 1, 1.); t, b = T.noeuds(m); X['b'] = b   # la même brume que la boule de la voyante, en turquoise
@@ -59,7 +71,13 @@ def pose_devin(T_):
     s = 1 + .008 * sin(4 * a); X['tout'].scale = (s, s, 2 - s); X['tout'].rotation_euler = (R(1.5) * penche, 0, R(2) * sin(a))
     X['tete'].rotation_euler = (R(12) * penche - R(7) * voit, R(3) * sin(a) * (1 - voit) + R(2) * voit * sin(3 * a), R(-20) + R(17) * penche + R(3) * sin(a) * (1 - penche))
     v = (1 - .96 * dort) * (1 - .95 * clin); paupieres(v, v); oreilles(4 * dort - 5 * voit, (6 * voit * sin(6 * a), 6 * voit * sin(6 * a + 2)))
-    X['oeil3'].scale = (1 + .55 * voit,) * 2 + (1,); X['front'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .8 - .3 * dort * (1 - voit) + voit * (1.0 + .5 * bat)
+    # il s'ouvre d'un coup, trop grand, regarde à droite, à gauche, puis droit devant, et se referme
+    ouv = cle(t, [(1.75, 0), (1.9, 1.18), (2.1, 1), (5.0, 1), (5.2, 0)]); vu = cle(t, [(2.35, 0), (2.5, 1), (2.95, 1), (3.1, -1), (3.55, -1), (3.7, 0)]); ray = cle(t, [(1.85, 0), (2.15, 1.12), (2.35, 1), (4.7, 1), (5.05, 0)]); ferme = ouv < .1
+    X['ouvert3'].scale = (1, max(.04, ouv), 1); X['iris3'].location = (.075 * vu, 0, 0); g = 1.12 + .5 * min(1, ouv) + .05 * bat * min(1, ouv); X['oeil3'].scale = (g, g, 1.1); X['rayons'].scale = (max(.02, ray * (1 + .06 * bat)),) * 2 + (1,)
+    for o in X['cils']: o.hide_render = not ferme
+    def cacher(e, v):
+        for o in e.children: o.hide_render = v; cacher(o, v)
+    cacher(X['ouvert3'], ferme); cacher(X['rayons'], ray < .05); X['front'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .85 + .4 * bat * voit; X['eclat'].energy = 7 * min(1, ouv) * (.8 + .4 * bat)
     X['boule'].location = (0, -.8, .4 + .1 * voit + .025 * voit * sin((t - 1.6) * 3)); X['boule'].rotation_euler = (R(12), 0, a + 1 * pi * 2 * lisse((t - 1.3) / 4.4)); X['b'].inputs['Emission Strength'].default_value = .25 + voit * (.75 + .35 * bat); X['lueur'].location = (0, -1.2, .75); X['lueur'].data.energy = 5 + voit * (30 + 12 * bat)
 
 def monte_hurleur(): loup('#35508a', '#4a68a0', '#b9c8ea', '#ffe08a', -1, gueule=True, crocs=0, mechant=.3)

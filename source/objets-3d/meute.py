@@ -82,7 +82,11 @@ def tete(gueule=0,air=None,joue=0,langue=None,nu=False,bas=0,front=.5,oeil=0,rir
         if air=='rond':sph(.135,(0,0,0),n,(.5,1.05,1.05));sph(.115,(-.024,0,0),lum(OE),(.5,1.05,1.05));sph(.036,(-.07,0,0),n,(.5,1,1));group((0,0,-R(s*38)),(-.345,s*.2,.15),1,O[-3:]);continue
         sph(.1,(0,0,0),n,(.5,1.2,.72));sph(.082,(-.022,0,-.006),lum(OE),(.5,1.12,.62));sph(.03,(-.056,.0,-.004),n,(.5,.5,1.5));sph(.1,(-.005,0,.07),f2,(.62,1.5,.4));group((R(s*24),0,R(-s*38)),(-.335,s*.2,.13),1,O[-4:])
     if AUTRE=='devin':   # le troisième oeil
-        k=len(O);sph(.1,(0,0,0),n,(.4,.62,1.25));sph(.085,(-.022,0,0),lum('#ff3fa4'),(.4,.62*front+.12,1.2));group((0,R(38),0),(-.27,0,.315),1,O[k:])
+        # un vrai oeil : fermé, une paupière aux cils baissés ; ouvert, un iris turquoise et une pupille en fente dans un cercle d'or
+        k=len(O)
+        if front>.9:sph(.165,(0,0,0),lum('#ffc24a'),(.35,1.3,.88));sph(.145,(-.02,0,0),n,(.35,1.3,.82));sph(.13,(-.04,0,0),lum('#fff0fa'),(.35,1.28,.76));sph(.082,(-.07,0,0),lum('#12cdbb'),(.35,1,1));sph(.026,(-.1,0,0),n,(.35,.7,2.5))
+        else:sph(.13,(0,0,0),f2,(.35,1.3,.7));tube([(-.045,-.15,.02),(-.06,0,-.05),(-.045,.15,.02)],.016,n);[tube([(-.055,y,-.045),(-.055,y*1.3,-.095)],.012,n) for y in(-.075,0,.075)]
+        group((0,R(38),0),(-.27,0,.33),1,O[k:])
     if NOIR:   # la cicatrice de sa carte, en travers de l'oeil
         for z,h in((.3,.1),(-.02,.08)):sph(.02,(-.36+.12*(z>.1),-.23,z),lum('#e0262f'),(.7,.7,h/.02))
 def crin():   # la crinière, à l'arrière du cou

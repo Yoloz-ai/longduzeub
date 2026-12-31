@@ -11,7 +11,7 @@ const Moteur = (() => {
   const variante = (nom, n) => nom + (1 + Math.floor(Math.random() * n));
 
   // Secondes laissées pour agir ("libre" = sans limite).
-  const TEMPS = { cartes: 60, cupidon: 45, amoureux: 25, garde: 30, voyante: 30, vision: 12, loups: 60, colere: 52, sauvage: 35, chien: 30, trappeur: 30, louvoyant: 47, renard: 30, detective: 35, grand: 48, hurleur: 46, pretre: 30, assassin: 30, pyromane: 30, dictateur: 30, noir: 42, blanc: 55, sorciere: 45, corbeau: 25, flute: 35, charmes: 20, chasseur: 37, succession: 30, capitaine: 45, vote: 45, parole: 20 };
+  const TEMPS = { cartes: 60, cupidon: 45, amoureux: 25, garde: 30, voyante: 30, vision: 12, loups: 60, colere: 52, sauvage: 35, chien: 30, trappeur: 30, louvoyant: 47, renard: 30, detective: 35, grand: 48, hurleur: 51, pretre: 30, assassin: 30, pyromane: 30, dictateur: 30, noir: 42, blanc: 55, sorciere: 45, corbeau: 25, flute: 35, charmes: 20, chasseur: 37, succession: 30, capitaine: 45, vote: 45, parole: 20 };
   const RYTHME = { rapide: .6, normal: 1, tranquille: 1.7 };
   // Étapes où chacun peut voir qui doit agir et qui a répondu.
   const OUVERTES = ["cartes", "amoureux", "charmes", "capitaine", "debat", "parole", "vote", "chasseur", "succession"];

@@ -100,20 +100,22 @@
     tel: { h: 7.4, chemin: FUMEE.tel.chemin, lent: 215, vite: 90, seuil: [15.6, 80], vitre: VITRES.tel.b, oeil: 4, vole: [33.6, 75.4], revient: 1, foret: FUMEE.tel.chemin.slice(0, 7) }
   };
   // Les trois derniers loups. Une seule petite aide pour les trois : bete().
-  // Le loup devin : "chemin" : de la forêt à sa place, la boule flotte devant lui ; "nez" : où elle tient en équilibre, en largeurs et hauteurs de boule.
+  // Le loup devin : "chemin" : de la forêt à sa place, la boule flotte devant lui ; "gros" : où la caméra s'approche.
   var DEVIN = {
-    tv: { h: 11.4, nuit: [46, 78, .5, .55], chemin: [[43.1, 60], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [44.8, 71.4], [45.5, 76], [43, 82.5]], lent: 215, vite: 85 },
-    tel: { h: 7.6, nuit: [34, 80, 1, .32], chemin: FUMEE.tel.chemin.slice(0, 9).concat([[28, 82.5], [22.5, 87]]), lent: 215, vite: 90 }
+    tv: { h: 11.4, nuit: [46, 78, .5, .55], chemin: [[43.1, 60], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [44.8, 71.4], [45.5, 76], [43, 82.5]], lent: 215, vite: 85, gros: [1.4, 40, 80] },
+    tel: { h: 7.6, nuit: [34, 80, 1, .32], chemin: FUMEE.tel.chemin.slice(0, 9).concat([[28, 82.5], [22.5, 87]]), lent: 215, vite: 90, gros: [1.4, 20, 82] }
   };
-  // Le hurleur : "vitre", "oeil" : la fenêtre aux volets, toujours la même ; "ecart" : la largeur de ses volets ouverts.
+  // Le hurleur : "vitre", "oeil" : la fenêtre sous laquelle il hurle, toujours la même ; "autres" : toutes celles du village, de la plus proche à la plus loin [vitre, largeur des yeux, nombre de paires] ; "gros" : où la caméra s'approche.
   var HURLE = {
-    tv: { h: 11.2, chemin: [[43.1, 60], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [44.8, 71.4], [45.5, 76], [40, 79.5], [34.5, 82]], lent: 215, vite: 85, vitre: VITRES.tv.g, oeil: 1.5 },
-    tel: { h: 7.4, chemin: FUMEE.tel.chemin.slice(0, 6).concat([[60, 71.5], [70, 75.4], [77, 82.4]]), lent: 215, vite: 90, vitre: [[91.3, 64.4], [96.4, 63.5], [98.4, 69.9], [92.6, 70]], oeil: 4.4 }
+    tv: { h: 11.2, chemin: [[43.1, 60], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [44.8, 71.4], [45.5, 76], [40, 79.5], [34.5, 82]], lent: 215, vite: 85, vitre: VITRES.tv.g, oeil: 1.5, gros: [1.4, 27, 74],
+      autres: [[[[29.3, 53], [31.2, 53.8], [31, 58.3], [29.9, 57.6]], 1.2], [[[24.7, 63.6], [26.6, 64.2], [26.5, 71], [24.6, 70.9]], 1.6], [[[7.3, 62.2], [10.2, 62.8], [9.9, 73], [7.1, 73.2]], 2.3], [[[74.8, 65.4], [75.7, 65.5], [75.9, 69.9], [74.8, 69.9]], .85], [VITRES.tv.d, 1.6], [[[82.1, 64.4], [83.4, 64.2], [83.9, 71.3], [82.4, 71.3]], 1.15], [[[88, 64.7], [92.6, 63.8], [93.1, 74.2], [88.5, 73.9]], 1.8, 2], [VITRES.tv.h, 2]] },
+    tel: { h: 7.4, chemin: FUMEE.tel.chemin.slice(0, 6).concat([[60, 71.5], [70, 75.4], [77, 82.4]]), lent: 215, vite: 90, vitre: [[91.3, 64.4], [96.4, 63.5], [98.4, 69.9], [92.6, 70]], oeil: 4.4, gros: [1.4, 88, 74],
+      autres: [[[[91.5, 76.7], [95.9, 77.3], [96.9, 81.3], [92.4, 80.5]], 3.6], [VITRES.tel.d, 2.1], [[[92.7, 49.4], [96.8, 47.7], [99.1, 52.3], [94.2, 53.9]], 4], [[[23.4, 53.2], [25.6, 54.1], [24.6, 57.3], [22.6, 56.8]], 1.9], [VITRES.tel.b, 3], [VITRES.tel.g, 3], [[[3.6, 74.1], [8.1, 73.5], [6.9, 78.3], [2.1, 79.3]], 3.8], [[[-2, 45.2], [1.9, 46.9], [.3, 50.1], [-2.6, 48.6]], 3]] }
   };
-  // Le loup blanc : "tour" : le trajet du loup qu'il suit, sur la place ; "suit" : le sien, un pas derrière ; "yeux" : les deux regards dans la forêt [x, y, largeur] ; "fin" : où il revient, seul.
+  // Le loup blanc : tout se passe à la lisière de la forêt, jamais sur la place. "bois" : d'où ils sortent ; "tour" : le trajet du loup qu'il suit ; "suit" : le sien, un pas derrière ; "yeux" : les deux regards dans la forêt [x, y, largeur] ; "fin" : où il revient, seul ; "vue" : le plan de la scène, "noir" : le gros plan dans la forêt [combien de fois, x, y].
   var TRAITRE = {
-    tv: { h: 10.2, bois: [[43.1, 60], [43.6, 61.8], [46.4, 63.7], [47.4, 65.4], [44.2, 68.6], [44.8, 74]], tour: [[36, 79], [40, 84], [54, 83.4]], suit: [[44.5, 75.5], [32, 81.6], [42.5, 84.4]], retour: [[52, 78.5]], yeux: [[40, 56.4, 2.5], [44.2, 56.8, 2.5]], fin: [47, 84], lent: 175 },
-    tel: { h: 6.8, bois: [[49, 50.5], [57.2, 54.7], [50.5, 57.9], [54.2, 60.8], [48, 64.4], [54.4, 69.5]], tour: [[33, 76], [15, 83.5], [31, 89]], suit: [[48, 72.5], [28, 78.5], [14, 86.5]], retour: [[33, 80], [37, 74.6]], yeux: [[33.6, 46.8, 6.6], [44.4, 46.6, 6.6]], fin: [28, 86.8], lent: 175 }
+    tv: { h: 10.2, nuit: [40, 66, .3, .42], bois: [[43.1, 60], [43.3, 61.4], [42.8, 63]], tour: [[39.6, 66], [36.4, 68.6], [43, 70.4]], suit: [[42.4, 64], [39.7, 66.6], [38.9, 69.6]], retour: [[43.2, 65]], yeux: [[40, 56.4, 2.5], [44.2, 56.8, 2.5]], fin: [37.6, 70], lent: 175, vue: [1.6, 36, 62], noir: [2.2, 47.5, 62] },
+    tel: { h: 6.8, nuit: [47, 65, 1, .26], bois: [[35.6, 57], [37, 59], [39, 61.4]], tour: [[45, 66], [56, 68.6], [46, 71]], suit: [[40, 63.6], [49.6, 67], [52.6, 70.4]], retour: [[41, 65]], yeux: [[33.6, 46.8, 6.6], [44.4, 46.6, 6.6]], fin: [50, 71], lent: 175, vue: [1.7, 45, 61], noir: [2, 39, 52] }
   };
   var COLERE = {
     tv: { sol: [51.5, 79.6], ecart: 1.15, fond: [51.7, 73.2], course: [[40, 74.5], [31, 81], [35, 88], [47, 90], [54, 88.4], [43, 86.8], [27, 86.8], [23, 84.6], [58.8, 84]], retour: [[58, 77.5], [56.5, 73.6]] },
@@ -205,6 +207,7 @@
     var l = ciel.clientWidth, h = ciel.clientHeight, tele = ciel.id === "ciel", nom = tele || l >= h ? "tv" : "tel", P = PLANS[nom], k, d, r, z; if (!l || !h) return 0;
     r = Math.max(l / P.image[0], h / P.image[1]); if (nom !== plan) { plan = nom; L = P.image[0] * r; H = P.image[1] * r; k = 2; } z = P.image[0] * r / L; if (Math.abs(z - 1) < .001) z = 1; Z = z; // Z : les places lues à l'écran (getBoundingClientRect) se divisent par lui
     [toile, ombres].forEach(function (e) { d = e.style; d.width = L + "px"; d.height = H + "px"; d.webkitTransformOrigin = d.transformOrigin = "0 0"; d.webkitTransform = d.transform = z === 1 ? "none" : "scale(" + z + ")"; d.left = (l - L * z) / 2 + "px"; d.top = (h - H * z) / (tele ? 2 : 1) + "px"; });
+    if (sortie && sortie.vue) camera(sortie, sortie.vue.k, sortie.vue.x, sortie.vue.y, 1);
     return k || (z === 1 ? 0 : 1);
   }
   function dresser() {
@@ -256,7 +259,7 @@
   // Une fois sur deux, le fusil du chasseur s'enraye d'abord. Même hasard partagé.
   function rate(e) { return API.tir ? API.tir === "rate" : Math.floor(e.debut / 7) % 2 === 0; }
   // L'heure où le choix (voyante) ou la carte de la victime (chasseur) peut apparaître : la scène passe d'abord.
-  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + (variante(e) ? 10700 : 9300) : e.nom === "garde" ? debutAppel(e) + (variante(e) ? 9000 : 6200) : e.nom === "cupidon" ? debutAppel(e) + (variante(e) ? 13900 : 11200) : e.nom === "noir" ? debutAppel(e) + (variante(e) ? 17300 : 11800) : e.nom === "colere" ? debutAppel(e) + (variante(e) ? 15000 : 11500) : e.nom === "grand" ? debutAppel(e) + (variante(e) ? 18000 : 12000) : e.nom === "louvoyant" ? debutAppel(e) + (variante(e) ? 17000 : 11000) : e.nom === "hurleur" ? debutAppel(e) + (variante(e) ? 16500 : 11500) : e.nom === "blanc" ? debutAppel(e) + (variante(e) ? 25000 : 18000) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
+  function pret(e) { return !e || calme ? 0 : e.nom === "voyante" ? debutAppel(e) + (tombe(e) ? 7000 : 4700) : e.nom === "loups" ? debutAppel(e) + (variante(e) ? 10700 : 9300) : e.nom === "garde" ? debutAppel(e) + (variante(e) ? 9000 : 6200) : e.nom === "cupidon" ? debutAppel(e) + (variante(e) ? 13900 : 11200) : e.nom === "noir" ? debutAppel(e) + (variante(e) ? 17300 : 11800) : e.nom === "colere" ? debutAppel(e) + (variante(e) ? 15000 : 11500) : e.nom === "grand" ? debutAppel(e) + (variante(e) ? 18000 : 12000) : e.nom === "louvoyant" ? debutAppel(e) + (variante(e) ? 17000 : 11000) : e.nom === "hurleur" ? debutAppel(e) + (variante(e) ? 21000 : 13000) : e.nom === "blanc" ? debutAppel(e) + (variante(e) ? 25000 : 18000) : e.nom === "chasseur" ? debutAppel(e) + 6300 : e.nom === "tir" ? debutAppel(e) + (rate(e) ? 7400 : 5200) : 0; }
   // Le titre et la phrase du coup de feu attendent que le coup parte : de combien ils sont retardés, et s'ils doivent encore se taire.
   function retard(e) { return !e || calme || e.nom !== "tir" ? 0 : rate(e) ? 3540 : 1300; }
   function silence(e, t) { var r = retard(e); return r > 0 && t < debutAppel(e) + r; }
@@ -689,10 +692,10 @@
   function guigner(S, w, apres) { [32, 31, 30, 31, 32, 33, 34, 33, 32].forEach(function (n, i) { S.a([0, 60, 120, 700, 760, 820, 880, 1460, 1520][i], function () { w.mine(n); }); }); S.a(1800, function () { w.mine(29); w.gronder(1100); }); S.a(2350, function () { w.mine(35); }); S.a(2950, function () { w.mine(12); if (apres) apres(); }); }
 
   // Le loup devin : il sort de la forêt avec sa boule, flaire le sol puis l'air, ferme les yeux ; le troisième s'ouvre et une carte sort de la boule. On n'en voit que le dos : elle ne dit rien de son choix.
-  // L'autre version : il regarde dans la boule, y voit un oeil énorme (le sien), sursaute, et la boule lui retombe sur le museau.
+  // L'autre version : la carte s'échappe de la boule et volette comme un papillon ; il la rate deux fois, bondit, l'attrape dans sa gueule, la secoue comme une proie et la rend à la boule.
   function flairer(vite, drole) {
-    var A = DEVIN[plan], S = plateau(A.nuit), a = S.a, C = A.chemin, fin = C[C.length - 1], bouge = !calme && !!S.g.animate, w = bete(S, "loup-devin", A.h, fin[1], { face: [25, 26, 31, 32], trois: [30], pas: "glisse" }), haut = w.haut, c = boite("carte-devin", w.s), p = boite("porte-boule", w.s), b = boite("boule turquoise", p), oeil;
-    S.la = function () { return sortie === S; }; ombres.className = "secret bois"; image("carte-dos.svg", c); boite("eclat", b); image("boule-devin.svg", boite("tourne", b)); oeil = image("oeil-boule.svg", b, "oeil-boule"); image("boule-reflet.svg", b); w.s.insertBefore(c, w.i);
+    var A = DEVIN[plan], S = plateau(A.nuit), a = S.a, C = A.chemin, fin = C[C.length - 1], bouge = !calme && !!S.g.animate, w = bete(S, "loup-devin", A.h, fin[1], { face: [25, 26, 31, 32], trois: [30], pas: "glisse" }), haut = w.haut, c = boite("carte-devin", w.s), p = boite("porte-boule", w.s), b = boite("boule turquoise", p);
+    S.la = function () { return sortie === S; }; ombres.className = "secret bois"; image("carte-dos.svg", c); boite("eclat", b); image("boule-devin.svg", boite("tourne", b)); image("boule-reflet.svg", b); w.s.insertBefore(c, w.i);
     function centre() { return [w.pos[0] * L / 100 + (w.droite ? 1 : -1) * haut * .85, w.pos[1] * H / 100 - haut * .76]; }
     // il ferme les yeux et repart dans ses visions, la boule bat comme un coeur
     function surveiller(n) { w.corps([{ transform: "none" }, { transform: "translateY(-3%) scale(1.01,1)" }, { transform: "none" }], 2600, { iterations: Infinity, fill: "none" }); a(1600 + n * 430 % 900, function () { w.mine(25); a(700, function () { w.mine(26); anime(b, [{ transform: "none" }, { transform: "scale(1.16)" }, { transform: "scale(1.04)" }, { transform: "scale(1.16)" }, { transform: "none" }], 1300, { fill: "none" }); }); a(2100, function () { w.mine(25); }); a(2500, function () { w.mine(32); }); a(3400, function () { w.mine(12); surveiller(n + 1); }); }); }
@@ -700,36 +703,47 @@
     if (!bouge || vite) { w.place(fin); w.sens(true); w.mine(12); if (bouge) surveiller(0); return; }
     w.place(C[0]); w.sens(true); w.mine(0); w.paraitre(900); a(200, function () { w.aller(C.slice(1), A.lent, arrive); });
     function humer() { tete(S, w, 15, 240); a(300, function () { anime(w.t.d, [{ transform: "none" }, { transform: "translate(-2%,-1%)" }, { transform: "translate(1%,0)" }, { transform: "translate(-3%,-1%)" }, { transform: "none" }], 520, { fill: "none" }); }); a(850, function () { tete(S, w, 0, 180); }); }
-    function arrive() { w.respirer(); tete(S, w, 23, 240); a(300, function () { anime(w.t.d, [{ transform: "none" }, { transform: "translate(-3%,1%)" }, { transform: "translate(1%,-1%)" }, { transform: "translate(-4%,1%) rotate(-3deg)" }, { transform: "none" }], 700, { fill: "none" }); }); a(1050, humer); a(2100, drole ? regarder : voyance); }
+    function arrive() { w.respirer(); tete(S, w, 23, 240); a(300, function () { anime(w.t.d, [{ transform: "none" }, { transform: "translate(-3%,1%)" }, { transform: "translate(1%,-1%)" }, { transform: "translate(-4%,1%) rotate(-3deg)" }, { transform: "none" }], 700, { fill: "none" }); }); a(1050, humer); a(2000, function () { camera(S, A.gros[0], A.gros[1], A.gros[2], 1300); }); a(2100, drole ? attraper : voyance); }
+    // son troisième oeil s'ouvre d'un coup : l'air tremble
+    function transe() { w.mine(26); secousse(S, .45, 380); for (var i = 0, e, q = centre(); i < 4; i++) { e = boite("onde turquoise", S.scene); e.style.width = e.style.height = haut * 2.8 + "px"; e.style.left = q[0] + "px"; e.style.top = q[1] + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.15)", opacity: .9 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 1000, { delay: i * 230, easing: "ease-out" }); menage(e, 1800); } }
     // le troisième oeil s'ouvre, la carte monte de la boule, tourne sur elle-même, et y redescend
     function voyance() {
       var haute = "translateY(-122%) scale(1)", plate = "translateY(-122%) scaleX(.05)"; w.respirer(); tete(S, w, 12, 260, true); a(320, function () { w.mine(25); }); a(420, function () { anime(p, [{ transform: "none" }, { transform: "translateY(-16%)" }], 600); anime(b, [{ transform: "none" }, { transform: "scale(1.18)", offset: .5 }, { transform: "scale(1.1)" }], 900); });
-      a(950, function () { w.mine(26); for (var i = 0, e, q = centre(); i < 3; i++) { e = boite("onde turquoise", S.scene); e.style.width = e.style.height = haut * 2 + "px"; e.style.left = q[0] + "px"; e.style.top = q[1] + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.15)", opacity: .9 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 1000, { delay: i * 230, easing: "ease-out" }); menage(e, 1800); } });
+      a(950, transe);
       a(1300, function () { anime(c, [{ transform: "translateY(24%) scale(.05)", opacity: 0 }, { opacity: 1, offset: .15 }, { transform: "translateY(-130%) scale(1.06)", opacity: 1, offset: .75 }, { transform: haute, opacity: 1 }], 700); });
       a(1750, function () { tete(S, w, 5, 320, true); }); a(2050, function () { anime(c, [{ transform: haute }, { transform: plate, offset: .25 }, { transform: haute, offset: .5 }, { transform: plate, offset: .75 }, { transform: haute }], 1300, { easing: "linear" }); });
       a(3050, function () { w.mine(32); }); a(3500, function () { anime(c, [{ transform: haute, opacity: 1 }, { transform: "translateY(-134%) scale(1.04)", opacity: 1, offset: .25 }, { opacity: 1, offset: .9 }, { transform: "translateY(24%) scale(.05)", opacity: 0 }], 520); });
-      a(4050, function () { anime(p, [{ transform: "translateY(-16%)" }, { transform: "none" }], 500); anime(b, [{ transform: "scale(1.25)" }, { transform: "none" }], 400); w.mine(12); surveiller(0); });
+      a(4050, function () { anime(p, [{ transform: "translateY(-16%)" }, { transform: "none" }], 500); anime(b, [{ transform: "scale(1.25)" }, { transform: "none" }], 400); w.mine(12); surveiller(0); camera(S, 1, 50, 50, 1100); });
     }
-    function regarder() {
-      var N = "translate(" + A_NEZ[0] + "%," + A_NEZ[1] + "%) ", pose = "translateX(-13%) rotate(-7deg)", P = [], Q = [], i; w.mine(33); w.corps([{ transform: "none" }, { transform: pose }], 450, { fill: "forwards" });
-      a(350, function () { anime(oeil, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.05)", offset: .7 }, { opacity: 1, transform: "none" }], 420); }); a(1050, function () { anime(oeil, [{ transform: "none" }, { transform: "scaleY(.08)" }, { transform: "none" }, { transform: "scaleY(.08)" }, { transform: "none" }], 420); });
-      // il se fait peur tout seul, la boule saute en l'air, il la suit des yeux
-      a(1650, function () { w.mine(29); w.corps([{ transform: pose }, { transform: "translate(8%,-15%) scale(.93,1.1)", offset: .35 }, { transform: "translateX(5%) scale(1.08,.9)", offset: .75 }, { transform: "none" }], 480); anime(oeil, [{ opacity: 1 }, { opacity: 0 }], 160); anime(p, [{ transform: "none", easing: "cubic-bezier(.1,.6,.5,1)" }, { transform: "translate(50%,-440%) rotate(200deg)", offset: .5, easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: N + "rotate(360deg)" }], 1000); });
-      a(2000, function () { w.mine(28); });
-      // pile sur le museau : il tangue pour la garder en équilibre
-      a(2650, function () { for (i = 0; i <= 8; i++) { var k = i === 8 ? 0 : (i % 2 ? 1 : -1) * (i ? 1 + i * .12 : 0); P.push({ transform: "translateX(" + k * 4 + "%) rotate(" + k * 2.2 + "deg)" }); Q.push({ transform: N + "translateX(" + k * 17 + "%) rotate(" + k * 9 + "deg)" }); } w.corps([{ transform: "scale(1.09,.88)" }, { transform: "scale(.97,1.04)" }, { transform: "none" }], 260); a(260, function () { w.corps(P, 1700); anime(p, Q, 1700); }); });
-      a(3300, function () { w.mine(27); });
-      // elle lui échappe, rebondit par terre et reprend sa place, l'air de rien
-      a(4600, function () { w.mine(28); anime(p, [{ transform: N, easing: "ease-in" }, { transform: "translate(-60%,95%) rotate(-200deg)", offset: .42, easing: "ease-out" }, { transform: "translate(-40%,-60%) rotate(-280deg)", offset: .72 }, { transform: "rotate(-360deg)" }], 1000); });
-      a(4800, function () { w.mine(29); }); a(5020, function () { var q = centre(); if (toquerFort) toquerFort("tape"); gerbe(S, "poussiere", 6, q[0], w.pos[1] * H / 100, haut * .5, haut * .2, haut * .12, 480); });
-      a(5650, function () { w.mine(0); w.corps([{ transform: "none" }, { transform: "rotate(-8deg)" }, { transform: "rotate(8deg)" }, { transform: "rotate(-5deg)" }, { transform: "none" }], 420); }); a(6150, voyance);
+    function attraper() {
+      var G = [.83, -1.18], z = w.droite ? 1 : -1, l = haut * .47, X0 = w.pos[0] * L / 100, Y0 = w.pos[1] * H / 100, e = boite("carte-vole", S.scene), v = boite("ailes-carte", e), bat, ici = [.85, -.76, 0, .05];
+      e.style.width = l + "px"; e.style.height = l * 1.3 + "px"; image("carte-dos.svg", v);
+      function T(q) { return "translate(" + (X0 + z * q[0] * haut - l / 2) + "px," + (Y0 + q[1] * haut - l * .65) + "px) rotate(" + z * (q[2] || 0) + "deg) scale(" + (q[3] || 1) + ")"; }   // en hauteurs de loup, devant lui puis vers le haut
+      function voler(P, ms, plus) { P = [ici].concat(P); ici = P[P.length - 1]; anime(e, P.map(function (q) { return { transform: T(q) }; }), ms, plus); }
+      function battre(oui) { if (bat) bat.cancel(); bat = oui ? anime(v, [{ transform: "none" }, { transform: "scaleX(.2)" }, { transform: "none" }], 300, { iterations: Infinity }) : null; }
+      w.respirer(); tete(S, w, 12, 260, true); a(320, function () { w.mine(25); }); a(420, function () { anime(b, [{ transform: "none" }, { transform: "scale(1.2)", offset: .5 }, { transform: "scale(1.1)" }], 900); }); a(950, transe);
+      a(1300, function () { anime(e, [{ opacity: 0 }, { opacity: 1 }], 120); voler([[.85, -1.75, 0]], 650); });
+      // elle lui échappe
+      a(2150, function () { voler([[.8, -1.75, -14], [.9, -1.75, 14], [.85, -1.75, -14], [.85, -1.8, 0]], 420); }); a(2300, function () { w.mine(31); }); a(2560, function () { battre(true); voler([[1.25, -2.3, 18], [.75, -2.45, -12]], 760); }); a(2700, function () { w.mine(0); tete(S, w, 15, 240); });
+      // il claque des dents dans le vide, une fois en l'air, une fois par terre
+      a(3330, function () { w.mine(17); w.corps([{ transform: "none" }, { transform: "translate(-4%,-22%) scale(.93,1.1)", offset: .4 }, { transform: "scale(1.09,.9)", offset: .85 }, { transform: "none" }], 460); voler([[1.5, -2.9, 40], [1.75, -2.2, -20]], 480, { easing: "ease-out" }); a(170, function () { w.mine(14); }); });
+      a(3950, function () { voler([[1.9, -1.3, 20], [1.45, -.75, -10]], 620); a(200, function () { tete(S, w, 21, 240); }); });
+      a(4650, function () { w.mine(16); w.corps([{ transform: "none" }, { transform: "translateX(5%) scale(1.08,.9)", offset: .25 }, { transform: "translateX(-26%) rotate(-7deg) scale(1.08,.95)", offset: .6 }, { transform: "none" }], 560); a(230, function () { w.mine(0); voler([[1.9, -1.6, -40], [.95, -2.75, 10]], 620, { easing: "ease-out" }); gerbe(S, "poussiere", 5, X0 + z * haut * .5, Y0, haut * .5, haut * .2, haut * .12, 420); }); });
+      // cette fois il se ramasse, gronde, et bondit
+      a(5400, function () { w.mine(13); voler([[.9, -2.85, -10], [1, -2.75, 10], [.95, -2.8, 0]], 1000); w.corps([{ transform: "none" }, { transform: "scale(1.12,.84)", offset: .5 }, { transform: "translateX(1.5%) scale(1.13,.83)", offset: .62 }, { transform: "translateX(-1.5%) scale(1.13,.83)", offset: .74 }, { transform: "translateX(1.5%) scale(1.13,.83)", offset: .86 }, { transform: "scale(1.15,.8)" }], 900, { fill: "forwards" }); });
+      a(6320, function () { w.mine(17); w.corps([{ transform: "scale(1.15,.8)", easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: "translate(-20%,-98%) rotate(6deg) scale(.92,1.12)", offset: .45, easing: "cubic-bezier(.6,0,.9,.4)" }, { transform: "none" }], 640); anime(w.o, [{ opacity: 1 }, { opacity: .35, offset: .45 }, { opacity: 1 }], 640, { fill: "none" }); });
+      a(6560, function () { battre(false); w.mine(0); if (toquerFort) toquerFort("tape"); voler([[.78, -2.3, 70], [G[0], G[1], 82]], 390, { easing: "cubic-bezier(.6,0,.9,.4)" }); });
+      a(6960, function () { secousse(S, .8, 420); w.corps([{ transform: "scale(1.2,.76)" }, { transform: "scale(.96,1.05)", offset: .6 }, { transform: "none" }], 340); gerbe(S, "poussiere", 10, X0, Y0, haut * 1.1, haut * .35, haut * .16, 620); });
+      // il la secoue comme une proie, puis nous la montre, fier de lui
+      a(7350, function () { var P = [], Q = [], i, k; for (i = 0; i <= 10; i++) { k = i % 10 ? (i % 2 ? 1 : -1) : 0; P.push({ transform: "translateX(" + k * 4 + "%) rotate(" + k * 6 + "deg)" }); Q.push([G[0] - k * .06, G[1] - k * .07, 82 + k * 22]); } w.corps(P, 950); voler(Q, 950, { easing: "linear" }); });
+      a(8450, function () { voler([[.85, -1.5, 20], [.85, -.76, 0, .05]], 520); w.mine(14); }); a(8900, function () { anime(e, [{ opacity: 1 }, { opacity: 0 }], 80); anime(b, [{ transform: "scale(1.1)" }, { transform: "scale(1.45)", offset: .3 }, { transform: "none" }], 520); w.mine(32); menage(e, 200); });
+      a(9900, function () { w.mine(12); surveiller(0); camera(S, 1, 50, 50, 1100); });
     }
   }
-  var A_NEZ = [96, -272];
 
   // Les volets d'une fenêtre : u va de 0 (ouverts, contre le mur) à 1 (fermés).
-  function volets(S, q) {
-    var s = dessin(S.scene, "portes"), l = [], V = { u: 0 }; s.style.zIndex = 5;
+  function volets(S, q, s) {
+    var l = [], V = { u: 0 };
     [[q[0], q[1], q[3], q[2]], [q[1], q[0], q[2], q[3]]].forEach(function (g) { var e = { g: g, p: trace(s, "volet", q), f: [trace(s, "volet-fente", q), trace(s, "volet-fente", q)] }; l.push(e); });
     function points(P) { return P.map(function (z) { return z[0] * L / 100 + "," + z[1] * H / 100; }).join(" "); }
     V.mettre = function (u) { V.u = u; var k = -Math.cos(Math.PI * u) * .5; k = Math.abs(k) < .04 ? .04 : k; l.forEach(function (e) { var g = e.g, h = entre(g[0], g[1], k), b = entre(g[2], g[3], k); e.p.setAttribute("points", points([g[0], h, b, g[2]])); e.f.forEach(function (f, i) { var a = .3 + i * .36, c = a + .05; f.setAttribute("points", points([entre(entre(g[0], g[2], a), entre(h, b, a), .14), entre(entre(g[0], g[2], a), entre(h, b, a), .86), entre(entre(g[0], g[2], c), entre(h, b, c), .86), entre(entre(g[0], g[2], c), entre(h, b, c), .14)])); }); }); };
@@ -738,59 +752,84 @@
     V.secouer = function (ms) { var t = V.tour = (V.tour || 0) + 1, n = Math.round(ms / 50), i; function pas(i) { S.a(i * 50, function () { if (V.tour === t) V.mettre(i === n ? 1 : i % 2 ? .8 + .08 * Math.sin(i) : 1); }); } for (i = 0; i <= n; i++) pas(i); };   // fermés, ils battent sur leurs gonds
     V.mettre(0); return V;
   }
-  // Le loup hurleur : il sort de la forêt, se plante sous une fenêtre (toujours la même) et hurle ; les volets tremblent, deux yeux ronds regardent, et tout se ferme.
-  // L'autre version : il reçoit un seau d'eau ; furieux, il hurle encore plus fort sur les volets fermés.
+  // Le loup hurleur : il sort de la forêt, se plante sous une fenêtre (toujours la même) et hurle ; à toutes les fenêtres du village les volets tremblent, des yeux ronds s'ouvrent, et tout claque, maison après maison.
+  // L'autre version : sa voix déraille, tout le village le regarde, deux bras sortent de la fenêtre et lui vident un seau d'eau dessus. Furieux, il hurle pour de bon et tout claque.
   function hurlement(vite, drole) {
-    var A = HURLE[plan], S = plateau(MEUTE[plan].nuit), a = S.a, C = A.chemin, fin = C[C.length - 1], bouge = !calme && !!S.g.animate, w = bete(S, "loup-hurleur", A.h, fin[1], { face: [32, 34, 37, 38], trois: [33, 36] }), haut = w.haut, q = A.vitre, x = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, y = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4, droite = x > fin[0], V = volets(S, q), yeux = yeuxA(S, "yeux-peur.svg", x, y, A.oeil, .5);
-    S.la = function () { return sortie === S; }; ombres.className = "secret bois"; S.g.firstChild.style.display = "none"; yeux.style.zIndex = 4;
-    // il gronde, guette la fenêtre, et nous fixe de nouveau
-    function surveiller(n) { w.respirer(); a(1300 + n * 430 % 900, function () { if (n % 2) { w.mine(38); w.gronder(1100); a(1200, function () { w.mine(12); surveiller(n + 1); }); return; } tete(S, w, 0, 260, true); a(300, function () { w.mine(35); w.gronder(900); }); a(1350, function () { w.mine(0); tete(S, w, 12, 300, true); }); a(1800, function () { surveiller(n + 1); }); }); }
-    function onde(g, ms) { var e = boite("onde cri", S.scene), k = w.k === 12 ? 0 : 1; e.style.width = e.style.height = haut * g + "px"; e.style.left = w.pos[0] * L / 100 + k * (w.droite ? 1 : -1) * haut * .32 + "px"; e.style.top = w.pos[1] * H / 100 - haut * (k ? 1.86 : 1.5) + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.08)", opacity: .75 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], ms, { easing: "ease-out" }); menage(e, ms + 150); }
-    S.fuir = function () { if (!bouge) return 0; S.part = true; w.mine(0); w.aller(C.slice(1, -1).reverse(), A.vite, function () { w.partir(300); w.aller([C[0]], 120); }); return 2700; };
-    if (!bouge || vite) { V.mettre(1); w.place(fin); w.mine(12); w.sens(droite); if (bouge) surveiller(0); return; }
-    w.place(C[0]); w.sens(true); w.mine(0); w.paraitre(900); a(200, function () { w.aller(C.slice(1), A.lent, arrive); });
-    function arrive() { w.sens(droite); w.respirer(); a(250, function () { tete(S, w, 16, 260); }); a(1000, function () { tete(S, w, 0, 220); }); a(1350, crier); }
-    function ondes() { for (var i = 0; i < 6; i++) a(i * 360, function () { onde(2.6, 1150); }); }
-    function crier() {
-      var i; w.mine(31); w.corps([{ transform: "none" }, { transform: "rotate(-3deg) scale(1.1,.95)" }], 620, { fill: "forwards" });
-      a(720, function () { if (toquerFort) toquerFort("hurlement"); for (i = 0; i < 6; i++) (function (i) { a(i * 45, function () { w.mine(25 + i); }); })(i); w.corps([{ transform: "rotate(-3deg) scale(1.1,.95)" }, { transform: "scale(.95,1.09) rotate(2deg)", offset: .14 }, { transform: "scale(.97,1.06) rotate(1deg)", offset: .9 }, { transform: "none" }], 2700); anime(w.t.d, [{ transform: "none" }, { transform: "rotate(3deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(-1deg)" }, { transform: "none" }], 2600, { fill: "none" }); ondes(); });
-      a(1000, function () { V.trembler(1450); });
-      a(1500, function () { ouvrirYeux(yeux); a(280, function () { anime(yeux, [{ transform: "none" }, { transform: "scale(1.1) translateX(-7%)" }, { transform: "scale(1.1) translateX(7%)" }, { transform: "scale(1.15) translateX(-7%)" }, { transform: "scale(1.15) translateX(7%)" }, { transform: "scale(1.15)" }], 620); }); });
-      a(2520, function () { V.vers(1, 210); a(150, function () { yeux.style.display = "none"; }); a(200, function () { if (toquerFort) toquerFort("cogne"); gerbe(S, "poussiere", 6, x * L / 100, y * H / 100, haut * .5, haut * .2, haut * .1, 480); }); });
-      a(3400, function () { for (i = 0; i < 6; i++) (function (i) { a(i * 45, function () { w.mine(30 - i); }); })(i); a(320, function () { w.mine(0); w.respirer(); }); });
-      a(4000, function () { tete(S, w, 12, 320, true); }); a(4450, function () { w.mine(38); w.gronder(900); }); a(5450, drole ? arroser : function () { w.mine(12); surveiller(0); });
+    var A = HURLE[plan], S = plateau(MEUTE[plan].nuit), a = S.a, C = A.chemin, fin = C[C.length - 1], bouge = !calme && !!S.g.animate, w = bete(S, "loup-hurleur", A.h, fin[1], { face: [32, 34, 37, 38], trois: [33, 36] }), haut = w.haut, q = A.vitre, x = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, y = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4, droite = x > fin[0], s = dessin(S.scene, "portes"), F = [[q, A.oeil]].concat(A.autres).map(function (f) { return fenetre(f); });
+    S.la = function () { return sortie === S; }; ombres.className = "secret bois"; S.g.firstChild.style.display = "none"; s.style.zIndex = 5;
+    // F : toutes les fenêtres ; F[0] : celle sous laquelle il hurle
+    function fenetre(f) { var g = f[0], x = (g[0][0] + g[1][0] + g[2][0] + g[3][0]) / 4, y = (g[0][1] + g[1][1] + g[2][1] + g[3][1]) / 4, n = f[2] || 1, r = { V: volets(S, g, s), x: x, y: y, l: Math.abs(g[1][0] - g[0][0]) * L / 100, yeux: [] }, i, e; for (i = 0; i < n; i++) { e = yeuxA(S, "yeux-peur.svg", x + (i - (n - 1) / 2) * f[1] * 1.25, y + (n > 1 ? i * 2.4 - 1.2 : 0), f[1], .5); e.style.zIndex = 4; r.yeux.push(e); } return r; }
+    function regarder(f, ms) { f.yeux.forEach(function (e, i) { a(ms + i * 140, function () { ouvrirYeux(e); }); a(ms + i * 140 + 300, function () { anime(e, [{ transform: "none" }, { transform: "scale(1.1) translateX(-9%)" }, { transform: "scale(1.1) translateX(9%)" }, { transform: "scale(1.15) translateX(-9%)" }, { transform: "scale(1.15) translateX(9%)" }, { transform: "scale(1.15)" }], 700); }); }); }
+    function claquer(f, ms, fort) { a(ms, function () { f.V.vers(1, fort ? 170 : 210); a(150, function () { f.yeux.forEach(function (e) { anime(e, [{ opacity: 0 }, { opacity: 0 }], 60); }); }); a(180, function () { if (toquerFort && (fort || F.indexOf(f) % 2)) toquerFort("cogne"); secousse(S, fort ? 1 : .3, fort ? 480 : 130); gerbe(S, "poussiere", fort ? 9 : 5, f.x * L / 100, f.y * H / 100, f.l * 1.6, f.l * .7, f.l * .4, 480); }); }); }
+    // tout le village a peur : les yeux s'ouvrent partout, puis les volets claquent de proche en proche ; celle d'au-dessus de lui en dernier, le plus fort
+    function peur(de) { F.forEach(function (f, i) { a(de + i * 70, function () { f.V.trembler(1500 + i * 60); }); regarder(f, de + 350 + i * 90); if (i) claquer(f, de + 1650 + i * 170); }); claquer(F[0], de + 1650 + F.length * 170 + 260, true); }
+    // une fenêtre s'entrouvre, des yeux regardent ; il se tourne vers elle, gronde, elle se referme ; il nous fixe de nouveau
+    function surveiller(n) {
+      var f = F[(n * 3 + 1) % F.length]; w.respirer();
+      a(1500 + n * 430 % 900, function () { f.V.vers(.62, 420); a(300, function () { f.yeux.forEach(function (e) { ouvrirYeux(e); }); }); a(1000, function () { w.sens(f.x > w.pos[0]); tete(S, w, 0, 220, true); }); a(1300, function () { w.mine(35); w.gronder(800); }); a(1650, function () { f.yeux.forEach(function (e) { fermerYeux(e, 90); }); f.V.vers(1, 150); }); a(2300, function () { w.mine(0); tete(S, w, 12, 300, true); }); a(2800, function () { surveiller(n + 1); }); });
     }
-    // la fenêtre se rouvre d'un coup, un seau en sort et se vide sur lui
+    function onde(g, ms, casse) { var e = boite("onde cri" + (casse ? " cassee" : ""), S.scene), k = w.k === 12 ? 0 : 1; e.style.width = e.style.height = haut * g + "px"; e.style.left = w.pos[0] * L / 100 + k * (w.droite ? 1 : -1) * haut * .32 + "px"; e.style.top = w.pos[1] * H / 100 - haut * (k ? 1.86 : 1.5) + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.08)", opacity: .75 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], ms, { easing: "ease-out" }); menage(e, ms + 150); }
+    S.fuir = function () { if (!bouge) return 0; S.part = true; w.mine(0); w.aller(C.slice(1, -1).reverse(), A.vite, function () { w.partir(300); w.aller([C[0]], 120); }); return 2700; };
+    if (!bouge || vite) { F.forEach(function (f) { f.V.mettre(1); }); w.place(fin); w.mine(12); w.sens(droite); if (bouge) surveiller(0); return; }
+    w.place(C[0]); w.sens(true); w.mine(0); w.paraitre(900); a(200, function () { w.aller(C.slice(1), A.lent, arrive); });
+    function arrive() { w.sens(droite); w.respirer(); a(250, function () { tete(S, w, 16, 260); }); a(1000, function () { tete(S, w, 0, 220); }); a(1100, function () { camera(S, A.gros[0], A.gros[1], A.gros[2], 1000); }); a(1350, drole ? derailler : crier); }
+    function ondes() { for (var i = 0; i < 6; i++) a(i * 360, function () { onde(2.6, 1150); }); }
+    function gonfler() { w.mine(31); w.corps([{ transform: "none" }, { transform: "rotate(-3deg) scale(1.12,.93)" }], 620, { fill: "forwards" }); }
+    function lever(ms) { for (var i = 0; i < 6; i++) (function (i) { a(i * ms, function () { w.mine(25 + i); }); })(i); }
+    function crier() {
+      var i; gonfler();
+      a(720, function () { if (toquerFort) toquerFort("hurlement"); lever(40); w.corps([{ transform: "rotate(-3deg) scale(1.12,.93)" }, { transform: "scale(.93,1.13) rotate(2deg)", offset: .12 }, { transform: "scale(.96,1.08) rotate(1deg)", offset: .9 }, { transform: "none" }], 3300); anime(w.t.d, [{ transform: "none" }, { transform: "rotate(3deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(-1deg)" }, { transform: "none" }], 3200, { fill: "none" }); ondes(); });
+      a(900, function () { secousse(S, .7, 900); }); a(1750, function () { camera(S, 1, 50, 50, 700); }); peur(1300);
+      a(4000, function () { for (i = 0; i < 6; i++) (function (i) { a(i * 45, function () { w.mine(30 - i); }); })(i); a(320, function () { w.mine(0); w.respirer(); }); });
+      a(5300, function () { tete(S, w, 12, 320, true); }); a(5750, function () { w.mine(38); w.gronder(1100); }); a(7000, function () { w.mine(12); surveiller(0); });
+    }
+    // sa voix casse en plein hurlement : elle grince, lâche, et il s'étrangle. Le silence, et tout le village qui le regarde
+    function derailler() {
+      gonfler();
+      a(720, function () { if (toquerFort) toquerFort("deraille"); lever(40); w.corps([{ transform: "rotate(-3deg) scale(1.12,.93)" }, { transform: "scale(.93,1.13) rotate(2deg)", offset: .3 }, { transform: "scale(.96,1.08)" }], 900, { fill: "forwards" }); onde(2.2, 1000); a(360, function () { onde(2.2, 1000); }); });
+      a(1640, function () { var P = [], i; for (i = 0; i < 14; i++) { P.push({ transform: "translateX(" + (i % 2 ? 2.5 : -2.5) + "%) rotate(" + (i % 2 ? 5 : -4) + "deg) scale(" + (i % 4 < 2 ? ".9,1.14" : "1.06,.95") + ")" }); (function (i) { a(i * 100, function () { w.mine([30, 27, 29, 26, 30, 28][i % 6]); if (i % 2) onde(.8 + i % 3 * .35, 380, true); }); })(i); } P.push({ transform: "none" }); w.corps(P, 1400); });
+      a(3080, function () { w.mine(25); }); [3180, 3560].forEach(function (t) { a(t, function () { w.mine(36); w.corps([{ transform: "none" }, { transform: "translateX(-7%) scale(1.12,.88)", offset: .4 }, { transform: "none" }], 300); a(180, function () { w.mine(33); }); }); });
+      a(3300, function () { camera(S, 1, 50, 50, 900); }); F.forEach(function (f, i) { f.yeux.forEach(function (e, k) { a(3900 + i * 110 + k * 60, function () { ouvrirYeux(e); }); [5300, 5600].forEach(function (t) { a(t, function () { anime(e, [{ transform: "none" }, { transform: "scaleY(.06)" }, { transform: "none" }], 170); }); }); }); });
+      a(4300, function () { w.mine(34); w.respirer(); }); a(4900, function () { w.sens(!droite); w.mine(33); }); a(5450, function () { w.sens(droite); w.mine(34); }); a(5900, function () { camera(S, A.gros[0] - .1, A.gros[1], A.gros[2] - 4, 900); }); a(6300, arroser);
+    }
+    // deux bras sortent de la fenêtre avec un seau, prennent leur élan et le vident sur lui
     function arroser() {
-      var l = haut * .72, s = boite("seau-vole", S.scene), d = droite ? -1 : 1, X = x * L / 100 + d * l * .5, Y = y * H / 100, tx = w.pos[0] * L / 100, ty = w.pos[1] * H / 100 - haut * 1.75, T = "translate(-50%,-60%) ", eau, i; s.style.width = l + "px"; s.style.height = l * 1.05 + "px"; s.style.left = X + "px"; s.style.top = Y + "px"; image("seau-jete.svg", s);
-      V.vers(0, 150); a(120, function () { anime(s, [{ transform: T + "translateX(" + -d * l * .5 + "px) scale(.15)", opacity: 0 }, { opacity: 1, offset: .2 }, { transform: T + "scale(1) rotate(" + d * -14 + "deg)", opacity: 1, offset: .55 }, { transform: T + "scale(1) rotate(" + d * 118 + "deg)", opacity: 1 }], 620); });
+      var l = haut * .72, d = droite ? -1 : 1, X = x * L / 100 + d * haut * 1.05, Y = y * H / 100, tx = w.pos[0] * L / 100, ty = w.pos[1] * H / 100 - haut * 1.75, eau, i, c = boite("bras", S.scene), t = boite("tend", c), loin = image("bras.svg", t, "loin"), s = boite("seau-tenu", t), pres = image("bras.svg", t, "pres");
+      c.style.width = haut * 1.9 + "px"; c.style.height = haut * 2 + "px"; c.style.left = x * L / 100 + "px"; c.style.top = Y - haut + "px"; bouger(c, "scaleX(" + d + ")"); s.style.width = l + "px"; s.style.height = l * 1.05 + "px"; s.style.left = haut * 1.05 - l / 2 + "px"; s.style.top = haut - l * .55 + "px"; image("seau-jete.svg", s);
+      [loin, pres].forEach(function (e, k) { e.style.width = haut * 1.2 + "px"; e.style.height = haut * .4 + "px"; e.style.left = (k ? 0 : haut * .06) + "px"; e.style.top = haut * (k ? .86 : .68) + "px"; }); c.style.opacity = 1;
+      F[0].yeux.forEach(function (e) { fermerYeux(e, 120); });
+      anime(t, [{ transform: "translateX(-100%)" }, { transform: "translateX(4%)", offset: .75 }, { transform: "none" }], 460); a(560, function () { anime(t, [{ transform: "none" }, { transform: "translateX(-12%) translateY(-4%)", offset: .45 }, { transform: "translateX(3%) translateY(2%)" }], 440); });
+      s.style.transformOrigin = "50% 55%"; a(560, function () { anime(s, [{ transform: "none" }, { transform: "rotate(-26deg)", offset: .45 }, { transform: "rotate(122deg)" }], 440); }); a(1500, function () { anime(s, [{ transform: "rotate(122deg)" }, { transform: "translateY(-8%) rotate(122deg)" }, { transform: "translateY(5%) rotate(128deg)" }, { transform: "translateY(-8%) rotate(122deg)" }, { transform: "rotate(122deg)" }], 420); gerbe(S, "goutte eau", 5, X + d * l * .3, Y + l * .2, haut * .3, 1, haut * .09, 420); });
+      a(860, function () { arroser2(); });
+      a(2050, function () { anime(t, [{ transform: "translateX(3%) translateY(2%)" }, { transform: "translateX(-104%)" }], 330); a(360, function () { c.style.display = "none"; F[0].yeux.forEach(function (e) { ouvrirYeux(e); }); }); });
+      function arroser2() {
       eau = dessin(S.scene, "portes"); eau.style.zIndex = 96;
-      a(640, function () { for (i = 0; i < 5; i++) { var p = document.createElementNS("http://www.w3.org/2000/svg", "path"), o = (i - 2) * haut * .09; p.setAttribute("class", "jet"); p.setAttribute("pathLength", "100"); p.setAttribute("stroke-width", haut * (.1 + i % 3 * .035)); p.setAttribute("d", "M" + (X + d * l * .35) + " " + (Y + o * .3) + "Q" + (tx - d * haut * .1 + o) + " " + (Math.min(Y, ty) - haut * .3 + o * .5) + " " + (tx + o) + " " + ty); eau.appendChild(p); anime(p, [{ strokeDashoffset: "48" }, { strokeDashoffset: "-104" }], 620 + i * 60, { easing: "cubic-bezier(.4,.1,.8,.8)" }); menage(p, 1100); } });
-      a(960, function () { w.mine(34); w.corps([{ transform: "none" }, { transform: "scale(1.16,.78)", offset: .25 }, { transform: "scale(.96,1.05)", offset: .65 }, { transform: "none" }], 460); gerbe(S, "goutte eau", 18, tx, ty + haut * .15, haut * 1.5, haut * .8, haut * .1, 640); a(160, function () { gerbe(S, "goutte eau", 12, tx, ty + haut * .5, haut * 1.2, haut * .4, haut * .08, 620); }); });
-      a(1150, function () { var e = boite("flaque eau", S.scene); e.style.width = haut * 1.9 + "px"; e.style.height = haut * .5 + "px"; e.style.left = tx + "px"; e.style.top = w.pos[1] * H / 100 + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: .75, offset: .1 }, { transform: "translate(-50%,-50%) scale(1.05)", opacity: .7, offset: .7 }, { transform: "translate(-50%,-50%) scale(.9)", opacity: 0 }], 9000); menage(e, 9100); });
-      a(1500, function () { anime(s, [{ transform: T + "scale(1) rotate(" + d * 118 + "deg)", opacity: 1 }, { opacity: 1, offset: .7 }, { transform: T + "translateX(" + -d * l * .5 + "px) scale(.15)", opacity: 0 }], 360); a(380, function () { V.vers(1, 180); a(180, function () { if (toquerFort) toquerFort("cogne"); }); }); });
+      a(20, function () { for (i = 0; i < 6; i++) { var p = document.createElementNS("http://www.w3.org/2000/svg", "path"), o = (i - 2.5) * haut * .11; p.setAttribute("class", "jet"); p.setAttribute("pathLength", "100"); p.setAttribute("stroke-width", haut * (.15 + i % 3 * .05)); p.setAttribute("d", "M" + (X + d * l * .35) + " " + (Y + o * .3) + "Q" + (tx - d * haut * .1 + o) + " " + (Math.min(Y, ty) - haut * .3 + o * .5) + " " + (tx + o) + " " + ty); eau.appendChild(p); anime(p, [{ strokeDashoffset: "48" }, { strokeDashoffset: "-104" }], 620 + i * 60, { easing: "cubic-bezier(.4,.1,.8,.8)" }); menage(p, 1100); } });
+      a(340, function () { w.mine(32); secousse(S, .7, 380); w.corps([{ transform: "none" }, { transform: "scale(1.16,.78)", offset: .25 }, { transform: "scale(.96,1.05)", offset: .65 }, { transform: "none" }], 460); gerbe(S, "goutte eau", 18, tx, ty + haut * .15, haut * 1.5, haut * .8, haut * .1, 640); a(160, function () { gerbe(S, "goutte eau", 12, tx, ty + haut * .5, haut * 1.2, haut * .4, haut * .08, 620); }); });
+      a(530, function () { var e = boite("flaque eau", S.scene); e.style.width = haut * 1.9 + "px"; e.style.height = haut * .5 + "px"; e.style.left = tx + "px"; e.style.top = w.pos[1] * H / 100 + "px"; anime(e, [{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: .75, offset: .1 }, { transform: "translate(-50%,-50%) scale(1.05)", opacity: .7, offset: .7 }, { transform: "translate(-50%,-50%) scale(.9)", opacity: 0 }], 9000); menage(e, 9100); });
       // il dégouline, puis s'ébroue
       [1700, 2000, 2300].forEach(function (t, i) { a(t, function () { gerbe(S, "goutte eau", 3, tx + (i - 1) * haut * .3, ty + haut * .7, haut * .15, 1, haut * .08, 420); }); }); a(1950, function () { w.mine(32); });
       a(2650, function () { for (i = 0; i < 9; i++) (function (i) { a(i * 85, function () { w.sens(i % 2 ? droite : !droite); w.mine(33); if (i % 2) gerbe(S, "goutte eau", 7, tx, ty + haut * .4, haut * 1.9, haut * .7, haut * .075, 520); }); })(i); w.corps([{ transform: "none" }, { transform: "scale(1.05,.95)" }, { transform: "scale(.97,1.04)" }, { transform: "scale(1.05,.95)" }, { transform: "scale(.97,1.04)" }, { transform: "none" }], 780); });
-      // furieux : il nous fixe, se retourne vers la fenêtre et hurle si fort que les volets en claquent encore
-      a(3500, function () { w.sens(droite); w.mine(37); w.gronder(700); }); a(4200, function () { w.mine(36); }); a(4320, function () { w.mine(39); w.corps([{ transform: "none" }, { transform: "rotate(-4deg) scale(1.1,.9)" }], 420, { fill: "forwards" }); });
-      a(4800, function () { w.mine(40); if (toquerFort) toquerFort("hurlement"); w.corps([{ transform: "rotate(-4deg) scale(1.1,.9)" }, { transform: "translateX(-7%) scale(1.02,1.07)", offset: .1 }, { transform: "translateX(-5%) scale(1.03,1.05)", offset: .3 }, { transform: "translateX(-7%) scale(1.02,1.07)", offset: .5 }, { transform: "translateX(-5%) scale(1.03,1.05)", offset: .7 }, { transform: "translateX(-6%) scale(1.02,1.05)", offset: .88 }, { transform: "none" }], 2300); ondes(); V.secouer(2200); });
-      a(7150, function () { w.mine(39); }); a(7400, function () { w.mine(37); w.gronder(900); }); a(8400, function () { w.mine(12); surveiller(1); });
+      // furieux : il nous fixe, se retourne vers la fenêtre et cette fois il hurle pour de bon
+        a(3500, function () { w.sens(droite); w.mine(37); w.gronder(800); }); a(3600, function () { camera(S, A.gros[0] + .15, A.gros[1], A.gros[2] + 1, 800); }); a(4300, function () { w.mine(36); }); a(4420, function () { w.mine(39); w.corps([{ transform: "none" }, { transform: "rotate(-4deg) scale(1.13,.88)" }], 520, { fill: "forwards" }); });
+        a(5000, function () { w.mine(40); if (toquerFort) toquerFort("hurlement"); w.corps([{ transform: "rotate(-4deg) scale(1.13,.88)" }, { transform: "translateX(-8%) scale(1.02,1.1)", offset: .1 }, { transform: "translateX(-5%) scale(1.04,1.06)", offset: .3 }, { transform: "translateX(-8%) scale(1.02,1.1)", offset: .5 }, { transform: "translateX(-5%) scale(1.04,1.06)", offset: .7 }, { transform: "translateX(-6%) scale(1.02,1.05)", offset: .88 }, { transform: "none" }], 3200); ondes(); }); a(5100, function () { secousse(S, 1, 1000); }); a(6150, function () { camera(S, 1, 50, 50, 600); }); peur(5500);
+        a(8300, function () { w.mine(39); }); a(9100, function () { w.mine(37); w.gronder(1000); }); a(10300, function () { w.mine(12); surveiller(1); });
+      }
     }
   }
 
-  // Le loup blanc : un loup de la meute traverse la place, le blanc un pas derrière lui, figé comme une statue dès que l'autre se retourne. Ils rentrent dans la forêt ; les yeux jaunes s'éteignent, les bleus restent, et le blanc revient seul. Toujours la même scène, qu'il trahisse quelqu'un ou non.
+  // Le loup blanc : à la lisière de la forêt, un loup de la meute rôde, le blanc un pas derrière lui, figé comme une statue dès que l'autre se retourne. Ils rentrent dans la forêt ; les yeux jaunes s'éteignent, les bleus restent, et le blanc revient seul. Toujours la même scène, qu'il trahisse quelqu'un ou non.
   // L'autre version : un, deux, trois, soleil. L'autre se retourne à chaque pas ; la dernière fois, il lui rentre dedans.
   function trahir(vite, drole) {
-    var A = TRAITRE[plan], S = plateau(MEUTE[plan].nuit), a = S.a, B = A.bois, bouge = !calme && !!S.g.animate, w = bete(S, "loup-blanc", A.h, A.fin[1], { face: [27, 29, 30, 31, 32, 33, 34, 35, 37], trois: [26, 28], pas: "rode" }), haut = w.haut, v, jaunes, bleus, retour = B.slice().reverse();
+    var A = TRAITRE[plan], S = plateau(A.nuit), N = A.noir, U = A.vue, a = S.a, B = A.bois, bouge = !calme && !!S.g.animate, w = bete(S, "loup-blanc", A.h, A.fin[1], { face: [27, 29, 30, 31, 32, 33, 34, 35, 37], trois: [26, 28], pas: "rode" }), haut = w.haut, v, jaunes, bleus, retour = B.slice().reverse();
     S.la = function () { return sortie === S; }; ombres.className = "secret bois"; S.g.firstChild.style.display = "none";
     // ses yeux glissent d'un côté, de l'autre, et il montre les crocs
     function surveiller(n) { w.respirer(); a(1500 + n * 430 % 1100, function () { guigner(S, w, function () { surveiller(n + 1); }); }); }
     S.fuir = function () { if (!bouge) return 0; S.part = true; w.mine(0); if (v) v.d.style.display = "none"; w.aller(retour.slice(0, -1), 85, function () { w.partir(300); w.aller([B[0]], 120); }); return 2700; };
-    if (!bouge || vite) { w.place(A.fin); w.mine(12); if (bouge) surveiller(0); return; }
+    if (!bouge || vite) { w.place(A.fin); w.mine(12); camera(S, U[0], U[1], U[2], 1); if (bouge) surveiller(0); return; }
     v = bete(S, null, A.h, A.fin[1], { face: [], trois: [] }); jaunes = yeuxA(S, "yeux.svg", A.yeux[0][0], A.yeux[0][1], A.yeux[0][2], .4); bleus = yeuxA(S, "yeux-bleus.svg", A.yeux[1][0], A.yeux[1][1], A.yeux[1][2], .4);
     v.place(B[0]); w.place(B[0]); w.d.style.opacity = 0; v.mine(0); w.mine(0); v.sens(true); w.sens(true); v.paraitre(700);
-    a(150, function () { v.aller(B.slice(1), A.lent, function () { pas(0); }); }); a(1050, function () { w.paraitre(600); w.aller(B.slice(1, -1), A.lent); });
+    a(100, function () { camera(S, U[0], U[1], U[2], 1700); }); a(150, function () { v.aller(B.slice(1), A.lent, function () { pas(0); }); }); a(1050, function () { w.paraitre(600); w.aller(B.slice(1, -1), A.lent); });
     // un trajet : ils marchent au même rythme, et s'arrêtent ensemble
     function pas(i) {
       var t = 950; w.mine(0); v.mine(0); v.aller([A.tour[i]], A.lent, null, t); w.aller([A.suit[i]], A.lent, null, t);
@@ -807,7 +846,7 @@
     // il ne s'arrête pas à temps
     function tamponner(d) {
       var z = d ? 1 : -1, x = v.pos[0] - z * haut * .62 / L * 100, dos = w.pos; w.mine(37); w.aller([[x, v.pos[1] + .4]], A.lent, function () {
-        w.sens(d); w.mine(25); if (toquerFort) toquerFort("tape"); w.corps([{ transform: "none" }, { transform: "scale(.86,1.08)", offset: .2 }, { transform: "translateX(" + -z * 12 + "%) scale(1.05,.96)", offset: .6 }, { transform: "translateX(" + -z * 9 + "%)" }], 420); v.corps([{ transform: "none" }, { transform: "translateX(" + z * 14 + "%) rotate(" + z * 9 + "deg)", offset: .35 }, { transform: "none" }], 520); tete(S, v, 0, 100);
+        w.sens(d); w.mine(25); secousse(S, .5, 260); if (toquerFort) toquerFort("tape"); w.corps([{ transform: "none" }, { transform: "scale(.86,1.08)", offset: .2 }, { transform: "translateX(" + -z * 12 + "%) scale(1.05,.96)", offset: .6 }, { transform: "translateX(" + -z * 9 + "%)" }], 420); v.corps([{ transform: "none" }, { transform: "translateX(" + z * 14 + "%) rotate(" + z * 9 + "deg)", offset: .35 }, { transform: "none" }], 520); tete(S, v, 0, 100);
         a(620, function () { v.sens(!d); v.sauter(9); }); a(1000, function () { w.aller([dos], 120, function () { w.sens(d); w.mine(25); }); });
         a(1500, function () { tete(S, v, 14, 200); }); a(2100, function () { tete(S, v, 0, 200); }); a(2600, function () { v.sens(d); }); a(2900, function () { if (w.vie) w.vie.cancel(); w.mine(28); a(300, partir); });
       }, 430);
@@ -816,11 +855,15 @@
     function partir() {
       w.mine(0); v.mine(0); v.aller(A.retour.concat(retour.slice(0, -1)), 120, function () { v.partir(260); v.aller([B[0]], 150); a(350, function () { ouvrirYeux(jaunes); }); }); a(620, function () { w.aller(A.retour.concat(retour.slice(0, -1)), 120, function () { w.partir(260); w.aller([B[0]], 150); a(500, sousBois); }); });
     }
+    // dans le noir : la caméra s'enfonce entre les arbres. Le bleu glisse vers le jaune sans bruit, grossit, saute ; le jaune s'éteint ; le bleu se tourne vers nous
     function sousBois() {
-      ouvrirYeux(bleus); a(600, function () { anime(bleus, [{ transform: "none" }, { transform: "translateX(-45%)" }], 500); anime(jaunes, [{ transform: "none" }, { transform: "scaleY(1.35)", offset: .3 }, { transform: "scaleY(1.35) translateX(6%)" }], 420); });
-      a(1200, function () { fermerYeux(jaunes, 130); var x = (A.yeux[0][0] + A.yeux[1][0]) / 2 * L / 100, y = A.yeux[0][1] * H / 100; gerbe(S, "poil", 12, x, y, haut * .75, haut * .6, haut * .07, 800); });
-      a(1900, function () { anime(bleus, [{ transform: "translateX(-45%)" }, { transform: "translateX(-45%) scaleY(.05)" }, { transform: "translateX(-45%)" }], 260); }); a(2350, function () { fermerYeux(bleus); });
-      a(2500, function () { w.mine(0); w.place(B[0]); w.paraitre(500); w.aller(B.slice(1).concat([A.fin]), 150, function () { w.respirer(); tete(S, w, 12, 300, true); a(450, function () { guigner(S, w, function () { surveiller(1); }); }); }); });
+      var x = A.yeux[0][0] * L / 100, y = A.yeux[0][1] * H / 100, l = A.yeux[0][2] * L / 100, P = "translateX(-42%) "; camera(S, N[0], N[1], N[2], 1100);
+      a(500, function () { anime(jaunes, [{ transform: "none" }, { transform: "translateX(-16%)" }], 500); }); a(700, function () { ouvrirYeux(bleus, 320); }); a(1050, function () { anime(bleus, [{ transform: "none" }, { transform: "scaleY(.7)", offset: .2 }, { transform: P + "scale(1.2,.8)" }], 1100); });
+      a(2000, function () { anime(jaunes, [{ transform: "translateX(-16%)" }, { transform: "translateX(12%)", offset: .3 }, { transform: "translateX(12%) scale(1.25,1.7)", offset: .5 }, { transform: "translateX(7%) scale(1.25,1.7)" }, { transform: "translateX(14%) scale(1.25,1.7)" }, { transform: "translateX(7%) scale(1.25,1.7)" }], 480); });
+      a(2520, function () { anime(bleus, [{ transform: P + "scale(1.2,.8)" }, { transform: "translateX(-168%) scale(1.75,1.5)" }], 130, { easing: "ease-in" }); fermerYeux(jaunes, 70); if (toquerFort) toquerFort("cogne"); a(70, function () { secousse(S, 1, 620); gerbe(S, "poil", 22, x, y, l * 1.5, l, l * .13, 1000); }); });
+      a(2700, function () { fermerYeux(bleus, 60); }); a(3500, function () { bouger(bleus, "none"); anime(bleus, [{ opacity: 0, transform: P + "scale(1.5,.05)" }, { opacity: 1, transform: P + "scale(1.5)", offset: .5 }, { opacity: 1, transform: P + "scale(1.5)" }], 520); });
+      a(4350, function () { anime(bleus, [{ opacity: 1, transform: P + "scale(1.5)" }, { opacity: 1, transform: P + "scale(1.6,.75)" }], 380); }); a(5000, function () { anime(bleus, [{ opacity: 1, transform: P + "scale(1.6,.75)" }, { opacity: 0, transform: P + "scale(1.6,.04)" }], 170); camera(S, U[0], U[1], U[2], 1100); });
+      a(5500, function () { w.mine(0); w.place(B[0]); w.paraitre(500); w.aller(B.slice(1).concat([A.fin]), 185, function () { w.respirer(); tete(S, w, 12, 300, true); a(450, function () { camera(S, U[0] * 1.2, U[1], U[2] + 1, 2200); w.mine(29); w.gronder(1500); }); a(1400, function () { w.mine(35); }); a(2300, function () { w.mine(12); surveiller(1); }); }); });
     }
   }
   // ---- La colère, la nuit qui suit la mort du louveteau : sa petite capuche est par terre depuis le début de la nuit. La meute ne repart pas dans la forêt : un loup voit la capuche, s'approche, les deux autres le rejoignent. Ils baissent la tête, et quand ils la relèvent ils ont les yeux rouges et les dents serrées ; ils hurlent, puis nous fixent.
@@ -897,6 +940,18 @@
     }
   }
   // ---- Le garde et Cupidon
+  // La caméra : elle s'approche (k fois) du point x, y du village, en %, qui reste à sa place à l'écran ; tout le décor suit, pas le texte. k = 1 : elle revient. rentrer() la ramène toujours.
+  function camera(S, k, x, y, ms) {
+    if (!ciel.animate) return; var r = ombres.style, de = getComputedStyle(ciel).transform, X = (parseFloat(r.left) + x * L * Z / 100) * (1 - k), Y = (parseFloat(r.top) + y * H * Z / 100) * (1 - k), a = S.film; ciel.style.transformOrigin = "0 0";
+    X = Math.min(0, Math.max(ciel.clientWidth * (1 - k), X)); Y = Math.min(0, Math.max(ciel.clientHeight * (1 - k), Y)); S.vue = { k: k, x: x, y: y, X: X, Y: Y };
+    S.film = anime(ciel, [{ transform: de === "none" ? "translate(0,0) scale(1)" : de }, { transform: "translate(" + X + "px," + Y + "px) scale(" + k + ")" }], ms || 1); if (a) a.cancel();
+  }
+  // Tout l'écran tremble sous un choc. "f" : la force, de 0 à 1.
+  function secousse(S, f, ms) {
+    if (!ciel.animate) return; var v = S.vue || { k: 1, X: 0, Y: 0 }, l = ciel.clientWidth, h = ciel.clientHeight, k = Math.max(v.k, 1.03), X = v.k < 1.03 ? l * -.015 : v.X, Y = v.k < 1.03 ? h * -.015 : v.Y, P = [], n = Math.round(ms / 45), i, m = Math.min(l, h) * .014 * f;
+    for (i = 0; i < n; i++) P.push({ transform: "translate(" + (X + (i % 2 ? 1 : -1) * m * (1 - i / n)) + "px," + (Y + (i % 3 - 1) * m * (1 - i / n)) + "px) scale(" + k + ")" });
+    P.push({ transform: "translate(" + v.X + "px," + v.Y + "px) scale(" + v.k + ")" }); anime(ciel, P, ms, { fill: "none", easing: "linear" });
+  }
   function plateau(N, forme) {
     var g = boite("appel", ombres), sombre = boite("penombre", g), S = sortie = { g: g, scene: boite("sc", g) }; faits.push(g); g.style.width = L + "px"; g.style.height = H + "px"; ombres.className = "secret";
     sombre.style.background = "radial-gradient(" + L * N[2] + "px " + H * N[3] + "px at " + N[0] + "% " + N[1] + "%,rgba(9,7,32,0) 30%,rgba(9,7,32,.36) 72%,rgba(9,7,32,.6))"; S.a = function (ms, fn) { plustard(function () { if (sortie === S) fn(); }, ms); }; S.a(40, function () { g.className = "appel la"; }); return S;
@@ -1103,7 +1158,7 @@
     }    // le canon retombe, son cou lâche : la tête roule sur l'épaule, les yeux se ferment
     a(t + 520, function () { S.tour++; [25, 26, 27, 28, 29].forEach(function (k, i) { a(i * 105, function () { regarder(S, k); }); }); anime(p.i, [{ transform: "none" }, { transform: "translateY(1%) scale(1.05,.93)", offset: .7 }, { transform: "scale(1.03,.96)" }], 800); });
   }
-  function rentrer() { var S = sortie, t = S.fuir ? S.fuir() : 0; sortie = null; ombres.className = toile.className = ""; plustard(function () { S.g.className = "appel"; }, t); plustard(function () { if (S.g.parentNode) S.g.parentNode.removeChild(S.g); }, t + 1300); }
+  function rentrer() { var S = sortie, t = S.fuir ? S.fuir() : 0; sortie = null; if (S.vue) { camera(S, 1, 50, 50, calme ? 1 : 1100); setTimeout(function () { S.film.cancel(); }, 1200); } ombres.className = toile.className = ""; plustard(function () { S.g.className = "appel"; }, t); plustard(function () { if (S.g.parentNode) S.g.parentNode.removeChild(S.g); }, t + 1300); }
   // Trois petits coups : il se penche vers la porte, et le bois résonne. (Une vieille TV sans Element.animate garde le son seul.)
   function toquer(S) {
     if (calme || !S.g.animate) return; var k, o, sens = -1, t = L * (plan === "tv" ? .02 : .055), P = [{ transform: "none" }];

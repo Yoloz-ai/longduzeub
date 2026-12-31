@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-31
+- [[Décor du Loup-garou]] : les trois derniers loups refaits après retour : caméra, trahison en lisière de forêt, tout le village qui ferme ses volets, voix qui déraille, bras au seau, carte attrapée au vol, vrai troisième œil. Pas encore en ligne, essayé seulement avec des bots.
 - [[Décor du Loup-garou]] : le loup devin, le hurleur et le loup blanc ont leur carte animée et leur scène (deux versions chacun). Pas encore en ligne. Essayé avec des bots (téléphone, PC et TV simulés), pas sur un vrai téléphone ni une vraie TV.
 
 ## 2026-12-30
