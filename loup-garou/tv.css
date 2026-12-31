@@ -102,7 +102,7 @@ body{background:#0d111e}
 .s-louvoyant~#tv #recit,.s-hurleur~#tv #recit,.s-blanc~#tv #recit{bottom:.6rem;height:auto}/* Ils jouent au premier plan : la phrase monte sous le titre. L'assassin est sur les toits : elle reste en bas. */
 .s-renard~#tv #recit,.s-detective~#tv #recit,.s-trappeur~#tv #recit{top:12rem;bottom:auto;height:auto}
 .s-assassin~#tv #recit{bottom:.6rem;height:auto}
-.s-renard~#tv .milieu{top:48%;animation:arrive .7s 15.8s both}.s-detective~#tv .milieu{top:48%;animation:arrive .7s 11.4s both}.s-trappeur~#tv .milieu{left:50%;top:48%;animation:arrive .7s 11.3s both}.s-assassin~#tv .milieu{top:42%;animation:arrive .7s 10s both}.s-louvoyant~#tv .milieu{left:66%;top:36%;animation:arrive .7s 18s both}.s-hurleur~#tv .milieu{left:66%;top:36%;animation:arrive .7s 24s both}.s-blanc~#tv .milieu{left:66%;top:36%;animation:arrive .7s 30.4s both}
+.s-renard~#tv .milieu{top:48%;animation:arrive .7s 15.8s both}.s-detective~#tv .milieu{top:48%;animation:arrive .7s 11.4s both}.s-trappeur~#tv .milieu{left:50%;top:48%;animation:arrive .7s 11.3s both}.s-assassin~#tv .milieu{top:36%;animation:arrive .7s 10s both}.s-louvoyant~#tv .milieu{left:66%;top:36%;animation:arrive .7s 18s both}.s-hurleur~#tv .milieu{left:66%;top:36%;animation:arrive .7s 24s both}.s-blanc~#tv .milieu{left:66%;top:36%;animation:arrive .7s 30.4s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */
 .s-sorciere~#tv .milieu{top:34%;animation:arrive .7s 7.300s both}
 .s-garde~#tv #recit,.s-cupidon~#tv #recit{bottom:.6rem;height:auto}.s-garde~#tv .milieu{right:62%;top:36%;animation:arrive .7s 8.500s both}.s-cupidon~#tv .milieu{top:36%;animation:arrive .7s 14.100s both}
