@@ -53,7 +53,7 @@
     // l'assassin : les toits, de la droite vers la gauche, en passant devant la lune. "faite" : le bord des toits où il court ; "loin" : le toit d'en face ; "lune" : le haut du saut
     assassin: {
       tv: { h: 17, k: .62, nuit: [52, 42, .9, .9], faite: [[104, 23.6], [96, 21], [89.4, 18.6]], guet: [80.6, 36.8], bord: [77.2, 35.9], lune: 24.6, loin: [30.6, 42.6], fuite: [[27, 44], [23.4, 52]], gros: [1.7, 80, 34], chute: [73.4, 88.4], sort: [[50, 91], [20, 95], [-9, 97]] },
-      tel: { h: 11.4, k: .72, nuit: [52, 40, 1.6, .7], faite: [[112, 25], [100, 28.8], [91.6, 33.4]], guet: [85.6, 33], bord: [80.9, 32.7], lune: 17.4, loin: [24.6, 34.4], fuite: [[15, 36], [8, 42]], gros: [1.5, 80, 34], chute: [77, 90.4], sort: [[96, 90.8], [120, 91]] }
+      tel: { h: 11.4, k: .72, nuit: [52, 40, 1.6, .7], faite: [[112, 25], [100, 28.8], [91.6, 33.4]], guet: [85.6, 33], bord: [80.9, 32.7], lune: 25.8, loin: [24.6, 34.4], fuite: [[15, 36], [8, 42]], gros: [1.5, 80, 34], chute: [77, 90.4], sort: [[96, 90.8], [120, 91]] }
     },
     // le prêtre : la porte d'une maison. "puits", "banc" : ce qu'il bénit ; "chat" : celui du village, où il est assis et par où il s'en va
     pretre: {
@@ -73,7 +73,7 @@
     // le corbeau : le ciel
     corbeau: {
       tv: { h: 15, nuit: [54, 40, .8, .8], vol: [[108, 32, .5], [80, 27, .58], [51, 24, .66], [35, 10, .78], [26, -12, .9]], lune: 2, plume: [53, 86.6], large: 3, arrive: [92, 26, .7], toit: [77.6, 36.8, .72], gros: [1.8, 77, 44], repart: [[62, 24, .8], [44, -10, .95]] },
-      tel: { h: 12, nuit: [56, 40, 1.5, .6], vol: [[118, 25, .55], [84, 19, .6], [51, 15, .66], [30, 6, .8], [16, -6, .95]], lune: 2, plume: [75, 87.4], large: 6, arrive: [104, 24, .75], toit: [82, 33, .82], gros: [1.6, 82, 30], repart: [[60, 22, .9], [30, -6, 1.05]] }
+      tel: { h: 12, nuit: [56, 40, 1.5, .6], vol: [[118, 36, .55], [84, 30.5, .62], [51, 28.4, .72], [20, 30.6, .86], [-22, 27, 1]], lune: 2, plume: [75, 87.4], large: 6, arrive: [104, 24, .75], toit: [82, 33, .82], gros: [1.6, 82, 30], repart: [[56, 30, .9], [14, 29.4, .98], [-22, 26, 1.05]] }
     },
     // le joueur de flûte : le chemin du moulin. "eau" : d'où sort la corde ; "corde" : sa longueur
     flute: {
