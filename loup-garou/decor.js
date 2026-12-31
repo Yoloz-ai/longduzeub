@@ -86,7 +86,7 @@
   };
   // Les autres rôles ont leurs scènes dans scenes.js, chargé avant ce fichier : il leur prête ses outils.
   var ROLES = window.VillageRoles || { planches: {}, scenes: {} }, autre; for (autre in ROLES.planches) ACTEURS[autre] = ROLES.planches[autre];
-  function outils() { return { L: L, H: H, plan: plan, calme: calme, boite: boite, image: image, bouger: bouger, duree: duree, taille: taille, poser: poser, fond: fond, contourner: contourner, plateau: plateau, acteur: acteur, voir: voir, anime: anime, gerbe: gerbe, camera: camera, secousse: secousse, dessin: dessin, trace: trace, ouvertures: ouvertures, menage: menage, porteTel: PORTE_TEL, vitres: VITRES, son: function (x) { if (toquerFort) toquerFort(x); } }; }
+  function outils() { return { L: L, H: H, plan: plan, calme: calme, boite: boite, image: image, bouger: bouger, duree: duree, taille: taille, poser: poser, fond: fond, contourner: contourner, plateau: plateau, acteur: acteur, voir: voir, anime: anime, gerbe: gerbe, camera: camera, secousse: secousse, dessin: dessin, trace: trace, ouvertures: ouvertures, menage: menage, porteTel: PORTE_TEL, vitres: VITRES[plan], fixe: function (n) { return ombres.querySelector(".vie-nuit>.p-" + n); }, son: function (x) { if (toquerFort) toquerFort(x); } }; }
   // Sa ronde : il entre par "entre", s'arrête à "milieu", éclaire la porte ("porte", toujours la même, elle ne dit rien de son choix), puis prend son poste.
   var RONDE = {
     tv: { h: 18.5, nuit: [52, 84, .5, .55], entre: [105, 93], milieu: [72, 91], porte: [36.5, 82.5], poste: [52, 90] },

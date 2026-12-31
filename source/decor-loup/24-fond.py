@@ -23,6 +23,10 @@ for nom, (l, h, fond, formes) in FORMES.items():
     for f in formes: d.polygon([(x * l / 50, y * h / 50) for x, y in f], fill=0)
     m = m.resize((l, h), Image.LANCZOS); i = Image.new("LA", (l, h), 0); i.putalpha(m); i.save(os.path.join(V, "masque-%s.png" % nom), optimize=True)
     b = Image.open(os.path.join(R, fond)).convert("RGB").resize((l, h)); vues.append(Image.composite(b, Image.blend(b, Image.new("RGB", (l, h), (0, 255, 140)), .55), m))
+# Le puits seul (et le hibou sur son toit), pour qui en fait le tour de tout près au téléphone.
+l, h, fond, formes = FORMES["tel"]; m = Image.new("L", (l * 2, h * 2), 255); d = ImageDraw.Draw(m)
+for f in formes[1:5]: d.polygon([(x * l / 50, y * h / 50) for x, y in f], fill=0)
+d.ellipse([49.2 * l / 50, 74.2 * h / 50, 52.8 * l / 50, 76.9 * h / 50], fill=0); m = m.resize((l, h), Image.LANCZOS); i = Image.new("LA", (l, h), 0); i.putalpha(m); i.save(os.path.join(V, "masque-puits-tel.png"), optimize=True)
 # La nuit teinte les villageois : bleu violet, moins de lumière (mais pas trop : trop sombres, ils avaient l'air de loups noirs), un bord de lune à droite ne se voit pas à cette taille.
 for n in ("fermier", "boulangere", "porteuse"):
     a = np.asarray(Image.open(os.path.join(V, n + ".png")).convert("RGBA")).astype(float); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = (a[..., :3] * .62 + g * .38) * (.68, .61, .76) + (10, 8, 24)
