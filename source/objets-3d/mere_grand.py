@@ -40,8 +40,8 @@ def monte():
         for q in (1, -1): sph(.085, (q * .085, 0, 0), ro, (1.15, .5, .8)); tube([(q * .02, 0, -.02), (q * .06, -.02, -.1), (q * .1, -.01, -.16)], .024, ro)
         sph(.04, (0, -.03, 0), ro); X['pompon'] = g0((0, 0, 0), (.24, -.5, .06), 1, O[k:]); X['pompon'].rotation_mode = 'XYZ'; X['charlotte'] = g0((R(-10), R(9), 0), (.02, .03, .575), .5, O[n:])
         n = len(O); ors = A.BR()   # les lunettes, et un peu de rose aux joues
-        for q in (1, -1): tor(.128, .0145, (q * .178, -.44, .43), ors, (R(66), 0, q * R(24))); tube([(q * .3, -.385, .44), (q * .42, -.25, .45), (q * .47, -.1, .43)], .012, ors)
-        tube([(-.058, -.5, .445), (0, -.53, .475), (.058, -.5, .445)], .0145, ors); X['lunettes'] = g0((0, R(9), 0), (.0, -.02, -.035), 1, O[n:])
+        for q in (1, -1): tor(.118, .0145, (q * .215, -.455, .515), ors, (R(66), 0, q * R(22))); tube([(q * .325, -.405, .53), (q * .45, -.24, .5), (q * .5, -.05, .45)], .012, ors)
+        tube([(-.105, -.5, .5), (-.055, -.53, .455), (0, -.54, .438), (.055, -.53, .455), (.105, -.5, .5)], .0145, ors); X['lunettes'] = g0((0, R(4), 0), (0, 0, 0), 1, O[n:])   # le pont est posé sur le museau, les verres passent de chaque côté
         sph(.14, (0, -.49, .19), A.mat('#4a0f1a', .45), (.98, 1.2, .5)); X['fond'] = O[-1]; sph(.15, (0, -.5, .15), A.mat('#d9b48c', .55), (.95, 1.2, .32)); X['machoire'] = O[-1]
         me = bpy.data.meshes.new('langue'); me.from_pydata([(0, 0, 0)] * (RA * RB), [], [(i * RB + j, i * RB + (j + 1) % RB, (i + 1) * RB + (j + 1) % RB, (i + 1) * RB + j) for i in range(RA - 1) for j in range(RB)]); me.materials.append(A.mat('#e0506a', .3, 0, .4))
         for p in me.polygons: p.use_smooth = True

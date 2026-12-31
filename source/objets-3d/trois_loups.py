@@ -99,7 +99,7 @@ def monte_hurleur():
         return e
     B.cone = cone
     loup('#35508a', '#4a68a0', '#b9c8ea', '#ffe08a', -1, gueule=True, crocs=0, mechant=.3, plus=plus); B.cagoule = c0; B.cone = k0
-    for c, o in zip((1, -1), X['clos']): o.data.materials.clear(); o.data.materials.append(T.base_mat('#0b0b12', .9)); o.data.bevel_depth *= 1.25; o.location += Vector((-.39 * c, .78, -.5)) * .024   # les paupières touchent la peau
+    for c, o in zip((1, -1), X['clos']): o.data.materials.clear(); o.data.materials.append(T.base_mat('#0b0b12', .9)); o.data.bevel_depth = .019   # les paupières touchent la peau
     g = X['museau'][0]; X['truffe'] = g.children[2]
     for o in g.children:
         if o != X['truffe']: o.hide_render = True
@@ -107,11 +107,14 @@ def pose_hurleur(T_):
     V = X['V']; t = T_ * DUREE; a = 2 * pi * T_; elan = lambda d, v, m: math.exp(-(t - d) * m) * sin((t - d) * v) if t > d else 0   # ce qui balance encore après un geste
     h = cle(t, [(.3, 0), (1.4, 1), (5.8, 1), (6.95, 0)]); souffle = cle(t, [(1.25, 0), (1.95, 1), (2.08, 1), (2.26, 0)]); cri = cle(t, [(2.08, 0), (2.32, 1), (5.0, 1), (5.6, 0)]); cri += .13 * elan(2.26, 13, 5) * cri
     gueule = cle(t, [(2.08, 0), (2.32, 1.04), (2.9, 1), (3.45, .76), (4.05, .98), (4.65, .7), (4.95, .72), (5.5, 0)]) + .1 * elan(2.26, 13, 5) * cri; leve = cle(t, [(2.3, 0), (3.5, 1), (4.3, .55), (4.9, .9), (5.4, 0)])   # la gueule module le cri, la tête monte vers la lune
-    profil = cle(t, [(1.2, 0), (2.1, 1), (5.2, 1), (6.2, 0)]); ferme = cle(t, [(1.5, 0), (1.85, 1), (5.2, 1), (5.6, 0)]); clin = cle(t, [(7.05, 0), (7.12, 1), (7.19, 0)]); vib = cri * sin(t * 31) * .5; onde = cri * sin((t - 2.26) * 3.6)
+    profil = cle(t, [(1.2, 0), (2.1, 1), (5.2, 1), (6.2, 0)]); ferme = cle(t, [(1.15, 0), (1.45, 1), (5.95, 1), (6.3, 0)]); clin = cle(t, [(7.05, 0), (7.12, 1), (7.19, 0)]); vib = cri * sin(t * 31) * .5; onde = cri * sin((t - 2.26) * 3.6)
     s = 1 + .008 * sin(4 * a) * (1 - cri); X['tout'].scale = (s + .07 * souffle - .025 * cri, s + .07 * souffle - .025 * cri, 2 - s - .09 * souffle + .015 * cri + .03 * leve + .008 * onde); X['tout'].rotation_euler = (0, R(3.5) * souffle - R(4) * cri - R(1.2) * onde, R(2) * sin(a) - R(7) * profil)
     k = 1 + .03 * sin(pi * h) + .05 * souffle + .07 * cri; X['tete'].scale = (k, k, k); X['tete'].rotation_euler = (R(4) * sin(pi * min(1, h * 1.02)) * (1 - profil) + R(19) * souffle - R(21) * cri - R(12) * leve + R(2) * onde + R(.6) * vib, R(2) * elan(6.0, 9, 3) + R(3) * onde, R(-20) - R(48) * profil + R(3) * sin(a) * (1 - profil))
     o = max(0, gueule) * h; ph = R(13) * o + R(1) * vib; pb = R(46) * o + R(3) * onde + R(1.6) * vib
-    som, faces, cou = V.maillage(*V.tete(h, profil * h, o, ph, pb, X['tete'].rotation_euler[0], onde + .6 * vib)); me = X['peau'].data; me.clear_geometry(); me.vertices.add(len(som)); me.vertices.foreach_set('co', som.ravel()); me.loops.add(faces.size); me.loops.foreach_set('vertex_index', faces.ravel().astype('i4')); me.polygons.add(len(faces)); me.polygons.foreach_set('loop_start', range(0, faces.size, 4)); me.update(calc_edges=True)
+    champ = V.tete(h, profil * h, o, ph, pb, X['tete'].rotation_euler[0], onde + .6 * vib); som, faces, cou = V.maillage(*champ)
+    for c, o_ in zip((1, -1), X['clos']):   # les yeux fermés : un trait courbe posé sur la peau, pas devant
+        for j, q in enumerate(o_.data.splines[0].bezier_points): u = j / 4; q.co = V.poser_dessus(champ[0], c * R(24 + 30 * u), .435 - .05 * sin(pi * u) + .015 * u, .004); q.radius = .55 + .6 * sin(pi * u)
+        o_.data.update_tag(); me = X['peau'].data; me.clear_geometry(); me.vertices.add(len(som)); me.vertices.foreach_set('co', som.ravel()); me.loops.add(faces.size); me.loops.foreach_set('vertex_index', faces.ravel().astype('i4')); me.polygons.add(len(faces)); me.polygons.foreach_set('loop_start', range(0, faces.size, 4)); me.update(calc_edges=True)
     q = me.color_attributes.new('teinte', 'FLOAT_COLOR', 'POINT'); import numpy as np; q.data.foreach_set('color', cou.ravel()); me.polygons.foreach_set('use_smooth', [True] * len(faces)); me.update()
     p = V.replacer((0, -.75 - .2 * o, .36 + .005 * o), V.HAUT, ph); X['museau'][0].rotation_euler = (0, 0, 0); X['truffe'].location = Vector(p) - X['museau'][0].location; l = .3 + .43 * o; cy, cz, rx, ry, rz = (u + (v - u) * o for u, v in ((-.5, -.6), (.31, .3), (.216, .185), (.243, .39), (.09, .115)))
     for o_ in X['or']: o_.hide_render = h > .985

@@ -25,7 +25,7 @@ def tete(h, g, o, pli_haut, pli_bas, incl=0, onde=0):   # incl : la tête est pe
     trou = (np.sqrt((x / .4) ** 2 + ((np.maximum(z, -.15) + .15) / .27) ** 2) - 1) * .27; trou = inter(inter(trou, y, .05), bord - z, .06)
     d = inter(capuche, -trou, .03); d = inter(d, -.47 - z, .05); d = union(d, np.sqrt(trou ** 2 + capuche ** 2) - .036, .03) if h < .999 else d
     joue = inter(ellipse(G, (0, -.115, -.03), mel((.462, .478, .475), (.41, .45, .44), g)), z - bord, .07); bleu = union(d, joue, .07); bleu = union(bleu, inter(capuche + .015, z - bord, .05), .03)   # rien ne reste ouvert derrière l'ourlet qui monte
-    for c in (1, -1): bleu = union(bleu, ellipse(G, (c * .142, -.262, .41), (.14, .115, .088)), .07)   # les arcades : les yeux sont posés dessus
+    for c in (1, -1): bleu = union(bleu, ellipse(G, (c * .142, -.262, .41), mel((.14, .115, .088), (.15, .125, .1), g)), .07 + .07 * g)   # les arcades : les yeux sont posés dessus
     cou = bleu
     if g > .01:   # le cou s'allonge et couvre le collier, avec un bas en mèches ; la gorge se tend de la mâchoire au poitrail
         PV = (0, 0, -.36); q = pencher(G, PV, incl); aq = np.arctan2(q[..., 0], -q[..., 1]); cou = boudin(q, pencher(np.float32((0, -.05, -.08)), PV, incl), (0, .0, -.6), .2 + .13 * g, .16 + .115 * g)
@@ -37,7 +37,7 @@ def tete(h, g, o, pli_haut, pli_bas, incl=0, onde=0):   # incl : la tête est pe
     m = pencher(G, HAUT, pli_haut); blanc = ellipse(m, mel((0, -.5, .31), (0, -.6, .3), o), mel((.216, .243, .09), (.185, .39, .115), o)); pont = ellipse(m, mel((0, -.46, .38), (0, -.52, .39), o), mel((.158, .248, .083), (.15, .39, .1), o))
     # la mâchoire pousse une fois le pelage arrivé en haut
     j = max(0, min(1, (h - .55) / .4)); j = j * j * (3 - 2 * j)
-    corps = union(bleu, pont, .05)
+    corps = union(bleu, pont, .05 + .08 * g)
     if j > .01:
         b = pencher(G, BAS, -pli_bas); l = .3 + .43 * o; mach = boudin(b * np.float32((.62 + .2 * o, 1, 1)), (0, -.26, .05), (0, -.28 - l * j, .15 - .025 * o), .02 + .13 * j, .012 + .073 * j); gorge = boudin(b, (0, -.2, -.02), (0, -.28 - l * .6, .05), .04 + .19 * j + .012 * onde, .02 + .1 * j); corps = union(corps, gorge, .09)
         clair = union(blanc, mach, .025 + .05 * o)
@@ -62,6 +62,11 @@ def tete(h, g, o, pli_haut, pli_bas, incl=0, onde=0):   # incl : la tête est pe
         reste = np.minimum(peau, chair); lan = w(langue, reste); cerne = f(.022 - np.abs(langue - reste), .02)[..., None] * (1 - lan) * ouv
         fond = CHAIR * (.35 + .65 * np.clip(-(y + .3) / .4, 0, 1))[..., None]; col = col + (fond - col) * dedans; col = col + (NOIR - col) * np.clip(levre + cerne, 0, 1); rose = LANGUE * (1 - .5 * np.exp(-(x / .02) ** 2) - .35 * np.clip((y + .62) / .25, 0, 1))[..., None]; col = col + (rose - col) * lan; mat = np.maximum(mat, np.maximum(np.maximum(dedans, levre), lan))
     return tout, np.concatenate([col, mat], -1).astype(np.float32)
+
+def poser_dessus(F, az, z, plus=0):   # le point de la peau qu'on touche en venant de dehors, à l'angle az et à la hauteur z : ce qu'on y pose suit vraiment la peau
+    r = np.arange(.95, .1, -.006); p = np.stack([np.sin(az) * r, -np.cos(az) * r, np.full(r.shape, z)], 1); i = np.clip(((p - np.float32(X0)) / PAS), 0, np.array(F.shape) - 2); a = i.astype(int); f = i - a; v = 0
+    for k in range(8): b = np.array((k & 1, k >> 1 & 1, k >> 2)); v = v + F[tuple((a + b).T)] * np.prod(np.where(b, f, 1 - f), 1)
+    n = int(np.argmax(v < 0)); q = r[n] + plus; return (float(np.sin(az) * q), float(-np.cos(az) * q), float(z))
 
 def maillage(F, C):   # la surface où F = 0 (« surface nets ») : sommets, faces, couleurs
     S = F < 0; n = np.array(F.shape); K = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]; coin = lambda A, k: A[k[0]:n[0] - 1 + k[0], k[1]:n[1] - 1 + k[1], k[2]:n[2] - 1 + k[2]]
