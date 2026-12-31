@@ -19,7 +19,9 @@ const Moteur = (() => {
   // Rôles appelés la nuit, un par un. "vision" suit ceux qui apprennent quelque chose.
   const APPELS = ["garde", "trappeur", "voyante", "vision", "louvoyant", "vision", "renard", "vision", "detective", "vision", "loups", "colere", "noir", "grand", "blanc", "hurleur", "sorciere", "pretre", "assassin", "pyromane", "dictateur", "corbeau", "flute"];
   const SEULS = [...new Set(APPELS)].filter(x => !["vision", "loups", "colere"].includes(x));
-  const DE_JOUR = ["cartes", "aube", "capitaine", "elu", "corbeau_jour", "peur", "coup", "evenement", "parole", "debat", "vote", "verdict", "chasseur", "tir", "succession", "fin"];
+  const DE_JOUR = ["cartes", "aube", "capitaine", "elu", "corbeau_jour", "peur", "coup", "evenement", "parole", "debat", "vote", "verdict", "chasseur", "tir", "succession", "ours", "chevalier", "juge", "idiot", "bouc", "ange", "mercenaire", "fin"];
+  // Les scènes de jour et de victoire (scenes.js) : une étape sans personne à faire jouer, le temps que le village regarde. [version normale, version drôle], en millisecondes depuis le début de la phrase.
+  const JOUES = { ours: [11000, 11300], chevalier: [11000, 14300], juge: [7000, 9800], idiot: [7200, 9000], bouc: [9500, 12700], ange: [7800, 12200], mercenaire: [7900, 11000] };
 
   // Les mots que les morts peuvent souffler au village : assez vagues pour qu'on se dispute dessus.
   const SIGNES = ["Miroir", "Fleur", "Couteau", "Rire", "Silence", "Gauche", "Droite", "Lune", "Soleil", "Mensonge", "Ami", "Faim", "Chaussure", "Fenêtre", "Rouge", "Bleu", "Voisin", "Secret", "Main", "Regard", "Feu", "Eau", "Porte", "Chanson", "Hier", "Trop calme", "Trop bavard", "Lunettes", "Cheveux", "Dernier", "Premier", "Peur", "Pain", "Cloche", "Ombre", "Promesse", "Chat", "Pluie", "Deux", "Personne"];
@@ -120,11 +122,19 @@ const Moteur = (() => {
     return true;
   }
 
+  // Ouvre une scène à regarder. La version tirée au hasard est celle de decor.js (variante) : elle vient de l'heure de l'étape.
+  function jouer(G, nom, t, narr = [], data = {}) {
+    ouvrir(G, nom, t, narr, data); const E = G.etape, k = E.narr.at(-1), dit = narr.length ? E.debut - ((DUREES[k] ?? 0) + .35) * 1000 : E.debut;
+    E.fin = Math.max(E.debut + 1500, dit + JOUES[nom][Math.floor(E.debut / 7) % 2 === 0 ? 1 : 0] + 900); return true;
+  }
+
   function suivante(G, t) {
     for (;;) {
       const nom = G.file.shift();
       if (!nom) throw new Error("file vide");
       if (nom === "crepuscule") { crepuscule(G); continue; }
+      if (nom.startsWith("scene:")) { const [, n, x] = nom.split(":"); return jouer(G, n, t, x ? [x] : [], n === "ours" ? { ours: x === "ours_grogne" } : {}); }
+      if (nom === "vainqueur") return terminer(G, G.vainqueur, t);
       if (nom === "bilan") { const v = vainqueur(G); if (v) return terminer(G, v, t); continue; }
       if (nom.startsWith("chasseur:") || nom.startsWith("succession:")) {
         const [e, id] = nom.split(":"); G.aAgir = id;
@@ -182,7 +192,10 @@ const Moteur = (() => {
         if (reste === 3 && G.ordre.length > 4) avant.push("trois"); else if (!G.moitie && G.ordre.length > 6 && reste <= G.ordre.length / 2) { G.moitie = 1; avant.push("moitie"); }
         return ouvrir(G, nom, t, [...avant, variante("debat", 4)]);
       }
-      case "vote": { const bis = G.voteBis; G.voteBis = 0; return ouvrir(G, nom, t, [bis ? "juge" : variante("vote", 2)], { bis: !!bis }); }
+      case "vote": {
+        if (G.voteBis === 1) { G.voteBis = 2; G.file.unshift("vote"); return jouer(G, "juge", t, ["juge"]); }   // le juge tape du marteau, puis tout le monde revote
+        const bis = G.voteBis; G.voteBis = 0; return ouvrir(G, nom, t, [variante("vote", 2)], { bis: !!bis });
+      }
       case "verdict": return verdict(G, t);
       default: return ouvrir(G, nom, t, [nom]);
     }
@@ -239,11 +252,13 @@ const Moteur = (() => {
     if (!tous) noter(G, "calme");
     if (morts.length > n) narr.push("chagrin");
     const ours = G.pouvoirs && avec(G, "ours")[0];
-    if (ours) narr.push(voisins(G, ours).some(id => estLoup(G, id)) ? "ours_grogne" : "ours_calme");
-    const grogne = ours ? narr.at(-1) === "ours_grogne" : null, signes = Object.values(N.signes ?? {}), signe = signes.length ? hasard(signes) : null;
+    // Après l'annonce des morts : le chevalier et son épée (si les rôles se montrent), puis l'ours qui flaire ses voisins. L'ours ne vient pas quand la partie est déjà gagnée.
+    if (ours && !(vainqueur(G) && !tait)) G.file.unshift("scene:ours:" + (voisins(G, ours).some(id => estLoup(G, id)) ? "ours_grogne" : "ours_calme"));
+    if (G.options.reveler && morts.some(m => m.cause === "rouille")) G.file.unshift("scene:chevalier");
+    const signes = Object.values(N.signes ?? {}), signe = signes.length ? hasard(signes) : null;
     if (signe) { narr.push("signe"); noter(G, "signe", [], signe); }
     if (tait && !morts.length && narr.length === 1) { G.avant = [...(G.avant ?? []), ...narr]; return suivante(G, t); }
-    return ouvrir(G, "aube", t, narr, { morts, tait, ours: grogne, signe }, (morts.length ? 6 : 3) + (signe ? 4 : 0));
+    return ouvrir(G, "aube", t, narr, { morts, tait, signe }, (morts.length ? 6 : 3) + (signe ? 4 : 0));
   }
 
   function compter(G, choix, avecCorbeau) {
@@ -271,10 +286,10 @@ const Moteur = (() => {
     const brume = G.evenement === "brouillard", data = { voix, choix: brume ? {} : choix, blancs: Object.values(choix).filter(x => !x).length, brume, morts: [] };
     const parier = id => { for (const [f, x] of Object.entries(G.paris ?? {})) if (id && x === id) G.fantomes[f] = (G.fantomes[f] ?? 0) + 1; G.paris = {}; };
     const bouc = tete.length > 1 && G.pouvoirs && avec(G, "bouc")[0];
-    if (bouc) { data.id = bouc; parier(bouc); data.morts = avecSuites(G, l => tuer(G, bouc, "bouc", l)); return ouvrir(G, "verdict", t, ["bouc", ...(data.morts.length > 1 ? ["chagrin"] : [])], data, 7); }
+    if (bouc) { data.id = bouc; parier(bouc); data.morts = avecSuites(G, l => tuer(G, bouc, "bouc", l)); G.file.unshift("scene:bouc"); return ouvrir(G, "verdict", t, ["bouc", ...(data.morts.length > 1 ? ["chagrin"] : [])], data, 7); }
     if (tete.length !== 1) { parier(null); noter(G, "egalite"); return ouvrir(G, "verdict", t, [hasard(["egalite", "egalite2"])], data, 6); }
     const id = data.id = tete[0];
-    if (role(G, id) === "idiot" && !G.idiot && G.pouvoirs) { G.idiot = 1; data.gracie = true; parier(null); noter(G, "gracie", id); return ouvrir(G, "verdict", t, ["idiot"], data, 6); }
+    if (role(G, id) === "idiot" && !G.idiot && G.pouvoirs) { G.idiot = 1; data.gracie = true; parier(null); noter(G, "gracie", id); G.file.unshift("scene:idiot"); return ouvrir(G, "verdict", t, ["idiot"], data, 6); }
     if (role(G, id) === "ancien") G.pouvoirs = 0;
     const pour = Object.entries(choix).filter(([de]) => de !== id).map(([, x]) => x), unanime = !G.options.collectif && pour.length > 3 && pour.every(x => x === id), loup = estLoup(G, id);
     parier(id); noter(G, "vote", id, voix[id]); G.serie = loup ? Math.max(0, G.serie ?? 0) + 1 : Math.min(0, G.serie ?? 0) - 1;
@@ -312,8 +327,10 @@ const Moteur = (() => {
     return G.ordre.filter(id => camp(G, id) === v && !(coupleMixte(G) && G.amoureux.includes(id)));
   }
   function terminer(G, v, t) {
+    // L'ange et le mercenaire ont leur scène de victoire, puis vient l'écran de fin.
+    if (JOUES[v] && !G.salue) { G.salue = 1; G.vainqueur = v; G.file = ["vainqueur"]; return jouer(G, v, t, ["gagne_" + v]); }
     G.vainqueur = v; noter(G, "fin", [], v); G.gagnants = gagnants(G, v); G.file = [];
-    ouvrir(G, "fin", t, ["gagne_" + v], {});
+    ouvrir(G, "fin", t, G.salue ? [] : ["gagne_" + v], {});
     G.etape.fin = null;
     return true;
   }
@@ -470,7 +487,7 @@ const Moteur = (() => {
     E.acteurs = E.acteurs.filter(encore); E.valides = E.valides.filter(encore);
     for (const k of Object.keys(E.choix)) if (!encore(k)) delete E.choix[k];
     if (E.acteurs.length && (APPELS.includes(E.nom) || ["cupidon", "sauvage"].includes(E.nom)) && !["vision", "noir", "sorciere", "pyromane"].includes(E.nom) && cibles(G, E.acteurs[0]).length < (["cupidon", "detective"].includes(E.nom) ? 2 : 1)) { conclure(G, t); return true; }
-    if (E.fin === null || E.acteurs.length) { if (E.valides.length >= E.acteurs.length && !["aube", "verdict", "nuit", "tir", "elu", "corbeau_jour", "peur", "coup", "evenement"].includes(E.nom)) conclure(G, t); }
+    if (E.fin === null || E.acteurs.length) { if (E.valides.length >= E.acteurs.length && !["aube", "verdict", "nuit", "tir", "elu", "corbeau_jour", "peur", "coup", "evenement", ...Object.keys(JOUES)].includes(E.nom)) conclure(G, t); }
     return true;
   }
 
@@ -486,7 +503,7 @@ const Moteur = (() => {
       capitaine: G.capitaine, peur: ["vote", "debat"].includes(E.nom) ? G.nuit.peur ?? null : null, corbeau: E.nom === "vote" || E.nom === "debat" ? G.corbeau : null, idiot: !!G.idiot, pouvoirs: !!G.pouvoirs,
       composition: G.ordre.map(id => G.joueurs[id].role).sort(), journal: G.journal,
       evenement: G.evenement ?? null, bruit: G.bruit ?? null, ...(fin ? { recit: G.recit ?? [], fantomes: G.fantomes ?? {} } : {}),
-      vainqueur: G.vainqueur, gagnants: G.gagnants ?? null, amoureux: fin ? G.amoureux : null,
+      vainqueur: fin ? G.vainqueur : null, gagnants: G.gagnants ?? null, amoureux: fin ? G.amoureux : null,
     };
   }
 
@@ -529,6 +546,6 @@ const Moteur = (() => {
   }
   const cimetiere = G => ({ membres: G.ordre.filter(id => !G.joueurs[id].vivant), roles: Object.fromEntries(G.ordre.map(id => [id, G.infectes.includes(id) ? "loup" : role(G, id)])) });
 
-  return { nouvelle, action, tic, passer, pauser, partir, publique, privee, meute, cimetiere, cibles, demande, vivants, estLoup, camp, BRUITS };
+  return { nouvelle, action, tic, passer, pauser, partir, publique, privee, meute, cimetiere, cibles, demande, vivants, estLoup, camp, BRUITS, JOUES };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

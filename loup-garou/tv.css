@@ -13,9 +13,9 @@ body{background:#0d111e}
 #ciel .jour,#ciel .sang{transition:opacity 4s cubic-bezier(.37,0,.63,1)}#ciel .halo{transition:opacity 4s 1.4s cubic-bezier(.37,0,.63,1)}
 .jour #ciel .jour,.sang #ciel .sang{opacity:1;transition:opacity 4.4s 1.4s cubic-bezier(.37,0,.63,1)}.jour #ciel .jour.halo,.sang #ciel .sang.halo{transition:opacity 3.6s cubic-bezier(.37,0,.63,1)}
 #ciel .soir{background:linear-gradient(to bottom,rgba(91,31,90,.62),rgba(232,102,47,.5) 48%,rgba(122,47,58,.6))}
-.jour #ciel.s-vote .soir,.jour #ciel.s-verdict .soir{opacity:1}
+.jour #ciel.s-vote .soir,.jour #ciel.s-verdict .soir,.jour #ciel.s-juge .soir,.jour #ciel.s-idiot .soir,.jour #ciel.s-bouc .soir,.jour #ciel.s-mercenaire .soir{opacity:1}
 #ciel .aurore{background:linear-gradient(to bottom,rgba(255,154,92,0) 15%,rgba(255,176,102,.95) 50%,rgba(255,122,92,.5) 72%,rgba(255,154,92,0))}
-.jour #ciel.s-aube .aurore{opacity:.75}
+.jour #ciel.s-aube .aurore,.jour #ciel.s-ours .aurore,.jour #ciel.s-chevalier .aurore{opacity:.75}
 #ciel .brume{left:-20%;right:-20%;top:60%;bottom:-6%;background:radial-gradient(ellipse at 25% 70%,rgba(207,198,255,.34),rgba(207,198,255,0) 38%),radial-gradient(ellipse at 72% 80%,rgba(207,198,255,.3),rgba(207,198,255,0) 42%);opacity:1;animation:brume 26s ease-in-out infinite alternate}
 .jour #ciel .brume{opacity:0}
 @keyframes brume{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
@@ -100,7 +100,8 @@ body{background:#0d111e}
 .s-grand~#tv #recit{bottom:.6rem;height:auto}.s-grand~#tv .milieu{right:66%;top:36%;animation:arrive .7s 20.6s both}
 /* Le loup devin, le hurleur, le loup blanc : à gauche ou au milieu, leur carte se pose à droite quand ils ont fini. */
 .s-louvoyant~#tv #recit,.s-hurleur~#tv #recit,.s-blanc~#tv #recit{bottom:.6rem;height:auto}/* Ils jouent au premier plan : la phrase monte sous le titre. L'assassin et le corbeau sont sur les toits : elle reste en bas. */
-.s-renard~#tv #recit,.s-detective~#tv #recit,.s-trappeur~#tv #recit,.s-pretre~#tv #recit,.s-pyromane~#tv #recit,.s-dictateur~#tv #recit,.s-flute~#tv #recit,.s-sauvage~#tv #recit,.s-chien~#tv #recit{top:12rem;bottom:auto;height:auto}
+.s-ours~#tv #recit,.s-chevalier~#tv #recit,.s-juge~#tv #recit,.s-idiot~#tv #recit,.s-bouc~#tv #recit,.s-ange~#tv #recit,.s-mercenaire~#tv #recit,.s-renard~#tv #recit,.s-detective~#tv #recit,.s-trappeur~#tv #recit,.s-pretre~#tv #recit,.s-pyromane~#tv #recit,.s-dictateur~#tv #recit,.s-flute~#tv #recit,.s-sauvage~#tv #recit,.s-chien~#tv #recit{top:12rem;bottom:auto;height:auto}
+.milieu.scene{top:42%}
 .s-assassin~#tv #recit,.s-corbeau~#tv #recit{bottom:.6rem;height:auto}
 .s-renard~#tv .milieu{top:48%;animation:arrive .7s 15.7s both}.s-pretre~#tv .milieu{top:46%;animation:arrive .7s 14.3s both}.s-pyromane~#tv .milieu{top:46%;animation:arrive .7s 10.8s both}.s-dictateur~#tv .milieu{top:46%;animation:arrive .7s 13.9s both}.s-corbeau~#tv .milieu{top:36%;animation:arrive .7s 12.8s both}.s-flute~#tv .milieu{top:46%;animation:arrive .7s 14.9s both}.s-sauvage~#tv .milieu{top:46%;animation:arrive .7s 14.1s both}.s-chien~#tv .milieu{top:46%;animation:arrive .7s 13.4s both}.s-detective~#tv .milieu{top:48%;animation:arrive .7s 13.9s both}.s-trappeur~#tv .milieu{left:50%;top:48%;animation:arrive .7s 11.9s both}.s-assassin~#tv .milieu{top:36%;animation:arrive .7s 10s both}.s-louvoyant~#tv .milieu{left:66%;top:36%;animation:arrive .7s 18s both}.s-hurleur~#tv .milieu{left:66%;top:36%;animation:arrive .7s 24s both}.s-blanc~#tv .milieu{left:66%;top:36%;animation:arrive .7s 30.4s both}
 /* Le garde et Cupidon : la phrase en bas, la carte quand la scène est finie. */

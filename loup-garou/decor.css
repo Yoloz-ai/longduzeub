@@ -46,7 +46,7 @@
 /* Les appels de la nuit : la pénombre se resserre, les passants s'effacent, puis quelqu'un sort. Il toque à une porte ; les fioles se jouent par-dessus (Element.animate, sur les téléphones). */
 #ombres .sens,#ombres .au-sol{transition:opacity 1.4s}#ombres.secret [class*=p-nuit-] .sens,#ombres.secret [class*=p-nuit-] .au-sol{opacity:0}#ombres .fond{left:0;top:0;opacity:1}
 #ombres .appel{left:0;top:0;opacity:0;transition:opacity 1.2s ease-in-out}#ombres .la{opacity:1}#ombres .penombre,#ombres .sc{left:0;top:0;width:100%;height:100%;opacity:1}
-#ombres .p-sorciere{transition:opacity .35s}
+#ombres .p-sorciere-visage{transition:opacity .35s}
 #ombres .fiole{opacity:1;transition:opacity .3s}#ombres .geste .fiole{width:27%;height:21%;top:44%;animation:v-fiole 2.8s ease-in-out infinite}#ombres .geste .fiole-vie{left:-15%}#ombres .geste .fiole-mort{left:88%;animation-delay:-1.3s}
 #ombres .sc>.fiole{left:0;top:0}#ombres .eclat{left:-90%;top:-60%;width:280%;height:220%;opacity:.75;background:radial-gradient(closest-side,rgba(93,234,140,.6),rgba(93,234,140,0))}#ombres .fiole-mort .eclat{background:radial-gradient(closest-side,rgba(255,84,112,.6),rgba(255,84,112,0))}
 @keyframes v-fiole{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14%) rotate(4deg)}}

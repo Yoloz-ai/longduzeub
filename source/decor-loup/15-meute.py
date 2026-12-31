@@ -1,12 +1,12 @@
 # La meute : le corps, une planche de queues (5) et une de têtes (25), toutes dans le même cadre, plus le voile du corps.
-# python 15-meute.py DOSSIER_PLAT DOSSIER_VIE [noir|colere]   (images de source/objets-3d/meute.py ; « noir » : celles calculées avec COULEUR=noir, 30 têtes, sans transformation). Affiche les lignes TAILLE et LOUP à recopier dans loup-garou/decor.js.
+# python 15-meute.py DOSSIER_PLAT DOSSIER_VIE [noir|colere]   (images de source/objets-3d/meute.py ; « noir » : celles calculées avec COULEUR=noir, 30 têtes, sans transformation). Le hurleur garde le cadre qu'il avait avec son col : ses têtes et sa queue restent à leur place. Affiche les lignes TAILLE et LOUP à recopier dans loup-garou/decor.js.
 import sys, os
 import numpy as np
 from PIL import Image
 E, S = sys.argv[1] + "/meute-", sys.argv[2] + "/"; NOM = {"noir": "loup-noir", "colere": "loup-colere", "grand": "loup-grand", "devin": "loup-devin", "hurleur": "loup-hurleur", "blanc": "loup-blanc"}[sys.argv[3]] if len(sys.argv) > 3 else "meute"
 lire = lambda n: Image.open(E + n + ".png").convert("RGBA")
 serre = lambda i: i.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-c = lire("corps"); T = [lire("tete%d" % i) for i in range({"noir": 30, "colere": 41, "grand": 45, "devin": 34, "hurleur": 41, "blanc": 38}[sys.argv[3]] if len(sys.argv) > 3 else 25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
+c = lire("corps"); T = [lire("tete%d" % i) for i in range({"noir": 30, "colere": 41, "grand": 45, "devin": 34, "hurleur": 41, "blanc": 38}[sys.argv[3]] if len(sys.argv) > 3 else 25)]; Q = [lire("queue%d" % i) for i in range(5)]; b = {"loup-hurleur": (172, 356, 468, 699)}.get(NOM) or c.getbbox(); L, H = b[2] - b[0], b[3] - b[1]; R = 1.0; F = []
 serre(c.crop(b)).save(S + NOM + ".png", optimize=True); v = Image.new("RGBA", (L, H), (58, 8, 22, 255)); v.putalpha(c.crop(b).getchannel("A")); v.resize((L // 3, H // 3), Image.LANCZOS).save(S + "voile-" + NOM + ".png", optimize=True)
 for nom, G in (("tete", T), ("queue", Q)):
     q = [i.getbbox() for i in G]; q = (min(i[0] for i in q) - 2, max(0, min(i[1] for i in q) - 2), max(i[2] for i in q) + 2, max(i[3] for i in q) + 2); l, h = q[2] - q[0], q[3] - q[1]; z = .6 if NOM not in ("meute", "loup-noir") else 1; a, e = round(l * z), round(h * z); m = Image.new("RGBA", (a * 5, e * -(-len(G) // 5)))   # la colère a 41 têtes : réduites, pour rester sous 4096 pixels (vieilles TV)

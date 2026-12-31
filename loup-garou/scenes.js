@@ -19,7 +19,17 @@
     flute: { r: .857, x: .462, y: .978, t: .004, rangs: 4 },
     sauvage: { r: .949, x: .443, y: .975, t: .075, rangs: 4 },
     "hibou-village": { r: .986, x: .516, y: .960, t: .040, rangs: 2 },
-    "chien-loup": { r: .913, x: .482, y: .975, t: .029, rangs: 4 }
+    "chien-loup": { r: .913, x: .482, y: .975, t: .029, rangs: 4 },
+    // le jour et les victoires
+    chevalier: { r: .571, x: .489, y: .977, t: .006, rangs: 3 },
+    ours: { r: .758, x: .608, y: .972, t: .028, rangs: 3 },
+    montreur: { r: .733, x: .540, y: .972, t: .005, rangs: 3 },
+    juge: { r: .693, x: .533, y: .974, t: .037, rangs: 3 },
+    idiot: { r: .722, x: .529, y: .978, t: .048, rangs: 3 },
+    bouc: { r: .861, x: .494, y: .977, t: .042, rangs: 3 },
+    "mouton-village": { r: 1.075, x: .497, y: .959, t: .034, rangs: 1 },
+    ange: { r: 1.104, x: .470, y: .975, t: .084, rangs: 3 },
+    mercenaire: { r: .747, x: .495, y: .973, t: .005, rangs: 3 }
   };
   // Sur le téléphone, la barre « Ma carte » cache tout ce qui est sous 91,4 % : personne ne pose le pied plus bas.
   // Par où chacun arrive, et où il joue. h : sa taille tout devant, en % de la hauteur. nuit : le rond de lumière. Un 3e chiffre dans un point impose la taille (toits, gros plan).
@@ -32,8 +42,8 @@
     },
     // le détective : le bord droit
     detective: {
-      tv: { h: 17, nuit: [70, 84, .5, .55], entre: [[106, 95.5], [80.5, 93.5]], traces: [[75.6, 93.6], [68.4, 92.2]], ici: [73.4, 92.4], pres: [70, 94.4], gros: [2.3, 78, 96] },
-      tel: { h: 11.4, nuit: [74, 86, .9, .3], entre: [[118, 90.6], [99, 90.6]], traces: [[81.6, 90.6], [73.8, 88.8]], ici: [84, 90.2], pres: [79, 91], gros: [2.2, 100, 93] }
+      tv: { h: 17, nuit: [70, 84, .5, .55], entre: [[106, 95.5], [80.5, 93.5]], traces: [[75.6, 93.6], [68.4, 92.2]], ici: [73.4, 92.4], pres: [79.8, 95.2], gros: [2.3, 88, 96] },
+      tel: { h: 11.4, nuit: [74, 86, .9, .3], entre: [[118, 90.6], [99, 90.6]], traces: [[81.6, 90.6], [73.8, 88.8]], ici: [84, 90.2], proches: [[76.5, 90.8], [69, 89.4]], pres: [87.6, 91.2], gros: [2.2, 100, 93] }
     },
     // le trappeur : le bord gauche
     trappeur: {
@@ -79,12 +89,48 @@
     chien: {
       tv: { h: 17, nuit: [46, 82, .6, .6], entre: [[41, 116], [46, 89]], lieu: [46, 89], vitre: "d", maison: [54, 87.6], foret: [44.6, 82], yeux: [43.2, 57.6, 1.9], baton: [27, 92.4], croque: [31.4, 92], sommet: 32 },
       tel: { h: 11.4, nuit: [40, 84, 1.2, .34], entre: [[23, 107], [25, 89]], lieu: [25, 89], vitre: "d", maison: [30.500, 87.6], foret: [28.500, 81], yeux: [36, 55, 1.5], baton: [84, 89.8], croque: [76, 89.4], sommet: 40 }
+    },
+    // ---- Le jour. Pas de "nuit" : la place reste au soleil. "gens" : les villageois sans visage, [qui, d'où il vient..., où il s'arrête], "g" ou "d" : le côté où il regarde. Au téléphone, tout se passe derrière le puits, et on s'approche.
+    // l'ours et son montreur : le bord droit. "flaire" : les deux places où il renifle, "centre" : là où il se plante
+    ours: {
+      tv: { h: 17, ours: 18, entre: [[107, 95.5], [70, 93.4]], maitre: [50, 87.4], bord: [116, 96.5], flaire: [[37.5, 90.6], [56.4, 91.6]], centre: [43, 91.4], gros: [1.45, 42, 92], gens: [["boulangere", "d", [-8, 94], [29, 90.4]], ["fermier", "g", [109, 91], [62.5, 88.6]]] },
+      tel: { h: 11.4, ours: 12, entre: [[118, 89.6], [94, 88.4], [79, 82.4], [68, 76]], maitre: [55, 70.8], bord: [134, 90.2], flaire: [[38.6, 73.4], [64.6, 74.2]], centre: [44.8, 73.4], gros: [1.7, 50, 70], gens: [["boulangere", "d", [11, 78], [27, 77.4], [28.6, 73]], ["fermier", "g", [91, 77.4], [77, 77], [74, 73.2]]] }
+    },
+    // le chevalier : le bord gauche ; l'épée se plante dans la terre du chemin
+    chevalier: {
+      tv: { h: 17, loup: 10.4, entre: [[-8, 96], [14, 94], [29.5, 85.4]], epee: [35.4, 85.2], loups: [[108, 95], [78, 94], [54, 89.6]], prend: [47, 86.6], touche: [40.2, 85.6], tombe: [43.6, 86.4], gros: [1.7, 38, 86] },
+      tel: { h: 11.4, loup: 7, entre: [[-18, 90.8], [2, 90.4], [20, 88], [27, 80], [33, 75], [41, 72.2]], epee: [49, 72.6], loups: [[118, 89.4], [94, 88.2], [80, 82], [70, 75]], prend: [62.5, 72.8], touche: [55, 72.7], tombe: [58, 72.9], gros: [1.9, 50, 70] }
+    },
+    // le juge : une porte à droite ; au téléphone, la ruelle derrière les maisons de droite
+    juge: {
+      tv: { h: 17, battant: [[77.4, 65.6], [80.3, 64.6], [80.1, 79.1], [77.8, 78.3]], entre: [[79, 79.2], [77, 86], [66, 91.4], [51, 90.4]], retombe: [58.6, 91.4], gros: [1.45, 44, 92], gens: [["fermier", "d", [-8, 95], [27, 91]], ["enfant", "d", [-14, 97], [34.5, 94]], ["boulangere", "g", [109, 95], [66, 91.6]]] },
+      tel: { h: 11.4, voile: 1, entre: [[91, 77.4], [77.5, 77.4], [66, 74], [56, 72.4]], retombe: [65, 73.4], gros: [1.7, 50, 70], gens: [["fermier", "d", [11, 78], [27, 77.4], [31, 72.8]], ["enfant", "d", [6, 78.6], [27, 78], [38.4, 75]], ["boulangere", "g", [94, 77.8], [77, 77.6], [73.4, 74]]] }
+    },
+    // l'idiot : derrière le grand arbre ; au téléphone, le coin de la maison de gauche. "part" : par où on le laisse filer
+    idiot: {
+      tv: { h: 16.4, voile: 1, entre: [[19, 85.6], [28.5, 85], [43, 90.6]], part: [[60, 88.6], [80, 92.4], [108, 95]], gros: [1.45, 43, 92], gens: [["forgeron", "d", [-9, 95], [31, 91.6]], ["boulangere", "g", [109, 95], [54, 92]], ["porteuse", "g", [116, 96], [63, 90]]] },
+      tel: { h: 11, voile: 1, entre: [[11, 77], [29, 78], [38, 74], [49, 72.6]], part: [[62, 71], [73, 76.4], [84, 84], [96, 88.6], [118, 90]], gros: [1.7, 50, 70], gens: [["forgeron", "d", [6, 78.4], [27, 77.8], [36, 73.4]], ["boulangere", "g", [91, 77.4], [77, 77.6], [61, 73.6]], ["porteuse", "g", [97, 78], [78, 77.8], [71.5, 72.6]]] }
+    },
+    // le bouc émissaire : il est déjà avec les autres, qui arrivent des deux côtés
+    bouc: {
+      tv: { h: 17, entre: [[-9, 95.4], [43, 90.4]], part: [[30, 95.6], [10, 97], [-10, 97]], mouton: 8.4, brebis: [[112, 96], [57.4, 95]], gros: [1.45, 43, 92], gens: [["fermier", "g", [-18, 95], [27.5, 89.6]], ["porteuse", "g", [-26, 96], [34.6, 87.2]], ["forgeron", "d", [109, 93], [53, 88]], ["boulangere", "d", [118, 95], [61.4, 91]]] },
+      tel: { h: 11.4, entre: [[-10, 90.4], [14, 88.6], [27, 80], [38, 74.6], [49.5, 72.8]], part: [[38, 75], [27, 80.4], [14, 88.8], [-12, 90.6]], mouton: 5.8, brebis: [[118, 90], [93, 88.4], [78, 82], [67, 75.8], [55.8, 75.2]], gros: [1.7, 50, 70], gens: [["fermier", "g", [11, 78], [27, 77.4], [31, 73.4]], ["porteuse", "g", [6, 78.6], [27, 77], [39.4, 71]], ["forgeron", "d", [91, 77.4], [77, 76.8], [60.6, 71]], ["boulangere", "d", [97, 78], [78, 77.8], [70.5, 73.2]]] }
+    },
+    // l'ange : notre côté, puis le ciel. "perdue" : où tombe son auréole
+    ange: {
+      tv: { h: 17, entre: [[40, 118], [44, 90]], perdue: [38.4, 90.8], ciel: -16, lent: 230, rayon: 15 },
+      tel: { h: 11.4, entre: [[86, 108], [82, 89]], perdue: [71.4, 89.8], ciel: -10, lent: 150, rayon: 26 }
+    },
+    // le mercenaire : le bord gauche. "affiche" : [x, y, hauteur, pente], sur le grand arbre ; au téléphone, sur le mur de la maison
+    mercenaire: {
+      tv: { h: 17, entre: [[-9, 97], [14, 97], [27, 92.6]], affiche: [16.6, 72, 11, 0], pres: [22.6, 90], bourse: [72, 116], ici: [30, 92], sort: [[14, 97], [-10, 98]], gros: [1.7, 20, 84], facture: [2.1, 27, 92] },
+      tel: { h: 11.4, entre: [[-18, 90.9], [8, 90.6], [29, 88.6]], affiche: [15.4, 78.4, 5.6, -21], pres: [24.6, 87.4], bourse: [84, 112], ici: [30, 88.6], sort: [[14, 90.4], [-16, 91]], gros: [1.7, 14, 86], facture: [2.1, 24, 91] }
     }
   };
 
   // ---- La troupe : des gestes qui se suivent. Un geste est une fonction à qui l'on passe la suite.
   function theatre(V, A) {
-    var S = V.plateau(A.nuit), T = { S: S, drap: null, bouger: V.bouger }, a = S.a, L = V.L, H = V.H;
+    var S = V.plateau(A.nuit), T = { S: S, drap: null, bouger: V.bouger, L: V.L, H: V.H, anime: V.anime, taille: V.taille, boite: V.boite, image: V.image, donnees: R.donnees || {} }, a = S.a, L = V.L, H = V.H;
     // les acteurs sont pleins tout de suite, seule la pénombre monte doucement
     S.g.style.transition = "none"; S.g.style.opacity = 1; if (S.g.animate) V.anime(S.g.firstChild, [{ opacity: 0 }, { opacity: 1 }], 1200); S.fuir = function () { S.g.style.transition = S.g.style.opacity = ""; return 0; };
     // "drap" : tout ce qui y est passe derrière les maisons, l'arbre et le puits
@@ -93,7 +139,7 @@
       var p = V.acteur(nom, h, cache ? cache === 1 ? T.fond() : T.voile(cache) : S.scene), o = p.F.x * 100 + "% " + p.F.y * 100 + "%"; p.h = h; p.bat = 0; p.pos = ou; p.droite = false; p.P.d.style.webkitTransformOrigin = p.P.d.style.transformOrigin = o;
       V.poser(p, ou[0], ou[1], ou[2]); p.d.style.zIndex = Math.round(ou[1]); T.mets(p, 0); p.d.offsetWidth; return p;   // la lecture force sa première place, sinon le premier trajet serait sauté
     };
-    T.mets = function (p, k) { p.vraie = k; V.voir(p, k + (p.alt || 0)); if (p.porte) p.porte(k); };
+    T.mets = function (p, k) { p.vraie = k; if (p.simple) return; V.voir(p, k + (p.alt || 0)); if (p.porte) p.porte(k); };
     T.cote = function (p, d) { p.droite = d; V.bouger(p.s, d ? "scaleX(-1)" : "none"); };
     T.sortir = function (p) { S.scene.appendChild(p.d); };
     // le corps s'écrase et se détend à chaque nouvelle pose, autour de son socle
@@ -118,7 +164,7 @@
     // Il avance, d'une seule courbe qui passe par tous les points. o.pas : les cases de sa marche ; o.lent : millisecondes pour parcourir sa propre taille ; o.cadence : le temps d'une case ; o.presse : petits bonds rapides ; o.glisse : sans bond ; o.libre : le puits ne compte pas ; o.face : il ne se retourne pas
     T.va = function (p, l, o) {
       o = o || {}; return function (fin) {
-        var P = [p.pos], M = [], D = [], Q = [], i, j, n, u, a1, a2, a3, a4, q, b, t = 0, s = p.droite, vires = [], bord, seuil = p.px * .1, film, fini;
+        var P = [p.pos], M = [], D = [], Q = [], i, j, n, u, a1, a2, a3, a4, q, b, t = 0, s = p.droite, vires = [], bord, seuil = p.px * .1, film, fini, fait = 0;
         function k(q) { return q[2] || V.taille(q[1]); } function X(q) { return q[0] * L / 100; } function Y(q) { return q[1] * H / 100; }
         for (i = 0; i < l.length; i++) { if (o.libre || l[i][2]) P.push(l[i]); else P = P.concat(autour(P[P.length - 1], l[i], p.h * .2)); }
         for (i = 1; i < P.length; i++) if (Math.abs(X(P[i]) - X(P[i - 1])) + Math.abs(Y(P[i]) - Y(P[i - 1])) < .5) P.splice(i--, 1); n = P.length; if (n < 2) return fin();
@@ -134,8 +180,8 @@
         function part() {
           var g = Q.map(function (q) { return { transform: "translate3d(" + q[0] + "px," + q[1] + "px,0) scale(" + q[2] + ")", offset: Math.min(1, q[3] / t) }; }); g[g.length - 1].offset = 1;
           pas(); p.i.className = o.glisse ? "geste" : "geste saute" + (o.presse ? " presse" : ""); V.duree(p.d, 1); V.duree(p.o, t); film = V.anime(p.d, g, t, { easing: "linear" }); V.poser(p, fini[0], fini[1], fini[2]); p.pos = fini;
-          Q.forEach(function (q, i) { if (i % 2 || i === Q.length - 1) a(q[3], function () { couche(q); }); }); vires.forEach(function (v) { if (v[0] > 1) a(v[0], function () { vire(p, v[1], pas); }); });
-          a(t, function () { p.bat++; p.i.className = "geste"; setTimeout(function () { film.cancel(); }, 30); fin(); });
+          Q.forEach(function (q, i) { if (i % 2 || i === Q.length - 1) a(q[3], function () { couche(q); }); }); vires.forEach(function (v) { if (v[0] > 1) a(v[0], function () { vire(p, v[1], function () { if (!fait) pas(); }); }); });   // un demi-tour commencé juste avant l'arrivée ne doit pas relancer la marche : la suite serait perdue
+          a(t, function () { fait = 1; p.bat++; if (vires.length && p.droite !== s) T.cote(p, s); p.i.className = "geste"; setTimeout(function () { film.cancel(); }, 30); fin(); });
         }
         if (vires.length && vires[0][0] <= 1) vire(p, vires[0][1], part); else part();
       };
@@ -206,6 +252,44 @@
     T.yeux = function (q) { var o = T.objet("<svg viewBox='0 0 100 40' width='100%' height='100%'><path d='M4 14Q22 2 42 24Q20 34 4 14Z' fill='#ffd75a'/><path d='M96 14Q78 2 58 24Q80 34 96 14Z' fill='#ffd75a'/></svg>", q[2], 2.5); o.style.zIndex = 0; T.poser(o, q[0], q[1]); T.fondu(o, 0, 1, 500); T.S.a(3600, function () { T.fondu(o, 1, 0, 500); }); return o; };
     // la caisse du dictateur : devant lui tant qu'il la pousse, puis par terre
     T.caisse = function (A, p) { var h = A.caisse[2], c, k = V.taille(A.caisse[1]); function sol() { c = T.objet("caisse", h * k, 1.475); c.style.zIndex = Math.round(A.caisse[1]) - 1; T.poser(c, A.caisse[0], A.caisse[1] - h * k * .42); } if (!p) return sol(); c = T.objet("caisse", h, 1.475, p.i); T.tient(p, c, { sinon: [-14, 88, 0] }); return { pose: function () { p.porte = null; c.style.display = "none"; sol(); } }; };
+    T.caisse2 = function (p, h) {
+      function deux(parent, k) { var c = T.objet("caisse", h * .34 * k, 1.475, parent), b = T.objet("marteau-socle", h * .085 * k, 2.289, parent); c.style.zIndex = 2; b.style.zIndex = 3; return [c, b]; }
+      var l = deux(p.i, 1), x = p.F.x * p.l - p.px * .58, y = p.F.y * p.c; V.bouger(l[0], "translate(" + (x - l[0].l / 2) + "px," + (y - l[0].h) + "px)"); V.bouger(l[1], "translate(" + (x - l[1].l / 2) + "px," + (y - l[0].h - l[1].h * .72) + "px)");
+      return { pose: function () { var k = V.taille(p.pos[1]), n = deux(S.scene, k), g = p.pos[0] - p.px * .58 * k / L * 100, z = Math.round(p.pos[1]); l[0].style.display = l[1].style.display = "none"; n[0].style.zIndex = z; n[1].style.zIndex = z; T.poser(n[0], g, p.pos[1] - n[0].h / 2 / H * 100); T.poser(n[1], g, p.pos[1] - (n[0].h + n[1].h * .22) / H * 100); p.d.style.zIndex = z + 1; } };
+    };
+    // ---- Le jour
+    // un villageois sans visage, comme les passants du décor : il marche et se retourne, rien de plus
+    T.passant = function (nom, ou, cache) {
+      var tv = { fermier: 16.4, boulangere: 16, forgeron: 15.4, porteuse: 15.6, enfant: 12.4 }, tel = { fermier: 10.6, boulangere: 10.4, forgeron: 10, porteuse: 10.2, enfant: 8 }, h = (V.plan === "tv" ? tv : tel)[nom], F = V.tailles[nom], p = V.pion(nom, h, cache ? T.fond() : S.scene, "", false);
+      p.simple = 1; p.h = h; p.bat = 0; p.pos = ou; p.droite = false; p.px = h * H / 100; p.l = p.px * F[0]; p.c = p.px; p.F = { x: F[1], y: 1 }; V.poser(p, ou[0], ou[1], ou[2]); p.d.style.zIndex = Math.round(ou[1]); p.d.offsetWidth; return p;
+    };
+    // il sursaute, sur place
+    T.sursaut = function (p, k) { V.anime(p.simple ? p.i : p.P.d, [{ transform: "none" }, { transform: "translateY(-" + (k || 12) + "%) scale(.95,1.07)", offset: .35 }, { transform: "scale(1.06,.93)", offset: .72 }, { transform: "none" }], 420, { fill: "none" }); };
+    // la foule : "vient" les amène à leur place ; G[i] : chacun ; T.G.tourne(i, droite) : il se tourne avec un petit bond
+    T.foule = function (l) {
+      var G = l.map(function (d, i) { var p = T.passant(d[0], d[2], d.length > 4); p.but = d.slice(3); p.cache = d.length > 4; p.veut = d[1] === "d"; return p; });
+      G.vient = function (fin) { G.forEach(function (p, i) { T.suite([T.attend(i * 380), T.va(p, p.cache ? p.but.slice(0, 1) : p.but, { lent: 170 })].concat(p.cache ? [T.dit(function () { T.sortir(p); }, 1), T.va(p, p.but.slice(1), { lent: 170 })] : [], [T.dit(function () { T.cote(p, p.veut); }, 1)])); }); fin(); };
+      G.pose = function () { G.forEach(function (p) { var b = p.but[p.but.length - 1]; T.sortir(p); V.poser(p, b[0], b[1]); p.pos = b; p.d.style.zIndex = Math.round(b[1]); T.cote(p, p.veut); }); };
+      G.tourne = function (i, d) { return T.dit(function () { if (G[i].droite !== d) { T.cote(G[i], d); T.sursaut(G[i], 7); } }, 1); };
+      G.saute = function (k) { return T.dit(function () { G.forEach(function (p, i) { a(i * 60, function () { T.sursaut(p, k); }); }); }, 1); };
+      return G;
+    };
+    // où se trouve, à l'instant, un point de la case (x, y en %) : même en pleine marche
+    T.vif = function (p, x, y) { var m = new (window.DOMMatrix || window.WebKitCSSMatrix)(getComputedStyle(p.d).transform); return [m.m41 + (x / 100 - p.F.x) * p.l * m.m11 * (p.droite ? -1 : 1), m.m42 + (y / 100 - p.F.y) * p.c * m.m11]; };
+    // une laisse entre deux points vivants : une seule courbe, étirée, qui pend quand ils sont proches
+    T.laisse = function (p, pa, q, qa, long) {
+      var s = V.dessin(S.scene, "portes"), c = forme(s, "path", { d: "M0 0Q50 100 100 0", fill: "none", stroke: "#4a3140", "stroke-width": Math.max(1.5, p.px * .022), "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }); s.style.opacity = 1;
+      (function bat() { var u = T.vif(p, pa[0], pa[1]), v = T.vif(q, qa[0], qa[1]), x = v[0] - u[0], y = v[1] - u[1], d = Math.sqrt(x * x + y * y), n = Math.max(d * .06, (long * p.px * V.taille(p.pos[1]) - d) * .7); s.style.zIndex = Math.min(+p.d.style.zIndex, +q.d.style.zIndex); c.setAttribute("transform", "matrix(" + x / 100 + " " + y / 100 + " 0 " + n / 100 + " " + u[0] + " " + u[1] + ")"); a(33, bat); })();
+    };
+    // un objet jeté : une cloche de "de" vers "vers", "sommet" en % du village, "tours" en degrés, k : sa taille au départ et à l'arrivée
+    T.jet = function (o, de, vers, sommet, ms, tours, k0, k1) {
+      return T.dit(function () { var P = [], i, u, f = Math.sqrt(Math.max(1, de[1] - sommet)); f = f / (f + Math.sqrt(Math.max(1, vers[1] - sommet))); for (i = 0; i <= 20; i++) { u = i / 20; P.push(T.la(o, de[0] + (vers[0] - de[0]) * u, u < f ? sommet + (de[1] - sommet) * Math.pow(1 - u / f, 2) : sommet + (vers[1] - sommet) * Math.pow((u - f) / (1 - f), 2), (tours || 0) * u, (k0 || 1) + ((k1 || 1) - (k0 || 1)) * u)); } o.style.zIndex = 97; V.anime(o, P, ms, { easing: "linear" }); }, ms);
+    };
+    // le rayon de lumière de l'ange, du ciel jusqu'à ses pieds
+    T.rayon = function (x, y, large) {
+      var o = V.boite("objet", S.scene), w = large * L / 100, h = y * H / 100; o.style.width = w + "px"; o.style.height = h * 1.06 + "px"; o.style.left = x * L / 100 - w / 2 + "px"; o.style.opacity = 0; o.style.zIndex = 0;
+      o.innerHTML = "<svg viewBox='0 0 100 100' preserveAspectRatio='none' width='100%' height='100%'><defs><linearGradient id='rai' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fffbe0' stop-opacity='.62'/><stop offset='.7' stop-color='#fff3b4' stop-opacity='.46'/><stop offset='1' stop-color='#fff0a4' stop-opacity='.35'/></linearGradient></defs><path d='M34 0H66L96 95Q50 101 4 95Z' fill='url(#rai)'/><path d='M43 0H57L74 96Q50 99 26 96Z' fill='#fffdf0' opacity='.16'/></svg>"; return o;
+    };
     return T;
   }
   // Déclare une scène : "pret" [normale, drôle] : quand le choix peut apparaître ; "pose" : ce qu'on voit si l'écran arrive après ; "joue" : la scène.
@@ -238,9 +322,9 @@
     return s + "</g></svg>";
   }
   scene("detective", [9000, 12500], function (T, A, fixe) { var p = T.acteur("detective", A.h, A.ici); T.tient(p, T.objet("loupe", A.h * .46, .625, p.i), LOUPE); T.mets(p, 9); if (!fixe) T.reste(p, [9, 4, 10, 4], 1300)(function () {}); }, function (T, A, drole, V) {
-    var p = T.acteur("detective", A.h, A.entre[0]), g = T.objet("loupe", A.h * .46, .625, p.i), t, i, oeil, iris, paupiere; T.tient(p, g, LOUPE);
-    for (i = 0; i < 2; i++) { t = T.objet(semelles(i), A.h * (V.plan === "tv" ? .24 : .12), 3, T.S.scene); t.style.zIndex = 1; V.bouger(t, T.la(t, A.traces[i][0] - (V.plan === "tv" ? 2.2 : 0), A.traces[i][1]).transform); }
-    function devant(n) { return [A.traces[n][0] + (V.plan === "tv" ? 2.6 : 11), A.traces[n][1]]; }
+    var p = T.acteur("detective", A.h, A.entre[0]), g = T.objet("loupe", A.h * .46, .625, p.i), t, i, oeil, iris, paupiere, R = drole && A.proches || A.traces; T.tient(p, g, LOUPE);   // les traces restent à côté de lui : il ne marche jamais dessus
+    for (i = 0; i < 2; i++) { t = T.objet(semelles(i), A.h * (V.plan === "tv" ? .24 : .12), 3, T.S.scene); t.style.zIndex = 1; V.bouger(t, T.la(t, R[i][0] - (V.plan === "tv" ? 2.2 : 0), R[i][1]).transform); }
+    function devant(n) { return [R[n][0] + (V.plan === "tv" ? 2.6 : 11), R[n][1]]; }
     var debut = [T.va(p, [A.entre[1]], { pas: [15, 16], lent: 330, cadence: 320 }), T.va(p, [devant(0)], { pas: [16], lent: 420 }), T.poses(p, [[5, 620], [6, 520], [5, 420]])];
     if (!drole) return debut.concat([T.va(p, [devant(1)], { pas: [16], lent: 330 }), T.poses(p, [[6, 480], [5, 520]]), T.poses(p, [[2, 60, 1], [9, 620], [10, 560], [7, 520], [8, 520], [7, 380], [8, 380]]), T.son("revele"), T.poses(p, [[11, 760], [14, 700]]), T.reste(p, [9, 4, 10, 4], 1300)]);
     // l'oeil énorme, derrière le verre : il suit ce qu'il regarde, et cligne
@@ -385,5 +469,112 @@
     function lance() { var g = V.vitres[A.vitre], x = (g[0][0] + g[2][0]) / 2, y = (g[0][1] + g[2][1]) / 2, P = [], i, u, s = A.sommet, f; b = T.objet("baton", A.h * .1, 5.05); b.style.zIndex = 96; f = Math.sqrt(y - s) / (Math.sqrt(y - s) + Math.sqrt(A.baton[1] - s)); for (i = 0; i <= 20; i++) { u = i / 20; P.push(T.la(b, x + (A.baton[0] - x) * u, u < f ? s + (y - s) * Math.pow(1 - u / f, 2) : s + (A.baton[1] - s) * Math.pow((u - f) / (1 - f), 2), 900 * u * (A.baton[0] > x ? 1 : -1), .4 + .6 * u)); } V.anime(b, P, 1000, { easing: "linear" }); T.S.a(1000, function () { V.son("toc"); T.poussiere(A.baton[0], A.baton[1], p.px * .3, 5); b.style.zIndex = Math.round(A.baton[1]); }); }
     function prend() { p.i.appendChild(b); b.getAnimations && b.getAnimations().forEach(function (x) { x.cancel(); }); b.style.zIndex = 3; T.tient(p, b, { 15: [8, 40, 4], 16: [8, 40, 4], 17: [30, 46, 6], 18: [32, 46, -6], 4: [48, 44, 0], 19: [48, 46, 4], 1: [20, 38, 4], 2: [30, 40, 4], 3: [42, 42, 2], 0: [12, 38, 4], sinon: [30, 44, 4] }); }
     return vient.concat([T.poses(p, [[11, 420]]), T.dit(function () { vitre.allume(); }, 420), T.dit(lance, 1100), T.poses(p, [[11, 900], [12, 700], [11, 620], [12, 420], [13, 160], [14, 160], [13, 140], [14, 140], [13, 120], [14, 120], [13, 120], [14, 220]]), T.va(p, [A.croque], { pas: [15, 16], lent: 110, cadence: 110, presse: 1 }), T.dit(prend, 1), T.poses(p, [[17, 420], [18, 420]]), T.va(p, [A.lieu], { pas: [17, 18], lent: 190, cadence: 190, presse: 1 }), T.poses(p, [[2, 60, 1], [3, 60, 1], [19, 620]]), T.reste(p, [19, 4, 17, 4], 1200)]);
+  });
+
+  // ================ LE JOUR ET LES VICTOIRES. Les durées sont aussi dans moteur.js (JOUES) : l'étape attend la fin de la scène.
+
+  // ---- L'ours. Il flaire ses voisins, puis grogne ou se rendort, comme le dit la narratrice ; ou c'est lui qui promène son maître.
+  function dodo(T, p, h) { function z() { var q = T.vif(p, 40, 30), L = T.L, H = T.H, o = T.objet("<svg viewBox='0 0 30 30' width='100%' height='100%'><path d='M6 5H24L6 25H24' fill='none' stroke='#fff' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>", h * .13, 1), x = q[0] / L * 100, y = q[1] / H * 100; o.style.zIndex = 97; T.anime(o, [T.la(o, x, y, -8, .4, 0), T.la(o, x + h * .1, y - h * .16, 8, .7, 1, { offset: .3 }), T.la(o, x + h * .24, y - h * .5, -8, 1.1, 0)], 1900, { easing: "linear" }); T.S.a(780, z); } z(); }
+  scene("ours", [5600, 5900], function (T, A, fixe) {
+    var G = T.foule(A.gens), m = T.acteur("montreur", A.h, A.maitre), p = T.acteur("ours", A.ours, A.centre), g = T.donnees.ours; G.pose(); T.mets(m, g ? 9 : 11); T.mets(p, g ? 9 : 11); if (!fixe) T.reste(p, g ? [9, 10] : [11, 12], g ? 420 : 1500)(function () {});
+  }, function (T, A, drole, V) {
+    var G = T.foule(A.gens), m = T.acteur("montreur", A.h, drole ? A.bord : A.entre[0]), p = T.acteur("ours", A.ours, drole ? A.entre[0] : A.bord), g = T.donnees.ours, chemin = A.entre.slice(1), pas = { pas: [5, 6], lent: 210, cadence: 260 }, vient;
+    if (drole) T.laisse(p, [57, 43], m, [42, 43], .8); else T.laisse(m, [54, 62], p, [57, 43], .8);   // au milieu du collier : elle ne dépasse jamais de l'autre côté du cou
+    function flaire(n, d) { return [T.va(p, [A.flaire[n]], { pas: [5, 6], lent: 300, cadence: 260 }), T.vire(p, d), T.poses(p, [[7, 260], [8, 170], [7, 170], [8, 170], [7, 170], [8, 260]])]; }
+    vient = T.ensemble([T.va(p, chemin.concat([A.flaire[0]]), drole ? { pas: [13, 5], lent: 200, cadence: 260 } : pas)], [T.attend(drole ? 260 : 1), T.va(m, chemin.concat([A.maitre]), drole ? { pas: [7], lent: 205, presse: 1 } : pas)], [T.attend(900), T.gros(A.gros, 1700)]);
+    return [G.vient, vient, T.ensemble(flaire(0, false).concat(flaire(1, true)), drole ? [T.poses(m, [[14, 900], [13, 700], [8, 900]])] : [T.poses(m, [[1, 60, 1], [3, 900], [4, 900]])]), T.va(p, [A.centre], { pas: [5, 6], lent: 300, cadence: 260 }), T.face(p)].concat(g ? [
+      T.dit(function () { V.secousse(T.S, .5, 520); T.mets(m, 9); T.souple(m, 2); }, 1), G.saute(14), T.poses(p, [[9, 300], [10, 260], [9, 260], [10, 260], [9, 700]]), T.large(1200), T.reste(p, [9, 10, 9, 4], 420)
+    ] : [T.poses(p, [[4, 420], [11, 620]]), T.dit(function () { T.mets(p, 12); dodo(T, p, A.h); }, 1), T.poses(m, drole ? [[14, 620], [12, 700]] : [[10, 620], [11, 700]]), T.large(1200), T.reste(p, [11, 12], 1500)]);
+  });
+
+  // ---- Le chevalier. Son épée rouillée est plantée dans la terre ; le loup qui s'y frotte s'écroule, ou rouille jusqu'à devenir une statue qui grince.
+  var LAME = { 5: [6, 62, -24], 6: [6, 64, -20], 0: [6, 62, -24], 1: [8, 62, -22], 7: [2, 22, -158], sinon: [6, 62, -20] };
+  scene("chevalier", [10300, 13500], function (T, A, fixe) {
+    var p = T.acteur("chevalier", A.h, A.entre[A.entre.length - 1]), k = T.taille(A.epee[1]), e = T.objet("epee-rouille", A.h * .7 * k, .327); T.cote(p, true); T.mets(p, 13); T.poser(e, A.epee[0], A.epee[1] - A.h * .7 * k * .4); if (!fixe) T.reste(p, [13, 4, 13, 14], 1400)(function () {});
+  }, function (T, A, drole, V) {
+    var p = T.acteur("chevalier", A.h, A.entre[0]), h = A.h * .7, e = T.objet("epee-rouille", h, .327, p.i), k = V.taille(A.epee[1]), sol, w = V.bete(T.S, null, A.loup, A.loups[0][1], { face: [], trois: [] }), r;
+    T.tient(p, e, LAME); w.place(A.loups[0]); w.mine(0); w.sens(false);
+    function plante() { e.style.display = "none"; p.porte = null; sol = T.objet("epee-rouille", h * k, .327); T.poser(sol, A.epee[0], A.epee[1] - h * k * .4, 3); sol.style.zIndex = Math.round(A.epee[1]); sol.style.transformOrigin = "50% 86%"; V.son("lame"); T.poussiere(A.epee[0], A.epee[1], p.px * k * .5, 7); terre(); }
+    // un petit tas de terre cache la pointe
+    function terre() { var o = T.objet("<svg viewBox='0 0 60 20' width='100%' height='100%'><path d='M2 17Q8 6 20 8Q28 1 38 7Q52 6 58 17Q30 21 2 17Z' fill='#8f6448'/><path d='M8 16Q20 10 30 12Q44 10 52 16Q30 19 8 16Z' fill='#765039'/></svg>", h * k * .17, 2.7); o.style.zIndex = Math.round(A.epee[1]) + 1; T.poser(o, A.epee[0], A.epee[1] + .1); }
+    function vibre(f) { var P = [], i; for (i = 0; i < 9; i++) P.push(T.la(sol, A.epee[0], A.epee[1] - h * k * .4, 3 + (i % 2 ? 1 : -1) * f * (1 - i / 8))); V.anime(sol, P, 700, { fill: "none" }); }
+    function va(l, lent, ms) { return function (fin) { w.aller(l, lent, fin, ms); }; }
+    function touche() { V.son("choc"); vibre(9); V.secousse(T.S, .35, 260); w.mine(2); T.poussiere(A.touche[0], A.touche[1], p.px * k * .4, 5); }
+    function recule() { w.i.className = "geste"; V.duree(w.d, 260); V.duree(w.o, 260); w.place(A.tombe); w.sauter(16); }
+    function tombe() { w.corps([{ transform: "none" }, { transform: "rotate(-9deg)", offset: .16 }, { transform: "rotate(7deg)", offset: .32 }, { transform: "rotate(-6deg)", offset: .46 }, { transform: "rotate(12deg)", offset: .6 }, { transform: "translateY(-3%) rotate(84deg)", offset: .84 }, { transform: "translateY(-3%) rotate(78deg)", offset: .91 }, { transform: "translateY(-3%) rotate(82deg)" }], 1700, { fill: "both", easing: "ease-in-out" }); T.S.a(1430, function () { V.son("toc"); w.o.style.opacity = 0; T.poussiere(A.tombe[0] + A.loup * .2, A.tombe[1], p.px * k * .8, 10); V.secousse(T.S, .4, 300); }); }
+    function rouille() { r = V.bete(T.S, "meute-rouille", A.loup, A.tombe[1], { face: [], trois: [] }); r.place(A.tombe); r.sens(false); r.mine(0); r.o.style.display = "none"; [w, r].forEach(function (x) { x.q.d.style.webkitAnimation = x.q.d.style.animation = "none"; }); r.d.style.zIndex = Math.round(A.tombe[1]) + 1; V.anime(r.d, [{ opacity: 0 }, { opacity: .3, offset: .25 }, { opacity: .3, offset: .4 }, { opacity: .7, offset: .6 }, { opacity: .7, offset: .72 }, { opacity: 1 }], 2600); T.S.a(2620, function () { w.d.style.opacity = 0; }); }
+    // il bouge encore, par à-coups, de moins en moins
+    function coince(n) { return T.dit(function () { [w, r].forEach(function (x) { if (x) V.anime(x.s, [{ transform: "rotate(0)" }, { transform: "rotate(" + n + "deg)" }], 90, { easing: "linear" }); }); }, 330); }
+    var vient = [T.ensemble([T.va(p, A.entre.slice(1), { pas: [5, 6], lent: 250, cadence: 300 })], [T.attend(900), T.gros(A.gros, 1700)]), T.poses(p, [[7, 520], [7, 260]]), T.dit(plante, 1), T.poses(p, [[8, 620], [3, 90, 1]]), T.vire(p, true), T.poses(p, [[13, 420]]),
+      va(A.loups.slice(1).concat([A.prend]), 95), T.dit(function () { w.mine(1); w.gronder(420); }, 460), T.dit(function () { w.sauter(26); }, 1), va([A.touche], 60, 330), T.dit(touche, 260), T.dit(recule, 380)];
+    if (!drole) return vient.concat([T.dit(tombe, 1900), T.poses(p, [[4, 420], [14, 900]]), T.large(1100), T.reste(p, [13, 4, 14, 4], 1500)]);
+    return vient.concat([T.dit(function () { w.mine(0); w.gronder(420); }, 620), T.dit(rouille, 260), coince(-5), coince(3), coince(-2), T.attend(300), coince(2), T.attend(700), coince(0), T.dit(function () { V.anime(r.s, [{ transform: "rotate(0)" }, { transform: "rotate(-7deg)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0)" }], 1100); }, 500), T.dit(function () { V.son("tic"); }, 1), T.poses(p, [[9, 420], [10, 380], [11, 380], [10, 340], [12, 900]]), T.large(1100), T.reste(p, [12, 13, 12, 14], 1500)]);
+  });
+
+  // ---- Le juge. Trois coups de marteau et tout le monde revient voter ; ou le troisième est si fort que la tête du marteau s'envole.
+  function marteau(T, p, px) {   // px : sa taille ; tout est en part de sa taille, depuis ses pieds
+    var o = T.boite("objet", p.i), t, m, w = px * .3; o.style.width = w + "px"; o.style.height = px * .42 + "px"; o.style.left = p.F.x * p.l - px * .17 - w / 2 + "px"; o.style.top = p.F.y * p.c - px * .47 - px * .42 + "px"; o.style.transformOrigin = "50% 100%"; o.style.zIndex = 4;
+    m = T.image("marteau-manche.png", o); m.style.width = px * .062 + "px"; m.style.height = "100%"; m.style.left = w / 2 - px * .031 + "px"; t = T.image("marteau-tete.png", o); t.style.width = w + "px"; t.style.height = w / 1.431 + "px"; t.style.top = -w * .3 + "px"; T.bouger(o, "rotate(-24deg)"); return { o: o, t: t, r: -24 };
+  }
+  scene("juge", [6500, 9200], function (T, A, fixe) {
+    var G = T.foule(A.gens), p = T.acteur("juge", A.h, A.entre[A.entre.length - 1]), c = T.caisse2(p, A.h), m = marteau(T, p, p.px); G.pose(); c.pose(); T.bouger(m.o, "rotate(-80deg)"); T.mets(p, 4); if (!fixe) T.reste(p, [13, 4, 14, 4], 1500)(function () {});
+  }, function (T, A, drole, V) {
+    var G = T.foule(A.gens), p = T.acteur("juge", A.h, A.entre[0], A.voile), c = T.caisse2(p, A.h), m = marteau(T, p, p.px), D = A.battant && T.porte(A.battant), fin = A.entre[A.entre.length - 1], k = V.taille(fin[1]);
+    function angle(r, ms, e) { V.anime(m.o, [{ transform: "rotate(" + m.r + "deg)" }, { transform: "rotate(" + r + "deg)" }], ms, { easing: e || "ease-in-out" }); m.r = r; }
+    function tape(f) { return [T.dit(function () { T.mets(p, 8); T.souple(p); angle(-12, 260); }, 340), T.dit(function () { angle(-80, 90, "ease-in"); }, 80), T.dit(function () { T.mets(p, 9); T.souple(p, 1 + f * 2); V.son("brique"); V.secousse(T.S, .3 + f * .5, 260); T.poussiere(fin[0] - A.h * .57 * k * T.H / T.L, fin[1] - A.h * .4 * k, p.px * k * .3, 5); }, 1), G.saute(6 + f * 10), T.attend(330)]; }
+    function vole() { var o = T.objet("marteau-tete", A.h * .21 * k, 1.431), x = fin[0] - A.h * .57 * k * T.H / T.L, y = fin[1] - A.h * .5 * k; m.t.style.opacity = 0; T.suite([T.jet(o, [x, y], [x + 4, -14], -15, 620, 900, 1, 1), T.attend(1250), T.jet(o, [A.retombe[0], -14], [A.retombe[0], A.retombe[1] - A.h * .06], -15, 520, 560, 1, 1), T.dit(function () { o.style.zIndex = Math.round(A.retombe[1]); V.son("choc"); V.secousse(T.S, .6, 340); T.poussiere(A.retombe[0], A.retombe[1], p.px * k * .7, 9); }, 1), G.saute(16)]); }
+    if (D) { p.d.style.opacity = 0; D.ouvre(); T.S.a(350, function () { T.fondu(p.d, 0, 1, 350); }); T.S.a(1500, function () { D.ferme(); }); }
+    var chemin = A.entre.slice(1), marche = { pas: [5, 6], lent: 230, cadence: 260, presse: 1 };
+    var vient = [T.attend(D ? 400 : 1), T.ensemble([T.va(p, chemin.slice(0, 1), marche), T.dit(function () { T.sortir(p); }, 1), T.va(p, chemin.slice(1), marche), T.dit(c.pose, 1)], [T.attend(800), T.gros(A.gros, 1600)]), T.dit(function () { angle(-80, 300); T.mets(p, 7); T.souple(p); }, 620)];
+    if (!drole) return vient.concat(tape(0), tape(.4), [T.attend(60), G.vient], tape(1), [T.poses(p, [[1, 60, 1], [3, 420], [13, 700]]), T.attend(500), T.large(1100), T.reste(p, [13, 4, 14, 4], 1500)]);
+    return [G.vient].concat(vient, tape(0), tape(.4), [T.attend(200)], tape(1).slice(0, 2), [T.dit(vole, 1), T.dit(function () { T.mets(p, 9); V.son("brique"); V.secousse(T.S, .7, 300); }, 200), T.poses(p, [[10, 760], [11, 700], [10, 620]]), T.dit(function () { angle(-14, 300); }, 1), T.poses(p, [[12, 900]]), T.dit(function () { angle(-80, 300); }, 1), T.poses(p, [[13, 620], [14, 760]]), T.large(1100), T.reste(p, [13, 4, 14, 4], 1500)]);
+  });
+
+  // ---- L'idiot. Il fait sa révérence et on le laisse filer ; ou il prend le vote pour sa fête, et offre une fleur à chacun.
+  scene("idiot", [7100, 8300], function (T, A, fixe) { var G = T.foule(A.gens), p = T.acteur("idiot", A.h, A.entre[A.entre.length - 1]); G.pose(); T.mets(p, 4); if (!fixe) T.reste(p, [13, 4, 14, 4], 1100)(function () {}); }, function (T, A, drole, V) {
+    var G = T.foule(A.gens), p = T.acteur("idiot", A.h, A.entre[0], A.voile), gambade = { pas: [5, 6], lent: 180, cadence: 200 }, fin = A.entre[A.entre.length - 1], k = V.taille(fin[1]), n = 0;
+    function offre(i) { var q = G[i], la = q.but[q.but.length - 1], d = la[0] > fin[0], x = la[0] + (d ? -1 : 1) * A.h * .38 * k * T.H / T.L, o; return [T.dit(function () { T.mets(p, d ? 12 : 11); T.souple(p); o = T.objet("fleur" + n++ % 3, A.h * .32 * k, .456); T.poser(o, fin[0] + (d ? 1 : -1) * A.h * .2 * T.H / T.L * k, fin[1] - A.h * .5 * k); o.style.zIndex = 97; }, 1), T.attend(260), function (suite) { T.jet(o, [fin[0] + (d ? 1 : -1) * A.h * .2 * T.H / T.L * k, fin[1] - A.h * .5 * k], [x, la[1] - A.h * .15 * k], fin[1] - A.h * k * 1.15, 420, d ? 370 : -370)(function () { o.style.zIndex = Math.round(la[1]) + 1; T.sursaut(q, 9); V.son("pop"); suite(); }); }, T.attend(320)]; }
+    var vient = [G.vient, T.ensemble([T.va(p, A.entre.slice(1, 2), { pas: [5, 6], lent: 180, cadence: 200, libre: 1 }), T.dit(function () { T.sortir(p); }, 1), T.va(p, A.entre.slice(2), gambade)], [T.attend(500), T.gros(A.gros, 1500)]), T.vire(p, false), T.face(p)];
+    if (!drole) return vient.concat([T.poses(p, [[7, 560], [8, 620], [13, 420], [10, 820], [4, 200], [10, 620], [14, 520]]), G.tourne(1, true), G.tourne(2, true), T.ensemble([T.va(p, A.part, gambade), T.dit(function () { p.d.style.opacity = 0; }, 1)], [T.attend(500), T.large(1300)])]);
+    return vient.concat([T.poses(p, [[7, 520], [8, 520], [9, 700]])], offre(0), offre(1), offre(2), [T.poses(p, [[13, 420], [10, 620], [14, 520]]), T.large(1100), T.reste(p, [13, 4, 14, 9], 900)]);
+  });
+
+  // ---- Le bouc émissaire. Il mâche, il n'a rien fait ; tous se tournent vers lui, puis il s'en va. Ou même le mouton s'y met.
+  scene("bouc", [9400, 12600], function (T, A, fixe) { var G = T.foule(A.gens), p = T.acteur("bouc", A.h, A.entre[A.entre.length - 1]); G.pose(); G.forEach(function (q) { T.cote(q, q.pos[0] < p.pos[0]); }); T.mets(p, 8); if (!fixe) T.reste(p, [8, 9, 10, 4], 1200)(function () {}); }, function (T, A, drole, V) {
+    var G = T.foule(A.gens), p = T.acteur("bouc", A.h, A.entre[0]), fin = A.entre[A.entre.length - 1], b = drole && T.acteur("mouton-village", A.mouton, A.brebis[0]);
+    function vers(i) { return G.tourne(i, G[i].but[G[i].but.length - 1][0] < fin[0]); }
+    var vient = [G.vient, T.ensemble([T.va(p, A.entre.slice(1), { pas: [0, 1], lent: 210, cadence: 300 }), T.vire(p, false), T.face(p)], [T.attend(700), T.gros(A.gros, 1600)], b ? [T.attend(200), T.va(b, A.brebis.slice(1), { pas: [0], lent: 200 })] : []), T.poses(p, [[5, 260], [6, 260], [5, 260], [6, 260]])];
+    var tous = [vers(0), T.poses(p, [[6, 260], [5, 200]]), vers(3), T.poses(p, [[6, 220]]), vers(1), T.attend(160), vers(2), T.poses(p, [[5, 420], [7, 760]])];
+    if (!drole) return vient.concat(tous, [T.poses(p, [[8, 560], [9, 560], [10, 820]]), T.ensemble([T.va(p, A.part, { pas: [11, 12], lent: 270, cadence: 330 }), T.dit(function () { p.d.style.opacity = 0; }, 1)], [T.attend(700), T.large(1300)])]);
+    return vient.concat(tous, [T.poses(p, [[8, 420]]), T.poses(b, [[1, 420], [2, 260]]), T.poses(p, [[14, 760]]), T.poses(b, [[3, 260], [2, 380]]), T.dit(function () { T.sursaut(b, 8); }, 260), T.poses(p, [[7, 420], [13, 620], [10, 760]]), T.ensemble([T.va(p, A.part, { pas: [11, 12], lent: 260, cadence: 330 }), T.dit(function () { p.d.style.opacity = 0; }, 1)], [T.attend(700), T.large(1300)])]);
+  });
+
+  // ---- L'ange. Il monte dans un rayon de lumière ; ou il monte, redescend chercher son auréole, et remonte.
+  var NIMBE = { 12: [45, 5, -8], 13: [44, 5, 8], 14: [17, 32, -34], sinon: [47, 4, 0] };
+  scene("ange", [7700, 12100], function (T, A, fixe) { var f = A.entre[1], r = T.rayon(f[0], f[1], A.rayon); r.style.opacity = .8; }, function (T, A, drole, V) {
+    var p = T.acteur("ange", A.h, A.entre[0]), o = T.objet("aureole", A.h * .16, 1.967, p.i), f = A.entre[1], r = T.rayon(f[0], f[1], A.rayon), k = V.taille(f[1]), sol; T.tient(p, o, NIMBE); T.halo(o, "255,240,170", 1.7);
+    function vole(l, lent) { return T.va(p, l, { pas: [7, 8, 9, 8], lent: lent, cadence: 120, libre: 1, glisse: 1, face: 1 }); }
+    function monte(lent) { return [T.dit(function () { V.anime(p.o, [{ opacity: 1 }, { opacity: 0 }], 700); }, 1), vole([[f[0], f[1] - A.h * .16, k], [f[0], A.ciel, k * .82]], lent)]; }
+    var vient = [T.va(p, [f], { pas: [5, 4], lent: 300, cadence: 380, face: 1 }), T.poses(p, [[4, 260], [5, 620]]), T.dit(function () { T.fondu(r, 0, 1, 900); V.son("revele"); }, 300), T.poses(p, [[6, 900]])];
+    if (!drole) return vient.concat(monte(A.lent), [T.dit(function () { T.fondu(r, 1, 0, 1200); }, 900)]);
+    function perd() { var q = T.point(p, NIMBE.sinon[0], NIMBE.sinon[1]); o.style.display = "none"; sol = T.objet("aureole", A.h * .16 * k, 1.967); T.halo(sol, "255,240,170", 1.7); T.suite([T.jet(sol, q, [A.perdue[0], A.perdue[1] - .5], q[1] - 2, 760, 380), T.dit(function () { sol.style.zIndex = Math.round(A.perdue[1]); V.son("tic"); }, 1), T.jet(sol, [A.perdue[0], A.perdue[1] - .5], [A.perdue[0], A.perdue[1] - .5], A.perdue[1] - A.h * .12, 260), T.dit(function () { sol.style.zIndex = Math.round(A.perdue[1]); }, 1)]); }
+    var ici = [A.perdue[0] + A.h * .3 * k * T.H / T.L, f[1]];
+    return vient.concat([T.dit(function () { T.S.a(300, perd); }, 1)], monte(A.lent * .62), [T.attend(520), T.dit(function () { V.anime(p.o, [{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], 1500); }, 1), T.va(p, [[ici[0], ici[1], k]], { pas: [12, 13], lent: A.lent * .55, cadence: 140, libre: 1, glisse: 1, face: 1 }), T.poses(p, [[1, 60, 1], [0, 160], [14, 520]]), T.dit(function () { sol.style.display = "none"; o.style.display = "block"; T.mets(p, 14); }, 260), T.poses(p, [[2, 60, 1], [4, 420], [5, 420]]), T.va(p, [f], { pas: [4], lent: 260, face: 1 })], monte(A.lent * .55), [T.dit(function () { T.fondu(r, 1, 0, 900); }, 600)]);
+  });
+
+  // ---- Le mercenaire. Il barre l'affiche de sa cible et part avec sa bourse ; ou il mord sa pièce pour vérifier, puis nous tend la facture.
+  function papier(dedans, x) { return "<svg viewBox='0 0 80 100' width='100%' height='100%' style='overflow:visible'><path d='M3 4L77 2L78 97L4 98Z' fill='#f0dfb4'/><path d='M3 4L77 2L77 9L3 11Z' fill='#e0c88f'/><g fill='#3a2630' font-family='Georgia,serif' font-weight='700' text-anchor='middle'>" + dedans + "</g>" + (x ? "<g stroke='#c2283a' stroke-width='8' stroke-linecap='round'><path class='croix' d='M12 22L68 88'/><path class='croix' d='M68 22L12 88'/></g>" : "") + "</svg>"; }
+  var VISE = "<text x='40' y='26' font-size='14'>CIBLE</text><circle cx='40' cy='48' r='12'/><path d='M34 58H46L56 88H24Z'/>", NOTE = "<text x='40' y='24' font-size='14'>FACTURE</text><text x='40' y='44' font-size='8.400'>1 contrat</text><text x='40' y='58' font-size='8.400'>1 déplacement</text><path d='M14 65H66V67H14Z'/><text x='40' y='83' font-size='14'>12 pièces</text>";
+  scene("mercenaire", [7800, 10100], function (T, A, fixe) { var p = T.acteur("mercenaire", A.h, A.ici); T.mets(p, 4); if (!fixe) T.reste(p, [4, 14, 12, 4], 1300)(function () {}); }, function (T, A, drole, V) {
+    var p = T.acteur("mercenaire", A.h, A.entre[0]), h = A.affiche[2], af = T.objet(papier(VISE, 1), h, .8), marche = { pas: [5, 6], lent: 280, cadence: 300 }, X = af.querySelectorAll(".croix"), k = V.taille(A.ici[1]), b = T.objet("bourse", A.h * .36 * k, .925), pc, F, i; b.style.opacity = 0;
+    af.style.zIndex = 1; T.poser(af, A.affiche[0], A.affiche[1]); af.firstChild.style.transform = "skewY(" + A.affiche[3] + "deg)"; V.anime(af.firstChild, [{ transform: "skewY(" + A.affiche[3] + "deg) scaleY(0)" }, { transform: "skewY(" + A.affiche[3] + "deg) scaleY(1.06)", offset: .8 }, { transform: "skewY(" + A.affiche[3] + "deg)" }], 620); af.firstChild.style.transformOrigin = "50% 0"; for (i = 0; i < 2; i++) X[i].style.opacity = 0;
+    function trait(n) { var l = X[n].getTotalLength(); X[n].style.strokeDasharray = l; X[n].style.opacity = 1; V.anime(X[n], [{ strokeDashoffset: l }, { strokeDashoffset: 0 }], 200, { easing: "ease-in" }); V.son("crayon"); T.mets(p, n ? 8 : 7); T.souple(p); }
+    var vient = [T.ensemble([T.va(p, A.entre.slice(1).concat([A.pres]), marche)], [T.attend(700), T.gros(A.gros, 1600)]), T.vire(p, false), T.poses(p, [[7, 860]]), T.dit(function () { trait(0); }, 300), T.dit(function () { trait(1); }, 520), T.poses(p, [[12, 420]]), T.ensemble([T.va(p, [A.ici], marche), T.vire(p, false), T.face(p)], [T.large(1000)])];
+    if (!drole) {
+      return vient.concat([T.jet(b, A.bourse, [A.ici[0] + A.h * .2 * k * T.H / T.L, A.ici[1] - A.h * .34 * k], 52, 760, 720, 1, 1), T.dit(function () { V.son("piece"); b.style.opacity = 0; p.i.appendChild(b); if (b.getAnimations) b.getAnimations().forEach(function (x) { x.cancel(); }); b.style.zIndex = 4; b.style.opacity = 1; T.tient(p, b, { 5: [18, 66, -6, 1 / k], 6: [18, 68, 6, 1 / k], 0: [18, 66, 0, 1 / k], 1: [20, 66, 0, 1 / k], 2: [26, 67, 0, 1 / k], sinon: [36, 68, 0, 1 / k] }); T.mets(p, 4); T.souple(p, 2); }, 260), T.poses(p, [[12, 620], [4, 420]]), T.va(p, A.sort, marche), T.dit(function () { p.d.style.opacity = 0; }, 1)]);
+    }
+    b.style.display = "none"; pc = T.objet("piece", A.h * .15 * k, 1.017);
+    return vient.concat([T.jet(pc, A.bourse, T.point({ F: p.F, l: p.l, c: p.c, pos: A.ici, droite: false }, 30, 54), 50, 700, 1080), T.dit(function () { V.son("piece"); p.i.appendChild(pc); if (pc.getAnimations) pc.getAnimations().forEach(function (x) { x.cancel(); }); pc.style.zIndex = 4; T.tient(p, pc, { 10: [30, 38, -12, 1 / k], 11: [38, 40, 8, 1 / k], 9: [22, 54, 0, 1 / k], 12: [24, 58, 0, 1 / k], sinon: [24, 58, 0, 1 / k] }); T.mets(p, 9); }, 1), T.gros(A.facture, 900), T.poses(p, [[9, 520], [10, 260], [11, 260]]), T.son("tic"), T.poses(p, [[10, 260], [11, 300], [12, 760]]), T.dit(function () {
+      pc.style.opacity = 0; F = T.objet(papier(NOTE), A.h * .52, .8, p.i); F.style.zIndex = 5; T.tient(p, F, { sinon: [18, 66, -5] }); V.anime(F.firstChild, [{ transform: "translateY(40%) scale(.2)", opacity: 0 }, { transform: "translateY(-6%) scale(1.06)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], 360); V.son("papier"); }, 1), T.poses(p, [[13, 1300], [14, 900]]), T.large(1100), T.reste(p, [14, 13, 4, 14], 1300)]);
   });
 })();

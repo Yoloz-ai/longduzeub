@@ -15,9 +15,9 @@ input{-webkit-user-select:text;user-select:text}
 #decor::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f0b23cc,#0f0b2399 14%,#0f0b2340 30%,#0f0b2340 60%,#0f0b23b0)}
 #decor>.soir,#decor>.aurore,#decor>.brume,#decor>.yeux{position:absolute;inset:0;opacity:0;transition:opacity 5s cubic-bezier(.37,0,.63,1)}
 #decor>.soir{background:linear-gradient(#5b1f5ab0,#e8662f8c 45%,#7a2f3aa0)}
-[data-moment=jour][data-scene=vote] .soir,[data-moment=jour][data-scene=verdict] .soir{opacity:1!important}
+[data-moment=jour][data-scene=vote] .soir,[data-moment=jour][data-scene=verdict] .soir,[data-moment=jour][data-scene=juge] .soir,[data-moment=jour][data-scene=idiot] .soir,[data-moment=jour][data-scene=bouc] .soir,[data-moment=jour][data-scene=mercenaire] .soir{opacity:1!important}
 #decor>.aurore{background:linear-gradient(#ff9a5c00 20%,#ffb066 48%,#ff7a5c80 70%,#ff9a5c00)}
-[data-moment=jour][data-scene=aube] .aurore{opacity:.75!important}
+[data-moment=jour][data-scene=aube] .aurore,[data-moment=jour][data-scene=ours] .aurore,[data-moment=jour][data-scene=chevalier] .aurore{opacity:.75!important}
 #decor>.brume{inset:auto -40% 0;height:46%;background:radial-gradient(35% 50% at 25% 70%,#cfc6ff55,#0000),radial-gradient(40% 45% at 70% 80%,#cfc6ff4d,#0000);opacity:.7;animation:brume 26s ease-in-out infinite alternate}
 [data-moment=jour] .brume{opacity:0!important}
 @keyframes brume{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
@@ -162,7 +162,7 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 .catalogue .famille:first-child{padding-top:2px}
 .badge.peur{top:auto;bottom:-6px;right:-12px}
 .centre{margin:0;text-align:center}.zone .juge{color:#fff;text-decoration:underline;text-underline-offset:4px}
-.signe{margin:0}.signe:not(.alerte-info){color:#f1e6f5}
+.signe{margin:0}.signe.haut{transform:translateY(-15vh);transform:translateY(-15svh)}.signe.centre{padding:0 12px;text-align:center;text-wrap:balance;text-shadow:0 1px 6px #1b1230}.signe:not(.alerte-info){color:#f1e6f5}
 .grand-signe.bon{color:#5fe09a}.grand-signe.mauvais{color:#ff8b8b}
 .aide-tv{text-align:center}.aide-tv b{color:#fff;font-weight:600}
 .carte-secrete .carte3d{cursor:pointer}
