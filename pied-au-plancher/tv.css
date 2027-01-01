@@ -3,24 +3,28 @@ html,body{background:#2c3a50}
 #plateau{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
 #tour,#temps,#coup,#fiches,#podium,#pause,#coupe,#attente{display:none}
 #tour,#temps,#coupe,#pause,#gens span,#prix div{border-radius:1.1rem;background:#1f3d5d;background:linear-gradient(107deg,#23405f 66%,#1b3450 66.3%)}
-#tour{position:absolute;left:4rem;bottom:10.6rem;height:4.4rem;padding:0 1.8rem;font-size:2.6rem;line-height:4.4rem;font-weight:700}.essai #tour{left:10rem}
-#temps{position:absolute;right:4rem;bottom:10.6rem;min-width:6rem;height:4.4rem;background:#dd4a3c;font-size:3.2rem;line-height:4.4rem;font-weight:800;text-align:center}
+#tour{position:absolute;left:37rem;right:37rem;bottom:.3rem;height:2.7rem;padding:0 1rem;font-size:1.8rem;line-height:2.7rem;text-align:center;white-space:nowrap;overflow:hidden;font-weight:700}
+#temps{position:absolute;right:2rem;top:9.6rem;min-width:6rem;height:4.4rem;background:#dd4a3c;font-size:3.2rem;line-height:4.4rem;font-weight:800;text-align:center}
 
-/* Les joueurs, sous le plateau */
-#fiches{position:absolute;left:2rem;right:2rem;bottom:1.6rem;text-align:center;white-space:nowrap;font-size:0}
-.fiche{position:relative;display:inline-block;width:15.4rem;height:8.2rem;margin:0 .3rem;overflow:hidden;border-radius:1.1rem;background:#1f3d5d;background:linear-gradient(107deg,#2a4b6e 66%,#203c5b 66.3%);text-align:left;vertical-align:top}
+/* Les joueurs, dans le ciel du plateau : la route reste entière */
+#fiches{position:absolute;left:2rem;right:2rem;top:.8rem;text-align:center;white-space:nowrap;font-size:0}
+.fiche{position:relative;display:inline-block;width:15.4rem;height:6.2rem;margin:0 .3rem;overflow:hidden;border-radius:1.1rem;background:#1f3d5d;background:linear-gradient(107deg,#2a4b6e 66%,#203c5b 66.3%);text-align:left;vertical-align:top}
 .n2 .fiche,.n3 .fiche,.n4 .fiche{width:22rem;margin:0 .6rem}.n5 .fiche{width:18.4rem}
-.fiche b,.fiche u{position:absolute;left:5.6rem;right:.4rem;overflow:hidden;text-overflow:ellipsis;text-decoration:none}.fiche b{top:.7rem;font-size:1.9rem;line-height:2.3rem;font-weight:600}.fiche u{top:2.9rem;font-size:2.7rem;line-height:3.2rem;font-weight:800}
-.fiche span:not(.tete){position:absolute;right:.4rem;top:.4rem;border-radius:.9rem;background:#203c5b;white-space:nowrap}.ici span:not(.tete){background:#f3dfb9}.fiche img{width:3.3rem;height:3.3rem;vertical-align:bottom}.fiche .joker{width:2rem;height:2rem}
-.fiche i{position:absolute;left:0;bottom:0;height:.8rem;border-radius:0 1rem 1rem 0;-webkit-transition:width 1s;transition:width 1s}
+.fiche b,.fiche u{position:absolute;left:4.2rem;right:.4rem;overflow:hidden;text-overflow:ellipsis;text-decoration:none}.fiche b{top:.15rem;font-size:1.8rem;line-height:1.9rem;font-weight:600}.fiche u{top:1.75rem;font-size:1.9rem;line-height:1.9rem;font-weight:800}
+.fiche span:not(.tete){position:absolute;right:.4rem;top:.4rem;border-radius:.9rem;background:#203c5b;white-space:nowrap}.ici span:not(.tete){background:#f3dfb9}.fiche img{width:2.8rem;height:2.8rem;-o-object-fit:contain;object-fit:contain;vertical-align:bottom}.fiche .joker{width:1.8rem;height:1.8rem}.fiche .tete{left:.5rem;top:.3rem;width:3.1rem;height:3.1rem;border-width:.25rem;font-size:1.8rem;line-height:2.6rem}
+.gps{position:absolute;left:0;right:0;bottom:0;height:2.3rem;overflow:hidden;background:#dfe8c8}.gps svg{position:absolute;left:0;top:0;width:100%;height:100%}.gps path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gps .rue{stroke:#fdf6e6;stroke-width:3}.gps .eau{fill:#9fd0d3}.gps .bord{stroke:#fff;stroke-width:8}.gps .reste{stroke:#a3adb9;stroke-width:4.5}.gps .fait{stroke-width:5.5}
+.gps i{position:absolute}.gps .point{width:1.1rem;height:1.1rem;margin:-.8rem 0 0 -.8rem;border:.25rem solid #fff;border-radius:50%;box-shadow:0 .1rem .4rem rgba(14,26,43,.7)}
+.gps .but{right:.45rem;top:.15rem;width:1.3rem;height:1.3rem;border-radius:50% 50% 50% 0;background:#dd4a3c;-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}.gps .but:after{content:"";position:absolute;left:.4rem;top:.4rem;width:.5rem;height:.5rem;border-radius:50%;background:#fff}
 .fiche.ici{background:#fdf0d5;background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1c2a3e}
-.tete{position:absolute;left:.8rem;top:.9rem;width:4.3rem;height:4.3rem;border:.35rem solid;border-radius:50%;background-size:cover;background-position:center;color:#fff;font-size:2.1rem;line-height:3.6rem;font-weight:700;text-align:center}
+.tete{position:absolute;left:.8rem;top:.7rem;width:4.3rem;height:4.3rem;border:.35rem solid;border-radius:50%;background-size:cover;background-position:center;color:#fff;font-size:2.1rem;line-height:3.6rem;font-weight:700;text-align:center}
 
-/* La carte qui vient d'être posée */
-#coup{position:absolute;left:0;right:0;top:2rem;text-align:center;-webkit-animation:pose 2.6s both;animation:pose 2.6s both}#coup .c{font-size:1.45rem}
-#coup div{display:inline-block;margin:4.6rem 0 0 2rem;padding:1.3rem 2.6rem 1.5rem;border-radius:1.1rem;background:#0e1a2b;background:rgba(14,26,43,.93);text-align:left;vertical-align:top}#coup div b,#coup div span{display:block}#coup div b{font-size:5rem;line-height:5.6rem;color:#fdf0d5;font-weight:800}#coup div span{font-size:2.8rem;line-height:3.4rem}
-#coup.bas{top:22rem}
-@-webkit-keyframes pose{0%{opacity:0;-webkit-transform:scale(1.5)}11%{opacity:1;-webkit-transform:none}86%{opacity:1}100%{opacity:0}}@keyframes pose{0%{opacity:0;transform:scale(1.5)}11%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
+
+/* Une carte jetée : juste un mot, en bas */
+#coup{position:absolute;z-index:1;left:0;right:0;bottom:4.4rem;text-align:center;-webkit-animation:mot 1.5s both;animation:mot 1.5s both}#coup .c{font-size:.62rem}
+#coup div{display:inline-block;margin:1.4rem 0 0 1.2rem;padding:.7rem 1.8rem .9rem;border-radius:1.1rem;background:#0e1a2b;text-align:left;vertical-align:top}#coup div b,#coup div span{display:block}#coup div b{font-size:2.6rem;line-height:3rem;color:#fdf0d5}#coup div span{font-size:2rem;line-height:2.5rem}
+@-webkit-keyframes mot{0%{opacity:0;-webkit-transform:translateY(4rem)}15%,80%{opacity:1;-webkit-transform:none}100%{opacity:0}}@keyframes mot{0%{opacity:0;transform:translateY(4rem)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+
 #coupe,#pause{position:absolute;z-index:3;left:25rem;top:22rem;width:50rem;padding:2rem;font-size:3.4rem;font-weight:700;text-align:center}#coupe{background:#c23a30}
 
 /* L'attente et le podium */
@@ -31,4 +35,4 @@ html,body{background:#2c3a50}
 #podium-scene{position:absolute;left:11rem;bottom:0;width:78rem}.avec #podium-scene{left:-2rem;-webkit-transform:scale(.88);transform:scale(.88);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
 #prix{position:absolute;right:4rem;top:14rem;width:26rem;text-align:left;opacity:0;-webkit-transition:opacity .6s .5s;transition:opacity .6s .5s}.fini #prix{opacity:1}
 #prix div{margin-bottom:1.4rem;padding:1rem 1.6rem 1.2rem}#prix small,#prix b,#prix span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prix small{font-size:1.9rem;color:#ffc72e}#prix b{font-size:3rem;line-height:3.5rem}#prix span{font-size:1.8rem;line-height:2.3rem;color:#d5e0ee}
-@media(prefers-reduced-motion:reduce){#coup{-webkit-animation:none;animation:none}}
+@media(prefers-reduced-motion:reduce){#coup{-webkit-animation:none!important;animation:none!important}}

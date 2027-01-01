@@ -1,4 +1,4 @@
-// Les cartes de « Pied au plancher » : 106 en tout, lues par les téléphones et par la TV (ES5). Leurs images : images/NOM.png.
+// Les cartes de « Pied au plancher » : 106 en tout, lues par les téléphones et par la TV (ES5). Leurs images : images/carte-NOM.jpg ; les objets détourés, pour la TV et la map : images/objet-NOM.png.
 var Cartes = {
   "25": { nom: "25 km", type: "km", km: 25, n: 10 },
   "50": { nom: "50 km", type: "km", km: 50, n: 10 },
@@ -22,8 +22,12 @@ var Cartes = {
 };
 // La carte dessinée (carte.css), pour le téléphone et la TV. Sa taille suit la taille du texte : 10em sur 14em.
 function dessinCarte(c, classe) {
-  var x = Cartes[c]; return '<span class="c c-' + x.type + " " + (classe || "") + '"><img src="images/carte-' + (x.km ? "km" : c) + '.png" alt="">' + (x.km ? "<u" + (x.km > 99 ? ' class="long"' : "") + ">" + x.km + "</u>" : "") + "<b>" + x.nom + "</b></span>";
+  var x = Cartes[c], coin = x.km ? x.km : '<img src="' + imageObjet(c) + '" alt="">'; return '<span class="c c-' + x.type + " " + (classe || "") + '"><img src="images/carte-' + c + '.jpg" alt="">' + (x.km ? "<i" + (x.km === 200 ? ' class="loin"' : "") + ">" + x.km + "</i>" : "") + "<b>" + (x.km ? "<u>" + x.km + "</u> km" : x.nom) + "</b>" + '<span class="coin">' + coin + '</span></span>';
 }
+// Le petit objet qui montre un ennui ou un joker.
+function imageObjet(c) { return "images/objet-" + ({ accident: "choc", panne: "bidon", crevaison: "plat" }[c] || c) + ".png"; }
+// Vrai si cet état annonce une nouvelle carte : une attaque encaissée revient une seconde fois, sans suspens.
+function coupNeuf(e) { return !!e.ev && (e.ev.type !== "attaque" || !!e.suspens); }
 // Ce qui vient de se passer, en deux lignes. nom(id) rend le pseudo ; moi : mon identifiant, ou rien sur la TV.
 function phraseCoup(ev, nom, moi) {
   var a = nom(ev.de), b = ev.sur ? nom(ev.sur) : "", x = Cartes[ev.carte], je = ev.de === moi;

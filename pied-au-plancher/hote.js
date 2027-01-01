@@ -2,7 +2,7 @@
 // État public : { n (la partie), but, phase: "jeu" | "fin", gens: [{ id, pseudo, coul }], j (voir moteur.js), ordre, tour: id, coup (un de plus à chaque carte), suspens (une attaque vient de partir), ev (la dernière carte), lim, pioche, gagnant, points, stats, pause }
 // Privé : { n, coup, main: [cartes], contre: l'heure limite pour contrer, ou 0 }
 const Hote = (() => {
-  const TEMPS = 45000, SUSPENS = 1700, CONTRE = 7000; let s = null, L = null, a = null, minuterie = 0, envoyees = {};
+  const TEMPS = 45000, SUSPENS = 4600, CONTRE = 9000; let s = null, L = null, a = null, minuterie = 0, envoyees = {};
   const E = () => L?.etat ?? {}, present = id => s.joueurs.some(j => j.id === id);
   function brancher(salon, liaison) { s = salon; L = liaison; a = null; envoyees = {}; clearInterval(minuterie); minuterie = setInterval(tic, 250); }
   function arreter() { clearInterval(minuterie); minuterie = 0; s = null; }

@@ -1,10 +1,10 @@
-/* Les cartes de « Pied au plancher », sur le téléphone et la TV : tout est en em, la taille suit font-size. Ni grid, ni gap, ni variables (TV anciennes). */
-.c{position:relative;display:inline-block;width:10em;height:14em;overflow:hidden;border:.4em solid #fdf0d5;border-radius:1.1em;background:#2f6fb5;background:linear-gradient(107deg,#3a80cc 62%,#2d6db4 62.3%);box-shadow:0 .25em .7em rgba(4,12,24,.45);text-align:center;vertical-align:top;font-style:normal}
-.c-attaque{background:#8f2238;background:linear-gradient(107deg,#9e2a42 62%,#862036 62.3%)}
-.c-parade{background:#2b8a54;background:linear-gradient(107deg,#339d60 62%,#288550 62.3%)}
-.c-joker{background:#d9931a;background:linear-gradient(107deg,#f0ab2a 62%,#d9951c 62.3%)}
-.c img{position:absolute;left:.6em;top:1em;width:8em;height:8em}
-.c u.long{top:1.95em;font-size:2.4em}
-.c u{position:absolute;left:0;right:0;top:1.42em;font-size:3.1em;line-height:1;font-weight:800;letter-spacing:-.04em;color:#1c2a3e;text-decoration:none}
-.c b{position:absolute;left:-.3em;right:-.3em;bottom:-.3em;height:2.55em;padding:0 .3em;background:#fdf0d5;color:#1c2a3e;font-size:1.25em;line-height:1;font-weight:700}
-.c b:before{content:"";display:inline-block;height:2.3em;vertical-align:middle}
+/* Les cartes de « Pied au plancher », sur le téléphone et la TV : une vraie carte à jouer en carton, au bord fin, avec sa valeur dans le coin. Tout est en em, la taille suit font-size. Ni grid, ni gap, ni variables (TV anciennes). */
+.c{position:relative;display:inline-block;width:10em;height:14em;overflow:hidden;border-radius:.85em;background:#fffaf0;box-shadow:inset 0 0 0 .06em #cdbf9f,0 .1em 0 #d8caa9,0 .2em 0 #b9a985,0 .5em .8em rgba(4,12,24,.5);color:#24636b;text-align:center;vertical-align:top;font-style:normal}
+.c-attaque{color:#b0392a}.c-parade{color:#2f7a45}.c-joker{color:#a5620d}
+.c>img{position:absolute;left:.4em;top:.4em;width:9.2em;height:10.2em;border-radius:.55em}
+.c b{position:absolute;left:-.2em;right:-.2em;bottom:.1em;height:1.93em;font-size:1.45em;line-height:1;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.c b:before{content:"";display:inline-block;height:1.9em;vertical-align:middle}.c b u{font-size:1.5em;text-decoration:none;vertical-align:middle;letter-spacing:-.04em}
+.c-attaque b,.c-parade b,.c-joker b{font-size:1.18em;height:2.4em}.c-attaque b:before,.c-parade b:before,.c-joker b:before{height:2.4em}
+.c i{position:absolute;left:6.11em;top:5.48em;width:1.5em;font-size:1.178em;line-height:1;font-style:normal;font-weight:800;letter-spacing:-.05em;color:#2b3442}.c i.loin{left:6.4em;top:5.65em;font-size:1.15em}
+.coin{position:absolute;left:0;top:0;min-width:2.1em;height:2.1em;padding:0 .3em 0 .35em;border-radius:0 0 .7em 0;background:#fffaf0;box-shadow:inset .05em .05em 0 #cdbf9f;font-size:1.05em;line-height:2.1em;font-weight:800;letter-spacing:-.04em}
+.coin img{width:1.7em;height:1.7em;margin-top:.2em;-o-object-fit:contain;object-fit:contain;vertical-align:top}
