@@ -1,0 +1,10 @@
+/* Les cartes de « Pied au plancher », sur le téléphone et la TV : tout est en em, la taille suit font-size. Ni grid, ni gap, ni variables (TV anciennes). */
+.c{position:relative;display:inline-block;width:10em;height:14em;overflow:hidden;border:.4em solid #fdf0d5;border-radius:1.1em;background:#2f6fb5;background:linear-gradient(107deg,#3a80cc 62%,#2d6db4 62.3%);box-shadow:0 .25em .7em rgba(4,12,24,.45);text-align:center;vertical-align:top;font-style:normal}
+.c-attaque{background:#8f2238;background:linear-gradient(107deg,#9e2a42 62%,#862036 62.3%)}
+.c-parade{background:#2b8a54;background:linear-gradient(107deg,#339d60 62%,#288550 62.3%)}
+.c-joker{background:#d9931a;background:linear-gradient(107deg,#f0ab2a 62%,#d9951c 62.3%)}
+.c img{position:absolute;left:.6em;top:1em;width:8em;height:8em}
+.c u.long{top:1.95em;font-size:2.4em}
+.c u{position:absolute;left:0;right:0;top:1.42em;font-size:3.1em;line-height:1;font-weight:800;letter-spacing:-.04em;color:#1c2a3e;text-decoration:none}
+.c b{position:absolute;left:-.3em;right:-.3em;bottom:-.3em;height:2.55em;padding:0 .3em;background:#fdf0d5;color:#1c2a3e;font-size:1.25em;line-height:1;font-weight:700}
+.c b:before{content:"";display:inline-block;height:2.3em;vertical-align:middle}

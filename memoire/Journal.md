@@ -1,6 +1,7 @@
 # Journal
 
 ## 2027-01-01
+- [[Pied au plancher]] : nouveau jeu de cartes et de route, plateau 3D sur la TV, main à l'horizontale sur le téléphone couché. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV. Pas encore en ligne.
 - Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
 
 ## 2026-12-31

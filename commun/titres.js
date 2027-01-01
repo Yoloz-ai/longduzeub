@@ -48,6 +48,7 @@ const Titres = (() => {
       if (e.phase === "fin" && e.devins && une("fin")) for (const id of e.devins.ids) plus(id, "devin", e.devins.max);
     },
     "casse-boulons"(e, { mettre }) { if (e.phase === "fin") mettre(Object.fromEntries(e.gens.filter(g => !g.ia).map(g => [g.id, { elim: e.bilan[g.id]?.elim ?? 0, deg: e.bilan[g.id]?.deg ?? 0, doux: e.bilan[g.id]?.deg ? 0 : 1 }]))); },
+    "pied-au-plancher"(e, { mettre }) { if (e.stats) mettre(copie(e.stats)); },
     tanks(e, { mettre }) { const m = e.memo; if (!m?.fin) return; mettre(Object.fromEntries(m.tanks.filter(t => !t.robot).map(t => [t.id, { detruit: t.detruits, paix: t.detruits ? 0 : 1 }]))); },
     "chasse-photo"(e, { une, plus }) { if (e.phase !== "resultat" || !e.resultats?.length || !une("d" + e.numero)) return; for (const r of e.resultats) for (const id of r.avec ?? [r.de]) { if (r.gagne) plus(id, "photo"); if (!r.voix) plus(id, "seul"); } }
   };
@@ -65,6 +66,7 @@ const Titres = (() => {
     rafale: [["gagne", "Réflexes en or", n => `Premier de ${pl(n, "manche")}`, 1], ["pari", "Bonne boule de cristal", () => "A misé sur le bon finaliste", 1], ["sorti", "Parti chercher à boire", () => "Dehors avant tout le monde", 1]],
     tournoi: [["devin", "Boule de cristal", n => `${pl(n, "point")} de paris`, 1], ["serre", "Nerfs d'acier", n => `${pl(n, "match")} gagné${n > 1 ? "s" : ""} à la dernière manche`, 1], ["manche", "Bête de compétition", n => `${pl(n, "manche")} en tête`, 2], ["sorti", "Parti chercher à boire", () => "Dehors dès le premier match", 1]],
     "casse-boulons": [["elim", "Roi de la casse", n => `${pl(n, "tank")} mis au rebut`, 1], ["deg", "Brute épaisse", n => `${pl(n, "dégât")} en tout`, 60], ["doux", "Garantie sans rayure", () => "N'a abîmé personne", 1]],
+    "pied-au-plancher": [["contre", "Réflexes d'acier", n => pl(n, "contre-pied"), 1], ["attaque", "Danger public", n => pl(n, "attaque") + " sur la route", 3], ["touche", "Abonné au garage", n => pl(n, "attaque") + " reçue" + (n > 1 ? "s" : ""), 3]],
     tanks: [["detruit", "Machine de guerre", n => `${n} tank${n > 1 ? "s" : ""} détruit${n > 1 ? "s" : ""}`, 1], ["paix", "Pacifiste en tank", () => "N'a détruit personne", 1]],
     "chasse-photo": [["photo", "Œil d'artiste", n => `${pl(n, "photo")} préférée${n > 1 ? "s" : ""}`, 1], ["seul", "Artiste incompris", n => `${pl(n, "photo")} sans aucune voix`, 1]]
   };

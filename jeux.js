@@ -47,6 +47,8 @@ const JEUX = [
     phrase: "Des tanks pas comme les autres se battent. Le dernier debout gagne.", joueurs: "1 à 8 joueurs, avec ou sans TV", min: 1, max: 8 },
   { nom: "Course de fous", page: "course/", envie: "action", image: "course/logo.svg", photo: "commun/photos/course.jpg", teinte: "#6d727b",
     phrase: "La course est sur la TV, ton téléphone est le volant.", joueurs: "1 à 8 joueurs, avec une TV", min: 1, max: 8, tv: true },
+  { nom: "Pied au plancher", page: "pied-au-plancher/", envie: "action", image: "pied-au-plancher/logo.svg", photo: "commun/photos/pied-au-plancher.jpg", teinte: "#1f5a8a",
+    phrase: "Pose tes kilomètres, mets les autres en panne.", joueurs: "2 à 6 joueurs, avec ou sans TV", min: 2, max: 6 },
   { nom: "Dessin en direct", page: "dessin/", envie: "rire", image: "dessin/logo.svg", photo: "commun/photos/dessin.jpg", teinte: "#33457f",
     phrase: "Tu dessines ici, tout le monde le voit sur la TV.", joueurs: "3 à 10 joueurs, avec une TV", min: 3, max: 10, tv: true },
 ];

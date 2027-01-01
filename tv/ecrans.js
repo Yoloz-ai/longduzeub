@@ -18,6 +18,7 @@ var ECRANS = [
   { jeu: "tournoi", ecran: "../tournoi/tv.html", page: "../tournoi/", nom: "Tournoi", logo: "../commun/objets/tournoi.png" },
   { jeu: "plus-proche", ecran: "../plus-proche/tv.html", page: "../plus-proche/", nom: "Le plus proche gagne", logo: "../commun/objets/plus-proche.png" },
   { jeu: "casse-boulons", ecran: "../casse-boulons/tv.html", page: "../casse-boulons/", nom: "Casse-boulons", logo: "../commun/objets/casse-boulons.png" },
+  { jeu: "pied-au-plancher", ecran: "../pied-au-plancher/tv.html", page: "../pied-au-plancher/", nom: "Pied au plancher", logo: "../commun/objets/pied-au-plancher.png" },
   { jeu: "tanks", ecran: "../tanks/tv.html", page: "../tanks/", nom: "Bataille de tanks", logo: "../commun/objets/tanks.png" },
   { jeu: "course", ecran: "../course/tv.html", page: "../course/", nom: "Course de fous", logo: "../commun/objets/course.png" },
   { jeu: "chasse-photo", ecran: "../chasse-photo/tv.html", page: "../chasse-photo/", nom: "Chasse photo", logo: "../commun/objets/chasse-photo.png" }

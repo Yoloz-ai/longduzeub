@@ -1,0 +1,66 @@
+/* « Pied au plancher » sur le téléphone. La partie (.ecran) se tient couchée ; 1u = un pixel sur un téléphone de 390 de haut. Cartes : carte.css. Habillage : ../commun/formes.css. */
+:root{--teinte:#1f5a8a;--nuit:#0e1a2b;--carte:#1b2f49;--actif:#2b527f;--doux:#b9c8da;--clair:#ffd23f;--degrade:linear-gradient(#1f5a8a,#1f5a8a);--vif:#ffc72e;--vif-ombre:#f0b21a;--sur-vif:#1c2a3e}
+main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#scene{flex:1;display:flex;flex-direction:column;gap:14px}#scene>*,#fenetre>*{margin:0}
+h2{margin:0;font-size:22px;font-weight:700;line-height:1.2;text-wrap:balance}
+.doux{color:var(--doux)}.centre{text-align:center}
+.attente{margin:32vh 0 0!important;text-align:center;color:var(--doux);font-size:18px}
+dialog{width:min(560px,calc(100% - 24px));max-height:86dvh;padding:20px;border:0;border-radius:22px;background:var(--nuit);color:#fff;overflow:auto}dialog[open]{display:flex;flex-direction:column;gap:14px}dialog>*{flex:none}dialog::backdrop{background:#050b14cc}
+.options h2{font-size:17px;margin:18px 0 10px}
+.etat-tv{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-radius:16px;background:var(--carte);color:#fff;text-align:left}.etat-tv i{flex:none;width:12px;height:12px;border-radius:50%;background:#ffcf5a}.etat-tv.oui i{background:#7fdda5}.etat-tv b,.etat-tv small{display:block}.etat-tv small{color:var(--doux);font-size:14px}
+.etapes{padding-left:22px;line-height:1.5}.adresse{overflow-wrap:anywhere}
+.catalogue{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;text-align:center;font-size:14px;line-height:1.25}.catalogue .c{font-size:8.6px}.catalogue li>span:last-child{display:block;margin-top:8px}.catalogue small{display:block;color:var(--doux)}
+
+/* L'écran couché. .debout : le téléphone est resté debout, c'est la page qui tourne ; .inverse : dans l'autre sens. */
+.en-jeu,.en-jeu body{overflow:hidden;overscroll-behavior:none}.en-jeu main.page{visibility:hidden}
+.ecran{--l:100vw;--h:100vh;--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);position:fixed;z-index:5;left:50%;top:50%;width:var(--l);height:var(--h);transform:translate(-50%,-50%);background:#16283f;overflow:hidden;font-size:calc(15*var(--u));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@supports(width:100dvw){.ecran{--l:100dvw;--h:100dvh}}
+.debout .ecran{--l:100vh;--h:100vw;--g:var(--haut);--d:var(--bas);--b:0px;transform:translate(-50%,-50%) rotate(90deg)}
+@supports(width:100dvw){.debout .ecran{--l:100dvh;--h:100dvw}}
+.debout.inverse .ecran{--g:var(--bas);--d:var(--haut);transform:translate(-50%,-50%) rotate(-90deg)}
+.ecran button{cursor:pointer;touch-action:manipulation}
+.fond{position:absolute;inset:0;overflow:hidden;background:#2c3a50}.avec-tv .fond{background:linear-gradient(107deg,#1f3a5c 66%,#1a3250 66.1%)}
+.sur-tele,.sur-tele body,.sur-tele .ecran,.sur-tele .fond{background:none}
+
+/* Les joueurs, en haut */
+.haut-jeu{position:absolute;z-index:2;left:calc(10*var(--u) + var(--g));right:calc(10*var(--u) + var(--d));top:calc(8*var(--u));display:flex;gap:calc(6*var(--u))}
+.rondelle{flex:none;display:grid;place-items:center;width:calc(44*var(--u));height:calc(52*var(--u));padding:0;border:0;border-radius:calc(13*var(--u));background:#1b2f49;color:#fdf0d5}.rondelle svg{width:58%}
+.gens{flex:1;display:flex;gap:calc(6*var(--u));min-width:0}
+.joueur{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:calc(6*var(--u));height:calc(52*var(--u));padding:0 calc(7*var(--u)) calc(4*var(--u));border:0;border-radius:calc(13*var(--u));background:linear-gradient(107deg,#23405f 66%,#1b3450 66.3%);color:#fff;font:inherit;text-align:left;overflow:hidden}.joueur.moi{flex-grow:1.25}
+.joueur .rond{flex:none;width:calc(30*var(--u));height:calc(30*var(--u));border:calc(3*var(--u)) solid;font-size:calc(14*var(--u));line-height:1}
+.infos{flex:1;min-width:0;line-height:1.1}.infos b,.infos i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.infos b{font-size:calc(12.5*var(--u));font-weight:600}.infos i{font-style:normal;font-weight:800;font-size:calc(16*var(--u))}
+.marques{position:absolute;right:calc(4*var(--u));top:calc(3*var(--u));display:flex;border-radius:calc(9*var(--u));background:#1b3450}.marques img{width:calc(23*var(--u));height:calc(23*var(--u))}.marques .joker{width:calc(17*var(--u));height:calc(17*var(--u));margin-top:calc(3*var(--u))}.tour .marques{background:#f3dfb9}.cible .marques{background:#c23a30}
+.joueur em{position:absolute;left:0;bottom:0;height:calc(5*var(--u));border-radius:0 9px 9px 0;transition:width 1s}
+.joueur.tour{background:linear-gradient(107deg,#fdf0d5 66%,#f3dfb9 66.3%);color:#1c2a3e}
+.joueur.cible{background:linear-gradient(107deg,#dd4a3c 66%,#c23a30 66.3%);color:#fff;animation:appel .6s infinite alternate}@keyframes appel{to{transform:translateY(calc(4*var(--u)))}}
+
+/* La dernière carte posée */
+.coup{position:absolute;z-index:1;left:0;right:0;top:calc(74*var(--u));display:flex;justify-content:center;align-items:center;gap:calc(14*var(--u));pointer-events:none;opacity:0}.coup .c{font-size:calc(6.6*var(--u))}
+.coup>span:last-child{padding:calc(8*var(--u)) calc(16*var(--u));border-radius:calc(13*var(--u));background:#0e1a2be6}.coup>span:last-child b,.coup small{display:block}.coup>span:last-child b{font-size:calc(22*var(--u));line-height:1.1;color:#fdf0d5}.coup small{font-size:calc(14*var(--u))}
+.coup.vu{animation:coup 2.3s both}@keyframes coup{0%{opacity:0;transform:scale(1.4)}12%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
+.avec-tv .coup.vu{animation:pose .3s both}@keyframes pose{from{opacity:0;transform:scale(1.3)}to{opacity:1}}
+.sur-tele .coup{display:none}
+
+/* Le mot du moment et les boutons, puis la main, à l'horizontale */
+.mot{position:absolute;z-index:3;left:calc(10*var(--u) + var(--g));right:calc(10*var(--u) + var(--d));bottom:calc(168*var(--u) + var(--b));display:flex;justify-content:center;align-items:center;gap:calc(8*var(--u));min-height:calc(42*var(--u));pointer-events:none}
+.mot>span{padding:calc(9*var(--u)) calc(16*var(--u));border-radius:calc(13*var(--u));background:#0e1a2be6;color:#fff;font-weight:600}.mot .fort-mot{background:#fdf0d5;color:#1c2a3e}
+.mot .btn{width:auto;min-height:calc(42*var(--u));margin:0;padding:0 calc(20*var(--u));font-size:calc(16*var(--u));pointer-events:auto}
+.temps{min-width:calc(34*var(--u));padding:calc(7*var(--u)) 0;border-radius:calc(12*var(--u));background:#dd4a3c;color:#fff;font-style:normal;font-weight:800;text-align:center}.temps:empty{display:none}
+.main{position:absolute;z-index:2;left:calc(8*var(--u) + var(--g));right:calc(8*var(--u) + var(--d));bottom:calc(8*var(--u) + var(--b));display:flex;justify-content:center;align-items:flex-end;gap:.5em;font-size:min(calc(10.8*var(--u)),calc((var(--l) - var(--g) - var(--d) - 16*var(--u))/73.2))}
+.carte-main{flex:none;display:block;padding:0;border:0;border-radius:1.1em;background:none;color:inherit;font:inherit;line-height:1;transition:transform .18s cubic-bezier(.2,1.3,.4,1),filter .18s}
+.carte-main.non{filter:brightness(.62) saturate(.8)}.repos .carte-main{filter:brightness(.9)}
+.carte-main.choisie{transform:translateY(-.9em) scale(1.05);filter:none}.carte-main.choisie .c{border-color:#ffc72e}
+.carte-main.neuve{animation:pioche .45s cubic-bezier(.2,1.1,.4,1)}@keyframes pioche{from{transform:translate(4em,16em) rotate(18deg)}}
+@media(hover:hover){.main:not(.repos) .carte-main:not(.choisie):hover{transform:translateY(-.5em)}}
+
+/* Le contre-pied */
+.contre{position:absolute;z-index:4;inset:0;display:flex;justify-content:center;align-items:center;gap:calc(24*var(--u));padding:0 calc(24*var(--u));background:#0a1422e0}.contre[hidden]{display:none}
+.contre .c{flex:none;font-size:calc(17*var(--u));animation:pose .35s both}.contre>div{max-width:calc(360*var(--u))}.contre>div>b{font-size:calc(28*var(--u));color:#fdf0d5}.contre p{margin:calc(6*var(--u)) 0 calc(14*var(--u));font-size:calc(16*var(--u));line-height:1.35}
+.contre .btn{min-height:calc(46*var(--u));margin:0 0 calc(8*var(--u));font-size:calc(17*var(--u))}.jauge{display:block;height:calc(7*var(--u));border-radius:9px;background:#fff2;overflow:hidden}.jauge u{display:block;height:100%;background:#ffc72e;transform-origin:0 0;animation:vide linear both}@keyframes vide{to{transform:scaleX(0)}}
+
+/* La fin */
+.fin{display:grid;justify-items:center;gap:8px;text-align:center}.fin img{width:170px;height:170px;object-fit:contain}.fin h2{font-size:28px}
+.lignes{list-style:none;padding:0;display:grid;gap:8px}.lignes li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--pan)}.lignes li.moi{background:var(--pan-creme);color:var(--encre)}.lignes .rond{flex:none;width:40px;height:40px}.lignes span:not(.rond){flex:1;min-width:0;font-weight:600}.lignes small{display:block;font-weight:400;opacity:.8}.lignes strong{font-size:20px}
+.bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas))}
+@media(max-height:560px){.bas{position:static}.fin img{width:90px;height:90px}}
+@media(prefers-reduced-motion:reduce){.joueur.cible,.carte-main.neuve,.contre .c{animation:none}}
