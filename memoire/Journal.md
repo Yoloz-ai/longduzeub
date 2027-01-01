@@ -1,5 +1,8 @@
 # Journal
 
+## 2027-01-01
+- Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
+
 ## 2026-12-31
 - [[Décor du Loup-garou]] : nouvelles mains lisses sur les douze cartes qui en ont ; chevalier, voyante et sorcière ont leur nouveau film dans le jeu. Mis en ligne avec toutes les scènes du village ; essayé avec des bots, pas encore sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : tous les rôles qui en ont besoin ont leur scène dans le village, deux versions chacun ; un fond propre à chaque carte animée ; chevalier rouillé ; cou du hurleur sans jonction ; plus aucun objet dans un socle (piège du trappeur, fourche, panier, boules de cristal). Pas encore en ligne. Essayé avec des bots sur téléphone et TV simulés, pas sur un vrai téléphone ni une vraie TV.
