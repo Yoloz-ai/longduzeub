@@ -16,10 +16,11 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 ## Style
 - Métal sombre, contours épais, jaune et rouge, police Lilita One (licence OFL, dans `lilita-LICENSE.txt`). Le même sur la manette (`style.css`) et sur la TV (`tv.css`). C'est voulu différent du [[Style studio]] : ni laque, ni verre, ni marbre.
 - Les tanks sont des images (`tanks/`), animées par `dessin.js`. La photo du joueur se met dans la vitre.
-- L'image d'accueil, l'objet et le logo sont faits avec ces tanks.
+- L'image de menu et d'accueil et l'objet montrent Fournaise seul, en laque et or sur fond violet, comme les autres jeux. Il fait un tour complet au menu (`commun/tours-laque/casse-boulons`). Modèle : `source/objets-3d/fournaise.py`, voir [[Objets 3D]]. Le logo garde les tanks du jeu.
+- Pas encore de scène d'accueil animée : prévue plus tard.
 
 ## Version 3D (en ligne depuis le 2026-12-29)
-- Les six décors, les caisses et les cinq tanks sont refaits avec Blender. Photo d'accueil, objet du menu et logo aussi.
+- Les six décors, les caisses et les cinq tanks sont refaits avec Blender. Logo aussi.
 - Mouvements : chenilles qui tournent, fourrure et glaçons de Givral, pattes et cristaux de Néant, gorge, pattes et fioles de Crapule, pistons et tête de Bourrin.
 - Un tank : `tanks/NOM-3d.png` (8 images du corps, 8 du bas, 4 de la tête pour Bourrin) et `tanks/NOM-3d-canon.png`, 350 Ko au plus. Un décor : `decors/NOM-sol.jpg`, `-masque.png` et `-fond.jpg`, 500 Ko au plus.
 - `dessin.js` : les tables `NEUFS` et `DECORS` donnent les mesures. Seuls le décor en cours et les tanks affichés sont chargés ; le décor d'avant est oublié. Si une image manque, l'ancien dessin revient tout seul : garder les images peintes.

@@ -49,7 +49,7 @@ python tour.py undercover            # 64 images (60 par seconde), 160 s par jeu
 bash film.sh /chemin/commun/tours undercover
 ```
 
-Avec une carte graphique (`carte()` dans `studio.py`), 2 minutes par jeu. `tour.py` connaît aussi les cinq jeux récents. Un film absent est ignoré : l'icône grossit seulement.
+Avec une carte graphique (`carte()` dans `studio.py` : NVIDIA ou AMD), 2 à 4 minutes par jeu. `tour.py` connaît aussi les six jeux récents. Le tank de Casse-boulons est dans `fournaise.py`, appelé par `petits.py`. Un film absent est ignoré : l'icône grossit seulement.
 
 Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début du tour.
 
