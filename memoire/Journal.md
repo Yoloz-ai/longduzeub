@@ -1,6 +1,7 @@
 # Journal
 
 ## 2027-01-01
+- [[À fond sur la pédale]] : nouveau jeu de cartes et de route, de 2 à 6, avec bots, équipes de deux et écran TV. Essayé avec des bots sur téléphone et TV simulés, pas sur de vrais téléphones ni une vraie TV. Pas encore en ligne.
 - Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
 
 ## 2026-12-31

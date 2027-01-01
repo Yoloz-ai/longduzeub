@@ -26,6 +26,7 @@ var Sons = (function () {
     "undercover": "cartes carte papier urgent gong revele suspense bon faux porte tonnerre glisse" + FIN, "fugitif": "bon faux alerte cloche piece bonus nouvelle explosion depart sirene glisse ressort" + FIN,
     "loup-garou": "cartes carte loup gong cloche coq grillons urgent papier porte tonnerre" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "papier envoye suspense revele cloche applaudir glisse ressort" + FIN,
     "braquage": "bon faux coffre alerte urgent papier elan piece" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle impact" + FIN,
+    "a-fond": "nouvelle carte cartes envoye elan depart recharge bonus glisse choc enraye pneus klaxon sirene revele applaudir urgent suspense" + FIN,
     "longueur-onde": "glisse elan carte envoye urgent suspense revele bon faux piece applaudir" + FIN,
     "la-bombe": "tic alerte elan explosion depart applaudir" + FIN,
     "petit-bac": "suspense depart crayon urgent cloche bon faux envoye brique" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir elan brique" + FIN, "rafale": "compte depart bon faux envoye revele applaudir tonnerre" + FIN, "tournoi": "bonus compte depart bon faux envoye revele suspense cloche gong nouvelle applaudir" + FIN,
@@ -35,7 +36,7 @@ var Sons = (function () {
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);
   var choix = { musique: true, bruits: true, fort: true, vm: 1, vb: 1, menu: MENUS[0][0] }, ctx = null, graves = null, sortieM = null, sortieB = null, sons = {}, enRoute = {}, derniers = {}, scenes = {}, voix = 0;
-  var voulue = page === "tv" ? "menu" : page === "loup-garou" ? "loup-nuit" : page === "tournoi" ? "rafale" : page, enCours = null, partie = null, telePresente = false, ici = false, bas = false, muet = false, chacun = false, prete = false, geste = 0, attente = 0, dernierSon = 0, plus = [];
+  var voulue = page === "tv" ? "menu" : page === "loup-garou" ? "loup-nuit" : page === "tournoi" ? "rafale" : page === "a-fond" ? "course" : page, enCours = null, partie = null, telePresente = false, ici = false, bas = false, muet = false, chacun = false, prete = false, geste = 0, attente = 0, dernierSon = 0, plus = [];
   function relire() { try { var l = JSON.parse(localStorage.getItem(CLE)); if (l) choix = { musique: l.musique !== false, bruits: l.bruits !== false, fort: l.fort !== false, vm: niveau(l.vm), vb: niveau(l.vb), menu: BOUCLES["menu-" + l.menu] ? l.menu : MENUS[0][0] }; } catch (e) { /* mémoire fermée : tout est allumé */ } }
   relire();
   function piste(nom) { return nom === "menu" ? "menu-" + choix.menu : nom; }
@@ -145,7 +146,7 @@ var Sons = (function () {
   var avance = "", premiere = true;
   function avancer() { var nom = choix.musique && porteur() ? piste(voulue) : null; if (haute || marche() || !ctx || !BOUCLES[nom] || avance === nom) return; if (avance) delete sons["musique/" + avance]; avance = nom; charger("musique/" + nom); }
   function eteindre(v) { glisser(v.g.gain, 0, .6); if (v.s) try { v.s.stop(ctx.currentTime + .7); } catch (e) { rien(); } }
-  var DOSSIERS = { "loup-garou": "loup-nuit", "tournoi": "rafale" };
+  var DOSSIERS = { "loup-garou": "loup-nuit", "tournoi": "rafale", "a-fond": "course" };
   function entrer(dossier) {
     var d = dossier.replace(/\/.*$/, ""), n = DOSSIERS[d] || d; if (haute) return haute.Sons.entrer(dossier); if (!choix.musique) return reveiller();
     voulue = BOUCLES[piste(n)] ? n : null; prete = true; reveiller(); suivre(); abandon(12000);

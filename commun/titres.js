@@ -15,6 +15,7 @@ const Titres = (() => {
       for (const h of e.histoire ?? []) for (const [id, v] of Object.entries(h.votes ?? {})) { if (v === h.bluff) a(id, "vu"); else { a(id, "eu"); a(h.de, h.bluff ? "trompe" : "louche"); } }
       mettre(n);
     },
+    "a-fond"(e, { mettre }) { if (e.phase === "fin") mettre(Object.fromEntries(e.gens.map(g => { const c = e.comptes[g.id]; return [g.id, { fourre: c.fourres, attaque: c.attaques, subi: c.subis, jete: c.jetees, sage: c.attaques ? 0 : 1 }]; }))); },
     "plus-proche"(e, { une, plus }) {
       const r = e.phase === "revele" && e.revele?.rep; if (!r || !une("q" + e.numero)) return; const l = Object.entries(r), loin = Math.max(...l.map(([, x]) => x.rang));
       for (const [id, x] of l) { if (x.pile) plus(id, "pile"); if (l.length > 2 && loin && x.rang === loin) plus(id, "loin"); if (x.sur && x.gain < 0) plus(id, "sur"); }
@@ -54,6 +55,7 @@ const Titres = (() => {
   // [ce qu'on a compté, le titre, l'explication, combien il en faut]. Seul celui qui en a le plus reçoit le titre.
   const PROPRES = {
     menteur: [["trompe", "Pinocchio en or", n => `A trompé ${pl(n, "personne")}`, 2], ["vu", "Détecteur de mensonges", n => `${pl(n, "histoire")} percée${n > 1 ? "s" : ""} à jour`, 2], ["louche", "Trop louche pour être vrai", n => `${pl(n, "vote")} contre ses histoires vraies`, 2], ["eu", "Croit tout ce qu'on lui dit", n => `S'est fait avoir ${n} fois`, 2]],
+    "a-fond": [["fourre", "Botte secrète", n => n > 1 ? `${n} coups fourrés` : "Un coup fourré bien placé", 1], ["attaque", "Danger public", n => `${n} attaques lancées`, 2], ["subi", "Abonné à la dépanneuse", n => `Attaqué ${n} fois`, 3], ["sage", "Permis à douze points", () => "N'a attaqué personne", 1], ["jete", "Jette tout par la fenêtre", n => `${n} cartes jetées`, 6]],
     "plus-proche": [["pile", "Le compas dans l'œil", n => n > 1 ? `Pile sur la réponse ${n} fois` : "Pile sur la réponse", 1], ["sur", "Sûr et certain, hélas", () => "« Je suis sûr »… et à côté", 1], ["loin", "Dans une autre galaxie", n => `${n} fois la réponse la plus loin`, 2]],
     "bon-ordre": [["parfait", "Cerveau bien rangé", n => `${n} ordre${n > 1 ? "s" : ""} sans faute`, 1], ["plante", "Tout à l'envers", n => `${pl(n, "plantage")} de compétition`, 1]],
     "petit-bac": [["vite", "Stylo de feu", n => n > 1 ? `Premier à finir ${n} fois` : "Premier à finir une manche", 1], ["aime", "Chouchou du groupe", n => `${n} cœur${n > 1 ? "s" : ""} pour ses réponses`, 1], ["refuse", "Avocat sans cause", n => `${pl(n, "réponse")} refusée${n > 1 ? "s" : ""}`, 2]],

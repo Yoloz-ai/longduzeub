@@ -57,7 +57,7 @@ const Passe = (() => {
   const bonus = n => essai() ? Promise.resolve() : Compte.changerPasse({ bonus: nombre(Compte.moi().passe?.bonus) + Math.min(50, nombre(n)) });
 
   /* ---------- Défis de la semaine ---------- */
-  const somme = (j, i) => Object.values(j).reduce((t, x) => t + nombre(x?.[i]), 0), SANS_TV = ["Undercover", "Loup-garou", "Mission secrète", "Qui de nous", "Braquage", "Chasse photo", "Petit bac express", "Le plus proche", "Fugitif", "La bombe", "Le menteur", "Longueur d'onde", "Dessin téléphoné"];
+  const somme = (j, i) => Object.values(j).reduce((t, x) => t + nombre(x?.[i]), 0), SANS_TV = ["Undercover", "Loup-garou", "Mission secrète", "Qui de nous", "Braquage", "Chasse photo", "Petit bac express", "Le plus proche", "Fugitif", "La bombe", "Le menteur", "Longueur d'onde", "Dessin téléphoné", "À fond sur la pédale"];
   const JOUER = [["Jouer à 3 jeux différents", j => Object.keys(j).length, 3], ["Jouer 6 parties", j => somme(j, 0), 6], ["Jouer à 4 jeux différents", j => Object.keys(j).length, 4], ["Jouer 8 parties", j => somme(j, 0), 8]];
   const GAGNER = [["Gagner 3 parties", j => somme(j, 1), 3], ["Gagner à 2 jeux différents", j => Object.values(j).filter(x => x?.[1]).length, 2], ["Gagner 4 parties", j => somme(j, 1), 4]];
   function defis(m = Compte.moi()) {

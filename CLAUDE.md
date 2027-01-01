@@ -23,6 +23,7 @@ Chaque jeu a son dossier : `jeu.js` (écrans du téléphone), `moteur.js` (règl
 | `braquage` `rafale` `tanks` `course` | Jeux d'action |
 | `casse-boulons` | Casse-boulons |
 | `petit-bac` `bon-ordre` `plus-proche` `dessin` | Jeux de questions |
+| `a-fond` | À fond sur la pédale |
 | `la-bombe` `longueur-onde` `dessin-telephone` `tournoi` | une note du même nom |
 | `index.html` `jeux.js` `sw.js` `commun/` | Architecture (menu, hors ligne, sons) |
 | `commun/salon.js` `commun/soiree.js` `compte.js` `classement/` | Soirée |

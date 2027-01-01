@@ -37,6 +37,8 @@ const JEUX = [
     phrase: "Tout le monde classe, la TV montre qui s'est planté.", joueurs: "2 à 10 joueurs, avec une TV", min: 2, max: 10, tv: true },
   { nom: "Tournoi", page: "tournoi/", envie: "action", image: "commun/objets/tournoi.png", photo: "commun/photos/tournoi.jpg", teinte: "#2138a8",
     phrase: "Des duels, un tableau, une finale. Une seule coupe.", joueurs: "3 à 16 joueurs, TV conseillée", min: 3, max: 16 },
+  { nom: "À fond sur la pédale", page: "a-fond/", envie: "rire tete", image: "a-fond/logo.svg", photo: "commun/photos/a-fond.jpg", teinte: "#2f6f9f",
+    phrase: "Roule, sabote, et réplique au bon moment.", joueurs: "2 à 6 joueurs", min: 2, max: 6 },
   { nom: "Mini-jeux en rafale", page: "rafale/", envie: "action", image: "rafale/logo.svg", photo: "commun/photos/rafale.jpg", teinte: "#b07a08",
     phrase: "Des défis de quelques secondes. Le dernier est éliminé !", joueurs: "2 à 12 joueurs, avec une TV", min: 2, max: 12, tv: true },
   { nom: "Le plus proche gagne", page: "plus-proche/", envie: "tete", stats: "Le plus proche", image: "plus-proche/logo.svg", photo: "commun/photos/plus-proche.jpg", teinte: "#8f2236",
@@ -53,4 +55,6 @@ const JEUX = [
 // Les images que les jeux n'affichent qu'en JavaScript : à garder aussi hors ligne (voir sw.js).
 const IMAGES = [...JEUX.filter(j => j.page).map(j => `commun/objets/${j.page.slice(0, -1)}.png`), ..."rire choc bravo coeur tomate crane".split(" ").map(r => `commun/objets/r-${r}.png`),
   ..."civil undercover blanc juge fantome vengeur mime amoureux bouffon".split(" ").map(r => `undercover/personnages/${r}.png`),
+  ..."k25 k50 k75 k100 k200 accident panne crevaison limite feu reparation essence roue finlimite vert as citerne increvable prioritaire".split(" ").map(r => `a-fond/images/${r}.png`),
+  ..."ff4d5e 3d8bff ffc92e 3ddc6a a45cff ff8a2a".split(" ").map(r => `course/images/auto-${r}.png`),
   ..."villageois voyante sorciere chasseur garde cupidon fille ancien idiot corbeau renard ours detective trappeur pretre chevalier juge dictateur bouc soeur frere sauvage chien loup noir grand louvoyant louveteau hurleur blanc ange flute assassin pyromane mercenaire".split(" ").map(r => `loup-garou/cartes/${r}.jpg`)];

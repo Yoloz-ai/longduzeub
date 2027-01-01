@@ -5,7 +5,7 @@ const NOM = "longduzeub-", PRET = new URL("pret", registration.scope).href, EN_P
 // Les styles 3D : « laque » est aux chemins habituels, les autres ont les mêmes images dans styles/<style>/. Les pages demandent toujours le chemin habituel,
 // et seules les images du style choisi (onglet Profil) sont téléchargées et gardées, sous ce chemin.
 const STYLES = ["verre", "matiere"], REGLAGES = "reglages", CHOIX = new URL("style-3d", registration.scope).href;
-const EN_STYLE = /^(commun\/(photos|objets)|undercover\/personnages|loup-garou\/cartes|(fugitif|course|rafale|plus-proche|classement|tanks)\/images)\/[\w-]+\.(png|jpg)$/;
+const EN_STYLE = /^(commun\/(photos|objets)|undercover\/personnages|loup-garou\/cartes|(a-fond|fugitif|course|rafale|plus-proche|classement|tanks)\/images)\/[\w-]+\.(png|jpg)$/;
 const OPTIONS = { ignoreSearch: true, ignoreVary: true };
 let courant = null, enCours = null, derniere = 0;
 

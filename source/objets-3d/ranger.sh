@@ -13,6 +13,7 @@ nom() { case $1 in bombe) echo la-bombe ;; *) echo $1 ;; esac; }
 export -f photo objet fixe
 for f in $S/photos/*.png; do n=$(nom $(basename $f .png)); photo $f $D/commun/photos/$n.jpg 86; done &
 for f in $S/objets/*.png $S/petits/jeux/*.png; do n=$(nom $(basename $f .png)); objet $f $D/commun/objets/$n.png 400 20; done &
+mkdir -p $D/a-fond/images; for f in $S/petits/route/*.png; do objet $f $D/a-fond/images/$(basename $f) 240 6; done &
 for f in $S/petits/reactions/*.png; do objet $f $D/commun/objets/$(basename $f) 256 8; done &
 ( for f in $S/undercover/*.png; do objet $f $D/undercover/personnages/$(basename $f) 360 20; done
   for f in $S/petits/potions/*.png; do objet $f $D/loup-garou/cartes/$(basename $f) 224 4; done
