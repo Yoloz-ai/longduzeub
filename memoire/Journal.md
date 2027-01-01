@@ -1,6 +1,7 @@
 # Journal
 
 ## 2027-01-01
+- [[Casse-boulons]] : un boulon cassé en laque et or remplace Fournaise au menu, jugé trop détaillé. Mis en ligne. Essayé sur téléphone et ordinateur simulés. Désormais, laque et or seulement ([[Préférences]]).
 - Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
 
 ## 2026-12-31

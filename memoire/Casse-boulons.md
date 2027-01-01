@@ -16,7 +16,7 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 ## Style
 - Métal sombre, contours épais, jaune et rouge, police Lilita One (licence OFL, dans `lilita-LICENSE.txt`). Le même sur la manette (`style.css`) et sur la TV (`tv.css`). C'est voulu différent du [[Style studio]] : ni laque, ni verre, ni marbre.
 - Les tanks sont des images (`tanks/`), animées par `dessin.js`. La photo du joueur se met dans la vitre.
-- L'image de menu et d'accueil et l'objet montrent Fournaise seul, en laque et or sur fond violet, comme les autres jeux. Il fait un tour complet au menu (`commun/tours-laque/casse-boulons`). Modèle : `source/objets-3d/fournaise.py`, voir [[Objets 3D]]. Le logo garde les tanks du jeu.
+- L'image de menu et d'accueil et l'objet montrent un boulon cassé en deux, en laque violette, acier et or. Il fait un tour complet au menu (`commun/tours-laque/casse-boulons`). Forme : `boulon` dans `source/objets-3d/petits.py`, voir [[Objets 3D]]. Le tank Fournaise (`fournaise.py`), trop détaillé à côté des autres jeux, n'y sert plus. Le logo garde les tanks du jeu.
 - Pas encore de scène d'accueil animée : prévue plus tard.
 
 ## Version 3D (en ligne depuis le 2026-12-29)
