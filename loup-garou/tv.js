@@ -188,6 +188,7 @@
   function battre() {
     if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
+    if (window.VillageRoles) VillageRoles.prevoir(E.composition, Sons.prevoir);
     if (window.Village) Village.suivre(e, h, function (b) { if (ici && Voix.marche()) Sons.jouer(b, { volume: .7 }); }, E.joueurs); // elle toque à la porte ; ce qu'elle y fait ne se voit jamais ici
     if (lu !== e.n) {
       lu = e.n; ligne = -1; if (window.Village && Village.retard(e)) texte("recit", ""); ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
