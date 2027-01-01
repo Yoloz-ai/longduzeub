@@ -4,7 +4,7 @@
 import bpy
 import numpy as np
 from studio import O, group
-FORMES = {}
+FORMES = {}; ROULE = (-.096, -.032, .032, .096)
 
 def fil(P, r, pas=.22):   # une courbe douce par les points P, remplie de boules ; r : l'épaisseur, au début et à la fin
     P = [np.array(p, float) for p in P]; r0, r1 = r if isinstance(r, tuple) else (r, r); Q = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]; l = []
@@ -38,6 +38,10 @@ def forme(g):
         B = paume(.043, 0, .04, .125, .04)
         for i, (x, h) in enumerate(zip(X, (.238, .275, .268, .228))): B += fil([(x * .82, 0, .1), (x * .8, -.002, .18), (x * .74, -.004, h)], (.029, .025))
         B += fil([(-.045, -.004, .04), (-.082, -.024, .085), (-.08, -.032, .148)], (.034, .027))
+    elif g == 'roule':   # à plat, le dos vers le haut, les doigts vers nous puis repliés dessous : une pièce passe dessus (cartes_derniers.py, Jongle)
+        for i in range(9): u = i / 4 - 1; B += fil([(.032 * u, .125 - .03 * u * u, -.04), (.07 * u, .085 - .01 * u * u, -.026 - .008 * u * u), (.095 * u, .012, -.01 - .01 * u * u)], (.038, .034), .16)
+        for x, l in zip(ROULE, (-.006, .004, .0, -.014)): B += fil([(x * .97, .02, -.006), (x, -.045, .0), (x, -.1 - l, -.004), (x, -.13 - l, -.042), (x, -.112 - l, -.084), (x * .98, -.07, -.096)], (.031, .0262))
+        B += fil([(-.07, .1, -.045), (-.128, .045, -.06), (-.118, -.03, -.085), (-.07, -.066, -.1)], (.037, .029))
     else:   # ouverte
         B = paume(.05, 0, .045, .13, .049)
         for x, h, e in zip(X, (.238, .272, .266, .224), (-.034, -.012, .014, .042)): B += fil([(x * .9, 0, .11), (x + e * .45, -.004, .18), (x + e, -.016, h)], (.032, .029))

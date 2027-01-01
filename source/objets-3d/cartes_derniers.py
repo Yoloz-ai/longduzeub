@@ -3,6 +3,8 @@
 from vivant import *
 from cartes_village import Bouche
 import bmesh
+from mathutils.bvhtree import BVHTree
+from mains import ROULE
 
 RAYON = [(0, .63), (.14, .63), (.2, .585), (.25, .54), (.36, .445), (.56, .35), (.8, .28), (1.0, .23), (1.1, .24), (1.2, .21)]   # le profil du pion (styles.corps)
 def rayon(z): return next((a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]) for a, b in zip(RAYON, RAYON[1:]) if a[0] <= z <= b[0]), .21)
@@ -71,22 +73,37 @@ def pose_sauvage(t):
     rot(X['lance'], -2 * bas, 1.5 - 2 * rale + .8 * tr, 0)
 CARTES['sauvage-bete'] = ('sauvage', monte_sauvage, pose_sauvage)
 
-# ---- Le mercenaire : une pièce court sur son poing, il la lance sans la regarder, la rattrape ; puis il se tourne vers nous, un petit sourire froid
+# ---- Le mercenaire : sans la regarder, il fait rouler une pièce d'un doigt à l'autre ; il se tourne vers nous, un petit sourire froid, et ses doigts ne s'arrêtent pas
+class Jongle:   # une main dont chaque doigt se lève tout seul, et la pièce qui bascule de l'un à l'autre. Repère de la main : doigts vers -y, dos vers +z
+    R_, E, Y_ = .057, .009, -.052   # le rayon de la pièce, la moitié de son épaisseur, l'endroit des doigts où elle passe
+    def __init__(s, peau, metal, k):
+        m = main_(peau, 'roule'); s.o = m.children_recursive[0]; me = s.o.data; v = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', v); s.v = v = v.reshape(-1, 3).astype(float)
+        u = np.clip((.012 - v[:, 1]) / .045, 0, 1); d = np.stack([-np.abs(v[:, 0] - x) / .0035 for x in ROULE], 1); d = np.exp(d - d.max(1, keepdims=True)); pouce = np.clip((-.048 - v[:, 2]) / .012, 0, 1) * (v[:, 0] < -.055) * (v[:, 1] > -.05); s.w = d / d.sum(1, keepdims=True) * (u * u * (3 - 2 * u) * (1 - pouce))[:, None]
+        s.f = [tuple(p.vertices) for p in me.polygons]; n = len(O); cyl(s.R_, 2 * s.E, (0, 0, 0), metal, bev=.003); [tor(s.R_ - .009, .0035, (0, 0, z), metal) for z in (-s.E, s.E)]; [A.box(q, (0, 0, z), metal, .0015) for z in (-s.E, s.E) for q in ((.058, .011, .006), (.011, .058, .006))]; s.piece = A.group((0, 0, 0), (0, 0, 0), 1, O[n:]); s.e = A.group((0, 0, 0), (0, 0, 0), k, [m, s.piece]); s.e.rotation_mode = 'XYZ'
+        a = np.linspace(0, 2 * pi, 40, endpoint=False); s.q = np.array([(q * np.cos(b) * s.R_, q * np.sin(b) * s.R_, z) for q, e in ((.3, .013), (.6, .013), (.9, .013), (1, .01)) for b in a for z in (-e, e)])
+    def poser(s, p):   # p : où en est la pièce, de 0 (index) à 3 (petit doigt)
+        i = min(2, int(p)); f = p - i; leve = [0.] * 4; b = sin(pi * f)
+        for j in range(4): leve[j] = 24 * b * (1 - f) ** .5 * (j == i) - 15 * b * (j == i + 1) * (1 - f) + 17 * b * f * (j == i + 1) - 5 * b * (j == i + 2) + 7 * b * (j == i - 1)
+        co = s.v.copy(); y, z = s.v[:, 1], s.v[:, 2]; h = .012
+        for j, g in enumerate(leve): a = -R(g); w = s.w[:, j]; co[:, 1] += w * (h + (y - h) * np.cos(a) - z * np.sin(a) - y); co[:, 2] += w * ((y - h) * np.sin(a) + z * np.cos(a) - z)
+        s.o.data.vertices.foreach_set('co', co.ravel().astype('f4')); s.o.data.update()
+        x = ROULE[i] + (ROULE[i + 1] - ROULE[i]) * f; th = pi * (i + f); pente = -R(sum(leve[j] * max(0, 1 - abs(x - ROULE[j]) / .064) for j in range(4))) * abs(math.cos(th)); M = np.array(Matrix.Rotation(pente, 3, 'X') @ Matrix.Rotation(th, 3, 'Y')); q = s.q @ M.T + np.array((x, s.Y_, 0)); bas = -1.
+        peau = BVHTree.FromPolygons(co.tolist(), s.f)   # elle se pose sur la peau, ou descend entre deux doigts : juste assez haut pour ne toucher personne
+        for a in q: c = peau.ray_cast(Vector((a[0], a[1], .5)), Vector((0, 0, -1)))[0]; bas = bas if c is None else max(bas, c.z - a[2] + .001)
+        s.piece.location = (x, s.Y_, bas); s.piece.rotation_mode = 'QUATERNION'; s.piece.rotation_quaternion = Matrix(M.tolist()).to_quaternion()
 def monte_mercenaire():
     P.corps('#4b4038'); X['c'] = Corps(O[:]); n = len(O); tor(.35, .027, (0, 0, .6), mat('#5a361c', .5)); O[-1].scale = (1, 1, 1.5); A.box((.12, .03, .1), (0, -.383, .6), OR(), .02, (R(-16), 0, 0)); A.box((.065, .035, .045), (0, -.389, .6), mate('#2a1a10'), .01, (R(-16), 0, 0)); X['ceinture'] = X['c'].suit(.6, O[n:])
     n = len(O); ext([(-.055, 0), (.055, 0), (.045, -.28), (0, -.4), (-.045, -.28)], .045, (0, 0, 0), mate('#33200f', .5), .015); A.box((.13, .06, .035), (0, 0, 0), OR(), .012); A.box((.2, .05, .04), (0, 0, .05), FER(), .015); cyl(.026, .15, (0, 0, .14), mat('#6b1d1d', .5), bev=.008); sph(.04, (0, 0, .235), OR())   # la dague dans son fourreau, à la hanche
     a = R(48); X['dague'] = A.group((0, 0, 0), (.415 * sin(a), -.415 * cos(a), .6), 1, O[n:]); X['dague'].rotation_euler = (Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(R(-30), 3, 'X')).to_euler(); bpy.context.view_layer.update(); X['hanche'] = X['c'].suit(.6, [X['dague']])
     n = len(O); P.tete('#c98e68'); T.cheveux('#1d1310'); b = mat('#b3262d', .6); tor(.365, .075, (0, .005, 1.765), b, (R(-8), 0, 0)); sph(.12, (.39, .1, 1.75), b); sph(.1, (-.15, -.37, 1.57), NOIR(), (1, .5, 1)); tube([(.385 * k_ * sin(R(a_)), -.397 * k_ * cos(R(a_)), z_) for a_, z_ in ((-72, 1.71), (-45, 1.675), (-20, 1.62), (5, 1.56), (30, 1.49), (55, 1.42), (78, 1.36)) for k_ in (math.sqrt(1 - ((z_ - 1.54) / .432) ** 2),)], .016, NOIR()); X['bouche'] = Bouche(False); X['tete'] = X['c'].suit(1.2, O[n:])
-    X['main'] = main_(T.peau(), 'poing', 1.3); n = len(O); o = OR(); cyl(.105, .024, (0, 0, 0), o, FX, .008); [tor(.082, .008, (0, y, 0), o, FX) for y in (-.014, .014)]; X['piece'] = A.group((0, 0, 0), (0, 0, 0), 1, O[n:])
-JETTE, TOMBE = 2.05, 3.0
+    X['jongle'] = Jongle(T.peau(), FER(), 1.36); X['main'] = X['jongle'].e
 def pose_mercenaire(t):
-    fixe = cle(t, [(3.35, 0), (3.75, 1), (6.1, 1), (6.75, 0)]); rit = cle(t, [(3.95, 0), (4.4, 1), (5.8, 1), (6.2, 0)]); roule = cle(t, [(.0, 1), (1.55, 1), (1.85, 0), (6.5, 0), (6.8, 1), (7.5, 1)]); arme = cle(t, [(1.8, 0), (1.97, 1), (JETTE + .03, 0)]); recoit = elan(t, TOMBE, 17, 6); sec = elan(t, 3.72, 13, 5); hoche = coup(t, 4.95, .5)
+    fixe = cle(t, [(3.35, 0), (3.75, 1), (6.1, 1), (6.75, 0)]); rit = cle(t, [(3.95, 0), (4.4, 1), (5.8, 1), (6.2, 0)]); sec = elan(t, 3.72, 13, 5); hoche = coup(t, 4.95, .5)
     respirer(t); X['c'].plier(4 - 6 * fixe + 1.5 * sin(tour(t, 1)) * (1 - fixe), 4 * (1 - fixe) - 9 * fixe - 2 * sec, 1 + .012 * fixe); rot(X['tete'], -4 * (1 - fixe) + 8 * fixe + 3 * hoche, 6 * (1 - fixe) - 7 * rit, 31 * (1 - fixe) + 2 * sec)
     X['bouche'].poser(max(.5, 11 * rit), .011, .03 * rit, 1.335, 3)
     for k, (q, _, _) in enumerate(X['bouche'].l): q.hide_render = rit < .04 or k > 0
     X['extra'] = dict(raye=(lisse((t - 4.55) / .13), lisse((t - 4.8) / .13), 1 - lisse((t - 6.5) / .8)))   # derrière lui, l'avis est barré (carte_film.py)
-    # la pièce : elle se balance debout sur son poing, part tout droit, retombe à plat
-    m = Vector((-.8, -.5, .98 + .012 * sin(tour(t, 2)))) + Vector((0, 0, -.07 * arme - .035 * recoit + .05 * coup(t, JETTE, .25))); X['main'].location = m; rot(X['main'], 6, -6 + 4 * roule * sin(tour(t, 5)), 14); dessus = m + Vector((0, -.045, .262)); pi_ = X['piece']; u = (t - JETTE) / (TOMBE - JETTE)
-    if 0 < u < 1: pi_.location = dessus + Vector((0, 0, .02 + 3.35 * u * (1 - u))); pi_.rotation_euler = (pi / 2 + 2 * pi * 5 * u, 0, 0); return
-    w = tour(t, 5); pi_.location = dessus + Vector((.072 * sin(w) * roule, 0, .02 + .09 * roule + .018 * abs(cos(w)) * roule)); pi_.rotation_euler = (pi / 2 * (1 - roule), R(40) * sin(w) * roule, 2 * w * roule)
+    # la pièce : deux allers-retours, un doigt après l'autre, avec un petit arrêt au bout ; la main penche du côté où elle va
+    n, u = divmod(t % DUREE / (DUREE / 4), 1); u = min(3, u * DUREE / 4 / .56); i = min(2, int(u)); f = u - i; p = i + lisse(f); p = 3 - p if n % 2 else p
+    X['jongle'].poser(p); X['main'].location = (-.8, -.5, 1.06 + .012 * sin(tour(t, 2)) + .014 * sin(pi * f)); rot(X['main'], 38 + 3 * sin(pi * f), 9 * (p - 1.5) / 1.5, 12)
 CARTES['mercenaire-piece'] = ('mercenaire', monte_mercenaire, pose_mercenaire)
