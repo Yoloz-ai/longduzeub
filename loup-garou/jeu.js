@@ -303,7 +303,7 @@
     if (p.col || !prive || !m) { p.bas.replaceChildren(); return; }
     const cle = JSON.stringify([prive.role, prive.infecte, prive.contrat, prive.amoureux, prive.charme, m.vivant, prive.infos.length, p.s.etat.etape.nom === "fin"]); if (p.cleBas === cle) return; p.cleBas = cle;
     if (p.s.etat.etape.nom === "fin") { p.bas.replaceChildren(); return; }
-    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", { class: "vignette", html: Dessins.dos() }), el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), el("small", {}, m.vivant ? "Touche pour la revoir en secret" : "Mise, souffle un mot, mais ne dis rien"))));
+    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), !m.vivant && el("small", {}, "Mise, souffle un mot, mais ne dis rien")), el("span", { class: "vignette", html: Dessins.dos() })));
   }
   // Carte à toucher pour la retourner, puis à toucher encore pour la cacher.
   function carteSecrete(p, id, prive, vue) {

@@ -1,6 +1,8 @@
 # Journal
 
 ## 2027-01-01
+- [[Décor du Loup-garou]] : le corbeau a de vraies grandes ailes et passe au-dessus du chemin ; sa version drôle se joue par terre, plus sur les toits. Plus de fenêtres qui dansent avec la flûte. Sur le téléphone, « Ma carte » n'a plus de rectangle. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : les trois dernières cartes sont animées (montreur d'ours, enfant sauvage, mercenaire), avec leur décor : place du village, forêt griffée, mur de taverne. Pas encore en ligne, essayé seulement avec des bots.
 - [[Décor du Loup-garou]] : « Ferme les yeux » ne s'affiche plus sur le téléphone, seulement sur la TV (demandé).
 - [[Décor du Loup-garou]] : de vrais bruits pour les scènes du village, à la place de ceux repris d'autres jeux ; d'abord 71, réduits à une trentaine, très bas, sans pas, ni voix, ni eau. Pas encore en ligne, essayé seulement avec des bots.
 
