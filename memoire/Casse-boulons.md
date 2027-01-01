@@ -21,8 +21,9 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 
 ## Version 3D (en ligne depuis le 2026-12-29)
 - Les six décors, les caisses et les cinq tanks sont refaits avec Blender. Logo aussi.
-- Mouvements : chenilles qui tournent, fourrure et glaçons de Givral, pattes et cristaux de Néant, gorge, pattes et fioles de Crapule, pistons et tête de Bourrin.
-- Un tank : `tanks/NOM-3d.png` (8 images du corps, 8 du bas, 4 de la tête pour Bourrin) et `tanks/NOM-3d-canon.png`, 350 Ko au plus. Un décor : `decors/NOM-sol.jpg`, `-masque.png` et `-fond.jpg`, 500 Ko au plus.
+- Nouveaux tanks le 2027-01-01 : Bourrin samouraï, Crapule aux champignons, Givral à rune, Néant au trou noir, Fournaise en géode. Le logo montre encore l’ancien tank.
+- Mouvements : chenilles qui tournent, étendard et tête de Bourrin, sac vocal et pattes de Crapule, pattes de Néant. Pétales, spores, filaments et flocons sont dessinés par `autour` dans `dessin.js`.
+- Un tank : `tanks/NOM-3d2.png` (le corps avec l’étendard ou le sac vocal à sa droite, 8 images du bas, 4 de la tête pour Bourrin) et `tanks/NOM-3d2-canon.png`, 350 Ko au plus. Si la disposition de la feuille change, changer aussi le nom : un téléphone peut garder l’ancien code. Un décor : `decors/NOM-sol.jpg`, `-masque.png` et `-fond.jpg`, 500 Ko au plus.
 - `dessin.js` : les tables `NEUFS` et `DECORS` donnent les mesures. Seuls le décor en cours et les tanks affichés sont chargés ; le décor d'avant est oublié. Si une image manque, l'ancien dessin revient tout seul : garder les images peintes.
 - En petit, le jeu part d'une copie deux fois plus petite de l'image, sinon le tank devient flou sur la TV.
 - Le terrain suit les contours de `cartes.js` : si un contour change, il faut refaire le rendu.
