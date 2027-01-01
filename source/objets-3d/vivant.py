@@ -57,7 +57,7 @@ CARTES = {}   # nom -> (rôle, monter, poser)
 
 if __name__ == '__main__':
     sys.modules['vivant'] = sys.modules['__main__']; w, h, sp, NB, DEB, PAS = map(int, sys.argv[1:7]); NOM = sys.argv[7]; SORTIE = os.environ.get('SORTIE', A.W + 'out/')
-    for f in ('cartes_seuls', 'cartes_village', 'cartes_village2', 'cartes_fer'):
+    for f in ('cartes_seuls', 'cartes_village', 'cartes_village2', 'cartes_fer', 'cartes_derniers'):
         if os.path.exists(A.W + f + '.py'): __import__(f)
     role, monter, poser = CARTES[NOM]
     def monte(): monter(); 'tout' in X or tout_grouper(); poser(0)

@@ -70,25 +70,35 @@ def caisse():
     A.box((1.0,.8,.5),(0,0,.27),w,.02);[A.box((1.04,.05,.09),(0,-.41,z),c,.01) for z in(.08,.46)];[A.box((.09,.05,.5),(s*.47,-.42,.27),c,.01) for s in(1,-1)];n=len(O);A.box((.09,.04,.95),(0,-.42,0),c,.01);group((0,R(62),0),(0,0,.27),1,O[n:])
 OBJETS.update(caisse=caisse)
 # ---- Le corbeau : un pion qui a des ailes. Un oeil rond et jaune de chaque côté, jamais une paupière : tout est dans la tête qui penche, par à-coups.
-def corbeau(aile=0,plie=0,bec=0,oeil_=(0,0),huppe=0,rond=.078,saute=0):
+def corbeau(aile=0,plie=0,bec=0,oeil_=(0,0),huppe=0,rond=.078,saute=0,grand=0,bout=0):
     B,B2,OR_='#201e33','#34314e','#e0a23a';P.corps(B);f=m(B);sph(.4,(0,0,1.55),f,(.98,1.02,1.02))
     for i,x in enumerate((-.1,0,.1)):fil([(x*.6,.05,1.88),(x*1.5,.12+.08*huppe,2.08+.06*(i==1)+.07*huppe),(x*2.6,.28-.1*huppe,2.18+.05*(i==1)+.12*huppe)],(.075,.055,.008),B2)
     for s,g in((1,1),(-1,.8)):
         k=len(O);lathe([(.17,-.04),(.155,.14),(.095,.36),(.001,.6)],(0,0,0),m('#8d8798' if s>0 else '#6a6478'),32,lambda x,y,z:(x*.8,y*(.62 if s>0 else .4),z*g),sub=2);group((R(90+(4 if s>0 else 2)-(-6*bec if s>0 else 22*bec)),0,0),(0,-.33,1.54-(0 if s>0 else .055)),1,O[k:])
     for s in(1,-1):n=len(O);sph(1,(0,0,0),uni('#f3c53f'),(rond,.04,rond));sph(.034,(oeil_[0]*.035*s,-.036,oeil_[1]*.035),uni('#17131f'),(1,.5,1));colle(n,s*40,12);sourcil(s*38,23,.1,-14*s,0,.036,'#1c1a30')
+    if grand:   # en vol : deux grandes ailes ouvertes face à nous. aile : l'angle du bras ; bout : le bout de l'aile traîne derrière le battement
+        for s in(1,-1):
+            k=len(O);a=R(aile);b=R(aile+bout);E=Vector((.62*cos(a),0,.62*sin(a)));F=E+Vector((.72*cos(b),0,.72*sin(b)));fil([(0,0,0),tuple(E*.55+Vector((0,-.02,.05))),tuple(E),tuple(E.lerp(F,.6)+Vector((0,0,.02))),tuple(F)],(.12,.115,.095,.06,.02),'#4b4770')
+            for i in range(11):   # les plumes, du bout de l'aile jusqu'au corps
+                u=i/10;p=F.lerp(E,min(1,u*1.9)) if u<.526 else E.lerp(Vector((.1,0,0)),(u-.526)/.474);l=(.3+.62*sin(pi*min(1,.3+u*.72)))*(1 if u<.8 else .8);g=aile+bout*(1-u)-8-78*u**.8;q=len(O)
+                ext(rnd([(-.03,-.075),(l*.72,-.088),(l,0),(l*.72,.088),(-.03,.075)],.06,4),.03,(0,0,0),m('#5a5582' if i%2 else '#3a3658'),.008,(R(90),0,0));group((0,R(-g),0),(p.x,.03+.011*i,p.z),1,O[q:])
+            group((0,0,0),(.17,.07,1.02),1,O[k:]) if s>0 else miroir(O[k:],(.17,.07,1.02))
+        k=len(O);[ext(rnd([(-.07,0),(.07,0),(.1,-.5),(0,-.58),(-.1,-.5)],.05,4),.03,(0,.02*abs(i),0),m('#3a3658' if i%2 else '#5a5582'),.008,(R(90),0,R(0))) and group((0,R(-16*i),0),(0,0,0),1,O[-1:]) for i in(-2,-1,0,1,2)];group((R(-24),0,0),(0,.3,.42),1,O[k:])
+        return
     for s in(1,-1):   # l'aile : cinq grandes plumes en éventail ; aile = l'angle (en degrés, vers le haut) ; plie : repliée contre le corps
         k=len(O)
         for i in range(6):
             q=len(O);l=(1.05-.09*i)*(1-.45*plie);ext(rnd([(0,-.07),(l*.8,-.085),(l,.0),(l*.8,.085),(0,.07)],.05,4),.035,(0,0,0),m(B2 if i%2 else B),.01,(R(90),0,0));group((0,R(i*(17-12*plie)),0),(0,.012*i,0),1,O[q:])
         group((0,R(-aile+(84 if plie else 0)),0),(0,0,0),1,O[k:]);group((0,0,0) if s>0 else (0,0,pi),(s*.2,.1,1.06),1,O[-1:])
-def vol_(a,tete=0,**k):return pose(corbeau,yaw=-68,av=62,cou=(-52+tete,0,0),aile=a,**k)
-POSES['corbeau']=[pose(corbeau,plie=1,**q) for q in RONDE]+[vol_(46),vol_(22),vol_(-6),vol_(-34),vol_(-12),   # 5 à 9 : il vole
-    vol_(30,20,bec=1,oeil_=(0,-1)),   # 10 : il lâche sa plume
-    pose(corbeau,yaw=-60,av=-18,cou=(16,0,0),aile=60,huppe=1),   # 11 : il se pose
+def miroir(l,p):e=group((0,0,0),p,1,l);e.scale=(-1,1,1);e.location=(-p[0],p[1],p[2])
+def vol_(a,b=0,tete=0,yaw=-34,cote=0,**k):return pose(corbeau,yaw=yaw,av=20,cote=cote,cou=(-8+tete,0,-16),grand=1,aile=a,bout=b,**k)
+POSES['corbeau']=[pose(corbeau,plie=1,**q) for q in RONDE]+[vol_(52,-26),vol_(26,8),vol_(-4,20),vol_(-32,26),vol_(-8,-30),   # 5 à 9 : il vole, les ailes grandes ouvertes
+    vol_(34,-10,14,yaw=-12,bec=1,oeil_=(0,-1)),   # 10 : il lâche sa plume
+    pose(corbeau,yaw=-30,av=-12,cou=(12,0,0),grand=1,aile=58,bout=-14,huppe=1),   # 11 : il se pose
     pose(corbeau,yaw=-40,plie=1,cou=(0,26,0)),pose(corbeau,yaw=-20,plie=1,cou=(0,-24,16)),pose(corbeau,yaw=-70,plie=1,av=16,cou=(18,0,0),bec=1),   # 12 à 14 : la tête par à-coups, il croasse
     pose(corbeau,yaw=-10,plie=1,e=1.16,cou=(-4,0,0),rond=.15,huppe=1),   # 15 : la lumière !
-    pose(corbeau,yaw=-90,e=1.12,aile=-4,rond=.13),pose(corbeau,yaw=-90,e=1.12,aile=-4,rond=.13,oeil_=(-1,0)),   # 16, 17 : la girouette, raide ; seul l'oeil bouge
-    pose(corbeau,yaw=0,e=1.12,aile=-4,rond=.13),pose(corbeau,yaw=-45,e=1.12,aile=-4,rond=.13)]   # 18, 19
+    pose(corbeau,yaw=-34,e=1.12,grand=1,aile=4,rond=.13),pose(corbeau,yaw=-34,e=1.12,grand=1,aile=4,rond=.13,oeil_=(-1,0)),   # 16, 17 : la girouette, raide ; seul l'oeil bouge
+    pose(corbeau,yaw=0,e=1.12,grand=1,aile=4,rond=.13),pose(corbeau,yaw=-20,e=1.06,grand=1,aile=-20,bout=10,rond=.13)]   # 18, 19
 # ---- Le joueur de flûte : les yeux mi-clos de quelqu'un qui n'est pas là, des joues qui se gonflent, les sourcils qui suivent la mélodie
 def flute(yeux='reve',gonfle=0,joue_=1,h=0,baisse=0):
     B,PE='#2f5c3c','#d09a72';P.corps(B);tor(.27,.07,(0,0,1.14),m('#c23b32'));fil([(.12,-.22,1.1),(.2,-.4,.95),(.17,-.44,.72)],(.06,.085,.03),'#c23b32');crane(PE);sph(.41,(0,.08,1.58),m('#5e3216'),(1.03,.96,1));[fil([(s*.36,-.04,1.6),(s*.39,-.06,1.4),(s*.33,-.08,1.18)],(.07,.075,.015),'#5e3216') for s in(1,-1)];nez('#c98660',.06,0);marque('#a06a48',0);fil([(0,-.36,1.3),(0,-.39,1.2),(.02,-.36,1.06)],(.05,.045,.008),'#5e3216');n=len(O);sph(1,(0,0,0),uni('#9a6444'),(.36,.03,.075));colle(n,0,21,k=.99)

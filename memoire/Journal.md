@@ -1,7 +1,15 @@
 # Journal
 
 ## 2027-01-01
+- [[Pied au plancher]] : nouveau jeu mis en ligne après accord. Carte en papier découpé avec un village vivant, 19 cartes animées sur la TV et le téléphone, trajet façon GPS. Essayé avec des bots, téléphone et TV simulés, pas sur de vrais appareils.
 - [[Pied au plancher]] : nouveau jeu de cartes et de route, plateau 3D sur la TV, main à l'horizontale sur le téléphone couché. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV. Pas encore en ligne.
+- [[Décor du Loup-garou]] : mis en ligne ensemble : les bruits réduits, le téléphone sans « Ferme les yeux », le nouveau corbeau, la flûte sans fenêtres qui dansent, « Ma carte » sans cadre et les trois dernières cartes animées. Essayé avec des bots (téléphone et TV simulés), pas sur un vrai téléphone ni une vraie TV.
+- [[Décor du Loup-garou]] : le corbeau a de vraies grandes ailes et passe au-dessus du chemin ; sa version drôle se joue par terre, plus sur les toits. Plus de fenêtres qui dansent avec la flûte. Sur le téléphone, « Ma carte » n'a plus de rectangle. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : les trois dernières cartes sont animées (montreur d'ours, enfant sauvage, mercenaire), avec leur décor : place du village, forêt griffée, mur de taverne. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : « Ferme les yeux » ne s'affiche plus sur le téléphone, seulement sur la TV (demandé).
+- [[Décor du Loup-garou]] : de vrais bruits pour les scènes du village, à la place de ceux repris d'autres jeux ; d'abord 71, réduits à une trentaine, très bas, sans pas, ni voix, ni eau. Pas encore en ligne, essayé seulement avec des bots.
+- [[Casse-boulons]] : cinq nouveaux tanks à la place des anciens, en combat. Mis en ligne. Essayé avec des bots, téléphone et TV simulés, pas sur un vrai téléphone ni une vraie TV.
+- [[Casse-boulons]] : un boulon cassé en laque et or remplace Fournaise au menu, jugé trop détaillé. Mis en ligne. Essayé sur téléphone et ordinateur simulés. Désormais, laque et or seulement ([[Préférences]]).
 - Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
 
 ## 2026-12-31

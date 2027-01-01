@@ -254,13 +254,13 @@
     const E = p.s.etat, e = E?.etape; if (!e) return;
     const t = p.s.maintenant();
     if (E.pause) { if (p.muet !== e.n) { p.muet = e.n; Narrateur.taire(); } return; }
-    p.muet = null; window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }), E.joueurs);
+    p.muet = null; window.VillageRoles?.prevoir(E.composition, l => Sons.prevoir(l)); window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }), E.joueurs);
     let d = e.debut, i = -1; const durees = e.narr.map(k => (NARRATION.durees[k] + .35) * 1000); const tard = window.Village?.retard(e) || 0; d += tard - durees.reduce((a, b) => a + b, 0);
     for (let k = 0, x = d; k < durees.length; x += durees[k++]) if (t >= x) i = k;
     if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; if (tard && i < 0) p.recit.textContent = ""; }
     if (i > p.ligne) {
       p.ligne = i; const k = e.narr[i], fini = t > e.debut + tard + 1500; if (tard) dessinerHaut(p);
-      p.recit.textContent = NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
+      p.recit.textContent = NARRATION.textes[k].replace(/\s*(Fermez|Tout le monde ferme) les yeux\./, "").replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
       if (parle(p) && !fini) Narrateur.dire(k);
     }
     if (!p.ouvert && t >= ouverture(e)) { p.ouvert = true; if (parle(p) && e.data?.morts?.length && t < e.ouvert + 1500) Sons.jouer("gong", { force: true }); afficher(p, true); }
@@ -303,7 +303,7 @@
     if (p.col || !prive || !m) { p.bas.replaceChildren(); return; }
     const cle = JSON.stringify([prive.role, prive.infecte, prive.contrat, prive.amoureux, prive.charme, m.vivant, prive.infos.length, p.s.etat.etape.nom === "fin"]); if (p.cleBas === cle) return; p.cleBas = cle;
     if (p.s.etat.etape.nom === "fin") { p.bas.replaceChildren(); return; }
-    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", { class: "vignette", html: Dessins.dos() }), el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), el("small", {}, m.vivant ? "Touche pour la revoir en secret" : "Mise, souffle un mot, mais ne dis rien"))));
+    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), !m.vivant && el("small", {}, "Mise, souffle un mot, mais ne dis rien")), el("span", { class: "vignette", html: Dessins.dos() })));
   }
   // Carte à toucher pour la retourner, puis à toucher encore pour la cacher.
   function carteSecrete(p, id, prive, vue) {
@@ -373,7 +373,7 @@
 
   function dormir(p, E, e) {
     const m = moiDans(p), piece = E.options.lieu === "piece";
-    if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }, el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, "Ferme les yeux"));
+    if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }); // rien devant le village : « Fermez les yeux » ne s'affiche que sur la TV (demandé)
     const r = e.nom === "vision" ? e.data.de : ACTIVE[e.nom];
     if (["sorciere", "voyante"].includes(r) && existe(E, r) || r === "loup") return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
     return el("div", { class: "spectacle" }, r && (existe(E, r) || r === "loup") ? el("div", { class: "medaillon", html: Dessins.role(r) }) : el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, p.col ? (e.acteurs === null && r ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"));

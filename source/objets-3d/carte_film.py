@@ -1,5 +1,5 @@
 # Pose les images de vivant.py devant le décor de la carte et en fait le film qui boucle : python carte_film.py NOM DOSSIER_IMAGES VERS EDGE.exe
-# L'ombre suit le pion (IMAGES/../NOM.json, fait par vivant.py avec OMBRES=1). Le décor change pour le détective (le lampadaire éclate) et le chien-loup (la moitié claire suit la couture).
+# L'ombre suit le pion (IMAGES/../NOM.json, fait par vivant.py avec OMBRES=1). Le décor change pour le détective (le lampadaire éclate) et le chien-loup (la moitié claire suit la couture) ; derrière le mercenaire, l'avis est barré de rouge.
 import glob, json, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -24,6 +24,12 @@ def une(k):
     if "nuit" in i: b = Image.blend(A, B, i["nuit"])
     elif "couture" in i: x = i["couture"]; x = round(300 + 251 * x * (1 + .06 * abs(x))); b = B.copy(); x > 0 and b.paste(A.crop((0, 0, min(600, x), 780)), (0, 0))
     else: b = A.copy()
+    if "raye" in i:   # deux traits de peinture, l'un après l'autre, sur l'avis cloué au mur
+        q = Image.new("L", (1200, 1560), 0); d = ImageDraw.Draw(q)
+        for k_, (x0, y0, x1, y1) in zip(i["raye"], ((862, 318, 1106, 688), (1104, 330, 866, 676))):
+            n = round(40 * k_)
+            for j in range(n + 1 if k_ > 0 else 0): u = j / 40; x, y, r = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, 15 - 6 * u; d.ellipse((x - r, y - r, x + r, y + r), fill=round(255 * i["raye"][2]))
+        b.paste((168, 24, 28), (0, 0), q.resize(b.size, Image.LANCZOS))
     o = Image.new("L", b.size, 0)
     for x, y, e, z in ([(300 + (x - 300) * CADRE[0], y - CADRE[1], e * CADRE[0], z) for x, y, e, z in i["ombres"]] if CADRE else i["ombres"]):   # plus le pion est haut, plus son ombre est petite et pâle
         h = max(0, 1 - z / 1.9); e *= .55 + .45 * h

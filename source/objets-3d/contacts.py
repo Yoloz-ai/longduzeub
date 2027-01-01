@@ -5,7 +5,7 @@ os.environ.setdefault('STYLE', 'laque'); NOMS = sys.argv[1:]; sys.argv = [sys.ar
 import vivant as V
 from vivant import *
 from mathutils.bvhtree import BVHTree
-for f in ('cartes_seuls', 'cartes_village', 'cartes_village2', 'cartes_fer'): __import__(f)
+for f in ('cartes_seuls', 'cartes_village', 'cartes_village2', 'cartes_fer', 'cartes_derniers'): __import__(f)
 
 def mesure(nom, pas=.1, seuil=.03):
     A.vider() if hasattr(A, 'vider') else [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]
