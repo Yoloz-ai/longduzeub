@@ -3,12 +3,17 @@
 Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voir aussi [[Jeux d'action]] et [[Architecture]].
 
 ## Reprise
-- Fournaise au menu de Casse-boulons à reprendre depuis `codex/optimisation-claude`. La photo actuelle montre encore plusieurs tanks.
-- Version locale séparée, non intégrée et non publiée. Fournaise seul en laque et or sur violet, variantes verre et matière, rotation souris et tactile. Garder le logo et le combat tels quels.
-- Voir la rubrique Fournaise de `.claude/ressources-locales.md` pour le modèle du menu, les captures et la sauvegarde. Le modèle du combat est différent.
-- Sauvegarde vérifiée à l’octet près (14 fichiers). Validation visuelle finale non établie.
-- À la demande, comparer photo et objet dans les trois styles, puis le tour en mouvement (WebM et MP4). Vérifier le raccord avant toute intégration autorisée.
+- Menu, **validé le 2027-01-01** : un boulon cassé en deux, laque violette, acier et or, à la place des tanks (trop détaillés, jugés hors style). Photo, objet et tour à la souris ou au doigt. En ligne (commit `880589f` sur `main`).
+- Forme dans `source/objets-3d/petits.py` (`boulon`). Laque et or seulement, voir [[Préférences]].
+- `tour.py` écrase la photo de `out/` par une miniature : calculer la photo après le tour.
+- L’ancien projet de menu avec Fournaise seul est abandonné, sa sauvegarde reste à part. Logo inchangé.
 - Pour le film à l’ouverture du jeu, voir [[Scènes d'accueil#Reprise]].
+- **Tanks de combat (2027-01-01)** : les cinq nouveaux modèles de [la galerie](../source/casse-boulons/tanks/README.md) remplacent les anciens dans le jeu. En ligne (commit `fd65fa2` sur `main`), sans les sources, restées en local. Règles, collisions et images de secours inchangées.
+- Refaire un tank : `source/casse-boulons/export/rendre.py` (couches) puis `assembler.py` (images et mesures pour `NEUFS`).
+- Le logo montre encore l’ancien tank. À essayer sur un vrai téléphone et une vraie TV. [Copie sur SSD à faire](../source/casse-boulons/TRANSFERT.md), y compris les sources locales et l’atelier Git.
+- Arènes et interfaces en travail local sur `codex/optimisation-claude`. Six tracés dans `cartes.js`, fonds, planches et masques dans `decors/reliefs/`, lumière et raccords dans `dessin.js`. Manette horizontale avec noms et puissance dans `jeu.js` et `style.css`, cadrage dans `film.js`, TV dans `tv.js` et `tv.css`.
+- Fjord, cinq canons, Forge avec enclume et Jardins suspendus validés. Minuit sur les toits à valider, huit plateformes fixes, aiguilles, engrenages et lanterne animés. Adapter chaque liquide au lieu, conserver le vide sur les cartes sèches. Sources et sauts simulés dans `source/casse-boulons/arenes/`. Matériel et réseau à vérifier.
+- Brouillon public sur GitHub, branche `codex/optimisation-claude`, sans effet sur `main`. Les fichiers `.blend` et les images de `source/casse-boulons/tanks/` contenant un chemin personnel n’y sont pas : copie locale seulement, ne pas les ajouter sans les nettoyer.
 
 ## Règles
 - Tout le monde choisit en même temps (saut, tir de base, deux armes spéciales qui se rechargent), puis tout part d'un coup. Dernier debout : 3 points. Tank éliminé : 1 point.
@@ -35,7 +40,7 @@ Combat de tanks au tour par tour, avec nos propres tanks, décors et textes. Voi
 - `dessin.js` : les tables `NEUFS` et `DECORS` donnent les mesures. Seuls le décor en cours et les tanks affichés sont chargés ; le décor d'avant est oublié. Si une image manque, l'ancien dessin revient tout seul : garder les images peintes.
 - En petit, le jeu part d'une copie deux fois plus petite de l'image, sinon le tank devient flou sur la TV.
 - Le terrain suit les contours de `cartes.js` : si un contour change, il faut refaire le rendu.
-- Les scripts et les fichiers Blender sont hors du dépôt, dans `casse-boulons-3d-sources`, à côté du jeu.
+- Tanks : sources dans `source/casse-boulons/`. Décors et anciens tanks : hors du dépôt, dans `casse-boulons-3d-sources`, à côté du jeu.
 
 ## Dans le code (`casse-boulons/`)
 - `moteur.js` est déterministe : seulement + - * / et racine, et un hasard à graine. L'hôte publie l'état avant, les choix et l'état après ; chaque écran rejoue le tour (`film.js`). Ne jamais y mettre Math.random, sin ou cos, sinon les écrans ne montrent plus la même chose.

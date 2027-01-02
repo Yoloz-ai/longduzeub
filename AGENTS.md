@@ -4,6 +4,7 @@
 
 - Qualité avant économie. Réponds brièvement en français. Estime la durée, signale tôt blocages et dépassements, puis résume résultat, preuves et limites.
 - Décide des détails techniques dans le périmètre demandé. Intègre les corrections en priorité. Pose une question seulement si la réponse change la décision.
+- Si un plugin, une compétence, un accès, une autorisation ou une précision manque pour obtenir le résultat demandé, demande-le à l’utilisateur dès que le besoin apparaît. Explique en quoi cela change le résultat.
 - Avant édition, vérifie racine Git, branche, état (index et fichiers non suivis compris) et diff ciblé. Relis le diff après toute intervention possible d’un autre outil. Préserve le travail local. Ne modifie jamais `main`. Aucun commit, changement de branche, envoi distant, fusion ou déploiement sans accord explicite.
 
 ## Continuité avec Claude

@@ -54,10 +54,363 @@ var Dessin = (function () {
     g = x.createRadialGradient(800, 420, 520, 800, 420, 1250); g.addColorStop(0, "rgba(8,5,24,0)"); g.addColorStop(1, "rgba(8,5,24,.6)"); x.fillStyle = g; x.fillRect(-300, -400, 2300, 1500);
   }
   // Le paysage et le terrain faits avec Blender. Le terrain est un JPG découpé par un masque : plus léger qu'un grand PNG.
+  // Les trois filets sortent des motifs peints sur le moulin et la fontaine.
+  function sources(x, niveau, t, remous) {
+    var sols = Cartes.lac.sols, i, cadre;
+    function chute(u, v, r) {
+      var a = cadre[0] + cadre[2] * u, haut = cadre[1] + cadre[3] * v, h = niveau - haut, al = bruit(239), j, k, dx, dy, p, g;
+      if (h < 0) return;
+      x.save(); x.translate(a, haut);
+      if (remous) {
+        x.translate(0, h + 4);
+        x.save(); x.scale(1, .41); halo(x, 0, -6, 6 * r, "#d5fff3", .28); x.restore();
+        for (j = 0; j < 3; j++) {
+          p = (t * .65 + j / 3) % 1;
+          x.save(); x.translate(0, 13 * p); x.scale(1, .14);
+          x.globalAlpha = (1 - p) * .63; x.strokeStyle = "#d1fff4"; x.lineWidth = 3;
+          x.beginPath(); x.arc(0, 0, r * (1.3 + 5.2 * p), 0, PI * 2); x.stroke(); x.restore();
+        }
+        for (j = 0; j < 17; j++) {
+          p = (t * (1.2 + al()) + al()) % 1;
+          dx = (al() - .5) * r * (2 + 5 * p);
+          dy = -p * (1 - p) * r * (2 + al() * 5);
+          x.globalAlpha = .68 * (1 - p); rond(x, dx, dy, (1 - p) * r * .38, "#e1fff7");
+        }
+      } else {
+        x.beginPath(); x.rect(-4*r, 0, 8*r, h + 3); x.clip();
+        g = x.createLinearGradient(-2.2*r, 0, 2.2*r, 0);
+        g.addColorStop(0, "rgba(91,179,187,0)"); g.addColorStop(.28, "rgba(137,186,202,.29)");
+        g.addColorStop(.52, "rgba(222,238,244,.46)"); g.addColorStop(.8, "rgba(155,195,211,.23)");
+        g.addColorStop(1, "rgba(126,174,197,0)");
+        x.beginPath(); x.moveTo(-r,0); x.quadraticCurveTo(-.64*r,h*.31,-2.2*r,h); x.lineTo(2.2*r,h); x.quadraticCurveTo(.59*r,h*.29,r,0); x.fillStyle = g; x.fill();
+        for (j = 0; j < 24; j++) {
+          k = (t * (.75 + al() * .5) + al()) % 1;
+          dx = r * (al() - .5) * (1.43 + k * 1.74);
+          dy = k * (.58 + .42*k) * (h + 60) - 60;
+          x.globalAlpha = .08 + al() * .22;
+          trait(x, [dx,dy,dx + Math.sin(j + 3*k)*2.1,dy + 10 + al()*38], "#f2fbff", .65 + al() * 1.42);
+        }
+      }
+      x.restore();
+    }
+    for (i = 0; i < sols.length; i++) {
+      cadre = sols[i].cadre;
+      if (sols[i].sprite === 0) { chute(.292,.776,4); chute(.638,.807,8); }
+      if (sols[i].sprite === 3) chute(.503,.872,8);
+    }
+  }
+
+  function lac(x, y, t) {
+    var im = IMAGES["lac-fond"], i, p, a, b, r, al = bruit(812), h = Math.max(175, 1020-y), g;
+    function ligne(u) { return y + 1.5*Math.sin(.017*u + t*.87) + .75*Math.sin(.044*u - t); }
+    x.save(); x.beginPath(); x.moveTo(-240,1100);
+    for (i = -240; i <= 1840; i += 6) x.lineTo(i, ligne(i));
+    x.lineTo(1840,1100); x.clip();
+    // À la tombée du jour le soleil se reflète à droite, dans l'axe du ciel peint.
+    x.globalAlpha = .86; x.drawImage(im, 0, .842 * im.height, im.width, .156 * im.height, -241, y - 4, 2082, h);
+    x.globalAlpha = 1; g = x.createLinearGradient(0,y,0,y+167);
+    g.addColorStop(0,"rgba(255,235,192,.43)"); g.addColorStop(.036,"rgba(81,164,168,.47)");
+    g.addColorStop(.31,"rgba(28,102,125,.63)"); g.addColorStop(1,"rgba(16,54,80,.92)");
+    x.fillStyle = g; x.fillRect(-240,y-4,2080,h);
+    for (i = 0; i < 53; i++) {
+      p = al(); a = (i < 25 ? 1160 + (al()-.5)*(90+155*p) : al()*W) + 10*Math.sin(i+ t*.8);
+      b = ligne(a)+p*84; r = (7 + al()*34)*(.74+.22*Math.sin(i*12+t*1.6));
+      x.globalAlpha = (.22+.19*Math.sin(i*3+t*1.7))*(1-p*.71);
+      poly(x,[a-r,b,a,b-1.6,a+r,b,a+.24*r,b+1.4],i<25?"#fff0a1":"#b3ffea");
+    }
+    x.restore();
+    sources(x,y,t,true);
+  }
+
+  function veilleuses(x, s, t) {
+    var w = s.cadre[2], h = s.cadre[3], f = .27 + .08 * Math.sin(s.sprite + t * 1.7);
+    function lueur(a,b,r,c) { halo(x,w*a,h*b,r,c||"#ffb344",f); }
+    switch (s.sprite) {
+    case 0: lueur(.205,.40,18); lueur(.30,.40,18); break;
+    case 2: lueur(.52,.46,35,"#54ffc1"); break;
+    case 3: lueur(.51,.13,24); lueur(.20,.33,17); lueur(.81,.33,17); break;
+    case 5: lueur(.283,.31,18); lueur(.66,.30,14); lueur(.735,.435,18); break;
+    case 6: lueur(.50,.28,24,"#ff9b80"); break;
+    }
+  }
+
+  function mer(x, y, t) {
+    var i, h = Math.max(175, 1030 - y), g, u, v, r, al = bruit(37), im = IMAGES["banquise-fond"];
+    function bord(a) { return y + 2.4 * Math.sin(a * .018 + t) + 1.2 * Math.sin(a * .042 - t * .75); }
+    x.save(); x.beginPath(); x.moveTo(-200, 1050);
+    for (i = -200; i <= 1800; i += 5) x.lineTo(i, bord(i));
+    x.lineTo(1800, 1050); x.clip();
+    x.drawImage(im, 0, im.height * .736, im.width, im.height * .075, -200, y - 6, 2000, h);
+    g = x.createLinearGradient(0, y, 0, y + 140);
+    g.addColorStop(0, "rgba(102,186,212,.59)"); g.addColorStop(.15, "rgba(44,118,162,.62)");
+    g.addColorStop(.58, "rgba(21,74,121,.73)"); g.addColorStop(1, "rgba(19,47,89,.94)");
+    x.fillStyle = g; x.fillRect(-200, y - 6, 2000, h);
+    // Reflets effilés regroupés autour des deux feux et du passage central.
+    for (i = 0; i < 58; i++) {
+      u = 800 + (al() - .5) * 1560 + 13 * Math.sin(i + t * .63);
+      v = bord(u) + 2 + al() * 74; r = 9 + al() * 43;
+      x.globalAlpha = .09 + .12 * (.5 + .5 * Math.sin(i * 5 + t));
+      poly(x, [u-r,v,u,v-1.6,u+r,v,u+r*.19,v+1.5], Math.abs(Math.abs(u-800)-465) < 70 ? "#ffcc94" : "#b9edff");
+    }
+    x.restore();
+  }
+  // Le bain suit le niveau du moteur. La croûte dérive sous le bord incandescent.
+  function lave(x, y, t) {
+    var im = IMAGES["volcan-lave"], i, a, b, d, g, r, al = bruit(196), h = Math.max(352, 1030 - y);
+    function bord(v) { return y + 1.8 * Math.sin(v * .022 + t * .91) + 1.1 * Math.cos(v * .056 - t * 1.2); }
+    x.save(); x.fillStyle = deg(x, y - 53, y + 4, "rgba(255,66,5,0)", "rgba(255,93,12,.46)");
+    x.fillRect(-240, y - 53, 2080, 60);
+    x.beginPath(); x.moveTo(-240, 1100);
+    for (i = -240; i <= 1840; i += 5) x.lineTo(i, bord(i));
+    x.lineTo(1840, 1100); x.closePath(); x.clip();
+    x.fillStyle = deg(x, y, y + 79, "#ffae25", "#791726"); x.fill();
+    if (bonne(im)) {
+      d = 13 * Math.sin(t * .28);
+      x.drawImage(im, -254 + d, y - 4, 2108, 356);
+    }
+    g = x.createLinearGradient(0, y, 0, y + 240);
+    g.addColorStop(0, "rgba(255,237,137,.94)"); g.addColorStop(.025, "rgba(255,155,25,.75)");
+    g.addColorStop(.14, "rgba(255,77,5,.31)"); g.addColorStop(.45, "rgba(97,16,43,.23)");
+    g.addColorStop(1, "#240c20"); x.fillStyle = g; x.fillRect(-240, y - 4, 2080, h);
+    for (i = 0; i < 16; i++) {
+      a = al() * W; b = bord(a) + 4 + 39 * al();
+      r = .5 + .5 * Math.sin(t * 1.43 + 4 * i);
+      halo(x, a, b, 11 + 31 * r, "#ff660a", r * .46);
+    }
+    x.restore();
+    // Escarbilles derrière la ligne de jeu, sans incidence sur les tirs.
+    x.save(); x.globalCompositeOperation = "lighter";
+    for (i = 0; i < 36; i++) {
+      d = (al() + t * (.21 + al() * .23)) % 1;
+      a = al() * W + 14 * Math.sin(i + d * 4); b = bord(a) - d * (26 + al() * 64);
+      x.globalAlpha = Math.sin(d * PI) * .81;
+      trait(x, [a, b, a - 1, b + al() * 3], "#ff8523", 1 + al() * 1.9);
+    }
+    x.restore();
+  }
+
+  function braises(x, s, t) {
+    var w = s.cadre[2], h = s.cadre[3], f = .34 + .11 * Math.sin(t * 2.4 + s.sprite) + .05 * Math.sin(t * 6.7);
+    function feu(u, v, r) { halo(x, w * u, h * v, r, "#ff670c", f); }
+    switch (s.sprite) {
+    case 0: feu(.5, .47, 49); break;
+    case 1: feu(.52, .48, 25); break;
+    case 2: feu(.67, .34, 17); break;
+    case 3: feu(.40, .245, 16); feu(.60, .245, 16); feu(.50, .53, 39); break;
+    case 4: feu(.36, .18, 24); feu(.48, .18, 18); break;
+    case 5: feu(.515, .32, 38); break;
+    case 6: feu(.48, .56, 23); break;
+    case 7: feu(.51, .44, 28); break;
+    case 8: feu(.5, .44, 23); feu(.16, .37, 26); feu(.83, .37, 26); break;
+    }
+  }
+  function coulee(x, sols, niveau, t) {
+    var i, c, a, haut, fin, p, y;
+    for (i = 0; i < sols.length; i++) if (sols[i].sprite === 5) {
+      c = sols[i].cadre; a = c[0] + .518 * c[2]; haut = c[1] + .92 * c[3]; fin = niveau - haut;
+      if (fin <= 0) return;
+      p = (t % 2.7) / 2.7;
+      y = haut + fin * Math.pow(Math.min(1, p * 1.38), 2);
+      if (p < .725) {
+        halo(x, a, y, 15, "#ff5800", .48);
+        trait(x, [a, y - 14 * p, a, y], "#ff6711", 5);
+        trait(x, [a, y - 11 * p, a, y], "#ffdf63", 2);
+      } else halo(x, a, niveau, 50, "#ff750a", (1 - p) * 2.5);
+    }
+  }
   function paysage(x, nom) { x.drawImage(IMAGES[nom + "-fond"], -200, -300, 2000, 1300); }
-  function decouper(nom) { var c = document.createElement("canvas"), y = c.getContext("2d"), i = IMAGES[nom + "-sol"]; c.width = i.naturalWidth; c.height = i.naturalHeight; y.drawImage(IMAGES[nom + "-masque"], 0, 0); y.globalCompositeOperation = "source-in"; y.drawImage(i, 0, 0); return c; }
-  function ilots(x, nom, image) { var s = DECORS[nom].sol; x.drawImage(image, s[0], s[1], s[2], s[3]); }
-  // En attendant les images : le ciel et la silhouette du terrain.
+  // Brume à l'horizon et ombres des surplombs propres à chaque lieu.
+  var AIR = {
+    canyon: ["#453451", "#f0ac75", "#342039"],
+    casse: ["#382841", "#ce895c", "#202336"],
+    lac: ["#263858", "#a4dbcf", "#203643"],
+    banquise: ["#142654", "#90cfe7", "#252456"],
+    volcan: ["#301936", "#eb6037", "#470f27"],
+    toits: ["#151940", "#ac7794", "#1a183c"]
+  };
+  function brume(x, nom, l, h) {
+    var air = AIR[nom], g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, air[0]); g.addColorStop(.72, air[1]); g.addColorStop(1, air[0]);
+    x.save(); x.globalAlpha = .26; x.fillStyle = g; x.fillRect(0, 0, l, h);
+    x.globalAlpha = .23; x.fillStyle = "#191932"; x.fillRect(0, 0, l, h); x.restore();
+  }
+  // Détails dessinés aux coordonnées de la planche, avant ses réductions.
+  function mine(x) {
+    var i, g;
+    function laiton(r) {
+      var m = x.createLinearGradient(0, -r, 0, r);
+      m.addColorStop(0, "#ffe8a3"); m.addColorStop(.24, "#d99140");
+      m.addColorStop(.72, "#663117"); m.addColorStop(1, "#e29c5a");
+      rond(x, 0, 0, r, m);
+    }
+    x.save(); x.translate(1220, 1170);
+    // Bride noyée dans le grès. Laisser passer le coude en bas.
+    x.save(); x.beginPath(); x.rect(-58, -54, 116, 55); x.rect(-58, 1, 33, 50); x.rect(25, 1, 33, 50); x.clip();
+    rond(x, 0, 0, 51, "#472319"); laiton(46); rond(x, 0, 0, 41, "#76472c");
+    laiton(33); rond(x, 0, 0, 28, "#341a17"); laiton(23);
+    for (i = 0; i < 6; i++) {
+      rond(x, 0, -38, 5, "#4a2316"); rond(x, -1, -39, 3, "#fbcd7e"); x.rotate(PI / 3);
+    }
+    x.restore(); x.restore();
+    // Manomètre de la chaudière, avec secteur de surpression.
+    x.save(); x.translate(1312, 1294);
+    rond(x, 0, 4, 57, "#3c1a14"); laiton(54); rond(x, 0, 0, 46, "#321c21");
+    g = deg(x, -42, 42, "#ab804a", "#ffe4ac"); rond(x, 0, 0, 41, g);
+    x.save(); x.rotate(-2.2);
+    for (i = 0; i <= 16; i++) {
+      trait(x, [0,-36,0,i % 4 ? -32 : -26], i > 12 ? "#bb3014" : "#46232a", i % 4 ? 2 : 4);
+      x.rotate(.275);
+    }
+    x.restore();
+    poly(x, [-9,6,16,-26,0,10], "#a32e14"); rond(x, 0, 0, 6, "#342028");
+    rond(x, -1, -1, 3, "#f5b556"); x.restore();
+  }
+
+  function decouper(nom) { var c = document.createElement("canvas"), y = c.getContext("2d"), i = IMAGES[nom + "-sol"]; c.width = i.naturalWidth; c.height = i.naturalHeight; y.drawImage(IMAGES[nom + "-masque"], 0, 0); y.globalCompositeOperation = "source-in"; y.drawImage(i, 0, 0);
+    // Peinture dans le masque, une seule fois avant la réduction des textures.
+    var pieces = DECORS[nom].pieces, j, a, g;
+    y.globalCompositeOperation = "source-atop";
+    if (nom === "canyon") {
+      mine(y);
+      y.fillStyle = "rgba(42,36,64,.18)"; y.fillRect(0, 1024, c.width, 900);
+    }
+    for (j = 0; j < pieces.length; j++) {
+      a = pieces[j]; g = y.createLinearGradient(0, a[1], 0, a[1] + a[3]);
+      g.addColorStop(0, "rgba(255,230,174,.07)");
+      g.addColorStop(.12, "rgba(23,16,42,0)");
+      g.addColorStop(.76, AIR[nom][2]); g.addColorStop(1, AIR[nom][0]);
+      y.globalAlpha = .39; y.fillStyle = g; y.fillRect(a[0], a[1], a[2], a[3]);
+    }
+    return c;
+  }
+  // Réutiliser la même texture sur les deux rives. Le masque conserve les découpes fines.
+  // Les deux immeubles ne se couchent pas à la même heure.
+  function volets(x, droite) {
+    var eteintes = droite ? [0, 2, 4, 6, 7] : [1, 3, 5, 8], j, n;
+    for (j = 0; j < eteintes.length; j++) {
+      n = eteintes[j]; x.save(); x.translate(57 + n % 3 * 62, 116 + Math.floor(n / 3) * 126);
+      x.beginPath(); x.arc(0, 0, 18, PI, 2 * PI); x.lineTo(18, 43); x.lineTo(-18, 43); x.closePath();
+      x.fillStyle = deg(x, -18, 43, "rgba(25,20,48,.94)", "rgba(30,37,72,.80)"); x.fill();
+      trait(x, [0,-16,0,41], "#211d31", 3); trait(x, [-17,3,17,3], "#211d31", 3); x.restore();
+    }
+  }
+  function opale(x, w, h, sprite, temps) {
+    var v = .5 + .5 * Math.sin(temps * 1.15 + sprite * 1.8);
+    function reflet(px, py, largeur, force) {
+      var g = x.createRadialGradient(px, py, 0, px, py, largeur);
+      g.addColorStop(0, "rgba(147,250,255," + force + ")");
+      g.addColorStop(.34, "rgba(32,190,255," + force * .46 + ")");
+      g.addColorStop(1, "rgba(0,97,225,0)");
+      x.fillStyle = g; x.fillRect(px - largeur, py - largeur, largeur * 2, largeur * 2);
+    }
+    x.save(); x.globalCompositeOperation = "lighter";
+    if (sprite === 4) {
+      reflet(w * .351, h * .22, 12, .23 + .28 * v);
+      reflet(w * .89, h * .26, 19, .13 + .22 * v);
+    } else if (sprite === 7) reflet(w * .535, h * .134, 9, .18 + .26 * v);
+    else if (sprite === 5 || sprite === 6) reflet(w * .50, h * (sprite === 5 ? .55 : .4), 16, .15 + .22 * v);
+    else if (sprite === 3) {
+      reflet(w * .43, h * .287, 12, .28 + .36 * v);
+      reflet(w * .61, h * .287, 12, .28 + .36 * v);
+      reflet(w * .521, h * .125, 22, .21 + .26 * v);
+    } else if (sprite === 1) {
+      reflet(w * .101, h * .302, 22, .15 + .27 * v);
+      reflet(w * .882, h * .302, 22, .15 + .27 * v);
+    } else reflet(w * .503, h * (sprite === 2 ? .33 : .404), h * .29, .21 + .26 * v);
+    x.restore();
+  }
+  function rouage(x, centre, dents, angle) {
+    var i, a, r, rayon = dents * 1.8, pas = 2 * PI / dents;
+    x.save(); x.translate(centre, 0);
+    var or = deg(x, -rayon, rayon, "#fff0a8", "#ad592a");
+    x.rotate(angle);
+    x.beginPath();
+    for (i = 0; i < dents * 4; i++) {
+      a = (Math.floor(i / 4) + [-.36,-.19,.19,.36][i % 4]) * pas;
+      r = rayon + (i % 4 === 1 || i % 4 === 2 ? 3 : -3);
+      x.lineTo(r * Math.cos(a), r * Math.sin(a));
+    }
+    x.closePath(); x.moveTo(rayon - 9, 0);
+    x.arc(0, 0, rayon - 9, 0, -2 * PI, true);
+    x.fillStyle = or; x.fill(); x.strokeStyle = "#783618"; x.lineWidth = 1; x.stroke();
+    for (i = 0; i < 6; i++) {
+      x.rotate(PI / 3);
+      trait(x, [0,0,rayon-7,0], or, 4);
+      rond(x, rayon-6, 0, 1.4, "#713d2d");
+    }
+    rond(x, 0, 0, 9, "#713422"); rond(x, 0, 0, 7, or); rond(x, 0, 0, 4, "#332035");
+    x.restore();
+  }
+
+  function horlogerie(x, sprite, t) {
+    var i, g;
+    if (sprite === 5) {
+      x.translate(123, 124);
+      rond(x, 0, 0, 66); x.clip();
+      x.rotate(-.588);
+      rouage(x, -23, 20, t * .45);
+      rouage(x, 38.2, 14, PI / 14 - t * .45 * 20 / 14);
+    } else if (sprite === 3) {
+      x.translate(93, 145); x.scale(1, 1.22);
+      g = x.createRadialGradient(0, 0, 10, 0, 0, 50);
+      g.addColorStop(0, "#ffe4a0"); g.addColorStop(.8, "#ffda84"); g.addColorStop(1, "#b36932");
+      rond(x, 0, 0, 50, g);
+      rond(x, 0, 0, 31, "#92441f"); rond(x, 0, 0, 30, "#edac53");
+      rond(x, 0, 0, 28, g);
+      for (i = 0; i < 60; i++) {
+        x.rotate(PI / 30);
+        if (i % 5) trait(x, [0,-47,0,-45], "#905125", 1);
+        else poly(x, [0,-48,3,-40,0,-33,-3,-40], "#68321e");
+      }
+      for (i = 0; i < 2; i++) {
+        x.save(); x.rotate(i ? .78 + t * .32 : -.55 + t * .32 / 12);
+        if (!i) x.scale(1.2,.72);
+        poly(x, [0,8,-2,-18,-4,-27,0,-43,4,-27,2,-18], "#331831");
+        poly(x, [0,-22,-1.7,-27,0,-36,1.7,-27], "#fcb351");
+        x.restore();
+      }
+      rond(x, 0, 0, 6, "#622523"); rond(x, 0, 0, 3, "#ffce67");
+    } else if (sprite === 7) {
+      x.translate(118, 34); x.rotate(.16 * Math.sin(t * 2));
+      trait(x, [0,0,0,25], "#532739", 3);
+      trait(x, [0,0,0,25], "#f8b457", 1);
+      poly(x, [0,20,10,29,6,43,0,50,-6,43,-10,29], "#492135");
+      poly(x, [0,24,7,30,4,42,0,45,-4,42,-7,30], "#ffae32");
+      poly(x, [0,26,3,31,0,43,-3,31], "#fffbd0");
+      halo(x, 0, 35, 36, "#ff9f31", .55);
+    }
+  }
+
+  function ilots(x, nom, image, zoom, temps) {
+    var carte = Cartes[nom].sols, i, s, a, r, k, c, y, source;
+    for (i = 0; i < carte.length; i++) {
+      s = carte[i]; if (s.casse) continue;
+      a = DECORS[nom].pieces[s.sprite]; r = s.cadre;
+      source = image; k = 1;
+      while (a[2] * k > zoom * r[2] * 2 && k > .25) {
+        if (!source.reduction) {
+          c = document.createElement("canvas");
+          c.width = source.width / 2; c.height = source.height / 2;
+          y = c.getContext("2d"); y.imageSmoothingQuality = "high";
+          y.drawImage(source, 0, 0, c.width, c.height); source.reduction = c;
+        }
+        source = source.reduction; k /= 2;
+      }
+      // La mine et le ventilateur ne se répètent pas sur la rive opposée.
+      var retour = s.inverse && !(s.sprite === 0 && (nom === "canyon" || nom === "casse"));
+      x.save(); x.translate(r[0] + (retour ? r[2] : 0), r[1]);
+      if (retour) x.scale(-1, 1);
+      x.drawImage(source, a[0]*k, a[1]*k, a[2]*k, a[3]*k, 0, -a[4], r[2], r[3] + a[4]);
+      if (nom === "lac") veilleuses(x, s, temps || 0);
+      if (nom === "volcan") braises(x, s, temps || 0);
+      if (nom === "banquise") opale(x, r[2], r[3], s.sprite, temps || 0);
+      if (nom === "toits" && s.sprite === 0) volets(x, s.inverse);
+      if (nom === "toits") horlogerie(x, s.sprite, temps || 0);
+      x.restore();
+    }
+  }
+
+
   function ebauche(x, nom, sols) { var T = TONS[nom], i, s = Cartes[nom].sols; if (!sols) { x.fillStyle = deg(x, -300, 760, T.ciel[1], T.ciel[3]); x.fillRect(-300, -400, 2300, 1500); return; } for (i = 0; i < s.length; i++) if (!s[i].casse) poly(x, s[i].p, SOMBRE); }
   function grue(x, a, base, h, c) { trait(x, [a, base, a, base - h, a - 90, base - h + 50, a + 360, base - h + 50], c, 16); trait(x, [a, base - h, a + 340, base - h + 50], c, 7); trait(x, [a + 290, base - h + 50, a + 290, base - h + 180], c, 6); poly(x, [a + 262, base - h + 180, a + 318, base - h + 180, a + 334, base - h + 226, a + 246, base - h + 226], c); }
 
@@ -105,6 +458,30 @@ var Dessin = (function () {
   }
   function touffe(x, a, b, c) { poly(x, [a - 10, b, a - 13, b - 12, a - 4, b - 4, a, b - 17, a + 4, b - 4, a + 12, b - 11, a + 10, b], c); }
   function cactus(x, a, b, h) { trait(x, [a, b, a, b - h], "#3f8a63", 11); trait(x, [a, b - h * .35, a + 14, b - h * .4, a + 14, b - h * .75], "#3f8a63", 8); trait(x, [a, b - h * .5, a - 13, b - h * .55, a - 13, b - h * .85], "#357553", 8); }
+  // Les deux extrémités d'un passage utilisent les mêmes bornes que le moteur.
+  function passage(x, p, droite, temps) {
+    var h = (p[1] - p[0]) / 2, i, a, g;
+    x.save(); x.translate(droite ? W : 0, p[0] + h); x.scale(droite ? -1 : 1, 1);
+    g = x.createRadialGradient(0, 0, 0, 0, 0, h);
+    g.addColorStop(0, "rgba(110,255,209,.58)"); g.addColorStop(1, "rgba(53,255,168,0)");
+    x.save(); x.scale(.43, 1); rond(x, 0, 0, h, g); x.restore();
+    x.save(); x.scale(.18, 1);
+    x.beginPath(); x.arc(0, 0, h - 5, 0, 2 * PI);
+    x.lineWidth = 5; x.strokeStyle = "#34e9a1"; x.stroke();
+    x.lineWidth = 1.8; x.strokeStyle = "#ceffdb"; x.stroke(); x.restore();
+    for (i = -1; i <= 1; i += 2) {
+      x.save(); x.translate(0, i * (h - 3)); x.scale(1, i);
+      poly(x, [-16,-3,-9,-9,9,-9,16,-3,9,7,-9,7], "#332439");
+      poly(x, [-13,-3,-8,-7,8,-7,13,-3,8,4,-8,4], "#cf8044");
+      trait(x, [-10,-3,10,-3], "#ffe3a2", 2);
+      rond(x, 0, 0, 6, "#192638"); rond(x, 0, 0, 4, "#77ffbc"); x.restore();
+    }
+    for (i = 0; i < 3; i++) {
+      a = i * 10 + 3; x.globalAlpha = .5 + .4 * Math.cos(temps * 4 + i);
+      trait(x, [a + 6,-10,a - 2,0,a + 6,10], "#c8ffe1", 3);
+    }
+    x.restore();
+  }
   function caisse(x, b, pv, max) {
     var n = IMAGES.caisse, z; if (bonne(n)) { z = (b[2] - b[0]) / 132.9; x.drawImage(n, pv < max ? 144 : 0, 0, 144, 144, b[0] - 5.56 * z, b[1] - 5.56 * z, 144 * z, 144 * z); return; }
     var l = b[2] - b[0], h = b[3] - b[1], a = b[0], y = b[1]; boite(x, a - 5, y - 5, l + 10, h + 10, 8, SOMBRE); boite(x, a, y, l, h, 5, deg(x, y, y + h, "#d9945a", "#9a5a2c")); poly(x, [a + l * .62, y, a + l, y, a + l, y + h, a + l * .4, y + h], "#a86636"); trait(x, [a + 10, y + 10, a + l - 10, y + h - 10], "#e0a05c", 7); trait(x, [a + l - 10, y + 10, a + 10, y + h - 10], "#e0a05c", 7); x.strokeStyle = "#e9b06c"; x.lineWidth = 7; x.strokeRect(a + 4, y + 4, l - 8, h - 8); if (pv < max) trait(x, [a + l * .3, y, a + l * .42, y + h * .3, a + l * .3, y + h * .5, a + l * .5, y + h * .8], SOMBRE, 3);
@@ -123,6 +500,7 @@ var Dessin = (function () {
   // cel : [largeur, hauteur du corps, du bas, de la tête], bas : où commencent le bas et la tête, sol : où le tank touche terre, rond : la vitre est ronde.
   // anim : l'étendard de Bourrin ou le sac vocal de Crapule, à droite du corps : [images, par ligne, x et y sur le corps, largeur, hauteur].
   // pas : ce qu'avance un maillon à l'écran. plie : pour Crapule, de combien le corps monte sur chaque image des pattes. Le reste comme TANKS.
+  var TOUR = { fournaise: .15, givral: .08, neant: .12, crapule: .75, bourrin: .45 }; // ce qu’il tourne en l’air
   var NEUFS = {
     fournaise: { cel: [485, 371, 158], corps: [108.6, 260.3], bas: [283], sol: 435, vitre: [182.3, 230.7, 101.2, 82], canon: [80, 117.6, 89], axe: -12, pas: 5.69, lueur: "#ff7a2a", feu: ["#fff3c4", "#ffb12e", "#ff5a1f"] },
     givral: { cel: [508, 346, 159], corps: [112.6, 282.2], bas: [257], sol: 410, vitre: [203.3, 204.3, 100.7, 83.1], canon: [84, 87.7, 113], axe: -12, pas: 5.63, lueur: "#8fe3ff", feu: ["#ffffff", "#a9ecff", "#3fa9f5"] },
@@ -132,14 +510,18 @@ var Dessin = (function () {
   };
   // sol : [x, y, largeur, hauteur] dans le monde. Les rochers suivent les contours de cartes.js.
   // eau : [haut, milieu, fond], plein : ce qu'elle cache.
+  // Dans chaque planche, x, y, largeur, hauteur en pixels puis marge haute dans le monde.
   var DECORS = {
-    lac: { sol: [63.08, 197.69, 1476.92, 605.38], eau: ["#6a7ad8", "#27357f", "#1a1f52"], plein: .8 },
-    canyon: { sol: [-200, 146.15, 2000, 933.85] }, toits: { sol: [38.46, 270, 1523.08, 810] },
-    banquise: { sol: [103.85, 283.85, 1392.31, 518.46], eau: ["#5fd0e8", "#1c6ea8", "#0e2f66"], plein: .8 },
-    casse: { sol: [-200, 287.69, 2000, 792.31], eau: ["#c8f04a", "#6fae2a", "#2c5a1c"], plein: .9 },
-    volcan: { sol: [66.92, 154.62, 1466.15, 608.46], eau: ["#ffb03c", "#f4521c", "#8a1410"], plein: .95 }
+    lac: { pieces: [[10,74,745,408,5],[778,180,751,229,4],[32,590,708,382,5],[779,564,752,434,5],[8,1032,1140,316,5],[8,1352,864,440,5],[8,1792,1146,256,4]], eau: ["#5eb6bf", "#205c83", "#16284d"], plein: .84 },
+    canyon: { pieces: [[15,1068,1373,843,8],[772,184,761,182,5],[170,516,424,495,9],[772,662,762,199,8]] },
+    toits: { pieces: [[254,17,263,495,5],[989,16,329,496,3],[12,709,741,111,3],[1053,530,201,479,6],
+      [8,1032,380,770,6],[402,1032,390,770,6],[8,1810,1254,152,3],[8,1976,1254,168,4]] },
+    banquise: { fjord: true, pieces: [[11,152,746,212,7],[772,55,753,382,7],[77,516,614,452,6],[842,457,588,556,7],[8,1032,1180,396,4],[8,1440,952,236,4],[976,1440,552,358,5],[8,1800,952,238,4]], eau: ["#5fd0e8", "#1c6ea8", "#0e2f66"], plein: .8 },
+    casse: { pieces: [[17,1040,1370,823,6],[782,236,745,83,4],[9,715,749,122,4],[777,620,752,288,6]], eau: ["#c8f04a", "#6fae2a", "#2c5a1c"], plein: .9 },
+    volcan: { pieces: [[6,85,758,365,4],[778,98,758,300,4],[7,675,756,199,4],[780,509,736,506,13],[8,1032,592,326,16],[630,1032,592,300,5],[8,1364,592,288,5],[630,1364,600,288,5],[8,1660,1224,366,4]], eau: ["#ffb03c", "#f4521c", "#8a1410"], plein: .95 }
   };
-  var TOUR = { fournaise: .15, givral: .08, neant: .12, crapule: .75, bourrin: .45 }; // ce qu'il tourne en l'air
+
+
   var IMAGES = {}, DEMANDES = {}, SORTES = [["-masque", ".png"], ["-sol", ".jpg"], ["-fond", ".jpg"]], attente = [], reste = 0, arrivees = 0, ici = "", ETAT = 0, PETIT = null;
   function image(f, bien, rate) { var i = new Image(); i.onload = bien; i.onerror = rate; i.src = f; return i; }
   // Demande les images d'un tank, une seule fois.
@@ -150,9 +532,14 @@ var Dessin = (function () {
   }
   // Charge un décor et oublie le précédent. ETAT : 0 en route, 1 prêt, 2 impossible (l'ancien dessin revient).
   function decor(nom) {
-    var k, n = 3; if (nom === ici || !DECORS[nom]) return; if (ici) for (k = 0; k < 3; k++) delete IMAGES[ici + SORTES[k][0]]; ici = nom; ETAT = 0;
+    var k, n = 3; if (nom === ici || !DECORS[nom]) return; if (ici) {
+      for (k = 0; k < 3; k++) delete IMAGES[ici + SORTES[k][0]];
+    }
+    delete IMAGES["volcan-lave"];
+    ici = nom; ETAT = 0;
+    if (Cartes[nom].lave) IMAGES["volcan-lave"] = image("decors/reliefs/volcan-lave.jpg", function () { if (ici === nom) arrivees++; }, function () {});
     function bien() { if (ici === nom && !--n && !ETAT) { ETAT = 1; arrivees++; } } function rate() { if (ici === nom && !ETAT) { ETAT = 2; arrivees++; } }
-    for (k = 0; k < 3; k++) IMAGES[nom + SORTES[k][0]] = image("decors/" + nom + SORTES[k][0] + SORTES[k][1], bien, rate); setTimeout(rate, 12000);
+    for (k = 0; k < 3; k++) IMAGES[nom + SORTES[k][0]] = image("decors/reliefs/" + nom + SORTES[k][0] + SORTES[k][1], bien, rate); setTimeout(rate, 12000);
     if (!IMAGES.caisse && (nom === "toits" || nom === "casse")) IMAGES.caisse = image("decors/caisse.png", function () { arrivees++; });
   }
   // Appelle f dès que les images des tanks sont là (tout de suite si c'est déjà fait). types : lesquels, sinon tous.
@@ -195,10 +582,17 @@ var Dessin = (function () {
     else for (i = -1; i < 2; i += 2) { e = a + l / 2 + i * m * .27; if (o.ko || o.aie) { trait(x, o.ko ? [e - r * .7, y - r * .7, e + r * .7, y + r * .7] : [e + i * r * .7, y - r * .7, e - i * r * .6, y, e + i * r * .7, y + r * .7], "#fff", r * .5); if (o.ko) trait(x, [e + r * .7, y - r * .7, e - r * .7, y + r * .7], "#fff", r * .5); continue; } x.save(); x.translate(e, y); x.scale(1, f); rond(x, 0, 0, r, "#fff"); rond(x, (o.rx || 0) * r * .4, (o.ry || 0) * r * .4, r * .55, "#17132e"); x.restore(); if (o.fache) poly(x, [e - r * 1.2, y - r * (i > 0 ? .3 : 1.1), e + r * 1.2, y - r * (i > 0 ? 1.1 : .3), e + r * 1.2, y - r * 1.6, e - r * 1.2, y - r * 1.6], teinte(coul, -.3)); }
     x.globalAlpha = .26; poly(x, [a, b, a + l * .5, b, a + l * .22, b + h, a, b + h], "#fff"); x.globalAlpha = .16; poly(x, [a + l * .6, b, a + l * .74, b, a + l * .46, b + h, a + l * .32, b + h], "#fff"); x.restore();
   }
+  // Décalage le long du tube, en unités du monde. Le pivot reste dans le châssis.
+  var AVANCE = { fournaise: 15, givral: 14, neant: 12, crapule: 14, bourrin: 16 };
   function canon(x, type, a, o) {
-    var T = neuf(type) || TANKS[type], i = IMAGES[type + (neuf(type) ? "-3d2-canon" : "-canon")], r = o.recul || 0, k, j, p = [], q = []; x.save(); x.translate(0, T.axe - (o.monte || 0)); x.rotate(a); if (Math.cos(a) < 0) x.scale(1, -1);
+    var modele = neuf(type), T = modele || TANKS[type], i = IMAGES[type + (modele ? "-3d2-canon" : "-canon")], r = o.recul || 0, k, j, p = [], q = []; x.save(); x.translate(0, T.axe - (o.monte || 0)); x.rotate(a); if (Math.cos(a) < 0) x.scale(1, -1);
+    if (modele) {
+      x.translate(AVANCE[type], 0);
+      if (type === "fournaise") x.scale(.94, .94);
+    }
+    x.translate(-13 * r, 0);
     if (r > .4) { halo(x, T.canon[0] + 16, 0, 62, T.feu[1], .9); for (j = 0; j < 16; j++) { k = j * PI / 8; p.push(T.canon[0] + 14 + Math.cos(k) * (j % 2 ? 13 : 34 + j % 3 * 5) * (Math.cos(k) > 0 ? 1.25 : .5), Math.sin(k) * (j % 2 ? 10 : 24)); q.push(T.canon[0] + 13 + Math.cos(k) * (j % 2 ? 8 : 19) * (Math.cos(k) > 0 ? 1.2 : .5), Math.sin(k) * (j % 2 ? 6 : 13)); } poly(x, p, T.feu[2]); poly(x, q, T.feu[1]); rond(x, T.canon[0] + 13, 0, 8, T.feu[0]); }
-    if (bonne(i)) { k = T.canon[0] / (i.naturalWidth - T.canon[1]); x.drawImage(neuf(type) ? feuille(type + "-3d2-canon", x === PETIT) : i, -T.canon[1] * k - 13 * r, -T.canon[2] * k, i.naturalWidth * k, i.naturalHeight * k); } if (type === "givral" && neuf(type)) halo(x, 44 - 13 * r, 0, 24, T.lueur, .22 + .2 * Math.sin((o.t || 0) * 2.4)); x.restore();
+    if (bonne(i)) { k = T.canon[0] / (i.naturalWidth - T.canon[1]); x.drawImage(modele ? feuille(type + "-3d2-canon", x === PETIT) : i, -T.canon[1] * k, -T.canon[2] * k, i.naturalWidth * k, i.naturalHeight * k); } if (type === "givral" && modele) halo(x, 44, 0, 24, T.lueur, .22 + .2 * Math.sin((o.t || 0) * 2.4)); x.restore();
   }
   // À chacun ses mouvements. Rend [dx, dy, rotation, largeur, hauteur] autour du sol, selon ce que fait le tank :
   //   au repos, en l'air (o.vite), en tirant (o.recul de 1 à 0), touché (o.aie), content (o.joie).
@@ -337,10 +731,11 @@ var Dessin = (function () {
   function creer(toile) {
     var morts = [], x = toile.getContext("2d"), image = null, sols = null, vues = 0, dite = "", cle = "", P = [], textes = [], secousse = 0, corps = {}, t = 0, ondes = [], calme = !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
     function preparer(E) {
-      var c = E.sols.join(), y, i, T = TONS[E.carte], ech = .85, D; decor(E.carte); D = decorNeuf(E.carte);
+      var c = E.sols.join(), y, i, T = TONS[E.carte], ech = 1, D; decor(E.carte); D = decorNeuf(E.carte);
       if (E.carte !== cle || vues !== arrivees) {
-        cle = E.carte; vues = arrivees; dite = ""; image = image || document.createElement("canvas"); image.width = 2000 * ech; image.height = 1300 * ech; y = image.getContext("2d"); y.scale(ech, ech); y.translate(200, 300);
-        if (D) paysage(y, cle); else if (ETAT === 0) ebauche(y, cle, false); else lointain(y, cle); if (D) sols = decouper(cle); else sols = document.createElement("canvas");
+        cle = E.carte; vues = arrivees; dite = ""; if (D) { image = IMAGES[cle + "-fond"]; sols = decouper(cle); return; }
+        image = document.createElement("canvas"); image.width = 2000 * ech; image.height = 1300 * ech; y = image.getContext("2d"); y.scale(ech, ech); y.translate(200, 300);
+        if (ETAT === 0) ebauche(y, cle, false); else lointain(y, cle); sols = document.createElement("canvas");
       }
       if (D || c === dite) return; dite = c; sols.width = 1840; sols.height = 1130; y = sols.getContext("2d"); y.translate(120, 120); if (ETAT === 0) { ebauche(y, cle, true); return; }
       for (i = 0; i < E.sols.length; i++) if (!Cartes[cle].sols[i].casse) morceau(y, Cartes[cle].sols[i].p, T, cle, i * 17); decorer(y, cle, T);
@@ -371,11 +766,14 @@ var Dessin = (function () {
       u = L / 2 - c.x * z + Math.sin(t * 71) * secousse * z; v = A / 2 - c.y * z + Math.cos(t * 83) * secousse * z; 
       // Le fond bouge un peu moins vite que le terrain ; sous l'image, on prolonge sa dernière couleur.
       s = Math.max(z * (1 + (W / c.l - 1) * -.12), L / 1990, (A) / 1290); p = [L / 2 - (W / 2 + (c.x - W / 2) * .6) * s, A / 2 - (H / 2 + (c.y - H / 2) * .6) * s]; p[0] = Math.min(200 * s, Math.max(L - 1800 * s, p[0])); p[1] = Math.min(300 * s, Math.max(A - 1000 * s, p[1])); x.drawImage(image, p[0] - 200 * s, p[1] - 300 * s, 2000 * s, 1300 * s);
+      if (D) brume(x, cle, L, A);
       x.setTransform(z, 0, 0, z, u, v); p = Cartes[cle].portes; PETIT = z < 2.3 ? x : null;
-      if (E.eau !== null) vague(T.eau[0], E.eau - 9, 1.1, 0);
-      if (p) for (i = 0; i < 2; i++) { u = i ? W : 0; for (k = 0; k < 7; k++) { x.globalAlpha = .28 + .5 * Math.abs(Math.sin(t * 2.4 + k * 1.3)); x.fillStyle = k % 2 ? "#7dffb0" : "#2fe08a"; x.fillRect(u + (i ? -1 : 1) * (k * 4) - 3, p[0] + k * 7, 5, p[1] - p[0] - k * 14); } x.globalAlpha = 1; }
+      if (D && Cartes[cle].lave && !calme) coulee(x, Cartes[cle].sols, E.eau, t);
+      if (D && cle === "lac") sources(x, E.eau, calme ? 0 : t, false);
+      else if (E.eau !== null && !(D && (D.fjord || Cartes[cle].lave))) vague(T.eau[0], E.eau - 9, 1.1, 0);
+      if (p) for (i = 0; i < 2; i++) passage(x, p, i, calme ? 0 : t);
       if (E.frappe && !o.sansFrappe) zone(E.frappe.x, "#ff4d5e", 1); if (o.zone) zone(o.zone, "#ffcf5a", 1);
-      if (D) ilots(x, cle, sols); else x.drawImage(sols, -120, -120); caisses(E);
+      if (!D) x.drawImage(sols, -120, -120); else ilots(x, cle, sols, z, calme ? 0 : t); caisses(E);
       for (i = 0; i < E.bonus.length; i++) { b = E.bonus[i]; x.globalAlpha = .3; rond(x, b.x, b.y - 4 + Math.sin(t * 3 + i) * 4, 27 + Math.sin(t * 4) * 2, "#fff"); x.globalAlpha = 1; bonus(x, b.t, b.x, b.y - 4 + Math.sin(t * 3 + i) * 4, 40); }
       for (i = 0; i < E.mines.length; i++) { b = E.mines[i]; tir(x, "mine", b.x + (b.sonne ? Math.sin(t * 90) * 4 : 0), b.y, 0, t, b.sonne ? 1.25 : 1.05); if (!b.sonne && Math.sin(t * 5) > .6) rond(x, b.x, b.y - 20, 3.5, "#ff4d5e"); }
       if (o.trous) for (i = 0; i < o.trous.length; i++) { b = o.trous[i]; k = Math.min(1, (66 - b.n) / 12); x.save(); x.translate(b.x, b.y); x.rotate(t * 5); for (s = 0; s < 6; s++) { x.rotate(PI / 3); x.globalAlpha = .45; poly(x, [20, -6, 190 * k, 34, 150 * k, 56, 18, 10], s % 2 ? "#8f5bff" : "#5a35b8"); } x.globalAlpha = 1; rond(x, 0, 0, 44 * k, "#1a0f3a"); x.restore(); }
@@ -391,7 +789,10 @@ var Dessin = (function () {
       for (i = morts.length - 1; i >= 0; i--) { b = morts[i]; b.v += dt / 1.25; if (b.v >= 1) morts.splice(i, 1); else mort(x, b, 66); }
       for (i = ondes.length - 1; i >= 0; i--) { b = ondes[i]; b.t += dt * 2.1; if (b.t >= 1) ondes.splice(i, 1); else souffle(x, b); }
       for (i = P.length - 1; i >= 0; i--) { b = P[i]; b.t += dt / b.v; if (b.t >= 1) { P.splice(i, 1); continue; } b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 6; k = 1 - b.t; if (b.f) { x.globalAlpha = k * .5; rond(x, b.x, b.y, b.r * (1 + b.t), b.c); x.globalAlpha = 1; } else { x.save(); x.translate(b.x, b.y); x.rotate(b.a); k *= b.r; poly(x, b.d ? [-k, -k * .6, k, -k * .7, k * .8, k * .7, -k * .7, k * .5] : [-k, k * .7, 0, -k, k, k * .7], b.c); x.restore(); } }
-      if (E.eau !== null) { x.globalAlpha = D ? 1 : .86; vague(T.eau[1], E.eau + 4, 1.7, 2); x.globalAlpha = 1; }
+      if (D && Cartes[cle].lave) lave(x, E.eau, calme ? 0 : t);
+      else if (D && cle === "lac") lac(x, E.eau, calme ? 0 : t);
+      else if (D && D.fjord) mer(x, E.eau, calme ? 0 : t);
+      else if (E.eau !== null) { x.globalAlpha = D ? 1 : .86; vague(T.eau[1], E.eau + 4, 1.7, 2); x.globalAlpha = 1; }
       if (o.visee) viser(o.visee, z); if (o.etiquettes !== false) for (i = 0; i < E.bots.length; i++) if (E.bots[i].vif) etiquette(E.bots[i], o, z);
       for (i = textes.length - 1; i >= 0; i--) { b = textes[i]; b.t += dt / 1.1; if (b.t >= 1) { textes.splice(i, 1); continue; } k = Math.max(26, 20 / z) * b.k * (b.t < .12 ? .5 + b.t * 5 : 1); x.font = k + "px 'Lilita One','Host Grotesk',Outfit,Arial,sans-serif"; x.textAlign = "center"; x.globalAlpha = Math.min(1, (1 - b.t) * 3); x.lineWidth = k * .2; x.lineJoin = "round"; x.strokeStyle = SOMBRE; x.strokeText(b.m, b.x, b.y - b.t * 46); x.fillStyle = b.c; x.fillText(b.m, b.x, b.y - b.t * 46); x.globalAlpha = 1; }
       x.setTransform(1, 0, 0, 1, 0, 0);
@@ -408,6 +809,6 @@ var Dessin = (function () {
     return { peindre: peindre, reagir: reagir, vider: function () { P = []; textes = []; ondes = []; morts = []; corps = {}; secousse = 0; } };
   }
   // Un terrain entier en petit, pour les annonces.
-  function carte(toile, nom) { var x = toile.getContext("2d"), i, k = toile.width / W, T = TONS[nom]; x.setTransform(k, 0, 0, k, 0, 0); if (decorNeuf(nom)) { paysage(x, nom); ilots(x, nom, decouper(nom)); if (T.eau) { x.fillStyle = DECORS[nom].eau[1]; x.globalAlpha = .8; x.fillRect(0, Cartes[nom].eau, W, 200); x.globalAlpha = 1; } return; } lointain(x, nom); if (T.eau) { x.fillStyle = T.eau[1]; x.fillRect(0, Cartes[nom].eau, W, 200); } for (i = 0; i < Cartes[nom].sols.length; i++) { var c = Cartes[nom].sols[i]; if (c.casse) caisse(x, [c.p[0], c.p[1], c.p[4], c.p[5]], 1, 1); else morceau(x, c.p, T, nom, i * 17); } decorer(x, nom, T); }
+  function carte(toile, nom) { var x = toile.getContext("2d"), i, k = toile.width / W, T = TONS[nom]; x.setTransform(k, 0, 0, k, 0, 0); if (decorNeuf(nom)) { paysage(x, nom); brume(x, nom, W, H); if (nom === "lac") sources(x, Cartes[nom].eau, 0, false); ilots(x, nom, decouper(nom), k); if (Cartes[nom].lave) lave(x, Cartes[nom].eau, 0); else if (nom === "lac") lac(x, Cartes[nom].eau, 0); else if (DECORS[nom].fjord) mer(x, Cartes[nom].eau, 0); else if (T.eau) { x.fillStyle = DECORS[nom].eau[1]; x.globalAlpha = .8; x.fillRect(0, Cartes[nom].eau, W, 200); x.globalAlpha = 1; } return; } lointain(x, nom); if (T.eau) { x.fillStyle = T.eau[1]; x.fillRect(0, Cartes[nom].eau, W, 200); } for (i = 0; i < Cartes[nom].sols.length; i++) { var c = Cartes[nom].sols[i]; if (c.casse) caisse(x, [c.p[0], c.p[1], c.p[4], c.p[5]], 1, 1); else morceau(x, c.p, T, nom, i * 17); } decorer(x, nom, T); }
   return { creer: creer, robot: robot, icone: icone, mort: mort, pret: pret, decor: decor, TANKS: TANKS, bonus: bonus, tir: tir, carte: carte, fond: lointain, TONS: TONS, CREME: CREME, SOMBRE: SOMBRE };
 })();

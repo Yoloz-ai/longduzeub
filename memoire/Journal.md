@@ -1,6 +1,8 @@
 # Journal
 
 ## 2027-01-02
+- [[Casse-boulons#Reprise|Casse-boulons]] : version en ligne récupérée et réunie avec les arènes locales. Brouillon envoyé sur une branche à part, rien de nouveau en ligne.
+- [[Casse-boulons#Reprise|Casse-boulons]] — Originaux et aperçus des arènes réunis dans le projet pour la copie sur SSD. Voir [les vérifications de transfert](../source/casse-boulons/TRANSFERT.md).
 - [[Pied au plancher]] : corrigé sur PC. En partie d'essai, la manette ne recouvre plus les bandeaux ni les voitures de la TV simulée. Les dessins animés passent par le processeur, car la carte graphique pouvait les étirer en rayures (non reproduit, à confirmer).
 
 ## 2027-01-01
@@ -16,6 +18,7 @@
 - Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
 
 ## 2026-12-31
+- [[Casse-boulons#Reprise|Fournaise au menu]] sauvegardé séparément, sans intégration. [[Scènes d'accueil#Reprise|Film d’accueil]] à concevoir. [[Préférences]] complétées.
 - [[Décor du Loup-garou]] : nouvelles mains lisses sur les douze cartes qui en ont ; chevalier, voyante et sorcière ont leur nouveau film dans le jeu. Mis en ligne avec toutes les scènes du village ; essayé avec des bots, pas encore sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : tous les rôles qui en ont besoin ont leur scène dans le village, deux versions chacun ; un fond propre à chaque carte animée ; chevalier rouillé ; cou du hurleur sans jonction ; plus aucun objet dans un socle (piège du trappeur, fourche, panier, boules de cristal). Pas encore en ligne. Essayé avec des bots sur téléphone et TV simulés, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : les silhouettes noires de la nuit sont remplacées par des villageois qui passent au loin, un seul à la fois ; premières scènes du renard, du détective, du trappeur et de l'assassin, deux versions chacun. À valider, pas encore en ligne, essayé seulement avec des bots.

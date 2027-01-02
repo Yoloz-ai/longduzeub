@@ -14,7 +14,7 @@ tags: [index]
 - [[Soirée]] : le salon unique, Rejoindre, retrouver son compte
 - [[Jeux d'action]] : Braquage, Rafale, Tanks, Course, règles et choix
 - [[Pied au plancher]] : la course aux bornes, cartes sur téléphone et plateau 3D sur la TV
-- [[Casse-boulons]] : le combat de tanks, avec ou sans TV
+- [[Casse-boulons]] pour le combat de tanks et le menu de Fournaise. Voir [[Scènes d'accueil#Reprise]] pour son film.
 - [[Tournoi]] : tableau, équipes, paris et finale sur la TV
 - [[Jeux de questions]] : Petit bac, Le bon ordre, Le plus proche gagne, Dessin en direct
 - [[Dessin téléphoné]] : règles et choix du jeu

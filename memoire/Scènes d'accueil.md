@@ -1,7 +1,7 @@
 # Scènes d'accueil
 
 ## Reprise
-- Scène d’accueil de Fournaise, `codex/optimisation-claude`. Prévue, scénario à choisir. Aucun film associé dans le projet.
+- Scène d’accueil de Casse-boulons, à faire avec le boulon cassé du menu (et non plus Fournaise), `codex/optimisation-claude`. Prévue, scénario à choisir. Aucun film associé dans le projet.
 - Partir de la photo retenue et du modèle **menu** de [[Casse-boulons#Reprise]]. La rotation du menu et `casse-boulons/film.js` (combat) sont indépendants de cette scène.
 - Sur demande, montrer des esquisses légères avant le rendu final. Respecter [[Préférences]], le raccord avec la photo et l’arrêt en pleine action.
 - Repères techniques dans [[Objets 3D]], `source/objets-3d/scenes_nouveaux.py`, `casse-boulons/jeu.js` (appel à `Accueil.creer`), `commun/accueil.js` et `commun/scenes/`.

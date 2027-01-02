@@ -1,0 +1,1 @@
+document.querySelectorAll('button,img').forEach(e=>e.onclick=()=>document.querySelector('button').textContent=document.querySelector('main').classList.toggle('detail')?'Voir le tank entier':'Voir les cristaux de près')

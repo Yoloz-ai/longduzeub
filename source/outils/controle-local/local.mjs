@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import http from 'node:http'
 import vm from 'node:vm'
@@ -40,11 +41,8 @@ function git(cwd, ...args) {
 }
 
 export function verifierCible(dir = racine) {
-  const bureau = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-    "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); [Environment]::GetFolderPath('DesktopDirectory')"],
-    { encoding: 'utf8', windowsHide: true, timeout: 10000 }).trim()
-  const attendu = path.join(bureau, 'claude', 'longduzeub-structure')
-  if (!bureau || chemin(dir) !== chemin(attendu) || chemin(fs.realpathSync.native(dir)) !== chemin(attendu))
+  const attendu = path.join(os.homedir(), 'longduzeub-structure')
+  if (chemin(dir) !== chemin(attendu) || chemin(fs.realpathSync.native(dir)) !== chemin(attendu))
     throw Error('Mauvaise racine de travail')
   if (chemin(git(dir, 'rev-parse', '--show-toplevel')) !== chemin(attendu) ||
       chemin(git(dir, 'rev-parse', '--absolute-git-dir')) !== chemin(path.join(attendu, '.git')))

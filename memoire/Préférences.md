@@ -9,9 +9,19 @@
 - Les icônes de jeu qui grossissent sous la souris, avec un « ouh » en vrai fondu qui monte vers l'aigu, sans à-coup
 
 ## Présentation et ressources
+- Travailler uniquement en **laque et or** (consigne du 2027-01-01). Ne plus calculer les versions verre et matière.
+- Menu : un seul objet simple et brillant par jeu, sur fond uni, homogène avec les autres. Pas d’image reprise du jeu ni d’objet très détaillé.
+- Casse-boulons — dès le premier aperçu, montrer le tank original à côté des trois variantes, au même cadrage.
 - Montrer un aperçu en images avant tout ajout de jeu ou mise en ligne d’un nouveau style. Pour les images et vidéos, donner le dossier local exact dans la réponse.
 - Conserver le menu noir de [[Formes simples]]. Appliquer les matières aux objets selon le style choisi. Pour les écrans, respecter la direction propre au jeu.
 - Pour les photos et illustrations, privilégier des ressources libres adaptées au style. Prévoir musique et bruitages issus de banques libres en respectant les choix sonores déjà validés et les besoins de discrétion du jeu.
+
+## Direction sonore
+- Bouton Jouer, premier essai. A « Déclic » et B « Envol » rejetés car sans rapport avec le lancement du jeu. C « Signature » au piano électrique plaît davantage, piste à approfondir sans la considérer comme validée.
+- Rejet intégral des 69 variantes du comparateur et des 10 extraits d’« Écoute 01 », jugés artificiels. Aucun favori à réutiliser. Rechercher un son haut de gamme qui donne envie de répéter le geste et fonctionne avec la scène. Éviter les simples retouches de l’ancien son. Aucun timbre préféré identifié à ce stade.
+- Priorité au naturel. Pour chaque geste, chercher ce qu’on entendrait réellement dans la scène. Si le son n’apporte rien, préférer le silence. Éviter les « pop », bips, carillons et montées de hauteur automatiques qui donnent une impression d’application générée par IA.
+- Privilégier les prises de son réelles et les bruitages faits avec des objets, avec source et licence vérifiées. Garder les exceptions validées, dont le survol du menu.
+- Pour corriger un effet artificiel, écouter le fichier seul puis en situation, notamment plusieurs fois de suite. Vérifier la vitesse, le volume, les répétitions et les sons qui se superposent avant de remplacer la source. Comparer à volume perçu proche et préciser ce qui a réellement été écouté.
 
 ## Ce qui a été refusé
 - Trois maquettes « affiche », « cartes » et « cahier » : trop plates, amateur, couleurs et polices ratées, pas assez jeu vidéo

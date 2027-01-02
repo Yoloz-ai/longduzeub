@@ -20,7 +20,7 @@ fenetre.onclick = e => { if (e.target === fenetre) fermer(); };
 function montrer(...contenu) { scene.replaceChildren(...contenu.flat().filter(Boolean)); scrollTo(0, 0); }
 // Un petit dessin net sur tous les écrans.
 function dessin(l, h, peindre, classe = "") { const k = Math.min(3, devicePixelRatio || 1), c = el("canvas", { class: classe, width: l * k, height: h * k, "aria-hidden": "true" }), x = c.getContext("2d"); c.style.width = l + "px"; c.style.height = h + "px"; x.scale(k, k); peindre(x); Dessin.pret(() => { x.clearRect(0, 0, l, h); peindre(x); }, []); return c; }
-const portrait = (type, coul, t, plus = {}) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .4, t * .6, t * .44, { t: 1, s: 1, ...plus }), "portrait");
+const portrait = (type, coul, t, plus = {}) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .36, t * .6, t * .38, { t: 1, s: 1, ...plus }), "portrait");
 const vitre = (type, coul, t) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .5, t * (type === "neant" ? .74 : .64), t * .52, { t: 1, s: 1, sanscanon: true }), "portrait"); // le tank sans son canon, pour les petites cases
 const calme = matchMedia("(prefers-reduced-motion:reduce)");
 // Le même dessin, mais vivant : redessiné à chaque image tant qu'il est à l'écran. peindre(x, t), t en secondes.
@@ -44,7 +44,7 @@ function accueil() {
 }
 const etapes = () => [
   { image: image(x => { Dessin.robot(x, "fournaise", "#e0457b", 80, 180, 84, { t: 1, s: 1, angle: -.8 }); for (let i = 1; i < 9; i++) { x.beginPath(); x.arc(110 + i * 27, 150 - i * 25 + i * i * 2.1, 7 - i * .4, 0, 7); x.fillStyle = "#fff3dc"; x.fill(); } }), texte: "Choisis une arme ou un saut, puis glisse le doigt pour viser." },
-  { image: image(x => { Dessin.robot(x, "givral", "#2b8fe0", 80, 170, 84, { t: 1, s: 1 }); Dessin.robot(x, "crapule", "#1fa35b", 280, 170, 84, { t: 1, s: -1 }); }), texte: "Tout le monde choisit en même temps, en secret. Puis tout part d'un coup." },
+  { image: image(x => { Dessin.robot(x, "givral", "#2b8fe0", 68, 170, 68, { t: 1, s: 1 }); Dessin.robot(x, "crapule", "#1fa35b", 292, 170, 68, { t: 1, s: -1 }); }), texte: "Tout le monde choisit en même temps, en secret. Puis tout part d'un coup." },
   { image: image(x => { Dessin.robot(x, "bourrin", "#e08a1a", 180, 120, 90, { t: 1, s: 1, vx: 9, vy: 9, tourne: .7, aie: true }); x.fillStyle = "#3a4fa0"; x.fillRect(0, 215, 360, 60); }), texte: "Plus de vie, dans l'eau ou hors du terrain : éliminé. Le dernier debout gagne." },
   { image: image(x => Object.keys(Moteur.BONUS).forEach((b, i) => Dessin.bonus(x, b, 80 + i % 3 * 100, 80 + (i > 2 ? 100 : 0), 76))), texte: "Saute sur les bonus pour les prendre." }];
 function regles() {
@@ -159,7 +159,7 @@ let large = false, geste = null;
 function installer() {
   const toile = el("canvas", { class: "toile", tabindex: "0", "aria-label": "Le terrain : glisse pour viser" }), loupe = el("button", { type: "button", class: "rondelle", "aria-label": "Voir tout le terrain", "aria-pressed": "false", onclick() { large = !large; loupe.setAttribute("aria-pressed", String(large)); } }); loupe.innerHTML = LOUPE;
   parts = { toile, loupe, mot: el("div", { class: "mot", role: "status" }), temps: el("b", { class: "temps" }), etat: el("div", { class: "mon-etat" }), armes: el("div", { class: "armes" }), aide: el("div", { class: "aide" }), tirer: el("button", { type: "button", class: "tirer", onclick: tirer }), pied: el("div", { class: "pied" }), regarde: el("div", { class: "regarde" }) };
-  parts.pied.append(parts.aide, parts.armes, parts.tirer); poser("combat", toile, parts.regarde, el("div", { class: "haut-jeu" }, boutonRetour(), parts.etat, parts.temps, loupe), parts.mot, parts.pied); large = false;
+  parts.pied.append(parts.armes, parts.aide, parts.tirer); poser("combat", toile, parts.regarde, el("div", { class: "haut-jeu" }, boutonRetour(), parts.etat, parts.temps, loupe), parts.mot, parts.pied); large = false;
   film = Film.creer(toile, { maintenant: () => L.maintenant(), son: (n, o) => { if (!surTV()) Sons.jouer(n, o); }, coul: couleurs, fini: () => { interface_(); pied(); }, evenement: ev => { if (ev.t === "aie" && ev.id === s?.moi) { navigator.vibrate?.(60); interface_(); } if (ev.t === "ko" && ev.id === s?.moi) interface_(); if (ev.t === "ko" && !surTV()) annoncer(ev); } });
   toile.onpointerdown = ev => { if (geste || !peutViser()) return; ev.preventDefault(); toile.focus({ preventScroll: true }); try { toile.setPointerCapture(ev.pointerId); } catch {} geste = { id: ev.pointerId, x: vu(ev)[0], y: vu(ev)[1], x0: action?.x ?? 0, y0: action?.y ?? 0 }; if (elimine()) viserFrappe(ev); };
   toile.onpointermove = ev => { if (ev.pointerId !== geste?.id) return; if (elimine()) return viserFrappe(ev); const k = 100 / Math.min(150, court * .34), [x, y] = vu(ev); viser(geste.x0 + (x - geste.x) * k, geste.y0 + (y - geste.y) * k); };
@@ -167,7 +167,17 @@ function installer() {
   toile.onkeydown = ev => { const a = action; if (!peutViser() || elimine() || !a) return; const d = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[ev.key]; if (d) { ev.preventDefault(); viser(a.x + d[0], a.y + d[1]); } else if (ev.key === "Enter") tirer(); else if (/^[1-4]$/.test(ev.key)) prendre(ev.key - 1); };
   mesurer(); avantImage = performance.now(); boucle = requestAnimationFrame(image_);
 }
-function mesurer() { coucher(); if (!film) { if (ecran && s) suivre(); return; } const k = Math.min(2, devicePixelRatio || 1); parts.toile.width = Math.round(long_ * k); parts.toile.height = Math.round(court * k); film.cam = null; }
+// La manette a son propre espace. Le canevas conserve la même échelle sur les deux axes.
+function dimensionner() {
+  const k = Math.min(2, devicePixelRatio || 1);
+  ecran.classList.toggle("serre", long_ / unite < 800);
+  const h = court - (parts.pied.hidden ? 0 : parts.pied.offsetHeight);
+  parts.toile.style.height = h + "px";
+  parts.toile.width = Math.round(long_ * k);
+  parts.toile.height = Math.round(h * k);
+  film.cam = null;
+}
+function mesurer() { coucher(); if (!film) { if (ecran && s) suivre(); return; } dimensionner(); }
 addEventListener("resize", mesurer);
 const elimine = () => { const b = moi(); return !!b && !b.vif; }, termine = () => Moteur.vivants(E().apres).length < 2, enChoix = () => s && E().phase === "tour" && film && !film.joue() && L.maintenant() >= E().t0 + (E().avant ? 0 : E().ms) && !termine(), peutViser = () => enChoix() && !envoye && !E().pause && !!moi();
 function image_(t) {
@@ -175,7 +185,7 @@ function image_(t) {
   const seul = surTV() && !choix && !!b; ecran.classList.toggle("tele", seul); // le combat est sur la TV
   if (seul) film.tic(); else {
     const v = choix && b?.vif && a && a.a >= 0 ? { id: b.id, x: a.x, y: a.y, bx: b.x, by: b.y, arme: Moteur.ARMES[Moteur.armeDe(b, a.a)], pts: Moteur.apercu(e.apres, b.id, a), couleur: envoye ? "#7fdda5" : "#fff3dc" } : null;
-    film.image(dt, { cadre: choix && b?.vif && !large ? "moi" : choix || !e.avant ? "tout" : "action", decale: .04, coul: couleurs(), photos: photos(), noms: Object.fromEntries(e.gens.map(g => [g.id, g.id === s.moi ? "Toi" : g.pseudo])), moi: s.moi, repere: choix, faits: choix ? Object.fromEntries(e.faits.map(id => [id, 1])) : null, visee: v, zone: choix && b && !b.vif && a?.frappe, joie: !film.joue() && termine() && Moteur.vivants(e.apres)[0]?.id });
+    film.image(dt, { cadre: choix && b?.vif && !large ? "moi" : choix || !e.avant ? "tout" : "action", entier: choix && (large || !b?.vif), decale: -.055, coul: couleurs(), photos: photos(), noms: Object.fromEntries(e.gens.map(g => [g.id, g.id === s.moi ? "Toi" : g.pseudo])), moi: s.moi, repere: choix, faits: choix ? Object.fromEntries(e.faits.map(id => [id, 1])) : null, visee: v, zone: choix && b && !b.vif && a?.frappe, joie: !film.joue() && termine() && Moteur.vivants(e.apres)[0]?.id });
     if (choix && b?.vif && !large) reperes(e, b);
   }
   const reste = Math.ceil((e.lim - L.maintenant()) / 1000), n = choix && !e.pause && reste < 60 ? Math.max(0, reste) : ""; if (parts.temps.textContent !== String(n)) { parts.temps.textContent = n; parts.temps.classList.toggle("vite", n !== "" && n <= 5 && !envoye); if (choix && !envoye && b) Sons.decompte(vuSerie, n <= 5 ? n : 0); }
@@ -189,12 +199,12 @@ const IMG = {};
 function photos() { const o = {}; for (const j of s.joueurs) if (/^data:image\//.test(j.photo ?? "")) { if (IMG[j.id]?.src !== j.photo) { IMG[j.id] = new Image(); IMG[j.id].src = j.photo; } o[j.id] = IMG[j.id]; } return o; }
 // Sur le bord de l'écran, une flèche vers chaque adversaire hors champ.
 function reperes(e, b) {
-  const x = film.ctx, k = Math.min(2, devicePixelRatio || 1), L_ = parts.toile.width, A = parts.toile.height, m = 26 * k, bas = m, haut = 76 * unite * k, coin = 236 * unite * k, c = couleurs(); x.save();
-  for (const o of e.apres.bots) { if (!o.vif || o === b) continue; const [px, py] = film.versEcran(o.x, o.y); if (px > 0 && px < L_ && py > haut && py < A) continue; const qx = Math.max(m, Math.min(L_ - m, px)), qy = Math.max(haut, Math.min(qx > L_ - coin ? A - coin : A - bas, py)), g = Math.atan2(py - qy, px - qx); x.setTransform(k, 0, 0, k, qx, qy); x.rotate(g); x.beginPath(); x.moveTo(20, 0); x.lineTo(7, -11); x.lineTo(7, 11); x.fillStyle = "#fff3dc"; x.fill(); x.rotate(-g); x.beginPath(); x.arc(0, 0, 14, 0, 7); x.fillStyle = "#fff3dc"; x.fill(); x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fillStyle = c[o.id]; x.fill(); x.fillStyle = "#fff"; x.font = "14px 'Lilita One','Host Grotesk',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText([...nom(o.id)][0].toUpperCase(), 0, 1); }
+  const x = film.ctx, k = Math.min(2, devicePixelRatio || 1), L_ = parts.toile.width, A = parts.toile.height, m = 26 * k, bas = m, haut = 76 * unite * k, c = couleurs(); x.save();
+  for (const o of e.apres.bots) { if (!o.vif || o === b) continue; const [px, py] = film.versEcran(o.x, o.y); if (px > 0 && px < L_ && py > haut && py < A) continue; const qx = Math.max(m, Math.min(L_ - m, px)), qy = Math.max(haut, Math.min(A - bas, py)), g = Math.atan2(py - qy, px - qx); x.setTransform(k, 0, 0, k, qx, qy); x.rotate(g); x.beginPath(); x.moveTo(20, 0); x.lineTo(7, -11); x.lineTo(7, 11); x.fillStyle = "#fff3dc"; x.fill(); x.rotate(-g); x.beginPath(); x.arc(0, 0, 14, 0, 7); x.fillStyle = "#fff3dc"; x.fill(); x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fillStyle = c[o.id]; x.fill(); x.fillStyle = "#fff"; x.font = "14px 'Lilita One','Host Grotesk',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText([...nom(o.id)][0].toUpperCase(), 0, 1); }
   x.restore();
 }
 const sansVisee = A => A.genre === "onde" || A.genre === "bouclier", complet = (b, a) => b.vif ? a.a >= 0 && (sansVisee(Moteur.ARMES[Moteur.armeDe(b, a.a)]) || Math.hypot(a.x, a.y) > 8) : a.frappe >= 0;
-function viser(x, y) { const l = Math.hypot(x, y), k = l > 100 ? 100 / l : 1, b = moi(); if (!action) prendre(1); if (!action) return; const avant = complet(b, action); action.x = Math.round(x * k); action.y = Math.round(y * k); if (avant !== complet(b, action)) pied(); }
+function viser(x, y) { const l = Math.hypot(x, y), k = l > 100 ? 100 / l : 1, b = moi(); if (!action) prendre(1); if (!action) return; const avant = complet(b, action); action.x = Math.round(x * k); action.y = Math.round(y * k); if (avant !== complet(b, action)) pied(); else puissance(action); }
 function viserFrappe(ev) { const k = parts.toile.width / long_, [x, y] = vu(ev); action = { a: -1, frappe: Math.max(150, Math.min(1450, Math.round(film.versMonde(x * k, y * k)[0]))) }; parts.tirer.disabled = false; }
 function prendre(n) { const b = moi(); if (!b?.vif || envoye || !enChoix() || !Moteur.dispo(b, n)) return; Sons.jouer("clic"); action = { a: n, x: action?.x ?? 0, y: action?.y ?? 0, o: action?.a === n ? action.o : 0 }; pied(); }
 function tirer() { const b = moi(); if (envoye) { if (E().faits.includes(s.moi) || recu) { L.envoyer("hote", "choix", { cle: vuSerie, annule: true }); } action = envoye; envoye = null; recu = ""; return pied(); } if (!peutViser() || !action || !complet(b, action)) return; envoye = action; action = null; Sons.jouer("envoye"); transmettre(); pied(); }
@@ -209,18 +219,46 @@ function interface_() {
   parts.regarde.replaceChildren(...(b ? [el("div", { class: "rayons" }), dessin(300 * unite, 200 * unite, x => Dessin.robot(x, b.type, couleurs()[s.moi], 116 * unite, 124 * unite, 96 * unite, { t: 1, s: 1, ko: !vif })), el("b", {}, "Regarde la TV !")] : []));
 }
 const CIBLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>';
+function puissance(a) {
+  if (!parts.force?.isConnected) return;
+  const valeur = Math.min(100, Math.round(Math.hypot(a.x, a.y)));
+  parts.force.textContent = valeur + " %";
+  if (parts.barre?.isConnected) parts.barre.style.width = valeur + "%";
+}
+const courts = { braises: "Braises", bloc: "Bloc", venin: "Venin", envol: "Envol", rugit: "Rugir" };
 function pied() {
-  if (!film || E().phase !== "tour") return; const e = E(), b = moi(), choix = enChoix(), a = action ?? envoye; parts.pied.hidden = !choix || !b; parts.loupe.hidden = !b?.vif || !choix; if (!choix || !b) return;
+  if (!film || E().phase !== "tour") return; const e = E(), b = moi(), choix = enChoix(), a = action ?? envoye; const cache = !choix || !b; if (parts.pied.hidden !== cache) { parts.pied.hidden = cache; dimensionner(); } parts.loupe.hidden = !b?.vif || !choix; if (!choix || !b) return;
   const gros = (texte, libre, annule) => { parts.tirer.innerHTML = annule ? "" : CIBLE; parts.tirer.append(el("b", {}, texte)); parts.tirer.disabled = !libre; parts.tirer.classList.toggle("annule", !!annule); };
+  parts.pied.classList.toggle("elimine", !b.vif);
   if (!b.vif) { parts.armes.replaceChildren(); parts.aide.replaceChildren(el("p", {}, el("b", {}, envoye ? "Cible choisie" : "Éliminé, mais pas fini !"), envoye ? "Si une frappe est tirée, elle peut tomber là." : "Touche le terrain pour viser la prochaine frappe aérienne.")); gros(envoye ? "Changer" : "Viser", envoye || action?.frappe >= 0, envoye); return; }
   if (!a) { prendre(1); return; }
   const code = Moteur.armeDe(b, a.a), A = Moteur.ARMES[code], u = unite;
-  parts.armes.replaceChildren(...[0, 1, 2, 3].map(n => { const c = Moteur.armeDe(b, n), ok = Moteur.dispo(b, n), att = n > 1 ? b.att[n - 2] : 0; return el("button", { type: "button", class: "arme a" + n, "aria-label": Moteur.ARMES[c].nom + (ok ? "" : n ? `, prête dans ${pl(att, "tour")}` : ", gelé"), "aria-pressed": String(a.a === n), disabled: !ok || !!envoye && a.a !== n, onclick: () => prendre(n) }, dessin(50 * u, 50 * u, x => Dessin.icone(x, c, 25 * u, 25 * u, 40 * u)), !ok && el("i", {}, n ? String(att) : "Gelé")); }));
+  parts.armes.replaceChildren(...[0, 1, 2, 3].map(n => {
+    const c = Moteur.armeDe(b, n), ok = Moteur.dispo(b, n), att = n > 1 ? b.att[n - 2] : 0;
+    const nom = Moteur.ARMES[c].nom, court = ["Saut", "Tir"][n] || courts[c] || nom;
+    const etat = ok ? "" : n ? pl(att, "tour") : "Gelé";
+    return el("button", { type: "button", class: "arme", "aria-pressed": String(a.a === n),
+      "aria-label": [court, nom !== court && nom, etat].filter(Boolean).join(", "),
+      disabled: !ok || !!envoye && a.a !== n, onclick: () => prendre(n) },
+      dessin(46 * u, 46 * u, x => Dessin.icone(x, c, 23 * u, 23 * u, 38 * u)),
+      el("span", {}, court), !ok && el("i", {}, etat));
+  }));
   const etats = [b.fiole && (b.fiole === "poison" ? "Tir empoisonné" : "Tir glacé"), b.punch && "Dégâts +50 %", b.armure && "Armure", b.poison && `Poison : ${pl(b.poison, "tour")}`].filter(Boolean);
   const autres = Moteur.vivants(e.apres).filter(o => o.id !== s.moi && !e.faits.includes(o.id)).length;
-  parts.aide.replaceChildren(el("p", { class: envoye ? "ok" : "" }, envoye ? [el("b", {}, "C'est parti !"), autres ? `On attend encore ${pl(autres, "tank")}.` : "Tout le monde a choisi."] : [el("b", {}, A.nom), !complet(b, a) && e.m === 1 && e.tour < 3 ? "Glisse le doigt sur le terrain, loin pour tirer fort." : A.aide]),
-    etats.length && !envoye ? el("p", { class: "etats" }, etats.map(t => el("span", {}, t))) : "", A.reglages && !envoye ? el("div", { class: "reglages" }, A.reglages.map(([n], i) => el("button", { type: "button", "aria-pressed": String((a.o | 0) === i), onclick() { a.o = i; Sons.jouer("clic"); pied(); } }, n))) : "");
-  gros(envoye ? "Annuler" : !complet(b, a) ? "Vise" : A.genre === "saut" || A.genre === "envol" ? "Sauter" : sansVisee(A) ? "Activer" : A.genre === "charge" ? "Foncer" : "Feu !", envoye || complet(b, a), envoye);
+  const guide = !sansVisee(A) && !complet(b, a), regle = !envoye && A.reglages;
+  const message = envoye ? (autres ? "On attend encore " + pl(autres, "tank") + "." : "Tout le monde a choisi.") :
+    guide ? (a.a === 0 ? "Glisse vers le point de saut" : "Glisse sur le terrain pour viser") : A.aide;
+  const info = el("div", { class: "action" },
+    el("b", {}, envoye ? "Action confirmée" : A.nom),
+    !envoye && !sansVisee(A) && (parts.force = el("strong", { "aria-label": "Puissance" })));
+  parts.aide.replaceChildren(...[info,
+    !regle && el("span", { class: "consigne" }, message),
+    !envoye && !sansVisee(A) && !regle && el("div", { class: "force" }, parts.barre = el("i")),
+    !!etats.length && !envoye && el("div", { class: "etats" }, etats.map(t => el("span", {}, t))),
+    regle && el("div", { class: "reglages", "aria-label": A.nom }, A.reglages.map(([n], i) =>
+      el("button", { type: "button", "aria-pressed": String((a.o | 0) === i), onclick() { a.o = i; Sons.jouer("clic"); pied(); } }, n)))].filter(Boolean));
+  puissance(a);
+  gros(envoye ? "Annuler" : A.genre === "saut" || A.genre === "envol" ? "Sauter" : sansVisee(A) ? "Activer" : A.genre === "charge" ? "Foncer" : "Feu !", envoye || complet(b, a), envoye);
 }
 
 /* ---------- Entre deux combats et à la fin ---------- */

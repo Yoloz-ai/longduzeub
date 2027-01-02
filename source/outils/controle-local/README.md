@@ -1,6 +1,6 @@
 # Contrôle local de Longduzeub
 
-PowerShell, Node 22 ou plus récent, Chrome installé. Depuis la racine de la copie du Bureau `claude/longduzeub-structure`, branche `codex/optimisation-claude` :
+PowerShell, Node 22 ou plus récent, Chrome installé. Depuis la racine de la copie `longduzeub-structure` du dossier utilisateur, hors OneDrive, branche `codex/optimisation-claude` :
 
 ```powershell
 node source/outils/controle-local/verifier.mjs --jeu undercover

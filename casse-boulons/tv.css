@@ -44,3 +44,23 @@ html,body{background:#10141f}
 #prix{position:absolute;right:4rem;top:15rem;width:26rem;text-align:left;opacity:0;-webkit-transition:opacity .6s .5s;transition:opacity .6s .5s}.fini #prix{opacity:1}
 #prix div{margin-bottom:1.4rem;padding:1rem 1.6rem 1.2rem;border-radius:1.4rem}#prix small,#prix b,#prix span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prix small{font-size:1.9rem;color:#ffc93c}#prix b{font-size:3rem;line-height:3.5rem}#prix span{font-size:1.7rem;line-height:2.1rem;color:#d5dced}
 @media(prefers-reduced-motion:reduce){#annonce,#haut #temps.vite{-webkit-animation:none;animation:none}}
+
+/* Même acier bleui et mêmes accents que la manette. */
+#attente:before,#robots:before,#bilan:before,#podium:before{
+ background:#111827;
+ background:linear-gradient(115deg,rgba(13,20,36,.66),rgba(8,15,32,.92)),url(decors/reliefs/toits-fond.jpg) center center/100rem auto repeat
+}
+#tv h1,#annonce b,.sc-gen h2{color:#ffdc81;text-shadow:0 .24rem .12rem #14182b,0 .5rem 1.4rem #080c18}
+#haut span,#joueurs div,#gens span,#robots-liste div,.sc-ligne,#prix div,#coupe,#pause{
+ border:.12rem solid #53617b;background:#202b40;background:linear-gradient(140deg,#303e58,#141e32);
+ box-shadow:inset 0 .11rem 0 rgba(255,255,255,.16),0 .25rem .75rem rgba(0,0,0,.24);color:#fff3d4
+}
+#haut span{height:4.3rem;line-height:4rem;font-size:2.2rem;top:1.6rem}
+#haut #temps{background:#142036;border:.15rem solid #ffca61;color:#ffdc7f;box-shadow:none;font-size:2.7rem}
+#haut #temps.vite{color:white;background:#cc3927}
+#joueurs div,#gens span{border-radius:1.25rem}
+#robots-liste div{border-radius:1.6rem;border-bottom-width:.45rem}
+#robots-liste small,#prix span{color:#d8e5fa}
+#robots-liste em,.sc-ligne .gain{color:#75edbe}
+.sc-ligne .rang,#code,#prix small,#coupe,#pause{color:#ffcf6a}
+#coupe,#pause{border-color:#d49549;border-radius:1.5rem}

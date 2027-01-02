@@ -52,7 +52,7 @@
     $("podium").className = s ? "avec" : ""; montre("podium", true); Scene.podium($("podium-scene"), l); setTimeout(function () { if (n === tours) { $("podium").className += " fini"; Sons.fin(e.n); } }, 2700);
   }
   // Sans photo de profil, c'est le tank du joueur qui monte sur le podium.
-  function medaillon(g) { var c = document.createElement("canvas"), x = c.getContext("2d"); if (!e.types[g.id]) return ""; c.width = c.height = 260; x.fillStyle = g.coul; x.fillRect(0, 0, 260, 260); Dessin.robot(x, e.types[g.id], g.coul, 112, 156, 104, { t: 1, s: 1, photo: photos()[g.id] }); return c.toDataURL("image/png"); }
+  function medaillon(g) { var c = document.createElement("canvas"), x = c.getContext("2d"); if (!e.types[g.id]) return ""; c.width = c.height = 260; x.fillStyle = g.coul; x.fillRect(0, 0, 260, 260); Dessin.robot(x, e.types[g.id], g.coul, 94, 156, 98, { t: 1, s: 1, photo: photos()[g.id] }); return c.toDataURL("image/png"); }
   function prix(t, g, d) { return "<div><small>" + t + "</small><b>" + propre(g.pseudo) + "</b><span>" + d + "</span></div>"; }
 
   function suivre() {
@@ -77,7 +77,7 @@
     r = Moteur.resoudre(demo.apres, demo.choix); demo.avant = demo.apres; demo.actions = demo.choix; demo.apres = r.etat; demo.ko = r.ko; demo.tour++; demo.t0 = t; demo.ms = Film.duree(r.pas, r.ko); demo.choix = {}; film.etat(demo);
   }
 
-  function taille() { var l = window.innerWidth, h = window.innerHeight, k = Math.min(1, 1600 / l) * Math.min(window.devicePixelRatio || 1, 1.5); toile.style.width = l + "px"; toile.style.height = h + "px"; toile.width = Math.round(l * k); toile.height = Math.round(h * k); film.cam = null; }
+  function taille() { var l = window.innerWidth, h = window.innerHeight, k = Math.min(1920 / l, window.devicePixelRatio || 1, 1.5); toile.style.width = l + "px"; toile.style.height = h + "px"; toile.width = Math.round(l * k); toile.height = Math.round(h * k); film.cam = null; }
   window.addEventListener("resize", taille);
   var image = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
   function boucle() {

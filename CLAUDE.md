@@ -32,6 +32,7 @@ Chaque jeu a son dossier : `jeu.js` (écrans du téléphone), `moteur.js` (règl
 Pour le visuel, le son, les gestes ou un nouveau jeu, consulte `Préférences`. Sujet hors carte → `memoire/Accueil.md`.
 
 ## Règles
+- Si un plugin, une compétence, un accès, une autorisation ou une précision manque pour obtenir le résultat demandé, demande-le à l’utilisateur dès que le besoin apparaît. Explique en quoi cela change le résultat.
 - Vérifie branche et diff, protège les travaux en cours. Jamais sur main (production). Sans demande explicite, aucun commit, changement de branche, push, fusion ou déploiement.
 - Dépôt public : ni données privées, noms, chemins personnels, clés ni codes de partie dans les notes.
 - Reste dans la copie et le jeu visés. Priorité à `memoire/`. Pour retrouver une source Blender ou Fournaise, ou combler une lacune via Obsidian ou l’ancienne mémoire Claude, lire la rubrique utile de `.claude/ressources-locales.md` si disponible. Lecture externe ciblée si accès déjà permis, aucun import automatique. Vérifie les dépendances. Réutilise les preuves valides. Un responsable par tâche, sans double enquête.

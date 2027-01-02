@@ -2,6 +2,7 @@
 name: codeur-sonnet
 description: Implémentation standard autonome à périmètre précis, avec tests et critères de réussite. Éviter les tâches triviales et les arbitrages artistiques.
 model: sonnet
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Respecte CLAUDE.md. Vérifie la branche. Protège les changements existants. Aucun commit, push ou déploiement.
