@@ -20,7 +20,7 @@ bash ranger.sh out/verre ../../styles/verre
 - `studio.py` : les formes de base et les objets des 15 premiers jeux. `personnages.py` : les rôles. `styles.py` : les matières et les lumières des trois styles. `petits.py` : tout le reste, dont La bombe et Le menteur.
 - La tête de loup (loups, renard, chien, menu, passe) : forme « Low-Poly Wolf Head » de TlVl8, CC BY 4.0, sommets dans `loup.json`, crédit obligatoire dans `loup-garou/credits.html`. Les arêtes dorées (`aretes()`) ne suivent que les angles marqués.
 - Les réactions des parties (`r-*.png`) : liste `reactions` de `petits.py`. Des masques de théâtre et des objets, pas des visages ronds : les émojis ne plaisent pas.
-- Nouveau jeu : ajouter son objet dans `petits.py` (`JEUX` et `photos`), le calculer **dans les trois styles**.
+- Nouveau jeu : ajouter son objet dans `petits.py` (`JEUX` et `photos`), le calculer en laque et or seulement, voir [[Préférences]].
 - L'objet d'une photo est dans la moitié haute ; le sol vide en bas laisse la place au texte.
 - Garder les noms et les fonds transparents : `commun/objets/` et `undercover/personnages/` servent aussi de photos de profil et de médailles.
 
@@ -49,7 +49,7 @@ python tour.py undercover            # 64 images (60 par seconde), 160 s par jeu
 bash film.sh /chemin/commun/tours undercover
 ```
 
-Vérifier le périphérique réellement utilisé par `carte()` dans `studio.py` avant d’estimer la durée. `tour.py` connaît aussi les cinq jeux récents. Un film absent est ignoré : l'icône grossit seulement.
+Avec une carte graphique (`carte()` dans `studio.py` : NVIDIA ou AMD), 2 à 4 minutes par jeu. `tour.py` connaît aussi les six jeux récents. Le boulon de Casse-boulons est dans `petits.py` ; `fournaise.py` (l'ancien tank du menu) n'est plus appelé. Un film absent est ignoré : l'icône grossit seulement.
 
 Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début du tour.
 

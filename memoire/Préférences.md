@@ -1,6 +1,8 @@
 # Préférences
 
 ## Ce qui plaît
+- **Laque et or** uniquement (consigne du 2027-01-01) : ne plus calculer les versions verre et matière
+- Menu : un seul objet simple et brillant par jeu, sur fond uni, homogène avec les autres ; pas d'image reprise du jeu ni d'objet très détaillé
 - Épuré et haut de gamme, vrais objets en relief, animations fluides : [[Style studio]]
 - La carte secrète qui se retourne d'un **toucher** (choisi avant le nouveau style, à garder)
 - Des outils installés et vérifiés sans avoir à demander chaque détail

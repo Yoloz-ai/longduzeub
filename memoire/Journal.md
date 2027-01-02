@@ -1,9 +1,36 @@
 # Journal
 
+## 2027-01-02
+- [[Pied au plancher]] : corrigé sur PC. En partie d'essai, la manette ne recouvre plus les bandeaux ni les voitures de la TV simulée. Les dessins animés passent par le processeur, car la carte graphique pouvait les étirer en rayures (non reproduit, à confirmer).
+
+## 2027-01-01
+- [[Pied au plancher]] : nouveau jeu mis en ligne après accord. Carte en papier découpé avec un village vivant, 19 cartes animées sur la TV et le téléphone, trajet façon GPS. Essayé avec des bots, téléphone et TV simulés, pas sur de vrais appareils.
+- [[Pied au plancher]] : nouveau jeu de cartes et de route, plateau 3D sur la TV, main à l'horizontale sur le téléphone couché. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV. Pas encore en ligne.
+- [[Décor du Loup-garou]] : mis en ligne ensemble : les bruits réduits, le téléphone sans « Ferme les yeux », le nouveau corbeau, la flûte sans fenêtres qui dansent, « Ma carte » sans cadre et les trois dernières cartes animées. Essayé avec des bots (téléphone et TV simulés), pas sur un vrai téléphone ni une vraie TV.
+- [[Décor du Loup-garou]] : le corbeau a de vraies grandes ailes et passe au-dessus du chemin ; sa version drôle se joue par terre, plus sur les toits. Plus de fenêtres qui dansent avec la flûte. Sur le téléphone, « Ma carte » n'a plus de rectangle. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : les trois dernières cartes sont animées (montreur d'ours, enfant sauvage, mercenaire), avec leur décor : place du village, forêt griffée, mur de taverne. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : « Ferme les yeux » ne s'affiche plus sur le téléphone, seulement sur la TV (demandé).
+- [[Décor du Loup-garou]] : de vrais bruits pour les scènes du village, à la place de ceux repris d'autres jeux ; d'abord 71, réduits à une trentaine, très bas, sans pas, ni voix, ni eau. Pas encore en ligne, essayé seulement avec des bots.
+- [[Casse-boulons]] : cinq nouveaux tanks à la place des anciens, en combat. Mis en ligne. Essayé avec des bots, téléphone et TV simulés, pas sur un vrai téléphone ni une vraie TV.
+- [[Casse-boulons]] : un boulon cassé en laque et or remplace Fournaise au menu, jugé trop détaillé. Mis en ligne. Essayé sur téléphone et ordinateur simulés. Désormais, laque et or seulement ([[Préférences]]).
+- Casse-boulons : nouvelle image de menu et d'accueil (le tank Fournaise seul, fond violet) et son tour complet, mis en ligne après accord. Essayé sur téléphone et ordinateur simulés, pas sur un vrai téléphone. Scène d'accueil personnalisée : plus tard. Voir [[Objets 3D]].
+
 ## 2026-12-31
-- [[Casse-boulons#Reprise|Fournaise au menu]] sauvegardé séparément, sans intégration. [[Scènes d'accueil#Reprise|Film d’accueil]] à concevoir. [[Préférences]] complétées.
+- [[Décor du Loup-garou]] : nouvelles mains lisses sur les douze cartes qui en ont ; chevalier, voyante et sorcière ont leur nouveau film dans le jeu. Mis en ligne avec toutes les scènes du village ; essayé avec des bots, pas encore sur un vrai téléphone ni une vraie TV.
+- [[Décor du Loup-garou]] : tous les rôles qui en ont besoin ont leur scène dans le village, deux versions chacun ; un fond propre à chaque carte animée ; chevalier rouillé ; cou du hurleur sans jonction ; plus aucun objet dans un socle (piège du trappeur, fourche, panier, boules de cristal). Pas encore en ligne. Essayé avec des bots sur téléphone et TV simulés, pas sur un vrai téléphone ni une vraie TV.
+- [[Décor du Loup-garou]] : les silhouettes noires de la nuit sont remplacées par des villageois qui passent au loin, un seul à la fois ; premières scènes du renard, du détective, du trappeur et de l'assassin, deux versions chacun. À valider, pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : dix-neuf autres cartes animées, avec un fond presque nu ; yeux du hurleur et lunettes du grand méchant loup corrigés. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : le loup blanc arrive déguisé en loup bleu et se secoue pour devenir blanc ; cartes du hurleur, du loup blanc et du grand méchant loup refaites ; la voix qui déraille vient d'un vrai loup. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : les trois derniers loups refaits après retour : caméra, trahison en lisière de forêt, tout le village qui ferme ses volets, voix qui déraille, bras au seau, carte attrapée au vol, vrai troisième œil. Pas encore en ligne, essayé seulement avec des bots.
+- [[Décor du Loup-garou]] : le loup devin, le hurleur et le loup blanc ont leur carte animée et leur scène (deux versions chacun). Pas encore en ligne. Essayé avec des bots (téléphone, PC et TV simulés), pas sur un vrai téléphone ni une vraie TV.
 
 ## 2026-12-30
+- [[Décor du Loup-garou]] : mis en ligne ensemble : le nouveau fond TV et PC, les entrées cohérentes, la scène et la carte du loup noir, la carte du louveteau et la nuit de la colère. Essayé avec des bots (téléphone, PC et TV simulés), pas sur un vrai téléphone ni une vraie TV.
+- [[Décor du Loup-garou]] : prototype de la scène du louveteau (les loups autour de sa capuche, deux versions). Pas encore en ligne. Essayé avec des bots sur PC et téléphone simulés, pas sur la TV.
+- [[Décor du Loup-garou]] : la carte animée du loup noir est dans le jeu. Pas encore en ligne.
+- [[Décor du Loup-garou]] : la carte du louveteau est animée (une luciole se pose sur son museau). Pas encore en ligne.
+- [[Décor du Loup-garou]] : nouveau fond sur TV et PC, avec un chemin qui s'enfonce dans la forêt et le moulin sur sa colline. Les loups y repartent, le loup noir en sort, la voyante sort du moulin (téléphone aussi). Pas encore en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
+- [[Décor du Loup-garou]] : le loup noir a sa scène dans le village (deux versions) et un prototype de carte animée. Plus de loups rouges qui rôdent dans la nuit rouge. Pas encore en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : sur PC, la fenêtre éteinte et la vitre cassée de la sorcière étaient dessinées à côté des vraies. La barre de défilement rétrécissait le village sans que les dessins suivent : `#decor` prend maintenant toute la largeur (`100vw`). Mis en ligne.
 - [[Décor du Loup-garou]] : Cupidon n'apparaît plus d'un coup, il sort petit à petit de derrière la maison, dans ses deux scènes. Sa planche s'appelle maintenant `cupidon-vivant.png` (nouveau nom : les téléphones gardent les anciennes images). Mis en ligne. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV.
 
@@ -13,6 +40,7 @@
 - [[Décor du Loup-garou]] : Cupidon redevient le pion rose (sous l'arbre, ou sur le toit d'où il tombe derrière la maison) ; garde, Cupidon et loups plus dessinés ; personne ne marche dans le puits ; la sorcière fait le même chemin sur ordinateur et TV que sur téléphone ; les cartes animées bougent partout, même celle d'un mort. Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : le garde et Cupidon ont leur scène, deux versions chacun ; le garde a sa carte animée, Cupidon aussi ; une deuxième version pour les loups. Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
 - [[Décor du Loup-garou]] : la meute a sa scène (yeux dans la forêt, hurlement, trois loups face à nous) et sa carte animée, un villageois qui se transforme. Mis en ligne. Essayé avec des bots et une TV simulée, pas sur un vrai téléphone ni une vraie TV.
+- Casse-boulons : nouvelle image de menu et d'accueil dans le même style que les autres jeux (Fournaise seul, laque et or, fond violet), avec son tour complet à la souris et au doigt. Sur la branche `claude/casse-boulons-photo`, pas en ligne. Sa scène d'accueil animée viendra plus tard. Voir [[Casse-boulons]] et [[Objets 3D]].
 - Travail de Claude allégé, sans rien changer à l'app : `CLAUDE.md` avec une carte des dossiers, `source/outils/plan.mjs` pour ne lire que le bloc utile d'un gros fichier, `.ignore` pour les recherches. Découper les gros fichiers a été écarté : le plan suffit, sans risque pour les joueurs.
 - Casse-boulons : mis en ligne avec les tanks et décors Blender, après accord. Parties par Internet essayées en simulation, avec et sans TV (page rechargée, coupure, joueur inactif, départ de l'hôte). Pas essayé sur un vrai téléphone ni une vraie TV. Voir [[Casse-boulons]].
 - Casse-boulons : après l'aperçu, choix de tout refaire avec Blender. Les six décors et les cinq tanks sont prêts sur la branche `claude/casse-boulons-3d`, pas en ligne. Parties entières jouées avec des bots sur les six décors, téléphone, ordinateur et TV simulés, pas sur de vrais appareils. Voir [[Casse-boulons]].

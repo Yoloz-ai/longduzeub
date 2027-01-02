@@ -15,18 +15,18 @@ input{-webkit-user-select:text;user-select:text}
 #decor::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f0b23cc,#0f0b2399 14%,#0f0b2340 30%,#0f0b2340 60%,#0f0b23b0)}
 #decor>.soir,#decor>.aurore,#decor>.brume,#decor>.yeux{position:absolute;inset:0;opacity:0;transition:opacity 5s cubic-bezier(.37,0,.63,1)}
 #decor>.soir{background:linear-gradient(#5b1f5ab0,#e8662f8c 45%,#7a2f3aa0)}
-[data-moment=jour][data-scene=vote] .soir,[data-moment=jour][data-scene=verdict] .soir{opacity:1!important}
+[data-moment=jour][data-scene=vote] .soir,[data-moment=jour][data-scene=verdict] .soir,[data-moment=jour][data-scene=juge] .soir,[data-moment=jour][data-scene=idiot] .soir,[data-moment=jour][data-scene=bouc] .soir,[data-moment=jour][data-scene=mercenaire] .soir{opacity:1!important}
 #decor>.aurore{background:linear-gradient(#ff9a5c00 20%,#ffb066 48%,#ff7a5c80 70%,#ff9a5c00)}
-[data-moment=jour][data-scene=aube] .aurore{opacity:.75!important}
+[data-moment=jour][data-scene=aube] .aurore,[data-moment=jour][data-scene=ours] .aurore,[data-moment=jour][data-scene=chevalier] .aurore{opacity:.75!important}
 #decor>.brume{inset:auto -40% 0;height:46%;background:radial-gradient(35% 50% at 25% 70%,#cfc6ff55,#0000),radial-gradient(40% 45% at 70% 80%,#cfc6ff4d,#0000);opacity:.7;animation:brume 26s ease-in-out infinite alternate}
 [data-moment=jour] .brume{opacity:0!important}
 @keyframes brume{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
 /* Les loups guettent dans les coins sombres */
 .yeux i{position:absolute;width:26px;height:9px;background:radial-gradient(4px 4px at 5px 50%,#ffe27a 60%,#0000),radial-gradient(4px 4px at 21px 50%,#ffe27a 60%,#0000);filter:drop-shadow(0 0 5px #ffb52e);animation:guette 5s infinite}
 .yeux i:nth-child(1){left:33%;top:55%}.yeux i:nth-child(2){left:67%;top:53%;animation-delay:-1.7s;scale:.8}.yeux i:nth-child(3){left:27%;top:68%;animation-delay:-3.1s;scale:1.3}.yeux i:nth-child(4){left:70%;top:69%;animation-delay:-4s}
-[data-moment=sang] .yeux{opacity:1!important}
+[data-moment=sang] #decor>.yeux{opacity:1!important}
 @keyframes guette{0%,38%,46%,88%,100%{transform:none;opacity:1}42%{transform:scaleY(.1)}92%,96%{transform:scaleY(.1);opacity:0}}
-@media (min-aspect-ratio:1/1){.ciel.nuit{background-image:url("decor/nuit-tv.jpg")}.ciel.sang{background-image:url("decor/rouge-tv.jpg")}.ciel.jour{background-image:url("decor/jour-tv.jpg")}.yeux{display:none}}
+@media (min-aspect-ratio:1/1){.ciel.nuit{background-image:url("decor/nuit-large.jpg")}.ciel.sang{background-image:url("decor/rouge-large.jpg")}.ciel.jour{background-image:url("decor/jour-large.jpg")}#decor>.yeux{display:none}}
 @media (prefers-reduced-motion:reduce){#decor>.brume,.yeux i{animation:none!important}}
 
 /* Accueil et réglages */
@@ -152,7 +152,8 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 .btn:disabled{opacity:1;background:var(--carte);color:var(--doux)}
 .victoire h2{font-size:28px}.resultat{margin:0;padding:8px 20px;border-radius:20px;background:#0005;font-weight:600}.resultat.gagne{background:var(--or);color:#2a1a00}
 .bas:not(:empty){position:relative;z-index:1}
-.ma-carte{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:18px;background:color-mix(in srgb,var(--nuit) 85%,#0000);text-align:left;cursor:pointer}.ma-carte .vignette{width:34px;height:47px;border-radius:7px}.ma-carte b{display:block}.ma-carte small{color:var(--doux);font-size:14px}
+/* En bas à droite, sans cadre : « Ma carte » et la petite carte à côté. */
+.bas>.ma-carte{display:flex;align-items:center;gap:10px;width:fit-content;margin:0 22px 0 auto;padding:4px;border:0;background:none;text-align:right;text-shadow:0 1px 3px #000c,0 0 10px #0009;cursor:pointer}.ma-carte .vignette{width:46px;height:64px;border-radius:9px;box-shadow:0 4px 12px #0008}.ma-carte b{display:block;font-size:18px}.ma-carte small{display:block;max-width:190px;font-size:14px}
 .fil{margin-bottom:10px;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--nuit) 85%,#0000)}.messages{max-height:22vh;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.messages:not(:empty){margin-bottom:8px}.messages p{max-width:86%;margin:0;padding:7px 12px;border-radius:14px;background:var(--carte);font-size:16px;line-height:1.3;overflow-wrap:anywhere}.messages b{display:block;font-size:13px;color:var(--or)}.messages .moi{align-self:flex-end;background:var(--actif)}
 .fil form{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.fil .champ{height:46px;font-size:16px}.fil .btn{min-height:46px;padding:0}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.fantome{display:none!important}.ciel,.tourne,#decor>*{transition:none!important}}
@@ -162,7 +163,7 @@ main .zone,main .recit,main .bas{transition:opacity .4s}.magie main .zone,.magie
 .catalogue .famille:first-child{padding-top:2px}
 .badge.peur{top:auto;bottom:-6px;right:-12px}
 .centre{margin:0;text-align:center}.zone .juge{color:#fff;text-decoration:underline;text-underline-offset:4px}
-.signe{margin:0}.signe:not(.alerte-info){color:#f1e6f5}
+.signe{margin:0}.signe.haut{transform:translateY(-15vh);transform:translateY(-15svh)}.signe.centre{padding:0 12px;text-align:center;text-wrap:balance;text-shadow:0 1px 6px #1b1230}.signe:not(.alerte-info){color:#f1e6f5}
 .grand-signe.bon{color:#5fe09a}.grand-signe.mauvais{color:#ff8b8b}
 .aide-tv{text-align:center}.aide-tv b{color:#fff;font-weight:600}
 .carte-secrete .carte3d{cursor:pointer}

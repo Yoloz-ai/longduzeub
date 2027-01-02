@@ -4,11 +4,11 @@
 import os, sys
 os.environ['SANS_FOND'] = '1'
 import bpy
-import studio as A, personnages as P, styles as T
+import studio as A, personnages as P, styles as T, coiffes; coiffes.installer()
 from studio import *
 from mathutils import Matrix
 w, h, sp, N, DEB, PAS = map(int, sys.argv[1:7]); X = {}
-C = Vector((0, -.86, .1)); K = .9; PENCHE = R(23)          # le chaudron, un peu penché vers nous pour voir la potion
+C = Vector((0, -.91, .1)); K = .9; PENCHE = R(23)          # le chaudron, un peu penché vers nous pour voir la potion
 SURF = .61                                       # hauteur de la potion
 
 
@@ -69,10 +69,10 @@ def poser(T_):                                   # T_ de 0 à 1 : deux tours com
 
 
 if __name__ == '__main__':
-    os.makedirs(A.W + 'out/chaudron', exist_ok=True); r0 = bpy.ops.render.render; T.JEUX['loup-garou']['chaudron'] = (monte, P.V)
+    SORTIE = os.environ.get('SORTIE', A.W + 'out/'); os.makedirs(SORTIE + 'chaudron', exist_ok=True); r0 = bpy.ops.render.render; T.JEUX['loup-garou']['chaudron'] = (monte, P.V)
     T.rendre('loup-garou', 'chaudron', w // 8 * 2, h // 8 * 2, 1, monte)         # monte la scène, les lumières et la caméra
     S = bpy.context.scene; S.render.resolution_x = w; S.render.resolution_y = h; S.cycles.samples = sp; S.render.use_persistent_data = True
-    for i in range(DEB, N, PAS):
-        f = A.W + 'out/chaudron/%04d.png' % i
+    for i in (map(int, os.environ['SEULES'].split(',')) if os.environ.get('SEULES') else range(DEB, N, PAS)):
+        f = SORTIE + 'chaudron/%04d.png' % i
         if os.path.exists(f): continue
         poser(i / N); S.render.filepath = f; r0(write_still=True)

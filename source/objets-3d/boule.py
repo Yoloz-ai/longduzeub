@@ -3,14 +3,14 @@
 import os, sys
 os.environ['SANS_FOND'] = '1'
 import bpy
-import studio as A, personnages as P, styles as T
+import studio as A, personnages as P, styles as T, coiffes; coiffes.installer()
 from studio import *
 from mathutils import Vector
 w, h, sp, N, DEB, PAS = map(int, sys.argv[1:7]); X = {}; HAUT = .93
 
 
 def monte():
-    P.voyante(); X['boule'] = O[-1]; X['corps'] = A.group(items=O[:-2])
+    P.voyante(); X['boule'] = O[-1]; O[-2].location.y -= .14; X['corps'] = A.group(items=O[:-2])   # le pied de la boule est posé devant le socle, sans rentrer dedans
     # le cristal : une brume violette et bleue qui tourne à l'intérieur, sous un vernis de verre
     m = T.base_mat('#5a2bd0', .06, 0, 1, 1.); t, b = T.noeuds(m); X['b'] = b
     co = t.nodes.new('ShaderNodeTexCoord'); no = t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 3.4; no.inputs['Detail'].default_value = 3; no.inputs['Distortion'].default_value = 2.2; t.links.new(co.outputs['Object'], no.inputs['Vector'])
@@ -28,17 +28,17 @@ def monte():
 def poser(T_):
     a = 2 * pi * T_; z = HAUT + .055 * sin(2 * a); bat = .5 + .5 * sin(2 * a - .9)
     X['corps'].rotation_euler = (R(1.6) * sin(2 * a), R(1.8) * sin(a), R(4) * sin(a + .6))
-    b = X['boule']; b.location = (.02 * sin(a), -.78, z); b.rotation_euler = (R(12), 0, a); X['b'].inputs['Emission Strength'].default_value = .3 + .75 * bat
-    X['lueur'].location = (0, -.95, z - .42); X['lueur'].data.energy = 14 + 22 * bat
+    b = X['boule']; b.location = (.02 * sin(a), -.84, z); b.rotation_euler = (R(12), 0, a); X['b'].inputs['Emission Strength'].default_value = .3 + .75 * bat
+    X['lueur'].location = (0, -1.0, z - .42); X['lueur'].data.energy = 14 + 22 * bat
     for o, k in X['etoiles']:
-        v = 1 + k % 2; g = v * a + k * 2.399; r = .42 + .1 * (k * 5 % 7) / 7; o.location = (r * cos(g), -.78 + r * sin(g) * .8, z + .34 * sin(k * 1.7) + .05 * sin(2 * a + k)); o.scale = (.65 + .35 * sin(3 * a + k * 2),) * 3
+        v = 1 + k % 2; g = v * a + k * 2.399; r = .42 + .1 * (k * 5 % 7) / 7; o.location = (r * cos(g), -.84 + r * sin(g) * .8, z + .34 * sin(k * 1.7) + .05 * sin(2 * a + k)); o.scale = (.65 + .35 * sin(3 * a + k * 2),) * 3
 
 
 if __name__ == '__main__':
-    os.makedirs(A.W + 'out/boule', exist_ok=True); r0 = bpy.ops.render.render; T.JEUX['loup-garou']['boule'] = (monte, P.V)
+    SORTIE = os.environ.get('SORTIE', A.W + 'out/'); os.makedirs(SORTIE + 'boule', exist_ok=True); r0 = bpy.ops.render.render; T.JEUX['loup-garou']['boule'] = (monte, P.V)
     T.rendre('loup-garou', 'boule', w // 8 * 2, h // 8 * 2, 1, monte)
     S = bpy.context.scene; S.render.resolution_x = w; S.render.resolution_y = h; S.cycles.samples = sp; S.render.use_persistent_data = True
-    for i in range(DEB, N, PAS):
-        f = A.W + 'out/boule/%04d.png' % i
+    for i in (map(int, os.environ['SEULES'].split(',')) if os.environ.get('SEULES') else range(DEB, N, PAS)):
+        f = SORTIE + 'boule/%04d.png' % i
         if os.path.exists(f): continue
         poser(i / N); S.render.filepath = f; r0(write_still=True)

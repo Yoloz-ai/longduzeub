@@ -20,7 +20,7 @@ Chaque jeu a son dossier : `jeu.js` (écrans du téléphone), `moteur.js` (règl
 | `loup-garou` `undercover` `qui-de-nous` `menteur` | Jeux de bluff (+ Décor du Loup-garou) |
 | `fugitif` `tueur` `mission-secrete` `chasse-photo` | Jeux d'extérieur |
 | `braquage` `rafale` `tanks` `course` | Jeux d'action |
-| `casse-boulons`, Fournaise au menu | Casse-boulons |
+| `casse-boulons` `pied-au-plancher` | une note du même nom |
 | `petit-bac` `bon-ordre` `plus-proche` `dessin` | Jeux de questions |
 | `la-bombe` `longueur-onde` `dessin-telephone` `tournoi` | une note du même nom |
 | `index.html` `jeux.js` `sw.js` `commun/` | Architecture (menu, hors ligne, sons) |

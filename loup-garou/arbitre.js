@@ -1,7 +1,7 @@
 // Ce que joue un bot, dans une partie d'essai comme dans une vraie partie qu'il complète.
 //   id : le bot, p : sa partie privée, d : ce qu'on lui demande, etat : l'état public, loups : { membres, choix } de la meute
 const Robot = {
-  SCENES: { loups: 10000, garde: 7500, cupidon: 13900 }, // le temps que la scène se joue dans le village (decor.js)
+  SCENES: { loups: 10700, garde: 7500, cupidon: 13900, noir: 17300, colere: 15000, grand: 18000, louvoyant: 17000, hurleur: 21000, blanc: 28400, renard: 14300, detective: 12500, trappeur: 10500, assassin: 7200, pretre: 12900, pyromane: 9400, dictateur: 12500, corbeau: 11400, flute: 13500, sauvage: 12700, chien: 12000 }, // le temps que la scène se joue dans le village (decor.js, scenes.js)
   NOMS: ["Basile", "Odette", "Gaspard", "Marceline", "Firmin", "Léontine", "Anatole", "Suzon", "Barnabé", "Philomène", "Honoré", "Clotilde", "Eustache", "Ondine", "Gontran", "Zélie", "Ambroise"],
   choisir({ id, p, d, etat, loups }) {
     const h = l => l[Math.floor(Math.random() * l.length)], n = d.n, meute = loups?.membres ?? [], loup = meute.includes(id);

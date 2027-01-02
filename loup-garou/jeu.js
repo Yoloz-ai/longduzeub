@@ -201,7 +201,7 @@
     app.className = "page jeu";
     p.haut = el("header", { class: "tour" }); p.recit = el("p", { class: "recit", "aria-live": "polite" }); p.zone = el("section", { class: "zone" }); p.fil = el("section", { class: "fil", hidden: true }); p.bas = el("footer", { class: "bas" });
     app.replaceChildren(p.haut, p.recit, p.zone, p.fil, p.bas); p.zone.append(el("p", { class: "attente" }, "Le village se prépare…"));
-    eveil(); Narrateur.preparer(); Sons.prevoir("toc hurle hurlement elan glisse porte flash fouh verre roule fusil recharge enraye secoue tape"); relierTV(p);
+    eveil(); Narrateur.preparer(); Sons.prevoir("toc hurle hurlement elan glisse porte flash fouh verre roule fusil recharge enraye secoue tape cogne voix-casse porte papier"); relierTV(p);
     const arbitrer = () => {
       if (!s.estHote) { p.arbitre?.arreter(); p.arbitre = null; return; }
       if (p.arbitre && !p.arbitre.fini) return;
@@ -217,7 +217,7 @@
     p.h = setInterval(() => battre(p), 150);
   }
 
-  const TITRES = { cartes: "Les cartes", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", parole: "Temps de parole", evenement: "Un évènement", vote: "Vote", verdict: "Verdict", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
+  const TITRES = { cartes: "Les cartes", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", parole: "Temps de parole", evenement: "Un évènement", vote: "Vote", verdict: "Verdict", ours: "L'ours se réveille", chevalier: "Une épée rouillée", juge: "Le juge n'est pas satisfait", idiot: "L'idiot du village", bouc: "Le bouc émissaire", ange: "L'ange s'élève", mercenaire: "Contrat rempli", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
   const ACTIVE = { chasseur: "chasseur", garde: "garde", voyante: "voyante", sauvage: "sauvage", chien: "chien", trappeur: "trappeur", louvoyant: "louvoyant", renard: "renard", detective: "detective", colere: "louveteau", grand: "grand", hurleur: "hurleur", pretre: "pretre", assassin: "assassin", pyromane: "pyromane", dictateur: "dictateur", loups: "loup", noir: "noir", blanc: "blanc", sorciere: "sorciere", corbeau: "corbeau", flute: "flute", cupidon: "cupidon" };
   const CAUSES = { loups: "Victime des loups", poison: "Empoisonné par la sorcière", rouille: "Blessé par l'épée rouillée", piege: "Pris dans un piège", eau: "Brûlé par l'eau bénite", eau_rate: "S'est trompé de cible", assassin: "Tué par l'assassin", feu: "Mort dans l'incendie", coup: "Condamné par le dictateur", coup_rate: "Renversé par le village", bouc: "Payé pour les autres", chagrin: "Mort de chagrin", vote: "Condamné par le village", chasseur: "Abattu par le chasseur", blanc: "Tué par le loup blanc", depart: "A quitté la partie" };
 
@@ -254,13 +254,13 @@
     const E = p.s.etat, e = E?.etape; if (!e) return;
     const t = p.s.maintenant();
     if (E.pause) { if (p.muet !== e.n) { p.muet = e.n; Narrateur.taire(); } return; }
-    p.muet = null; window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }), E.joueurs);
+    p.muet = null; window.VillageRoles?.prevoir(E.composition, l => Sons.prevoir(l)); window.Village?.suivre(e, t, b => parle(p) && Sons.jouer(b, { force: true, volume: .7 }), E.joueurs);
     let d = e.debut, i = -1; const durees = e.narr.map(k => (NARRATION.durees[k] + .35) * 1000); const tard = window.Village?.retard(e) || 0; d += tard - durees.reduce((a, b) => a + b, 0);
     for (let k = 0, x = d; k < durees.length; x += durees[k++]) if (t >= x) i = k;
     if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; if (tard && i < 0) p.recit.textContent = ""; }
     if (i > p.ligne) {
       p.ligne = i; const k = e.narr[i], fini = t > e.debut + tard + 1500; if (tard) dessinerHaut(p);
-      p.recit.textContent = NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
+      p.recit.textContent = NARRATION.textes[k].replace(/\s*(Fermez|Tout le monde ferme) les yeux\./, "").replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
       if (parle(p) && !fini) Narrateur.dire(k);
     }
     if (!p.ouvert && t >= ouverture(e)) { p.ouvert = true; if (parle(p) && e.data?.morts?.length && t < e.ouvert + 1500) Sons.jouer("gong", { force: true }); afficher(p, true); }
@@ -290,7 +290,7 @@
     const br = E.id + "." + (E.bruit?.n ?? 0); if (p.bruit !== undefined && p.bruit !== br && E.bruit) { if (parle(p)) Sons.jouer(E.bruit.nom, { force: true }); if (e.nom === "fin" || !m0(p)?.vivant || E.options.lieu === "distance") alerter("Un fantôme rôde dans le village…"); } p.bruit = br;
     const m = moiDans(p); dessinerHaut(p); dessinerBas(p, m, prive);
     const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, E.noms, s.estHote, p.col && p.passage, prive?.mort]);
-    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY, plan = e.n + "" + (e.nom === "sorciere" && !p.demande ? "dort" : ouvert) + E.pause + p.passage, neuf = plan !== p.plan; p.plan = plan; if (neuf) effacer(p); p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && (ouvert || !["chasseur", "tir"].includes(e.nom)) && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; if (neuf) venir(p.zone); scrollTo(0, y); }
+    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY, plan = e.n + "" + (e.nom === "sorciere" && !p.demande ? "dort" : ouvert) + E.pause + p.passage, neuf = plan !== p.plan; p.plan = plan; if (neuf) effacer(p); p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && (ouvert || !["chasseur", "tir"].includes(e.nom)) && !Moteur.JOUES[e.nom] && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; if (neuf) venir(p.zone); scrollTo(0, y); }
     dessinerFil(p, canal);
     if (e.nom === "fin") cloturer(p);
   }
@@ -303,7 +303,7 @@
     if (p.col || !prive || !m) { p.bas.replaceChildren(); return; }
     const cle = JSON.stringify([prive.role, prive.infecte, prive.contrat, prive.amoureux, prive.charme, m.vivant, prive.infos.length, p.s.etat.etape.nom === "fin"]); if (p.cleBas === cle) return; p.cleBas = cle;
     if (p.s.etat.etape.nom === "fin") { p.bas.replaceChildren(); return; }
-    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", { class: "vignette", html: Dessins.dos() }), el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), el("small", {}, m.vivant ? "Touche pour la revoir en secret" : "Mise, souffle un mot, mais ne dis rien"))));
+    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), !m.vivant && el("small", {}, "Mise, souffle un mot, mais ne dis rien")), el("span", { class: "vignette", html: Dessins.dos() })));
   }
   // Carte à toucher pour la retourner, puis à toucher encore pour la cacher.
   function carteSecrete(p, id, prive, vue) {
@@ -373,7 +373,7 @@
 
   function dormir(p, E, e) {
     const m = moiDans(p), piece = E.options.lieu === "piece";
-    if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }, el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, "Ferme les yeux"));
+    if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }); // rien devant le village : « Fermez les yeux » ne s'affiche que sur la TV (demandé)
     const r = e.nom === "vision" ? e.data.de : ACTIVE[e.nom];
     if (["sorciere", "voyante"].includes(r) && existe(E, r) || r === "loup") return el("div", { class: "spectacle" }, el("p", { class: "murmure" }, p.col ? (e.acteurs === null ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"), carteAppel(p, r));
     return el("div", { class: "spectacle" }, r && (existe(E, r) || r === "loup") ? el("div", { class: "medaillon", html: Dessins.role(r) }) : el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, p.col ? (e.acteurs === null && r ? "" : "Tout le monde dort") : m?.vivant ? "Le village dort" : "Tu regardes depuis l'au-delà"));
@@ -394,7 +394,11 @@
     if (E.pause) return el("div", { class: "spectacle" }, el("p", {}, "Partie en pause"), s.estHote && bouton("Reprendre", () => p.arbitre.commande("pause"), "fort"));
     // Ce que l'on montre à tout le monde
     switch (e.nom) {
-      case "aube": return ouvert ? [(e.data.morts.length || !e.data.tait) && deces(p, e.data.morts, "Personne n'est mort cette nuit."), typeof e.data.ours === "boolean" && el("p", { class: "info signe" + (e.data.ours ? " alerte-info" : "") }, e.data.ours ? "L'ours grogne : un loup est à côté de son maître." : "L'ours est calme ce matin."), e.data.signe && el("p", { class: "souffle" }, el("small", {}, "Les morts soufflent"), el("b", {}, `« ${e.data.signe} »`))] : grille(p, vivantsAvant(E, e));
+      case "aube": return ouvert ? [(e.data.morts.length || !e.data.tait) && deces(p, e.data.morts, "Personne n'est mort cette nuit."), e.data.signe && el("p", { class: "souffle" }, el("small", {}, "Les morts soufflent"), el("b", {}, `« ${e.data.signe} »`))] : grille(p, vivantsAvant(E, e));
+      // Les scènes de jour se jouent dans le village : presque rien par-dessus.
+      case "ours": return ouvert ? el("p", { class: "info signe haut" + (e.data.ours ? " alerte-info" : "") }, e.data.ours ? "L'ours grogne : un loup est à côté de son maître." : "L'ours est calme ce matin.") : null;
+      case "chevalier": return el("p", { class: "info signe centre haut" }, "Le loup qui a tué le chevalier s'est blessé sur son épée rouillée.");
+      case "juge": case "idiot": case "bouc": case "ange": case "mercenaire": return null;
       case "coup": return ouvert ? deces(p, e.data.morts) : grille(p, vivantsAvant(E, e));
       case "evenement": return ouvert ? el("div", { class: "vedette" }, el("b", {}, SURPRISES[e.data.quoi][0]), el("p", {}, SURPRISES[e.data.quoi][1])) : grille(p, vivants(E));
       case "parole": { const id = e.data.id, a = p.col || id === s.moi; return el("div", { class: "vedette parole" }, avatar(p, id), el("b", {}, a && !p.col ? "À toi de parler" : nomDe(p, id)), el("p", {}, a && !p.col ? "Tout le monde t'écoute." : "A la parole. Les autres écoutent."), ouvert && d?.type === "ok" ? bouton("J'ai fini", () => agir(p, {}), "fort") : s.estHote && ouvert && !a && bouton("Passer au suivant", () => p.arbitre.commande("passer"), "lien")); }

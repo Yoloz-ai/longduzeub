@@ -243,7 +243,21 @@ def cadran():   # Sur la même longueur d'onde : un cadran en demi-cercle, la zo
     for a,b,m in((101,115,IVO()),(87,101,L(O_)),(69,87,ORR()),(55,69,L(O_)),(41,55,IVO())):part(a+.6,b-.6,m,-.3)
     [box((.03,.05,.13),(1.14*cos(R(a)),-.3,1.14*sin(R(a))-.55),ORR(),0,(0,R(90-a),0)) for a in(12,26,130,143,156,169)]
     i=len(O);ext(rnd([(-.075,0),(.075,0),(.02,1.12),(-.02,1.12)],.015),.09,(0,0,0),L(R_),.02);group((0,R(12),0),(0,-.43,-.55),1,O[i:]);cyl(.25,.34,(0,-.36,-.55),ORR(),FX,.05);cyl(.13,.4,(0,-.37,-.55),NOI(),FX,.03);fin(4,-18)
-JEUX=dict(**{'longueur-onde':cadran,'dessin-telephone':telephone},tournoi=lambda:(tournoi(),fin(4,-10)),bombe=bombe,menteur=menteur)
+# ---- Casse-boulons : un boulon cassé en deux
+def dents(a):u=a*5/(2*pi)%1;return .13*(1-4*abs(u-.5))+.05*cos(a-.6)   # le bord de la cassure, le même sur les deux morceaux
+def tige(bas,haut,casse):
+    def mod(x,y,z):
+        if abs(z-casse)<.02:z+=dents(math.atan2(y,x)%(2*pi))*min(1,math.hypot(x,y)/.4)
+        return x,y,z
+    p=[(.001,bas),(.36,bas),(.4,bas)];z=bas+.24
+    while z<haut-.3:p+=[(.4,z),(.47,z+.07),(.47,z+.09),(.4,z+.16)];z+=.19
+    lathe(p+[(.4,haut),(.36,haut),(.001,haut)],(0,0,0),ARG(),mod=mod)
+def boulon():
+    hexa=lambda r,h,z,m:cyl(r,h,(0,0,z),m,(0,0,R(30)),.1,v=6)
+    i=len(O);hexa(.9,.56,1.1,L('#6a35b0'));sph(.76,(0,0,1.36),L('#6a35b0'),(1,1,.2));cyl(.8,.1,(0,0,.78),ORR(),bev=.04);tige(0,.76,0);group((0,R(10),0),(.1,0,.24),1,O[i:])
+    i=len(O);tige(-1.3,0,0);hexa(.8,.46,-.8,ORR());group((0,R(-8),0),(-.06,0,-.16),1,O[i:])
+    group((R(8),R(18),R(-12)),(0,0,0),.84)
+JEUX=dict(**{'casse-boulons':boulon,'longueur-onde':cadran,'dessin-telephone':telephone},tournoi=lambda:(tournoi(),fin(4,-10)),bombe=bombe,menteur=menteur)
 def haut(fn,dz=-1.35):fn();group((0,0,0),(0,0,dz))
 def griffes():
     for k in(-1,0,1):tube([(k*.5+.25,-.02,1.0),(k*.5,-.1,0),(k*.5-.3,-.02,-1.0)],.1,ORR())
@@ -339,7 +353,7 @@ def coeurr():k=1.12;ext([(k*sin(t)**3,k*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t
 REACTIONS={'r-rire':rire,'r-choc':choc,'r-bravo':lambda:(coupe(),fin(6,-14,0,1.08)),'r-coeur':coeurr,'r-tomate':tomate,'r-crane':crane}
 LISTES=dict(reactions=REACTIONS,potions=POTIONS,tanks=TANKS,autos=AUTOS,fonds=FONDSP,fugitif=FUGITIF,course=COURSE,themes=THEMES,rafale=RAFALE,jeux=JEUX,passe=PASSE,contours=CONTOURS)
 def rendre(liste,nom,t,sp):
-    O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=12 if ST_=='verre' else 6;S.cycles.transmission_bounces=10;S.cycles.caustics_refractive=False;S.cycles.caustics_reflective=False;S.cycles.sample_clamp_indirect=6
+    O.clear();bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';A.carte(S);S.cycles.samples=sp;S.cycles.use_denoising=True;S.cycles.max_bounces=12 if ST_=='verre' else 6;S.cycles.transmission_bounces=10;S.cycles.caustics_refractive=False;S.cycles.caustics_reflective=False;S.cycles.sample_clamp_indirect=6
     S.render.resolution_x=t;S.render.resolution_y=t//3 if liste=='fonds' else t;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.view_settings.exposure=-.15;S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
     w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;f=w.node_tree.nodes['Background'].inputs;f[0].default_value=lin('#dfe6f5');f[1].default_value=dict(laque=.16,verre=.75,matiere=.3)[ST_]
     LISTES[liste][nom]()
@@ -353,7 +367,7 @@ def rendre(liste,nom,t,sp):
         for x in [x for x in bpy.data.objects if x.type=='LIGHT']:bpy.data.objects.remove(x)
         area((-1.5,5,6),4,2,460,'#fff6ea');area((-5,2,3.5),4,1,240,'#fff0dc');area((5,-2,3.5),4,1,200,'#cfdcff');area((0,-5,3),4,1.5,220,'#fff6ea')
     S.render.filepath=A.W+'out/%s/petits/%s/%s.png'%(ST_,liste,nom);bpy.ops.render.render(write_still=True)
-PHOTOS=dict(bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),**{'longueur-onde':(lambda:(cadran(),group((0,0,0),(0,0,1.5),.9)),'#74205f'),'dessin-telephone':(lambda:(telephone(),group((0,0,0),(0,0,1.55),.8)),'#8a3565')},tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))   # les photos de menu des nouveaux jeux (sert aussi à tour.py)
+PHOTOS=dict(**{'casse-boulons':(lambda:haut(boulon,1.5),'#6a35b0')},bombe=(lambda:haut(bombe,1.5),'#8a3412'),menteur=(lambda:(menteur(),group((0,0,0),(.32,0,1.5),.8)),'#4d2a6e'),**{'longueur-onde':(lambda:(cadran(),group((0,0,0),(0,0,1.5),.9)),'#74205f'),'dessin-telephone':(lambda:(telephone(),group((0,0,0),(0,0,1.55),.8)),'#8a3565')},tournoi=(lambda:(tournoi(),group((0,0,R(-14)),(0,0,1.62),1.22)),'#2138a8'))   # les photos de menu des nouveaux jeux (sert aussi à tour.py)
 if __name__=='__main__':
     if ARGS[1]=='photos':   # python petits.py photos 690 1495 48 bombe menteur
         Q.JEUX['photos']=PHOTOS

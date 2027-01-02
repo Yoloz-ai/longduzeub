@@ -21,7 +21,7 @@ function montrer(...contenu) { scene.replaceChildren(...contenu.flat().filter(Bo
 // Un petit dessin net sur tous les écrans.
 function dessin(l, h, peindre, classe = "") { const k = Math.min(3, devicePixelRatio || 1), c = el("canvas", { class: classe, width: l * k, height: h * k, "aria-hidden": "true" }), x = c.getContext("2d"); c.style.width = l + "px"; c.style.height = h + "px"; x.scale(k, k); peindre(x); Dessin.pret(() => { x.clearRect(0, 0, l, h); peindre(x); }, []); return c; }
 const portrait = (type, coul, t, plus = {}) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .4, t * .6, t * .44, { t: 1, s: 1, ...plus }), "portrait");
-const vitre = (type, coul, t) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .5, t * (type === "neant" ? .76 : .62), t * (type === "neant" ? .54 : .6), { t: 1, s: 1, sanscanon: true }), "portrait"); // le tank sans son canon, pour les petites cases
+const vitre = (type, coul, t) => dessin(t, t, x => Dessin.robot(x, type, coul, t * .5, t * (type === "neant" ? .74 : .64), t * .52, { t: 1, s: 1, sanscanon: true }), "portrait"); // le tank sans son canon, pour les petites cases
 const calme = matchMedia("(prefers-reduced-motion:reduce)");
 // Le même dessin, mais vivant : redessiné à chaque image tant qu'il est à l'écran. peindre(x, t), t en secondes.
 function vivant(l, h, peindre, classe) {
