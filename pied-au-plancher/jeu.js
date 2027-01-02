@@ -78,7 +78,7 @@ function ranger() { Aides.pause(); cle = ""; retirer(); fermer(); montrer(el("p"
 function retirer() { oublier(); racine.remove("scene"); document.documentElement.style.fontSize = ""; plateau?.arreter(); plateau = null; cine = null; ecran?.remove(); ecran = null; racine.remove("en-jeu", "debout", "inverse", "sur-tele"); try { parent.essaiPaysage?.(false); } catch {} }
 // La main se joue téléphone couché. S'il reste debout (rotation bloquée), c'est la page qui tourne.
 function coucher() {
-  if (!ecran) return; const debout = innerWidth < innerHeight, long = Math.max(innerWidth, innerHeight), court = Math.min(innerWidth, innerHeight);
+  if (!ecran) return; const debout = innerWidth < innerHeight && matchMedia("(pointer:coarse)").matches, long = debout ? innerHeight : innerWidth, court = debout ? innerWidth : innerHeight; // une fenêtre de PC étroite ne se tourne pas
   racine.toggle("debout", debout); racine.toggle("inverse", debout && memo.inverse); const u = Math.max(.72, Math.min(1.9, court / 390, long / 760)); ecran.style.setProperty("--u", u + "px"); document.documentElement.style.fontSize = Math.min(long / 100, court / 50) + "px"; // pour la scène des cartes : 1rem = 1 % de sa largeur
   if (plateau) { plateau.arreter(); poserPlateau(u); const e = affiche ?? E(); if (e.j) { plateau.etat(e); plateau.suivre(vise(e)); } }
 }

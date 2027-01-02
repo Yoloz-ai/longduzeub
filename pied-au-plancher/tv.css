@@ -36,3 +36,5 @@ html,body{background:#2c3a50}
 #prix{position:absolute;right:4rem;top:14rem;width:26rem;text-align:left;opacity:0;-webkit-transition:opacity .6s .5s;transition:opacity .6s .5s}.fini #prix{opacity:1}
 #prix div{margin-bottom:1.4rem;padding:1rem 1.6rem 1.2rem}#prix small,#prix b,#prix span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prix small{font-size:1.9rem;color:#ffc72e}#prix b{font-size:3rem;line-height:3.5rem}#prix span{font-size:1.8rem;line-height:2.3rem;color:#d5e0ee}
 @media(prefers-reduced-motion:reduce){#coup{-webkit-animation:none!important;animation:none!important}}
+/* Partie d'essai : la manette, posée dessus, montre déjà les joueurs, le tour et le temps */
+.essai #fiches,.essai #tour,.essai #temps{display:none!important}.essai #coup{bottom:auto;top:13rem}

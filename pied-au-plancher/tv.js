@@ -31,16 +31,20 @@
   function suite() { if (e && guider()) setTimeout(suite, 33); else gpsTourne = false; }
   function icone(c, classe) { return '<img class="' + (classe || "") + '" src="' + imageObjet(c) + '" alt="">'; }
 
+  // Partie d'essai : la manette est posée sur cet écran. Elle montre déjà les joueurs et le tour ; le plateau se cale entre ses bandeaux et sa main, et la main se range pendant une scène.
+  var essai = /[?&]essai=1/.test(location.search) && parent !== window, cadre = {};
+  function caler() { if (!essai) return; var l = parent.innerWidth, h = parent.innerHeight, a = Math.max(l, h), b = Math.min(l, h), u = Math.max(.72, Math.min(1.9, b / 390, a / 760)), v = Math.min(a, b * 16 / 9) * .5625, r = window.innerHeight / v, vide = (b - v) / 2; cadre.haut = Math.max(0, 68 * u - vide) * r; cadre.bas = Math.max(0, 176 * u - vide) * r; }
+  function ranger(oui) { if (essai) try { parent.document.getElementById("telephone").contentDocument.querySelector(".ecran").classList[oui ? "add" : "remove"]("en-scene"); } catch (x) {} }
   var scene = Entree($("scene-carte"));
   function plusTard(f, ms) { minuteries.push(setTimeout(f, ms)); }
-  function oublier() { while (minuteries.length) clearTimeout(minuteries.pop()); file = []; occupe = false; scene.arreter(); montre("coup", false); }
+  function oublier() { while (minuteries.length) clearTimeout(minuteries.pop()); file = []; occupe = false; scene.arreter(); ranger(false); montre("coup", false); }
   function entrer(n, ensuite) {
-    var ev = n.ev, vise = ev.type === "attaque" ? ev.sur : ev.de; plateau.suivre(vise);
-    scene.jouer({ ev: ev, phrase: phraseCoup(ev, nom), coul: gens(ev.de).coul, tete: visage, court: file.length > 1, cible: function () { return plateau.ou(vise); }, son: Sons.jouer, apres: ensuite });
+    var ev = n.ev, vise = ev.type === "attaque" ? ev.sur : ev.de; plateau.suivre(vise); ranger(true);
+    scene.jouer({ ev: ev, phrase: phraseCoup(ev, nom), coul: gens(ev.de).coul, tete: visage, court: file.length > 1, cible: function () { return plateau.ou(vise); }, son: Sons.jouer, apres: function () { ranger(false); ensuite(); } });
   }
   function jeter(ev) { var p = phraseCoup(ev, nom), z = $("coup"); z.innerHTML = dessinCarte(ev.carte) + "<div><b>" + propre(p[0]) + "</b><span>" + propre(p[1]) + "</span></div>"; z.style.display = "none"; z.offsetWidth; z.style.display = "block"; Sons.jouer("papier"); plusTard(function () { montre("coup", false); }, 1500); }
 
-  function ouvrir() { if (!plateau) { $("plateau").innerHTML = ""; plateau = Plateau.creer($("plateau"), { zoom: 1.35 }); } }
+  function ouvrir() { if (!plateau) { $("plateau").innerHTML = ""; caler(); cadre.zoom = 1.35; plateau = Plateau.creer($("plateau"), cadre); } }
   // Les états arrivent parfois plus vite que les scènes : ils attendent leur tour. Trop de retard : on passe directement au plus récent.
   function recevoir(n) {
     dernier = n; montre("pause", !!n.pause); clearInterval(demo); demo = 0;
@@ -55,9 +59,9 @@
     if (n.ev.type === "jete") { jeter(n.ev); poser(n); plusTard(libre, 900); return; }
     entrer(n, function () { poser(n); plusTard(libre, n.ev.type === "joker" && n.ev.carte === "citerne" ? 5300 : n.ev.type === "km" ? 1300 : 1700); });
   }
-  function libre() { occupe = false; if (!file.length && plateau && e && e.phase === "jeu") plateau.suivre(""); avancer(); }
+  function libre() { occupe = false; if (!file.length && plateau && e && e.phase === "jeu") plateau.suivre(essai ? e.tour : ""); avancer(); }
   function poser(n) {
-    e = n; plateau.etat(e); joueurs(); montre("fiches", true); $("tour").textContent = e.phase === "jeu" ? e.suspens ? "L'attaque touche " + nom(e.ev.sur) : "Au tour de " + nom(e.tour) : "Arrivée !"; montre("tour", true);
+    e = n; plateau.etat(e); joueurs(); montre("fiches", true); $("tour").textContent = e.phase === "jeu" ? e.suspens ? "L'attaque touche " + nom(e.ev.sur) : "Au tour de " + nom(e.tour) : "Arrivée !"; montre("tour", true); if (essai && !occupe && e.phase === "jeu") plateau.suivre(e.tour);
     if (e.phase === "fin") { fini = e.n; plateau.suivre(e.gagnant); plusTard(function () { if (e && e.n === fini && e.phase === "fin") Scene.rideau(podium); }, coup ? 3200 : 0); }
   }
   function podium() {
@@ -78,7 +82,8 @@
   }
 
   setInterval(function () { var n = dernier, r = n && e && n.coup === e.coup && n.phase === "jeu" && !n.pause && !n.suspens ? Math.ceil((n.lim - tele.maintenant()) / 1000) : 99, oui = r <= 15 && r >= 0; montre("temps", oui); if (oui) { $("temps").textContent = r; if (r <= 5) Sons.decompte(e.n + e.coup, r); } }, 250);
-  window.addEventListener("resize", function () { if (plateau) plateau.taille(); });
+  function retailler() { caler(); if (plateau) plateau.taille(); }
+  window.addEventListener("resize", retailler); if (essai) parent.addEventListener("resize", retailler);
   tele = TeleTV.ouvrir({
     jeu: "pied-au-plancher",
     etat: function (n, phase) { if (phase === "jeu" && n && n.n) recevoir(n); else attente(phase); },

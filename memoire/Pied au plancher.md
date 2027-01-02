@@ -16,6 +16,7 @@ Course aux bornes, avec nos propres cartes, dessins et nom. Voir aussi [[Archite
 - Cartes : `entree.js` et `entree.css` jouent la grande animation, sur la TV et sur le téléphone sans TV. Sur le téléphone, la carte posée vole d'abord jusqu'à la route.
 - Téléphone : couché, main de cartes côte à côte en bas. S'il reste debout, c'est la page qui tourne. Sans TV, le plateau est derrière la main.
 - Les mains sont secrètes : envoyées seulement à leur joueur par l'hôte (`hote.js`).
+- Partie d'essai sur PC : la manette est posée sur la TV simulée. `tv.js` (variable `essai`) cale le plateau entre les bandeaux et la main, et range la main pendant une scène.
 
 ## Essai
 - `node source/outils/essai-pied-au-plancher.mjs` joue des parties entières et vérifie les règles.

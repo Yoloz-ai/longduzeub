@@ -1,5 +1,8 @@
 # Journal
 
+## 2027-01-02
+- [[Pied au plancher]] : corrigé sur PC. En partie d'essai, la manette ne recouvre plus les bandeaux ni les voitures de la TV simulée. Les dessins animés passent par le processeur, car la carte graphique pouvait les étirer en rayures (non reproduit, à confirmer).
+
 ## 2027-01-01
 - [[Pied au plancher]] : nouveau jeu mis en ligne après accord. Carte en papier découpé avec un village vivant, 19 cartes animées sur la TV et le téléphone, trajet façon GPS. Essayé avec des bots, téléphone et TV simulés, pas sur de vrais appareils.
 - [[Pied au plancher]] : nouveau jeu de cartes et de route, plateau 3D sur la TV, main à l'horizontale sur le téléphone couché. Essayé avec des bots, pas sur un vrai téléphone ni une vraie TV. Pas encore en ligne.
